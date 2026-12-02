@@ -180,4 +180,5 @@ upload key.
   phone's light lock as broken, because `deviceAdmin` is missing.
 - **A Myself phone moving to the Play build** keeps its profile. Play cannot be the source of a
   Myself install, since setup does not offer it.
-- The review sign-in, the declarations and the videos in [policy-review.md](policy-review.md#what-the-phone-app-needs-before-play).
+- The answers to the declarations: they were sent with 0.1.22 (versionCode 23) on 3 December 2026, see
+  [policy-review.md](policy-review.md#what-the-phone-app-needs-before-play).

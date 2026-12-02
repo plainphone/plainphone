@@ -114,7 +114,7 @@ class PlayEditionTest {
         assertThat(requested()).doesNotContain(Manifest.permission.QUERY_ALL_PACKAGES)
     }
 
-    @Test fun `the Play edition asks for no strong-mode-only permission`() {
+    @Test fun `the Play edition does not ask to set the wallpaper`() {
         assertThat(requested()).doesNotContain(Manifest.permission.SET_WALLPAPER)
     }
 
