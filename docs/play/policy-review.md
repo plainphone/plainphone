@@ -352,7 +352,10 @@ Risk is our own estimate of a rejection on first review if the app is submitted 
 ## What the phone app needs before Play
 
 Product changes, each one a separate issue. Items 1 to 5 and 8 are done in the `play` build
-flavor ([play-edition.md](play-edition.md)), and 10 as well; 6, 7, 9 and 11 are still open.
+flavor ([play-edition.md](play-edition.md)), and 10 as well. 6 is done (review sign-in). 7 holds in light mode:
+the SMS and call log permissions are never requested at runtime, only granted with the roles through
+`RoleManager`, and Android takes them back with the role. 9 and 11 are handled in Play Console and the
+review notes at the first upload.
 
 1. A Play build property for the phone app that leaves out the self-updater (`SelfUpdater`, the
    install watchdog, `systemExempted`), every link to `/download/android`, and strong-mode

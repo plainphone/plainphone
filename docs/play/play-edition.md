@@ -24,6 +24,7 @@ Nothing has been uploaded to Play from here; see [README.md](README.md).
 | "Plainphone is on": a quiet, ongoing notification from pairing until Plainphone is switched off. A tap opens **What can my parents see?** | Monitoring apps "must present users with a persistent notification at all times when the app is running" | [Malware, Stalkerware](https://support.google.com/googleplay/android-developer/answer/9888380) |
 | A separate disclosure with **Agree and continue** / **Not now** before the guard step opens Android's accessibility list | Prominent disclosure and affirmative consent before an AccessibilityService that is not an accessibility tool | [Use of the AccessibilityService API](https://support.google.com/googleplay/android-developer/answer/10964491) |
 | A separate disclosure with **Allow location** / **Not now** before Android's location dialog, saying location is used "even when the app is closed or not in use" | Prominent disclosure in the form Google prescribes for location in the background | [Location in the background](https://support.google.com/googleplay/android-developer/answer/9799150) |
+| No `SET_WALLPAPER` | The calm wallpaper is a strong-mode setting (`SettingsApplier` runs only as Device Owner); Play asks apps to request only the permissions they use | [Permissions policy](https://support.google.com/googleplay/android-developer/answer/9888170) |
 | `<queries>` instead of `QUERY_ALL_PACKAGES` | Broad package visibility is for "device search, antivirus apps, file managers, and browsers" | [QUERY_ALL_PACKAGES](https://support.google.com/googleplay/android-developer/answer/10158779) |
 | Google Play Billing (already in `src/play` before the split, formerly `-PplainphonePlay=true`) | Digital goods sold in a Play app go through Play Billing | [docs/billing.md](../billing.md) |
 
@@ -155,7 +156,7 @@ upload key.
 
 - `android/app/src/testPlay/…/PlayEditionTest.kt` (Robolectric, merged Play manifest): no update
   report, no work for **Update now**, inherited update checks cancelled and doing nothing, no
-  `REQUEST_INSTALL_PACKAGES`, `QUERY_ALL_PACKAGES` or install watchdog permission, no provisioning
+  `REQUEST_INSTALL_PACKAGES`, `QUERY_ALL_PACKAGES`, `SET_WALLPAPER` or install watchdog permission, no provisioning
   activities, no device admin receiver and no device admin step, a light lock without device
   admin and `distribution` = `play`, `isMonitoringTool` = `child_monitoring`, Child-only
   audiences, the notice shown when paired, back after a swipe and gone after release.
