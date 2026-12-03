@@ -114,6 +114,10 @@ class PlayEditionTest {
         assertThat(requested()).doesNotContain(Manifest.permission.QUERY_ALL_PACKAGES)
     }
 
+    @Test fun `the Play edition does not ask to set the wallpaper`() {
+        assertThat(requested()).doesNotContain(Manifest.permission.SET_WALLPAPER)
+    }
+
     @Test
     @Config(shadows = [PairedStore::class], instrumentedPackages = ["org.plainphone.app.sync"])
     fun `a paired phone shows a quiet notice that cannot be dismissed for good`() {

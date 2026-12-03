@@ -15,6 +15,10 @@
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED"
         tools:node="remove" />
+    <!-- The calm wallpaper is a strong-mode setting (SettingsApplier runs only as Device Owner). -->
+    <uses-permission
+        android:name="android.permission.SET_WALLPAPER"
+        tools:node="remove" />
 
     <!-- What the allowlist, time limits and the always-allowed apps need to see, instead of every package. -->
     <queries>

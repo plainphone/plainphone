@@ -352,7 +352,13 @@ Risk is our own estimate of a rejection on first review if the app is submitted 
 ## What the phone app needs before Play
 
 Product changes, each one a separate issue. Items 1 to 5 and 8 are done in the `play` build
-flavor ([play-edition.md](play-edition.md)), and 10 as well; 6, 7, 9 and 11 are still open.
+flavor ([play-edition.md](play-edition.md)), and 10 as well. 6 is done (review sign-in). 7 holds in light mode:
+the SMS and call log permissions are never requested at runtime, only granted with the roles through
+`RoleManager`, and Android takes them back with the role. 9 is done: Play App Signing uses the same
+release key as the GitHub APKs (uploaded with PEPK on 2 December 2026), with a separate upload key.
+11 is still open: the sign-in instructions have no room left, so the battery exemption is explained
+if a reviewer asks. The first Play submission (0.1.22, versionCode 23) was sent on 3 December 2026
+with the SMS and call log, background location and accessibility declarations and their videos.
 
 1. A Play build property for the phone app that leaves out the self-updater (`SelfUpdater`, the
    install watchdog, `systemExempted`), every link to `/download/android`, and strong-mode
