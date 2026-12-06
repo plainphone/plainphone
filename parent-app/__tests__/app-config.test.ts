@@ -70,7 +70,7 @@ describe("Screen Time module in iPhone builds", () => {
   // the Screen Time frameworks through the autolinked local module. Only a Child build may link it.
   const originalEnv = process.env;
   const podfile = ["target 'Plainphone' do", "  use_expo_modules!", "  config = use_native_modules!", "end", ""].join("\n");
-  const functionPlugins = () => (appConfig(context).plugins ?? []).filter((plugin) => typeof plugin === "function").length;
+  const podfileMod = () => appConfig(context).mods?.ios?.podfile;
 
   beforeEach(() => {
     process.env = { ...originalEnv };
@@ -92,10 +92,10 @@ describe("Screen Time module in iPhone builds", () => {
   });
 
   it("adds the exclusion to Parent builds and not to Child builds", () => {
-    const parent = functionPlugins();
-    expect(parent).toBeGreaterThan(0);
+    expect(typeof podfileMod()).toBe("function");
+    expect(appConfig(context).extra?.iosChildRole).toBe(false);
     process.env.PLAINPHONE_IOS_CHILD = "1";
-    expect(functionPlugins()).toBe(parent - 1);
+    expect(podfileMod()).toBeUndefined();
     expect(appConfig(context).extra?.iosChildRole).toBe(true);
   });
 });

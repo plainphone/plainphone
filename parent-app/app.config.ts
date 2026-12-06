@@ -38,7 +38,7 @@ const withoutScreenTimeModule: ConfigPlugin = (config) =>
     return podfile;
   });
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
   ...config,
   name: "Plainphone",
   slug: "plainphone-parent",
@@ -168,11 +168,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         mode: process.env.PLAINPHONE_APNS_ENVIRONMENT === "production" ? "production" : "development",
       },
     ],
-    // Parent-only builds ship without the Screen Time APIs (see excludeScreenTimeModule).
-    ...(process.env.PLAINPHONE_IOS_CHILD === "1" ? [] : [withoutScreenTimeModule]),
   ],
   experiments: { typedRoutes: true },
   // iosChildRole: the iPhone build offers "A child's phone" (docs/ios/architecture.md, phase 1).
   // Off unless built with PLAINPHONE_IOS_CHILD=1; then the app needs iOS 26 and Family Controls.
   extra: { serverUrl: SERVER_URL, iosChildRole: process.env.PLAINPHONE_IOS_CHILD === "1" },
 });
+
+export default ({ config }: ConfigContext): ExpoConfig => {
+  const expoConfig = baseConfig(config);
+  // Parent-only builds ship without the Screen Time APIs (see excludeScreenTimeModule).
+  return process.env.PLAINPHONE_IOS_CHILD === "1" ? expoConfig : withoutScreenTimeModule(expoConfig);
+};
