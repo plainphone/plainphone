@@ -87,7 +87,7 @@ run in a sandbox without network access.
 
 ```
 parent-app/modules/plainphone-screentime/
-  expo-module.config.json      # Apple only; Android builds do not link it
+  expo-module.config.json      # Apple only; Android and Parent-only iOS builds do not link it
   index.ts                     # typed JS API, the only thing screens import
   ios/
     PlainphoneScreenTime.podspec

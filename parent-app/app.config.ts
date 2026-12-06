@@ -21,20 +21,30 @@ export const SCREEN_TIME_MODULE = "plainphone-screentime";
  * Leaves the Screen Time module out of the Podfile's autolinking, so a Parent-only iPhone build
  * links none of the Screen Time frameworks. App Review rejects an app that ships those APIs
  * without an approved use (guideline 2.5.1); only a Child build (PLAINPHONE_IOS_CHILD=1) has one.
- * Throws if the Podfile has no plain `use_expo_modules!`, so a template change cannot silently
- * bring the frameworks back.
+ * Running it again on an already rewritten Podfile (prebuild without --clean) changes nothing.
+ * Throws if the Podfile has neither form, so a template change cannot silently bring the
+ * frameworks back.
  */
 export function excludeScreenTimeModule(podfile: string): string {
-  const line = /^(\s*)use_expo_modules!\s*$/m;
-  if (!line.test(podfile)) {
+  if (EXCLUDED_LINE.test(podfile)) return podfile;
+  if (!PLAIN_LINE.test(podfile)) {
     throw new Error("Podfile has no plain `use_expo_modules!` line; cannot leave out the Screen Time module");
   }
-  return podfile.replace(line, `$1use_expo_modules!(exclude: ['${SCREEN_TIME_MODULE}'])`);
+  return podfile.replace(PLAIN_LINE, `$1use_expo_modules!(exclude: ['${SCREEN_TIME_MODULE}'])`);
 }
 
-const withoutScreenTimeModule: ConfigPlugin = (config) =>
+/** Undoes excludeScreenTimeModule, so a Child build made from a Parent `ios/` still links the module. */
+export function includeScreenTimeModule(podfile: string): string {
+  return podfile.replace(EXCLUDED_LINE, "$1use_expo_modules!");
+}
+
+const PLAIN_LINE = /^([ \t]*)use_expo_modules![ \t]*$/m;
+const EXCLUDED_LINE = new RegExp(`^([ \\t]*)use_expo_modules!\\(exclude: \\['${SCREEN_TIME_MODULE}'\\]\\)[ \\t]*$`, "m");
+
+const withScreenTimeModule = (child: boolean): ConfigPlugin => (config) =>
   withPodfile(config, (podfile) => {
-    podfile.modResults.contents = excludeScreenTimeModule(podfile.modResults.contents);
+    const edit = child ? includeScreenTimeModule : excludeScreenTimeModule;
+    podfile.modResults.contents = edit(podfile.modResults.contents);
     return podfile;
   });
 
@@ -176,7 +186,6 @@ const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
 });
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const expoConfig = baseConfig(config);
   // Parent-only builds ship without the Screen Time APIs (see excludeScreenTimeModule).
-  return process.env.PLAINPHONE_IOS_CHILD === "1" ? expoConfig : withoutScreenTimeModule(expoConfig);
+  return withScreenTimeModule(process.env.PLAINPHONE_IOS_CHILD === "1")(baseConfig(config));
 };
