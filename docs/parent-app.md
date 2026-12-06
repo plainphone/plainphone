@@ -133,10 +133,14 @@ The privacy manifest (`ios.privacyManifests` in `app.config.ts`) declares the si
 
 EAS Build is optional for compiling and signing. Push does not need an Expo account: the app registers its APNs or FCM token with your server.
 
-The iOS build links the local Expo module `modules/plainphone-screentime` (Family Controls,
-ManagedSettings, DeviceActivity). The Parent role never calls it. Its Swift bridge file is only
-compiled by an Expo build, not by CI, so build once on a Mac after changing it. A build with
-`PLAINPHONE_IOS_CHILD=1` also offers the Child role ("Whose phone is this?" on the first launch,
+Only a build with `PLAINPHONE_IOS_CHILD=1` links the local Expo module
+`modules/plainphone-screentime` (Family Controls, ManagedSettings, DeviceActivity). Every other
+iOS build leaves it out of the Podfile's autolinking (`excludeScreenTimeModule` in
+`app.config.ts`), so the Parent app on the App Store ships none of the Screen Time APIs: App Review
+rejects an app that links them without an approved use (guideline 2.5.1, December 2026). Check an
+archive with `otool -L Plainphone.app/Plainphone | grep -E 'FamilyControls|ManagedSettings|DeviceActivity'`
+(no output is right). The module's Swift bridge file is only compiled by an Expo build, not by CI,
+so build once on a Mac after changing it. A build with `PLAINPHONE_IOS_CHILD=1` also offers the Child role ("Whose phone is this?" on the first launch,
 then the setup on the iPhone) on iPhones with iOS 26 or later, checked at run time; parents on
 older iPhones (from iOS 16.4) get the same build as Parent only. The Child role needs the Family
 Controls entitlement and the App Group

@@ -6,6 +6,7 @@
 // Android package (PLAINPHONE_ANDROID_PACKAGE); then set the
 // matching APPLE_APP_IDS and ANDROID_APP_* on the server (docs/parent-app.md).
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { type ConfigPlugin, withPodfile } from "expo/config-plugins";
 
 const SERVER_URL = (process.env.PLAINPHONE_SERVER_URL ?? "https://app.plainphone.org").replace(/\/+$/, "");
 const HOST = new URL(SERVER_URL).host;
@@ -13,6 +14,29 @@ const APPLE_TEAM_ID = process.env.PLAINPHONE_APPLE_TEAM_ID ?? "P7698GU4AV";
 /** Paths the app opens. Keep in sync with APP_LINK_PATHS in server/src/app.ts. */
 const LINK_PATHS = ["/auth/app", "/pair", "/invite"];
 const FONTS = "assets/fonts";
+/** The local Expo module with the Screen Time APIs (Family Controls, ManagedSettings, DeviceActivity). */
+export const SCREEN_TIME_MODULE = "plainphone-screentime";
+
+/**
+ * Leaves the Screen Time module out of the Podfile's autolinking, so a Parent-only iPhone build
+ * links none of the Screen Time frameworks. App Review rejects an app that ships those APIs
+ * without an approved use (guideline 2.5.1); only a Child build (PLAINPHONE_IOS_CHILD=1) has one.
+ * Throws if the Podfile has no plain `use_expo_modules!`, so a template change cannot silently
+ * bring the frameworks back.
+ */
+export function excludeScreenTimeModule(podfile: string): string {
+  const line = /^(\s*)use_expo_modules!\s*$/m;
+  if (!line.test(podfile)) {
+    throw new Error("Podfile has no plain `use_expo_modules!` line; cannot leave out the Screen Time module");
+  }
+  return podfile.replace(line, `$1use_expo_modules!(exclude: ['${SCREEN_TIME_MODULE}'])`);
+}
+
+const withoutScreenTimeModule: ConfigPlugin = (config) =>
+  withPodfile(config, (podfile) => {
+    podfile.modResults.contents = excludeScreenTimeModule(podfile.modResults.contents);
+    return podfile;
+  });
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -144,6 +168,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         mode: process.env.PLAINPHONE_APNS_ENVIRONMENT === "production" ? "production" : "development",
       },
     ],
+    // Parent-only builds ship without the Screen Time APIs (see excludeScreenTimeModule).
+    ...(process.env.PLAINPHONE_IOS_CHILD === "1" ? [] : [withoutScreenTimeModule]),
   ],
   experiments: { typedRoutes: true },
   // iosChildRole: the iPhone build offers "A child's phone" (docs/ios/architecture.md, phase 1).

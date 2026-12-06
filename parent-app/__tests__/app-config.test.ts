@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import appConfig from "../app.config";
+import appConfig, { excludeScreenTimeModule } from "../app.config";
 
 const context = {
   projectRoot: process.cwd(),
@@ -62,5 +62,40 @@ describe("iOS privacy manifest", () => {
       linked("NSPrivacyCollectedDataTypeContacts"),
       linked("NSPrivacyCollectedDataTypeOtherUserContent"),
     ]);
+  });
+});
+
+describe("Screen Time module in iPhone builds", () => {
+  // App Review rejected the Parent-only build under guideline 2.5.1 because the binary linked
+  // the Screen Time frameworks through the autolinked local module. Only a Child build may link it.
+  const originalEnv = process.env;
+  const podfile = ["target 'Plainphone' do", "  use_expo_modules!", "  config = use_native_modules!", "end", ""].join("\n");
+  const functionPlugins = () => (appConfig(context).plugins ?? []).filter((plugin) => typeof plugin === "function").length;
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+    delete process.env.PLAINPHONE_IOS_CHILD;
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  it("leaves the module out of autolinking", () => {
+    const result = excludeScreenTimeModule(podfile);
+    expect(result).toContain("  use_expo_modules!(exclude: ['plainphone-screentime'])\n");
+    expect(result).not.toMatch(/use_expo_modules!\s*$/m);
+  });
+
+  it("fails loudly when the Podfile template changes", () => {
+    expect(() => excludeScreenTimeModule("target 'Plainphone' do\nend\n")).toThrow(/use_expo_modules/);
+  });
+
+  it("adds the exclusion to Parent builds and not to Child builds", () => {
+    const parent = functionPlugins();
+    expect(parent).toBeGreaterThan(0);
+    process.env.PLAINPHONE_IOS_CHILD = "1";
+    expect(functionPlugins()).toBe(parent - 1);
+    expect(appConfig(context).extra?.iosChildRole).toBe(true);
   });
 });
