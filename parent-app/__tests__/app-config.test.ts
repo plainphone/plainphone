@@ -70,7 +70,8 @@ describe("Screen Time module in iPhone builds", () => {
   // the Screen Time frameworks through the autolinked local module. Only a Child build may link it.
   const originalEnv = process.env;
   const podfile = ["target 'Plainphone' do", "  use_expo_modules!", "  config = use_native_modules!", "end", ""].join("\n");
-  const podfileMod = () => appConfig(context).mods?.ios?.podfile;
+  // withPodfile registers its mod on the config; the ExpoConfig type does not list `mods`.
+  const podfileMod = () => (appConfig(context) as { mods?: { ios?: { podfile?: unknown } } }).mods?.ios?.podfile;
 
   beforeEach(() => {
     process.env = { ...originalEnv };
