@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import appConfig from "../app.config";
+import appConfig, { excludeScreenTimeModule } from "../app.config";
 
 const context = {
   projectRoot: process.cwd(),
@@ -62,5 +62,56 @@ describe("iOS privacy manifest", () => {
       linked("NSPrivacyCollectedDataTypeContacts"),
       linked("NSPrivacyCollectedDataTypeOtherUserContent"),
     ]);
+  });
+});
+
+describe("Screen Time module in iPhone builds", () => {
+  // App Review rejected the Parent-only build under guideline 2.5.1 because the binary linked
+  // the Screen Time frameworks through the autolinked local module. Only a Child build may link it.
+  const originalEnv = process.env;
+  const podfile = ["target 'Plainphone' do", "  use_expo_modules!", "", "  config = use_native_modules!", "end", ""].join("\n");
+  const excluded = "  use_expo_modules!(exclude: ['plainphone-screentime'])";
+  // Runs the Podfile mod that withPodfile registers (the ExpoConfig type does not list `mods`).
+  type PodfileMod = (config: { modResults: { contents: string }; modRequest: object }) => Promise<{ modResults: { contents: string } }>;
+  const runPodfileMod = async (contents: string) => {
+    const mod = (appConfig(context) as { mods?: { ios?: { podfile?: PodfileMod } } }).mods?.ios?.podfile;
+    if (!mod) throw new Error("no podfile mod");
+    return (await mod({ modResults: { contents }, modRequest: {} })).modResults.contents;
+  };
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+    delete process.env.PLAINPHONE_IOS_CHILD;
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  it("leaves the module out of autolinking and keeps the rest of the Podfile", () => {
+    expect(excludeScreenTimeModule(podfile)).toBe(podfile.replace("  use_expo_modules!", excluded));
+  });
+
+  it("changes nothing when the Podfile already leaves the module out", () => {
+    const once = excludeScreenTimeModule(podfile);
+    expect(excludeScreenTimeModule(once)).toBe(once);
+  });
+
+  it("fails loudly when the Podfile template changes", () => {
+    expect(() => excludeScreenTimeModule("target 'Plainphone' do\nend\n")).toThrow(/use_expo_modules/);
+  });
+
+  it("leaves the module out of a Parent build, also on a second prebuild", async () => {
+    expect(appConfig(context).extra?.iosChildRole).toBe(false);
+    const first = await runPodfileMod(podfile);
+    expect(first).toContain(excluded);
+    expect(await runPodfileMod(first)).toBe(first);
+  });
+
+  it("links the module in a Child build, also one made from a Parent ios/ folder", async () => {
+    process.env.PLAINPHONE_IOS_CHILD = "1";
+    expect(appConfig(context).extra?.iosChildRole).toBe(true);
+    expect(await runPodfileMod(podfile)).toBe(podfile);
+    expect(await runPodfileMod(excludeScreenTimeModule(podfile))).toBe(podfile);
   });
 });

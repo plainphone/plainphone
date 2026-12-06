@@ -118,7 +118,7 @@ On a Mac with Xcode:
 ```sh
 cd parent-app
 pnpm install
-npx expo prebuild --platform ios
+npx expo prebuild --platform ios --clean
 cd ios && pod install && cd ..
 xcodebuild -workspace ios/Plainphone.xcworkspace -scheme Plainphone -configuration Release \
   -archivePath build/Plainphone.xcarchive -destination 'generic/platform=iOS' archive \
@@ -133,10 +133,17 @@ The privacy manifest (`ios.privacyManifests` in `app.config.ts`) declares the si
 
 EAS Build is optional for compiling and signing. Push does not need an Expo account: the app registers its APNs or FCM token with your server.
 
-The iOS build links the local Expo module `modules/plainphone-screentime` (Family Controls,
-ManagedSettings, DeviceActivity). The Parent role never calls it. Its Swift bridge file is only
-compiled by an Expo build, not by CI, so build once on a Mac after changing it. A build with
-`PLAINPHONE_IOS_CHILD=1` also offers the Child role ("Whose phone is this?" on the first launch,
+Only a build with `PLAINPHONE_IOS_CHILD=1` links the local Expo module
+`modules/plainphone-screentime` (Family Controls, ManagedSettings, DeviceActivity). Every other
+iOS build leaves it out of the Podfile's autolinking (`excludeScreenTimeModule` in
+`app.config.ts`), so the Parent app on the App Store ships none of the Screen Time APIs: App Review
+rejects an app that links them without an approved use (guideline 2.5.1, December 2026). Check an
+archive with
+`otool -L build/Plainphone.xcarchive/Products/Applications/Plainphone.app/Plainphone`
+and look for FamilyControls, ManagedSettings and DeviceActivity: none of them is right for a
+Parent build. Prebuild with `--clean` (as above), at least whenever `PLAINPHONE_IOS_CHILD`
+changes. The module's Swift bridge file is only compiled by an Expo build, not by CI, so build
+once on a Mac after changing it. A build with `PLAINPHONE_IOS_CHILD=1` also offers the Child role ("Whose phone is this?" on the first launch,
 then the setup on the iPhone) on iPhones with iOS 26 or later, checked at run time; parents on
 older iPhones (from iOS 16.4) get the same build as Parent only. The Child role needs the Family
 Controls entitlement and the App Group
@@ -172,7 +179,7 @@ PLAINPHONE_SERVER_URL=https://plainphone.example.org \
 PLAINPHONE_BUNDLE_ID=org.example.plainphone \
 PLAINPHONE_ANDROID_PACKAGE=org.example.plainphone.parent \
 PLAINPHONE_APPLE_TEAM_ID=ABCDE12345 \
-npx expo prebuild
+npx expo prebuild --clean
 ```
 
 and set on the server: `APPLE_APP_IDS=ABCDE12345.org.example.plainphone`, `ANDROID_APP_PACKAGE=org.example.plainphone.parent` and `ANDROID_APP_CERT_SHA256=<your signing certificate's SHA-256>`.

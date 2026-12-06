@@ -6,6 +6,7 @@
 // Android package (PLAINPHONE_ANDROID_PACKAGE); then set the
 // matching APPLE_APP_IDS and ANDROID_APP_* on the server (docs/parent-app.md).
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { type ConfigPlugin, withPodfile } from "expo/config-plugins";
 
 const SERVER_URL = (process.env.PLAINPHONE_SERVER_URL ?? "https://app.plainphone.org").replace(/\/+$/, "");
 const HOST = new URL(SERVER_URL).host;
@@ -13,8 +14,41 @@ const APPLE_TEAM_ID = process.env.PLAINPHONE_APPLE_TEAM_ID ?? "P7698GU4AV";
 /** Paths the app opens. Keep in sync with APP_LINK_PATHS in server/src/app.ts. */
 const LINK_PATHS = ["/auth/app", "/pair", "/invite"];
 const FONTS = "assets/fonts";
+/** The local Expo module with the Screen Time APIs (Family Controls, ManagedSettings, DeviceActivity). */
+export const SCREEN_TIME_MODULE = "plainphone-screentime";
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+/**
+ * Leaves the Screen Time module out of the Podfile's autolinking, so a Parent-only iPhone build
+ * links none of the Screen Time frameworks. App Review rejects an app that ships those APIs
+ * without an approved use (guideline 2.5.1); only a Child build (PLAINPHONE_IOS_CHILD=1) has one.
+ * Running it again on an already rewritten Podfile (prebuild without --clean) changes nothing.
+ * Throws if the Podfile has neither form, so a template change cannot silently bring the
+ * frameworks back.
+ */
+export function excludeScreenTimeModule(podfile: string): string {
+  if (EXCLUDED_LINE.test(podfile)) return podfile;
+  if (!PLAIN_LINE.test(podfile)) {
+    throw new Error("Podfile has no plain `use_expo_modules!` line; cannot leave out the Screen Time module");
+  }
+  return podfile.replace(PLAIN_LINE, `$1use_expo_modules!(exclude: ['${SCREEN_TIME_MODULE}'])`);
+}
+
+/** Undoes excludeScreenTimeModule, so a Child build made from a Parent `ios/` still links the module. */
+export function includeScreenTimeModule(podfile: string): string {
+  return podfile.replace(EXCLUDED_LINE, "$1use_expo_modules!");
+}
+
+const PLAIN_LINE = /^([ \t]*)use_expo_modules![ \t]*$/m;
+const EXCLUDED_LINE = new RegExp(`^([ \\t]*)use_expo_modules!\\(exclude: \\['${SCREEN_TIME_MODULE}'\\]\\)[ \\t]*$`, "m");
+
+const withScreenTimeModule = (child: boolean): ConfigPlugin => (config) =>
+  withPodfile(config, (podfile) => {
+    const edit = child ? includeScreenTimeModule : excludeScreenTimeModule;
+    podfile.modResults.contents = edit(podfile.modResults.contents);
+    return podfile;
+  });
+
+const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
   ...config,
   name: "Plainphone",
   slug: "plainphone-parent",
@@ -150,3 +184,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // Off unless built with PLAINPHONE_IOS_CHILD=1; then the app needs iOS 26 and Family Controls.
   extra: { serverUrl: SERVER_URL, iosChildRole: process.env.PLAINPHONE_IOS_CHILD === "1" },
 });
+
+export default ({ config }: ConfigContext): ExpoConfig => {
+  // Parent-only builds ship without the Screen Time APIs (see excludeScreenTimeModule).
+  return withScreenTimeModule(process.env.PLAINPHONE_IOS_CHILD === "1")(baseConfig(config));
+};
