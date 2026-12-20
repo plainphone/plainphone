@@ -162,7 +162,7 @@ class SerialShellTest(unittest.TestCase):
         self.assertEqual(harness.serial_shell(ours, "dpm", timeout=5), "Success\n")
 
     def test_raises_on_nonzero_status(self):
-        with self.assertRaisesRegex(RuntimeError, r"failed: su \(1\)\nnot allowed"):
+        with self.assertRaisesRegex(RuntimeError, r"failed: true \(1\)\nnot allowed"):
             self.run_command(FakeConsole(answer(b"not allowed", b"1")), "su", "0", "true")
 
     def test_rejects_adb_handshake_on_the_console(self):
@@ -233,6 +233,22 @@ class SerialShellTest(unittest.TestCase):
                                name="DeviceOwnerFlow (am instrument)")
         self.assertIn("DeviceOwnerFlow (am instrument) did not finish within 0.3 s", message)
         self.assertNotIn("su did not", message)
+
+    def test_an_unnamed_command_behind_a_root_prefix_is_named_by_that_command(self):
+        # Issue 237 again, for a root-prefixed command a caller forgets to name.
+        prefix = ("su", "0", "nsenter", "--mount=/proc/42/ns/mnt", "--",
+                  "sh", "-c", '. /data/local/tmp/env; exec "$@"', "sh")
+        message = self.overrun(lambda marker: b"", *prefix, "am", "instrument", "-w")
+        self.assertIn("am did not finish within 0.3 s", message)
+        self.assertNotIn("su did not", message)
+
+    def test_names_a_command_by_what_runs_after_su_nsenter_and_sh_c(self):
+        self.assertEqual(harness.command_name(("su", "0", "cmd", "activity")), "cmd")
+        self.assertEqual(harness.command_name(("su", "0", "nsenter", "-t", "1", "-m", "--", "dpm")), "dpm")
+        self.assertEqual(harness.command_name(("sh", "-c", "screencap -p | base64")), "sh")
+        self.assertEqual(harness.command_name(("logcat", "-d")), "logcat")
+        # Nothing after the prefix: the prefix is all there is to name.
+        self.assertEqual(harness.command_name(("su", "0")), "su")
 
     def test_an_overrun_before_the_start_marker_says_the_command_never_started(self):
         message = self.overrun(lambda marker: b"[  42.0] binder: still waiting\r\n", "true")

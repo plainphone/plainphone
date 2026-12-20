@@ -107,7 +107,10 @@ whole command, not one per read: kernel messages share the console and would
 otherwise keep a stuck command alive. A command that overruns gets a Ctrl-C, so
 the diagnostics after it still get a shell. Its error names the command by what
 it does, not by the `su 0 nsenter` prefix it runs behind (`DeviceOwnerFlow (am
-instrument) did not finish`, not `su did not finish`). It also says either that
+instrument) did not finish`, not `su did not finish`). A command without its own
+name is named by the program after `su`, `nsenter ... --` and `sh -c`. Issue 237's
+two "su did not finish" overruns (240 s and 420 s) were the Device Owner flow's
+`am instrument` at its limit then, not a hanging `su`. It also says either that
 no shell ever started the command or what the command printed last. Each flow also has a watchdog
 (`FlowWatchdog`) that fails it 60 seconds before the harness's limit for that
 flow (16 minutes for light mode, so its watchdog still allows the 11-minute

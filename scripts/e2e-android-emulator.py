@@ -101,12 +101,25 @@ class SerialTimeoutError(TimeoutError):
         self.output = output
 
 
+def command_name(args):
+    # The program a command runs behind `su <uid>`, `nsenter ... --` and `sh -c <script> sh`.
+    # Named after `su`, run 45037688810's DeviceOwnerFlow overrun read "su did not finish" (issue 237).
+    rest = list(args)
+    if rest[:1] == ["su"] and len(rest) > 2:
+        rest = rest[2:]
+    if rest[:1] == ["nsenter"] and "--" in rest:
+        rest = rest[rest.index("--") + 1:]
+    if rest[:2] == ["sh", "-c"] and len(rest) > 4:
+        rest = rest[4:]
+    return rest[0] if rest else args[0]
+
+
 def serial_shell(console, *args, timeout=30, name=None):
     # The Device Owner disables adb as part of the real lock. The disposable
     # emulator's separate root console remains available to the test harness.
-    # `name` is what errors call the command; a command behind the root prefix would
-    # otherwise be reported as `su` (issue 237: it was DeviceOwnerFlow's am instrument).
-    name = name or args[0]
+    # `name` is what errors call the command; without one, they name the program
+    # behind the root prefix, never `su` (issue 237: it was DeviceOwnerFlow's am instrument).
+    name = name or command_name(args)
     marker = f"plainphone-{uuid4().hex}"
     command = shlex.join(args)
     # One deadline for the whole command: kernel messages share the console, so a timeout per
