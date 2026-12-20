@@ -162,14 +162,14 @@ class SerialShellTest(unittest.TestCase):
         self.assertEqual(harness.serial_shell(ours, "dpm", timeout=5), "Success\n")
 
     def test_raises_on_nonzero_status(self):
-        with self.assertRaisesRegex(RuntimeError, r"failed: true \(1\)\nnot allowed"):
-            self.run_command(FakeConsole(answer(b"not allowed", b"1")), "su", "0", "true")
+        with self.assertRaisesRegex(RuntimeError, r"failed: dpm \(1\)\nnot allowed"):
+            self.run_command(FakeConsole(answer(b"not allowed", b"1")), "dpm", "set-device-owner")
 
     def test_rejects_adb_handshake_on_the_console(self):
         # The CI failure: adb's CNXN bytes were echoed into the end marker's line.
         reply = lambda marker: answer(b"", b"0" + ADB_CNXN.rstrip(b"\n"))(marker)
         with self.assertRaisesRegex(RuntimeError, "adb is connected to the serial console"):
-            self.run_command(FakeConsole(reply), "su", "0", "true")
+            self.run_command(FakeConsole(reply), "true")
 
     def test_accepts_cnxn_inside_command_output(self):
         # A base64 screenshot or an adbd logcat line can contain "CNXN" by chance.
@@ -234,27 +234,22 @@ class SerialShellTest(unittest.TestCase):
         self.assertIn("DeviceOwnerFlow (am instrument) did not finish within 0.3 s", message)
         self.assertNotIn("su did not", message)
 
-    def test_an_unnamed_command_behind_a_root_prefix_is_named_by_that_command(self):
-        # Issue 237 again, for a root-prefixed command a caller forgets to name.
-        prefix = ("su", "0", "nsenter", "--mount=/proc/42/ns/mnt", "--",
-                  "sh", "-c", '. /data/local/tmp/env; exec "$@"', "sh")
-        message = self.overrun(lambda marker: b"", *prefix, "am", "instrument", "-w")
-        self.assertIn("am did not finish within 0.3 s", message)
-        self.assertNotIn("su did not", message)
+    def test_a_command_behind_su_without_a_name_is_refused_before_it_runs(self):
+        # Issue 237 again: unnamed, its overrun would read "su did not finish". Guessing a name from
+        # the arguments could log a secret, as with this script, which shifts its first one away.
+        console = FakeConsole(answer(b""))
+        with self.assertRaisesRegex(ValueError, "Name a serial command") as raised:
+            self.run_command(console, "su", "0", "sh", "-c", 'secret=$1; shift; exec "$@"', "sh",
+                             "private-argument", "sleep", "60")
+        self.assertNotIn("private-argument", str(raised.exception))
+        self.assertEqual(console.commands, [], "nothing reaches the console")
 
-    def test_names_a_command_by_what_runs_after_su_nsenter_and_sh_c(self):
-        self.assertEqual(harness.command_name(("su", "0", "cmd", "activity")), "cmd")
-        self.assertEqual(harness.command_name(("su", "0", "nsenter", "-t", "1", "-m", "--", "dpm")), "dpm")
-        self.assertEqual(harness.command_name(("sh", "-c", "screencap -p | base64")), "sh")
-        self.assertEqual(harness.command_name(("logcat", "-d")), "logcat")
-        # Nothing after the prefix: the prefix is all there is to name.
-        self.assertEqual(harness.command_name(("su", "0")), "su")
-
-    def test_a_sh_c_script_that_does_not_exec_its_arguments_keeps_them_out_of_the_name(self):
-        # Only the `exec "$@"` wrapper runs its arguments; for any other script they are data
-        # (perhaps a secret) and must not reach the CI log as the command's name.
-        self.assertEqual(harness.command_name(("sh", "-c", "sleep 60", "sh", "private-argument")), "sh")
-        self.assertEqual(harness.command_name(("su", "0", "sh", "-c", 'echo "$1"', "sh", "token")), "sh")
+    def test_an_overrun_with_no_output_after_the_marker_does_not_claim_the_command_started(self):
+        # The console's shell prints the start marker before su and nsenter run, so either
+        # could be what blocks (issue 237 review).
+        message = self.overrun(lambda marker: b"\r\n" + marker + b"-start\r\n", "su", "0", "true", name="probe")
+        self.assertIn("the console's shell took the command line, which printed nothing", message)
+        self.assertNotIn("started", message)
 
     def test_an_overrun_before_the_start_marker_says_the_command_never_started(self):
         message = self.overrun(lambda marker: b"[  42.0] binder: still waiting\r\n", "true")

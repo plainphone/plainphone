@@ -101,27 +101,15 @@ class SerialTimeoutError(TimeoutError):
         self.output = output
 
 
-def command_name(args):
-    # The program a command runs behind `su <uid>`, `nsenter ... --` and `sh -c '... exec "$@"' sh`.
-    # Named after `su`, run 45037688810's DeviceOwnerFlow overrun read "su did not finish" (issue 237).
-    rest = list(args)
-    if rest[:1] == ["su"] and len(rest) > 2:
-        rest = rest[2:]
-    if rest[:1] == ["nsenter"] and "--" in rest:
-        rest = rest[rest.index("--") + 1:]
-    # Only a script that ends in `exec "$@"` runs its arguments; any other script's arguments
-    # are data, perhaps secret, and must not end up in the CI log as the command's name.
-    if rest[:2] == ["sh", "-c"] and len(rest) > 4 and rest[2].rstrip().endswith('exec "$@"'):
-        rest = rest[4:]
-    return rest[0] if rest else args[0]
-
-
 def serial_shell(console, *args, timeout=30, name=None):
     # The Device Owner disables adb as part of the real lock. The disposable
     # emulator's separate root console remains available to the test harness.
-    # `name` is what errors call the command; without one, they name the program
-    # behind the root prefix, never `su` (issue 237: it was DeviceOwnerFlow's am instrument).
-    name = name or command_name(args)
+    # `name` is what errors call the command. A command behind the root prefix must have one:
+    # named after args[0], DeviceOwnerFlow's am instrument overran as "su" (issue 237). The name is
+    # not guessed from the arguments either, since a `sh -c` script's arguments may be secrets.
+    if name is None and args[:1] == ("su",):
+        raise ValueError("Name a serial command that runs behind su; its errors would call it su")
+    name = name or args[0]
     marker = f"plainphone-{uuid4().hex}"
     command = shlex.join(args)
     # One deadline for the whole command: kernel messages share the console, so a timeout per
@@ -162,12 +150,16 @@ def serial_shell(console, *args, timeout=30, name=None):
 
 
 def overrun_detail(started, output, lines=15):
-    # Tells a console that never ran the command (no shell, or a busy one) from a command that ran
-    # and stalled, and in the second case where it was: am instrument prints each test's status.
+    # Tells a console that never took the command line (no shell, or a busy one) from one that did.
+    # The console's shell prints the start marker before it runs the command line, so a command
+    # that blocks in su or nsenter is past the marker too: only its output shows how far it got
+    # (am instrument prints each test's status).
     if not started:
         return "no shell answered with the command's start marker, so it never ran"
     tail = output.decode(errors="replace").replace("\r\n", "\n").splitlines()[-lines:]
-    return "the command started; its last output:\n" + "\n".join(tail) if tail else "the command started and printed nothing"
+    if not tail:
+        return "the console's shell took the command line, which printed nothing"
+    return "the console's shell took the command line; its last output:\n" + "\n".join(tail)
 
 
 # Each flow takes two to four minutes. The light flow can first wait up to eleven minutes so that
