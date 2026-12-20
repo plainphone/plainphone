@@ -147,7 +147,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const me = await api.get<Me>("/me");
+      // Not /me: its 401 when signed out is a console error in Chrome on every visit (#288).
+      const session = await api.get<{ signedIn: boolean; me?: Me }>("/session");
+      if (!session.signedIn || !session.me) {
+        setState({ status: "anon" });
+        return null;
+      }
+      const me = session.me;
       setState({ status: "in", me });
       void dropForeignPush();
       if (isLanguage(me.user.locale)) setLocale(me.user.locale);

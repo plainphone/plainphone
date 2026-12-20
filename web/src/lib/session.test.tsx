@@ -33,7 +33,7 @@ beforeEach(() => {
   logoutStatus = 204;
   push.disablePush.mockClear();
   vi.stubGlobal("fetch", vi.fn(async (url: string) => {
-    if (url === "/api/me") return Response.json(me);
+    if (url === "/api/session") return Response.json({ signedIn: true, me });
     if (url === "/api/auth/logout") {
       if (logoutStatus === "offline") throw new TypeError("Failed to fetch");
       return new Response(logoutStatus === 204 ? null : JSON.stringify({ error: "x" }), { status: logoutStatus });
@@ -103,6 +103,15 @@ it("forgets this account's destination, invitation and inbox name after logging 
   expect(localStorage.getItem(LINK_ASKED_KEY)).toBeNull();
 });
 
+it("asks /api/session at start, so a signed-out visit has no 401 (#288)", async () => {
+  const fetch = vi.fn(async (url: string) =>
+    url === "/api/session" ? Response.json({ signedIn: false }) : new Response(null, { status: 401 }));
+  vi.stubGlobal("fetch", fetch);
+  await mount();
+  expect(view.state).toEqual({ status: "anon" });
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/session"]);
+});
+
 it("treats an already expired session as logged out", async () => {
   await mount();
   logoutStatus = 401;
@@ -112,7 +121,7 @@ it("treats an already expired session as logged out", async () => {
 
 function stubNotifications(ids: string[]) {
   vi.stubGlobal("fetch", vi.fn(async (url: string) => {
-    if (url === "/api/me") return Response.json(me);
+    if (url === "/api/session") return Response.json({ signedIn: true, me });
     if (url === "/api/notifications") return Response.json({ subscriptions: ids.map((id) => ({ id })) });
     return new Response(null, { status: 404 });
   }));
