@@ -4130,6 +4130,29 @@ paths:
       responses:
         "204": { description: "Signed out" }
 
+  /session:
+    get:
+      operationId: getSession
+      summary: Am I signed in?
+      description: |
+        Answers 200 with or without a session, so a signed-out start produces no error status
+        (browsers log a 401 as a console error). Signed in, `me` is the body of `GET /me`.
+        An unknown, expired or device token counts as signed out. `GET /me` still answers 401
+        without a session.
+      tags: [auth]
+      security: [{}, { session: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: "`{signedIn: false}`, or `{signedIn: true, me}`"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [signedIn]
+                properties:
+                  signedIn: { type: boolean }
+                  me: { type: object, description: "Same as the `GET /me` response; only when `signedIn` is true" }
+
   /me:
     get:
       operationId: getMe

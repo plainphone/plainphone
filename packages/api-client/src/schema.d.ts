@@ -1521,6 +1521,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Am I signed in?
+         * @description Answers 200 with or without a session, so a signed-out start produces no error status
+         *     (browsers log a 401 as a console error). Signed in, `me` is the body of `GET /me`.
+         *     An unknown, expired or device token counts as signed out. `GET /me` still answers 401
+         *     without a session.
+         */
+        get: operations["getSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -9037,6 +9060,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `{signedIn: false}`, or `{signedIn: true, me}` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        signedIn: boolean;
+                        /** @description Same as the `GET /me` response; only when `signedIn` is true */
+                        me?: Record<string, never>;
+                    };
+                };
             };
         };
     };
