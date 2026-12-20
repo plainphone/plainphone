@@ -740,6 +740,8 @@ export const en = {
   "phone.settingsHint": "Bluetooth, screen, sound and more",
   "phone.more": "More settings",
   "phone.moreHint": "App updates, what to show, help and server move",
+  "phone.moreHintNoUpdates": "What to show, help and server move",
+  "phone.moreHintUnpaired": "What to show and help",
   "phone.moreIntro": "Settings you rarely need to change. The rules stay on the phone's main page.",
   "phone.moreUpdatesWarn": "App updates need a look",
   "phone.home": "Home screen",

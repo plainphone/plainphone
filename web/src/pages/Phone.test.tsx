@@ -338,6 +338,18 @@ it("keeps the rarely changed settings off a new phone's page, one link away (#28
   expect(more).toContain(`<h1 tabindex="-1">${t("phone.more")}</h1>`);
 });
 
+it("names on the More link only the settings the More page has for this phone", () => {
+  const t = makeT("en");
+  const paired: Phone = { ...phone, pairedAt: phone.lastSeenAt };
+  expect(renderPhone(paired)).toContain(t("phone.moreHint"));
+  const light = renderPhone({ ...paired, mode: "light" });
+  expect(light).toContain(t("phone.moreHintNoUpdates"));
+  expect(light).not.toContain(t("phone.moreHint") + "<");
+  const unpaired = renderPhone({ ...phone, pairedAt: null });
+  expect(unpaired).toContain(t("phone.moreHintUnpaired"));
+  expect(unpaired).not.toContain(t("phone.moreHint") + "<");
+});
+
 it("names a failed app update window on the link, so moving app updates hides no warning", () => {
   const t = makeT("en");
   const failed = { id: "w1", trigger: "night", openedAt: null, closedAt: null, updated: 0, caught: [], error: "failed" } as const;

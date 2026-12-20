@@ -874,7 +874,8 @@ function MoreLink() {
           <Link to={`/phones/${phone.id}/more`} className="row-link">
             <span className="row-main">
               <span className="row-title">{t("phone.more")}</span>
-              <span className="row-meta">{t("phone.moreHint")}</span>
+              <span className="row-meta">{t(!phone.pairedAt ? "phone.moreHintUnpaired"
+                : phone.mode === "strong" ? "phone.moreHint" : "phone.moreHintNoUpdates")}</span>
               {updatesNeedLook && <span className="row-meta"><span className="tag tag-waiting">{t("phone.moreUpdatesWarn")}</span></span>}
             </span>
             <Chevron />

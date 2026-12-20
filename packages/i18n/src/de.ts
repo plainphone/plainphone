@@ -705,6 +705,8 @@ export const de: Messages = {
   "phone.settingsHint": "Bluetooth, Bildschirm, Ton und mehr",
   "phone.more": "Weitere Einstellungen",
   "phone.moreHint": "App-Updates, Anzeige, Hilfe und Serverumzug",
+  "phone.moreHintNoUpdates": "Anzeige, Hilfe und Serverumzug",
+  "phone.moreHintUnpaired": "Anzeige und Hilfe",
   "phone.moreIntro": "Einstellungen, die Sie selten ändern müssen. Die Regeln bleiben auf der Hauptseite des Telefons.",
   "phone.moreUpdatesWarn": "App-Updates brauchen Ihre Aufmerksamkeit",
   "phone.home": "Startbildschirm",
