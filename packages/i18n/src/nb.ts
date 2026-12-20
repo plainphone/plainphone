@@ -703,6 +703,10 @@ export const nb: Messages = {
 
   "phone.settings": "Innstillinger på telefonen",
   "phone.settingsHint": "Bluetooth, skjerm, lyd og mer",
+  "phone.more": "Flere innstillinger",
+  "phone.moreHint": "Appoppdateringer, visning, hjelp og serverflytting",
+  "phone.moreIntro": "Innstillinger du sjelden trenger å endre. Reglene blir værende på telefonens hovedside.",
+  "phone.moreUpdatesWarn": "Appoppdateringene må sjekkes",
   "phone.home": "Startskjerm",
   "phone.homeHint": "Layout-, farge- og forsideapper",
   "op.settingFree": "Lås opp {setting}",

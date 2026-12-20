@@ -6,6 +6,7 @@ import { I18nProvider } from "../i18n/I18n";
 import { makeT } from "@plainphone/i18n/translate";
 import type { Phone } from "../lib/api";
 import { PhoneSettingsPage } from "./PhoneSettings";
+import { PhoneMorePage } from "./PhoneMore";
 import { SetupPhonePage } from "./AddPhone";
 import { PhoneLayout, PhoneOverview } from "./Phone";
 
@@ -73,6 +74,7 @@ function renderPhone(data: Phone, section = "", locale: "en" | "da" = "en") {
             <Route path="/phones/:pid" element={<PhoneLayout />}>
               <Route index element={<PhoneOverview />} />
               <Route path="settings" element={<PhoneSettingsPage />} />
+              <Route path="more" element={<PhoneMorePage />} />
               <Route path="setup" element={<SetupPhonePage />} />
             </Route>
           </Routes>
@@ -300,19 +302,50 @@ it("keeps device notices and app updates available with the health board off", (
   expect(html).not.toContain(t("health.lastSeen"));
 });
 
-it("uses switches, not checkboxes, for every on/off choice on the phone page", () => {
-  const html = renderPhone({
+it("uses switches, not checkboxes, for every on/off choice on the phone page and its More settings", () => {
+  const data: Phone = {
     ...phone, pairedAt: phone.lastSeenAt, changeReceiptsEnabled: true, healthBoardEnabled: false, weeklySummaryEnabled: true,
-    pinApprovalEnabled: true, supportEnabled: true, releaseWarningsEnabled: false,
-  });
-  expect(html).not.toContain('type="checkbox"');
-  const switches = [...html.matchAll(/role="switch"[^>]*aria-checked="(true|false)"[^>]*aria-labelledby="([^"]+)"/g)];
-  const labelOf = (id: string) => html.match(new RegExp(`id="${id}">([^<]+)<`))?.[1];
-  const state = Object.fromEntries(switches.map(([, on, id]) => [labelOf(id!), on]));
-  expect(state).toMatchObject({
+    pinApprovalEnabled: true, supportEnabled: true, releaseWarningsEnabled: false, pushWakeups: true, preferUnifiedPush: false,
+  };
+  const state = (html: string) => {
+    expect(html).not.toContain('type="checkbox"');
+    const switches = [...html.matchAll(/role="switch"[^>]*aria-checked="(true|false)"[^>]*aria-labelledby="([^"]+)"/g)];
+    const labelOf = (id: string) => html.match(new RegExp(`id="${id}">([^<]+)<`))?.[1];
+    return Object.fromEntries(switches.map(([, on, id]) => [labelOf(id!), on]));
+  };
+  expect(state(renderPhone(data))).toMatchObject({ "Approve on the phone with the PIN": "true" });
+  expect(state(renderPhone(data, "/more"))).toMatchObject({
     "Rule confirmations": "true", "Phone health": "false", "Weekly summary": "true",
+    "Faster rule updates": "true", "Wakeups without Google": "false",
     "Support tools": "true", "Release warnings": "false",
   });
+});
+
+it("keeps the rarely changed settings off a new phone's page, one link away (#289)", () => {
+  const t = makeT("en");
+  const data: Phone = {
+    ...phone, pairedAt: phone.lastSeenAt, changeReceiptsEnabled: true, healthBoardEnabled: true, weeklySummaryEnabled: true,
+    supportEnabled: true, releaseWarningsEnabled: true, pushWakeups: true,
+  };
+  const moved = [`id="app-updates-h"`, `id="phone-display-h"`, t("phone.pushWakeups"), `id="support-h"`, t("move.allow")];
+  const overview = renderPhone(data);
+  for (const text of moved) expect(overview).not.toContain(text);
+  expect(overview).toContain(`href="/phones/${phoneId}/more"`);
+  expect(overview).toContain(t("phone.moreHint"));
+  expect(overview).toContain(t("phone.manage"));
+  const more = renderPhone(data, "/more");
+  for (const text of moved) expect(more).toContain(text);
+  expect(more).toContain(`<h1 tabindex="-1">${t("phone.more")}</h1>`);
+});
+
+it("names a failed app update window on the link, so moving app updates hides no warning", () => {
+  const t = makeT("en");
+  const failed = { id: "w1", trigger: "night", openedAt: null, closedAt: null, updated: 0, caught: [], error: "failed" } as const;
+  const data: Phone = { ...phone, pairedAt: phone.lastSeenAt, status: { ...phone.status, appUpdates: failed } };
+  expect(renderPhone(data)).toContain(t("phone.moreUpdatesWarn"));
+  const fine = { ...failed, error: undefined, openedAt: "2026-11-16T02:10:00Z", closedAt: "2026-11-16T02:55:00Z", updated: 2 };
+  expect(renderPhone({ ...data, status: { ...phone.status, appUpdates: fine } })).not.toContain(t("phone.moreUpdatesWarn"));
+  expect(renderPhone({ ...data, mode: "light" })).not.toContain(t("phone.moreUpdatesWarn"));
 });
 
 const allYes = (over: Record<string, "yes" | "partial" | "no"> = {}): Phone["capabilities"] => ({

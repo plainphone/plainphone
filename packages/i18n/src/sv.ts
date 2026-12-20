@@ -703,6 +703,10 @@ export const sv: Messages = {
 
   "phone.settings": "Inställningar på telefonen",
   "phone.settingsHint": "Bluetooth, skärm, ljud med mera",
+  "phone.more": "Fler inställningar",
+  "phone.moreHint": "Appuppdateringar, visning, hjälp och serverflytt",
+  "phone.moreIntro": "Inställningar som du sällan behöver ändra. Reglerna finns kvar på telefonens huvudsida.",
+  "phone.moreUpdatesWarn": "Appuppdateringarna behöver ses över",
   "phone.home": "Hemskärmen",
   "phone.homeHint": "Appar för layout, färg och framsida",
   "op.settingFree": "Lås upp {setting}",
