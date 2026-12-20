@@ -135,9 +135,9 @@ class ModemNumberTest(unittest.TestCase):
 
 
 class SerialShellTest(unittest.TestCase):
-    def run_command(self, console, *args, timeout=5):
+    def run_command(self, console, *args, timeout=5, **kwargs):
         self.addCleanup(console.close)
-        return harness.serial_shell(console.harness, *args, timeout=timeout)
+        return harness.serial_shell(console.harness, *args, timeout=timeout, **kwargs)
 
     def test_returns_output_between_markers(self):
         console = FakeConsole(answer(b"Success: Device owner set"))
@@ -244,6 +244,20 @@ class SerialShellTest(unittest.TestCase):
         self.assertNotIn("private-argument", str(raised.exception))
         self.assertEqual(console.commands, [], "nothing reaches the console")
 
+    def test_an_empty_name_is_refused_before_it_runs(self):
+        # An empty name would fall back to args[0] and read "su did not finish" again.
+        for name in ("", "  "):
+            console = FakeConsole(answer(b""))
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Name a serial command"):
+                self.run_command(console, "su", "0", "true", name=name)
+            self.assertEqual(console.commands, [], "nothing reaches the console")
+
+    def test_an_overrun_shows_an_unfinished_last_line(self):
+        message = self.overrun(lambda marker: b"\r\n" + marker + b"-start\r\nINSTRUMENTATION_STATUS: cla",
+                               "am", "instrument")
+        self.assertIn("its last output:\nINSTRUMENTATION_STATUS: cla", message)
+        self.assertIn("INSTRUMENTATION_STATUS: cla", self.overrun_output)
+
     def test_an_overrun_with_no_output_after_the_marker_does_not_claim_the_command_started(self):
         # The console's shell prints the start marker before su and nsenter run, so either
         # could be what blocks (issue 237 review).
@@ -251,9 +265,12 @@ class SerialShellTest(unittest.TestCase):
         self.assertIn("the console's shell took the command line, which printed nothing", message)
         self.assertNotIn("started", message)
 
-    def test_an_overrun_before_the_start_marker_says_the_command_never_started(self):
-        message = self.overrun(lambda marker: b"[  42.0] binder: still waiting\r\n", "true")
-        self.assertIn("no shell answered", message)
+    def test_an_overrun_before_the_start_marker_says_only_that_it_was_not_recognised(self):
+        # Noise on the marker's own line hides it as well, so the command may still have run.
+        message = self.overrun(lambda marker: b"[  42.0] binder: " + marker + b"-start\r\n"
+                               b"INSTRUMENTATION_STATUS: test=x\r\n", "true")
+        self.assertIn("the command's start marker was not recognised", message)
+        self.assertNotIn("never ran", message)
 
     def test_an_overrun_shows_the_last_output_of_the_started_command(self):
         lines = b"".join(b"INSTRUMENTATION_STATUS: step=%d\r\n" % step for step in range(40))
