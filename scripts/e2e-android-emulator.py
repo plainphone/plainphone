@@ -107,9 +107,12 @@ def serial_shell(console, *args, timeout=30, name=None):
     # `name` is what errors call the command. A command behind the root prefix must have one:
     # named after args[0], DeviceOwnerFlow's am instrument overran as "su" (issue 237). The name is
     # not guessed from the arguments either, since a `sh -c` script's arguments may be secrets.
-    if name is None and args[:1] == ("su",):
-        raise ValueError("Name a serial command that runs behind su; its errors would call it su")
-    name = name or args[0]
+    if name is None:
+        if args[:1] == ("su",):
+            raise ValueError("Name a serial command that runs behind su; its errors would call it su")
+        name = args[0]
+    elif not name.strip():
+        raise ValueError("Name a serial command with more than whitespace")
     marker = f"plainphone-{uuid4().hex}"
     command = shlex.join(args)
     # One deadline for the whole command: kernel messages share the console, so a timeout per
@@ -144,18 +147,22 @@ def serial_shell(console, *args, timeout=30, name=None):
             elif started:
                 output.extend(line)
     except TimeoutError as error:
+        if started:
+            # A last line the command had not finished yet (no newline before the deadline).
+            output.extend(getattr(error, "unfinished_line", b""))
         raise SerialTimeoutError(f"{error}; {overrun_detail(started, output)}",
                                  output.decode(errors="replace").replace("\r\n", "\n")) from None
     raise RuntimeError("Emulator serial console disconnected")
 
 
 def overrun_detail(started, output, lines=15):
-    # Tells a console that never took the command line (no shell, or a busy one) from one that did.
-    # The console's shell prints the start marker before it runs the command line, so a command
-    # that blocks in su or nsenter is past the marker too: only its output shows how far it got
-    # (am instrument prints each test's status).
+    # Tells a console whose start marker was not seen from one whose shell took the command line.
+    # A missing marker does not prove that no shell took it: kernel messages on the marker's own
+    # line hide it as well. The console's shell prints the start marker before it runs the command
+    # line, so a command that blocks in su or nsenter is past the marker too: only its output shows
+    # how far it got (am instrument prints each test's status).
     if not started:
-        return "no shell answered with the command's start marker, so it never ran"
+        return "the command's start marker was not recognised on the console"
     tail = output.decode(errors="replace").replace("\r\n", "\n").splitlines()[-lines:]
     if not tail:
         return "the console's shell took the command line, which printed nothing"
@@ -190,7 +197,9 @@ def console_lines(console, deadline, overrun):
                     console.sendall(b"\x03")
                 except OSError:
                     pass
-                raise TimeoutError(f"Emulator serial command {overrun}") from None
+                error = TimeoutError(f"Emulator serial command {overrun}")
+                error.unfinished_line = pending
+                raise error from None
             if not chunk:
                 return
             pending += chunk
