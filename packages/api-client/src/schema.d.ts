@@ -3718,6 +3718,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description The body of `GET /me`, also sent as `me` by `GET /session`. */
+        Me: {
+            user: {
+                id: string;
+                email: string;
+                locale: string;
+            };
+            households: {
+                id: string;
+                name: string;
+                /** @enum {unknown} */
+                role: "owner" | "parent";
+            }[];
+            /** @description Whether this server can send mail. */
+            mailEnabled: boolean;
+            /** @description True when this server pairs iPhones: show "Add an iPhone". */
+            iosPairing: boolean;
+        };
         SummarySettings: {
             /** @description Send a weekly summary (default on). */
             enabled: boolean;
@@ -9080,8 +9098,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         signedIn: boolean;
-                        /** @description Same as the `GET /me` response; only when `signedIn` is true */
-                        me?: Record<string, never>;
+                        /** @description Only when `signedIn` is true */
+                        me?: components["schemas"]["Me"];
                     };
                 };
             };
@@ -9096,12 +9114,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description User, households, `mailEnabled` and `iosPairing` (true when this server pairs iPhones: show "Add an iPhone") */
+            /** @description User, households, `mailEnabled` and `iosPairing` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
             };
         };
     };

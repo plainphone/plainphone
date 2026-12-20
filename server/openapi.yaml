@@ -159,6 +159,29 @@ components:
     contactId: { name: cid, in: path, required: true, schema: { type: string, format: uuid }, description: An extended contact }
 
   schemas:
+    Me:
+      type: object
+      description: The body of `GET /me`, also sent as `me` by `GET /session`.
+      required: [user, households, mailEnabled, iosPairing]
+      properties:
+        user:
+          type: object
+          required: [id, email, locale]
+          properties:
+            id: { type: string }
+            email: { type: string }
+            locale: { type: string }
+        households:
+          type: array
+          items:
+            type: object
+            required: [id, name, role]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              role: { enum: [owner, parent] }
+        mailEnabled: { type: boolean, description: "Whether this server can send mail." }
+        iosPairing: { type: boolean, description: "True when this server pairs iPhones: show \"Add an iPhone\"." }
     SummarySettings:
       type: object
       required: [enabled, byMail, byPush, actNowOnly, day, hour, minute, timeZone, mailEnabled]
@@ -4151,7 +4174,9 @@ paths:
                 required: [signedIn]
                 properties:
                   signedIn: { type: boolean }
-                  me: { type: object, description: "Same as the `GET /me` response; only when `signedIn` is true" }
+                  me:
+                    description: Only when `signedIn` is true
+                    allOf: [{ $ref: "#/components/schemas/Me" }]
 
   /me:
     get:
@@ -4160,7 +4185,11 @@ paths:
       tags: [auth]
       security: [{ session: [] }, { cookie: [] }]
       responses:
-        "200": { description: "User, households, `mailEnabled` and `iosPairing` (true when this server pairs iPhones: show \"Add an iPhone\")" }
+        "200":
+          description: User, households, `mailEnabled` and `iosPairing`
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
     patch:
       operationId: patchMe
       summary: Change my language
