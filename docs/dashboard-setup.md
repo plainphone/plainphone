@@ -135,7 +135,7 @@ In **Settings**, **Weekly summary** sends one mail and/or notification a week wi
 phone, screen time, requests, rule changes and protection news. The last 8 weeks are on the
 **Summary** page. Everything can be switched off: the summary, mail, notification and
 **Only alert me when I must act**, and each phone has its own **Weekly summary** switch under
-**What to show for this phone**. The default is Sunday 18:00 in the household's time zone.
+**What to show for this phone** (in the dashboard behind **More settings** on the phone's page). The default is Sunday 18:00 in the household's time zone.
 Screen time appears for phones that have a time limit. See [docs/weekly-summary.md](weekly-summary.md).
 
 ## Rule confirmations and phone health
@@ -163,7 +163,7 @@ reported a check recently, the dashboard says the current state is unknown.
 When a problem is confirmed, follow the instructions on the card.
 
 Both features start on. In **What to show for this phone**, switch either one
-off in the web dashboard or parent app. The phone picks up the preferences on
+off in the web dashboard (behind **More settings** on the phone's page) or parent app. The phone picks up the preferences on
 its next sync. The rule confirmation switch stops acknowledgment of applied
 rules. The health switch hides the additional checks and stops reporting the
 extra filter and usage access observations. Phone updates and existing alerts

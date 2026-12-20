@@ -55,7 +55,8 @@ Myself phone uses a trusted helper, ask the helper to sign in on the new server 
 household before importing.
 
 1. On the current server, open **Household → Move to another server**. Enable **Allow moving
-   this phone to another server** on the overview of each phone you want to switch. It is on
+   this phone to another server** for each phone you want to switch (in the dashboard behind
+   **More settings** on the phone's page). It is on
    by default for Child phones. A Myself phone needs its key when enabling moving and again
    when starting the move.
 2. Open **Household → Move to another server** on the new server in another tab. Copy the old
