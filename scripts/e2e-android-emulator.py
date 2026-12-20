@@ -102,14 +102,16 @@ class SerialTimeoutError(TimeoutError):
 
 
 def command_name(args):
-    # The program a command runs behind `su <uid>`, `nsenter ... --` and `sh -c <script> sh`.
+    # The program a command runs behind `su <uid>`, `nsenter ... --` and `sh -c '... exec "$@"' sh`.
     # Named after `su`, run 45037688810's DeviceOwnerFlow overrun read "su did not finish" (issue 237).
     rest = list(args)
     if rest[:1] == ["su"] and len(rest) > 2:
         rest = rest[2:]
     if rest[:1] == ["nsenter"] and "--" in rest:
         rest = rest[rest.index("--") + 1:]
-    if rest[:2] == ["sh", "-c"] and len(rest) > 4:
+    # Only a script that ends in `exec "$@"` runs its arguments; any other script's arguments
+    # are data, perhaps secret, and must not end up in the CI log as the command's name.
+    if rest[:2] == ["sh", "-c"] and len(rest) > 4 and rest[2].rstrip().endswith('exec "$@"'):
         rest = rest[4:]
     return rest[0] if rest else args[0]
 

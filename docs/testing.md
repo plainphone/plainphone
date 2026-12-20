@@ -108,9 +108,14 @@ otherwise keep a stuck command alive. A command that overruns gets a Ctrl-C, so
 the diagnostics after it still get a shell. Its error names the command by what
 it does, not by the `su 0 nsenter` prefix it runs behind (`DeviceOwnerFlow (am
 instrument) did not finish`, not `su did not finish`). A command without its own
-name is named by the program after `su`, `nsenter ... --` and `sh -c`. Issue 237's
-two "su did not finish" overruns (240 s and 420 s) were the Device Owner flow's
-`am instrument` at its limit then, not a hanging `su`. It also says either that
+name is named by the program after `su`, `nsenter ... --` and an
+`sh -c '... exec "$@"' sh` wrapper; any other `sh -c` script is named `sh`, so its
+arguments never reach the log. Issue 237's two "su did not finish" overruns lasted
+240 s and 420 s, which were the Device Owner flow's `am instrument` limits then
+(`dpm set-device-owner` has 30 s), so the overrunning command was almost certainly
+`am instrument`, not `su`. Whether it ever started (a busy or missing console) or
+started and stalled is not known from those runs; the next overrun's error says
+which. It also says either that
 no shell ever started the command or what the command printed last. Each flow also has a watchdog
 (`FlowWatchdog`) that fails it 60 seconds before the harness's limit for that
 flow (16 minutes for light mode, so its watchdog still allows the 11-minute

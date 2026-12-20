@@ -250,6 +250,12 @@ class SerialShellTest(unittest.TestCase):
         # Nothing after the prefix: the prefix is all there is to name.
         self.assertEqual(harness.command_name(("su", "0")), "su")
 
+    def test_a_sh_c_script_that_does_not_exec_its_arguments_keeps_them_out_of_the_name(self):
+        # Only the `exec "$@"` wrapper runs its arguments; for any other script they are data
+        # (perhaps a secret) and must not reach the CI log as the command's name.
+        self.assertEqual(harness.command_name(("sh", "-c", "sleep 60", "sh", "private-argument")), "sh")
+        self.assertEqual(harness.command_name(("su", "0", "sh", "-c", 'echo "$1"', "sh", "token")), "sh")
+
     def test_an_overrun_before_the_start_marker_says_the_command_never_started(self):
         message = self.overrun(lambda marker: b"[  42.0] binder: still waiting\r\n", "true")
         self.assertIn("no shell answered", message)
