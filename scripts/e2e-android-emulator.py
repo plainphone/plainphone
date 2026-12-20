@@ -104,8 +104,11 @@ class SerialTimeoutError(TimeoutError):
 def serial_shell(console, *args, timeout=30, name=None):
     # The Device Owner disables adb as part of the real lock. The disposable
     # emulator's separate root console remains available to the test harness.
-    # `name` is what errors call the command; a command behind the root prefix would
-    # otherwise be reported as `su` (issue 237: it was DeviceOwnerFlow's am instrument).
+    # `name` is what errors call the command. A command behind the root prefix must have one:
+    # named after args[0], DeviceOwnerFlow's am instrument overran as "su" (issue 237). The name is
+    # not guessed from the arguments either, since a `sh -c` script's arguments may be secrets.
+    if name is None and args[:1] == ("su",):
+        raise ValueError("Name a serial command that runs behind su; its errors would call it su")
     name = name or args[0]
     marker = f"plainphone-{uuid4().hex}"
     command = shlex.join(args)
@@ -147,12 +150,16 @@ def serial_shell(console, *args, timeout=30, name=None):
 
 
 def overrun_detail(started, output, lines=15):
-    # Tells a console that never ran the command (no shell, or a busy one) from a command that ran
-    # and stalled, and in the second case where it was: am instrument prints each test's status.
+    # Tells a console that never took the command line (no shell, or a busy one) from one that did.
+    # The console's shell prints the start marker before it runs the command line, so a command
+    # that blocks in su or nsenter is past the marker too: only its output shows how far it got
+    # (am instrument prints each test's status).
     if not started:
         return "no shell answered with the command's start marker, so it never ran"
     tail = output.decode(errors="replace").replace("\r\n", "\n").splitlines()[-lines:]
-    return "the command started; its last output:\n" + "\n".join(tail) if tail else "the command started and printed nothing"
+    if not tail:
+        return "the console's shell took the command line, which printed nothing"
+    return "the console's shell took the command line; its last output:\n" + "\n".join(tail)
 
 
 # Each flow takes two to four minutes. The light flow can first wait up to eleven minutes so that

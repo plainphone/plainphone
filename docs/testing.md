@@ -107,8 +107,20 @@ whole command, not one per read: kernel messages share the console and would
 otherwise keep a stuck command alive. A command that overruns gets a Ctrl-C, so
 the diagnostics after it still get a shell. Its error names the command by what
 it does, not by the `su 0 nsenter` prefix it runs behind (`DeviceOwnerFlow (am
-instrument) did not finish`, not `su did not finish`). It also says either that
-no shell ever started the command or what the command printed last. Each flow also has a watchdog
+instrument) did not finish`, not `su did not finish`). A command that runs
+behind `su` without its own name is refused before it is sent; its name is not
+guessed from the arguments, which for a `sh -c` script may be secrets. Issue
+237's two "su did not finish" overruns (runs 45037688810 and 45036374085) were
+`am instrument`: at those runs' commits it was the only serial command with a
+240 s or 420 s limit (`dpm set-device-owner` and the diagnostics have 30 s and
+20 s). What it was doing is not known: the job logs and artifacts need a GitHub
+login. The error also says which of three things it saw: no start marker (no
+shell took the command line: a missing or busy console); the marker and no
+output; or the marker and the command's last output. The console's own shell
+prints the marker before `su` and `nsenter` run, so the marker alone does not
+show that `am instrument` started, and a block in `su` or `nsenter` also looks
+like "the marker and no output". Output with `INSTRUMENTATION_STATUS` lines
+shows that `am instrument` ran and which test it was in. Each flow also has a watchdog
 (`FlowWatchdog`) that fails it 60 seconds before the harness's limit for that
 flow (16 minutes for light mode, so its watchdog still allows the 11-minute
 midnight wait plus the flow; 7 for Device Owner). A call that never returns
