@@ -14,6 +14,16 @@ const APPLE_TEAM_ID = process.env.PLAINPHONE_APPLE_TEAM_ID ?? "P7698GU4AV";
 /** Paths the app opens. Keep in sync with APP_LINK_PATHS in server/src/app.ts. */
 const LINK_PATHS = ["/auth/app", "/pair", "/invite"];
 const FONTS = "assets/fonts";
+const DEFAULT_BUNDLE_ID = "org.plainphone.app";
+const DEFAULT_ANDROID_PACKAGE = "org.plainphone.parent";
+/**
+ * The identifiers of "Plainphone for parents" in the stores: App Store id 6836060652 is the bundle
+ * org.plainphone.parent (built with PLAINPHONE_BUNDLE_ID, docs/parent-app.md "Identity"), and
+ * Google Play has org.plainphone.parent. A build with the default org.plainphone.app is a
+ * different App Store record, so it does not link to this one.
+ */
+export const STORE_BUNDLE_ID = "org.plainphone.parent";
+export const STORE_ANDROID_PACKAGE = "org.plainphone.parent";
 /** The local Expo module with the Screen Time APIs (Family Controls, ManagedSettings, DeviceActivity). */
 export const SCREEN_TIME_MODULE = "plainphone-screentime";
 
@@ -48,7 +58,11 @@ const withScreenTimeModule = (child: boolean): ConfigPlugin => (config) =>
     return podfile;
   });
 
-const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
+const baseConfig = (
+  config: ConfigContext["config"],
+  bundleId = process.env.PLAINPHONE_BUNDLE_ID ?? DEFAULT_BUNDLE_ID,
+  androidPackage = process.env.PLAINPHONE_ANDROID_PACKAGE ?? DEFAULT_ANDROID_PACKAGE,
+): ExpoConfig => ({
   ...config,
   name: "Plainphone",
   slug: "plainphone-parent",
@@ -60,7 +74,7 @@ const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
   backgroundColor: "#f5f5f3",
   locales: { en: "./locales/en.json", da: "./locales/da.json", sv: "./locales/sv.json", nb: "./locales/nb.json", de: "./locales/de.json" },
   ios: {
-    bundleIdentifier: process.env.PLAINPHONE_BUNDLE_ID ?? "org.plainphone.app",
+    bundleIdentifier: bundleId,
     appleTeamId: APPLE_TEAM_ID,
     buildNumber: "1",
     entitlements: { "com.apple.developer.usernotifications.time-sensitive": true },
@@ -92,7 +106,7 @@ const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
     },
   },
   android: {
-    package: process.env.PLAINPHONE_ANDROID_PACKAGE ?? "org.plainphone.parent",
+    package: androidPackage,
     googleServicesFile: process.env.PLAINPHONE_PARENT_GOOGLE_SERVICES_FILE,
     versionCode: 1,
     adaptiveIcon: {
@@ -182,7 +196,13 @@ const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
   experiments: { typedRoutes: true },
   // iosChildRole: the iPhone build offers "A child's phone" (docs/ios/architecture.md, phase 1).
   // Off unless built with PLAINPHONE_IOS_CHILD=1; then the app needs iOS 26 and Family Controls.
-  extra: { serverUrl: SERVER_URL, iosChildRole: process.env.PLAINPHONE_IOS_CHILD === "1" },
+  // officialStore: whether this build carries the App Store / Google Play identifiers, so "Rate the
+  // app" and "Share the app" (src/lib/store.ts) never send a self-built copy to our store pages.
+  extra: {
+    serverUrl: SERVER_URL,
+    iosChildRole: process.env.PLAINPHONE_IOS_CHILD === "1",
+    officialStore: { ios: bundleId === STORE_BUNDLE_ID, android: androidPackage === STORE_ANDROID_PACKAGE },
+  },
 });
 
 export default ({ config }: ConfigContext): ExpoConfig => {
