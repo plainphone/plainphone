@@ -13,6 +13,8 @@ export const appSv: AppMessages = {
   "store.rate": "Betygsätt appen",
   "store.share": "Dela appen",
   "store.shareMessage": "Plainphone för föräldrar: {url}",
+  "store.rateError": "Butiken kunde inte öppnas. Sök efter Plainphone för föräldrar i App Store eller på Google Play.",
+  "store.shareError": "Delning kunde inte öppnas. Du kan skicka länken själv: {url}",
   "native.notifications": "Aviseringar",
   "native.notificationsHelp": "Få en avisering när en ändring väntar på ditt godkännande eller telefonens plats har hämtats.",
   "native.notificationsOn": "Aviseringar är på.",

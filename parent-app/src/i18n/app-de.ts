@@ -13,6 +13,8 @@ export const appDe: AppMessages = {
   "store.rate": "App bewerten",
   "store.share": "App teilen",
   "store.shareMessage": "Plainphone für Eltern: {url}",
+  "store.rateError": "Der Store konnte nicht geöffnet werden. Suchen Sie im App Store oder bei Google Play nach Plainphone für Eltern.",
+  "store.shareError": "Teilen konnte nicht geöffnet werden. Sie können diesen Link selbst senden: {url}",
   "native.notifications": "Benachrichtigungen",
   "native.notificationsHelp": "Sie erhalten eine Benachrichtigung, wenn eine Änderung auf Ihre Freigabe wartet oder der Standort des Telefons vorliegt.",
   "native.notificationsOn": "Benachrichtigungen sind aktiviert.",

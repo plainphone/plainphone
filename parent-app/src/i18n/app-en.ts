@@ -21,6 +21,8 @@ export const appEn = {
   "store.rate": "Rate the app",
   "store.share": "Share the app",
   "store.shareMessage": "Plainphone for parents: {url}",
+  "store.rateError": "Could not open the store. Search for Plainphone for parents in the App Store or on Google Play.",
+  "store.shareError": "Could not open sharing. You can send this link yourself: {url}",
   "native.notifications": "Notifications",
   "native.notificationsHelp": "Get a notification when a change waits for your approval or a position is ready.",
   "native.notificationsOn": "Notifications are registered on this server.",

@@ -31,13 +31,17 @@ describe("store links", () => {
   });
 
   it("opens Google Play for the parent app, never the phone app or an old package", () => {
-    const links = storeLinks("android", official, live);
-    expect(links).toEqual({
+    expect(storeLinks("android", official, live)).toEqual({
       review: "market://details?id=org.plainphone.parent",
       reviewFallback: "https://play.google.com/store/apps/details?id=org.plainphone.parent",
       page: "https://play.google.com/store/apps/details?id=org.plainphone.parent",
     });
-    expect(JSON.stringify(links)).not.toMatch(/org\.plainphone\.app|roadfable|timetrack|timewren|snakkespil/);
+  });
+
+  it("is switched on for both platforms by default", () => {
+    expect(storeLinks("ios", official)).toEqual(storeLinks("ios", official, live));
+    expect(storeLinks("android", official)).toEqual(storeLinks("android", official, live));
+    expect(storeLinks("android", official)).not.toBeNull();
   });
 
   it("links nowhere while a store page is not live", () => {
@@ -89,5 +93,25 @@ describe("settings", () => {
     await waitFor(() => expect(open).toHaveBeenCalledWith("itms-apps://apps.apple.com/app/id6836060652?action=write-review"));
     await fireEvent.press(screen.getByTestId("store-share"));
     await waitFor(() => expect(share).toHaveBeenCalledWith({ message: "Plainphone for parents: https://apps.apple.com/app/id6836060652" }));
+  });
+
+  it("says so when neither the store nor the browser opens", async () => {
+    const open = jest.spyOn(NativeLinking, "openURL").mockRejectedValue(new Error("no handler"));
+    await renderRouter("./src/app", { initialUrl: "/settings" });
+    await fireEvent.press(await screen.findByTestId("store-rate"));
+    expect(await screen.findByText(/Could not open the store/)).toBeTruthy();
+    expect(open).toHaveBeenCalledWith("itms-apps://apps.apple.com/app/id6836060652?action=write-review");
+    expect(open).toHaveBeenCalledWith("https://apps.apple.com/app/id6836060652?action=write-review");
+  });
+
+  it("says so when sharing fails, and stays quiet when the parent closes the sheet", async () => {
+    const share = jest.spyOn(Share, "share").mockResolvedValueOnce({ action: "dismissedAction", activityType: undefined });
+    await renderRouter("./src/app", { initialUrl: "/settings" });
+    await fireEvent.press(await screen.findByTestId("store-share"));
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(/Could not open sharing/)).toBeNull();
+    share.mockRejectedValueOnce(new Error("share failed"));
+    await fireEvent.press(screen.getByTestId("store-share"));
+    expect(await screen.findByText("Could not open sharing. You can send this link yourself: https://apps.apple.com/app/id6836060652")).toBeTruthy();
   });
 });

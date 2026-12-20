@@ -18,6 +18,8 @@ export const appDa: AppMessages = {
   "store.rate": "Bedøm appen",
   "store.share": "Del appen",
   "store.shareMessage": "Plainphone for forældre: {url}",
+  "store.rateError": "Butikken kunne ikke åbnes. Søg efter Plainphone for forældre i App Store eller på Google Play.",
+  "store.shareError": "Deling kunne ikke åbnes. Du kan selv sende dette link: {url}",
   "native.notifications": "Notifikationer",
   "native.notificationsHelp": "Få besked, når en ændring venter på din godkendelse, eller når en placering er klar.",
   "native.notificationsOn": "Notifikationer er tilmeldt på denne server.",
