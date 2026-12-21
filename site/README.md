@@ -36,11 +36,15 @@ Preview with any static server, e.g. `python3 -m http.server -d dist 4321`.
 
 ## Verify search metadata after release
 
-Check the published titles and descriptions against the built HTML and confirm
-that the dashboard still serves `noindex`. Record the release date. After 28 days,
-compare the average search position of `/setup/` and `/help/` separately with
-the 28 days before release. Comment on the original issue even if it closed
-at merge. Describe the trend without publishing private analytics.
+Before merging, agree on who will track the follow-up. If the merge closes
+the issue automatically, reopen it while the measurement is pending.
+
+At release, check the published titles and descriptions against the built HTML
+and confirm that the dashboard serves `noindex`. Record the release date and
+the follow-up date in the issue. Compare the 28 full days after release with
+the 28 days before release, excluding the release day. Report the change in
+average search position separately for `/setup/` and `/help/` in the issue
+before closing it. Describe the trend without publishing private analytics.
 
 ## Where things are
 
