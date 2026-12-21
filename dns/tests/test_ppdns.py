@@ -513,6 +513,20 @@ class ServiceTest(unittest.TestCase):
         self.svc.delete(a)
         self.assertEqual(self.ag.access_state["allowed_clients"], [service_mod.ACCESS_SENTINEL])
 
+    def test_retry_after_a_half_finished_create_allows_the_client(self):
+        # AdGuard stores the client, then fails on the domain rules: the server retries with PATCH.
+        set_user_rules = self.ag.set_user_rules
+
+        def fail_once(rules):
+            self.ag.set_user_rules = set_user_rules
+            raise service_mod.AdGuardError(502, "temporary")
+
+        self.ag.set_user_rules = fail_once
+        with self.assertRaises(service_mod.AdGuardError):
+            self.svc.create("child", client_id="halfmade1", block_domains=["bad.example"])
+        self.svc.update("halfmade1", profile="child", block_domains=["bad.example"])
+        self.assertIn("halfmade1", self.ag.access_state["allowed_clients"])
+
     def test_bad_domain_writes_nothing(self):
         with self.assertRaises(ValueError):
             self.svc.create("child", block_domains=["ok.example", "not a domain"])

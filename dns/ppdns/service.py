@@ -217,6 +217,8 @@ class Service:
             self.adguard.update_client(current["name"], payload)
             if allow_domains is not None or block_domains is not None:
                 self._set_domains(client_id, allow_domains, block_domains)
+            # The server retries a failed create as an update: finish what create left undone.
+            self.sync_access()
         return self.get(client_id)
 
     def delete(self, client_id: str) -> None:
