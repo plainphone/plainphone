@@ -139,8 +139,9 @@ export async function deleteAccount(ctx: Ctx, userId: string): Promise<DeleteAcc
     };
   });
   if (out.status === "blocked") return out;
-  if (out.clientIds.length) await retryDnsDeletions(ctx, out.clientIds);
+  // Never throws, so it goes before the DNS retry, which can (a database error).
   await deleteRevenueCatCustomers(ctx, out.householdIds);
+  if (out.clientIds.length) await retryDnsDeletions(ctx, out.clientIds);
   return { status: "deleted", householdsDeleted: out.householdsDeleted, phonesRemoved: out.phonesRemoved };
 }
 
