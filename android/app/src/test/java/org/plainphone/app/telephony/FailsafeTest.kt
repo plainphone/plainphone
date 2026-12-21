@@ -167,7 +167,11 @@ class FailsafeTest {
     private fun pdu(number: String): ByteArray {
         val digits = number.removePrefix("+")
         val semiOctets = (if (digits.length % 2 == 1) "${digits}F" else digits).chunked(2).joinToString("") { it.reversed() }
-        val hex = "00" + "04" + "%02X".format(digits.length) + "91" + semiOctets + "00" + "00" + "62110221000000" + "02" + "E834"
+        // Service-centre timestamp from today (semi-octets, UTC), so the held message stays inside HeldSms.MAX_AGE_MS.
+        val now = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC)
+        val scts = listOf(now.year % 100, now.monthValue, now.dayOfMonth, now.hour, now.minute, now.second)
+            .joinToString("") { "%02d".format(it).reversed() } + "00"
+        val hex = "00" + "04" + "%02X".format(digits.length) + "91" + semiOctets + "00" + "00" + scts + "02" + "E834"
         return hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     }
 
