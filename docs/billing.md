@@ -89,9 +89,7 @@ holds the key, also while their invitation is pending, and never for a change to
   and no charity wording anywhere in the flow. A separate, unlinked
   [giving page](../site/content/giving.mjs) lists organisations to give to directly; Mahoje never
   handles that money and giving unlocks nothing.
-- **Channels:** Stripe Checkout in the web dashboard; Google Play Billing in the Play build of the
-  phone app. A phone cannot start a Stripe checkout, and the Play source set is checked for Stripe
-  and checkout links by a unit test.
+- **Channels:** Stripe Checkout in the web dashboard; the old direct Play endpoint remains for older clients. Current store apps sell subscriptions only.
 
 ### Consent, withdrawal and refunds
 
@@ -129,10 +127,10 @@ retries it. A checkout retry returns the same session, so a double click never c
 
 ## What is stored
 
-No card data, ever. Payments are handled by Stripe or Google Play.
+No card data, ever. Apple and Google handle store payments. Stripe remains a legacy option.
 
 - `households.plan`, `plan_source`, `plan_until`.
-- `billing_subscriptions`: provider, the provider's subscription id (Stripe) or purchase token
+- `billing_subscriptions`: provider, the app and original transaction IDs (RevenueCat), subscription id (Stripe) or purchase token
   (Play), the Stripe customer id, product, status, end of the paid period. Deleted with the
   household.
 - `billing_events`: provider event ids and their type, for idempotency. No payload.
@@ -171,20 +169,6 @@ Stripe webhook events to send: `checkout.session.completed`,
 `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`,
 `customer.subscription.paused`, `customer.subscription.resumed`, `charge.refunded`.
 
-## Before the flag goes on
-
-These need a decision or a go from Mahoje, after the trial with 10 to 20 families:
-
-1. Final prices, store prices and tax setup (Play handles EU VAT for Play sales; Stripe Tax or
-   manual VAT for card sales).
-2. The grandfathering cutoff, and whether grandfathered households keep everything for good.
-3. Stripe account, products, webhook endpoint and customer portal settings; Play Console products,
-   a service account, and the Pub/Sub topic for real-time notifications.
-4. Counsel's check of the withdrawal flow and its wording, and who provides the withdrawal function
-   for Play purchases.
-5. Permission from each organisation on the giving page before it is linked and indexed.
-6. Then set `BILLING_ENABLED=true` with the cutoff.
-
 ## Store products
 
 In the Plainphone RevenueCat project, attach both periods in each app to
@@ -194,3 +178,9 @@ Play listings use the existing subscription ID `plus_household` with base
 plans `monthly` and `yearly`. Only show the store's localized price.
 The parent app uses the selected household UUID for login, purchase and restore.
 See [parent build settings](../parent-app/README.md#plus).
+
+The child's Play edition reads `PLAINPHONE_REVENUECAT_ANDROID_KEY` from CI.
+The parent can buy or restore from Maintenance after entering a non-default PIN.
+At first startup an existing pairing marks the installation as exempt. Neither a
+keyless debug build nor the GitHub/F-Droid flavor offers purchases. Play release
+tasks require the key. GitHub/F-Droid never link the SDK.

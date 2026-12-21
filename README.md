@@ -334,6 +334,18 @@ macOS) and a Child role in the parent app with a guided setup, which only an iPh
 `PLAINPHONE_IOS_CHILD=1` offers. It has not run on a real iPhone yet. See the [architecture and phase plan](docs/ios/architecture.md), the
 [Apple entitlement requests](docs/ios/apple-applications.md) and the [real-device spikes](docs/ios/spikes.md).
 
+## Store subscriptions
+
+For store builds, supply RevenueCat public SDK keys through CI only. See
+[store products and build variables](docs/billing.md#store-products). A saved
+parent session or an existing phone pairing on first startup keeps that
+installation free. The server cutoff protects existing families on new devices.
+
+Before launch, update Apple App Privacy (Purchase History and Device ID,
+no tracking) and Google Play Data safety (Purchase history and Device or other IDs).
+Review the proposed “not linked” classification against the household UUID and
+actual store data flows before submitting. See the [privacy draft](docs/privacy.md#billing-switched-off).
+
 ## Contributing
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: every user-facing change states its evidence. Questions and ideas go to [Discussions](https://github.com/plainphone/plainphone/discussions), and [how we handle your contribution](docs/maintaining.md) says what happens next. Please follow the [code of conduct](CODE_OF_CONDUCT.md).

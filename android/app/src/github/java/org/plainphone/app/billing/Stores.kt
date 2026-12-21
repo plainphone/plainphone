@@ -5,7 +5,11 @@ package org.plainphone.app.billing
 import android.content.Context
 
 /** The `github` flavor (GitHub Releases, F-Droid): no app store, so no paid offers are shown. */
+@Suppress("UNUSED_PARAMETER")
 object Stores {
+    fun rememberInstallation(context: Context) = Unit
+    fun showPlan(activity: android.app.Activity, column: android.widget.LinearLayout): kotlinx.coroutines.Job? = null
+
     const val available = false
 
     @Suppress("UNUSED_PARAMETER")

@@ -30,6 +30,14 @@ val fcmEnabled = providers.gradleProperty("plainphoneFcm").orNull == "true"
 val e2eePrototype = providers.gradleProperty("plainphoneE2eePrototype").orNull == "true"
 val mlsHostLib = providers.gradleProperty("plainphoneMlsHostLib").orNull
 
+val revenueCatKey = providers.environmentVariable("PLAINPHONE_REVENUECAT_ANDROID_KEY")
+    .orNull?.trim()?.takeIf { it.matches(Regex("goog_[A-Za-z0-9_-]+")) }.orEmpty()
+
+tasks.matching { it.name == "prePlayReleaseBuild" }.configureEach {
+    val hasKey = revenueCatKey.isNotEmpty()
+    doFirst { check(hasKey) { "Missing PLAINPHONE_REVENUECAT_ANDROID_KEY" } }
+}
+
 android {
     namespace = "org.plainphone.app"
     compileSdk = 37
@@ -97,6 +105,7 @@ android {
         // Signed with the Play upload key (or the release key); with neither, the release stays
         // unsigned, so a debug-signed build can never be uploaded. Play re-signs with the app signing key.
         create("play") {
+            buildConfigField("String", "REVENUECAT_KEY", "\"$revenueCatKey\"")
             dimension = "distribution"
             signingConfig = when {
                 playUploadProps != null -> signingConfigs.getByName("playUpload")
@@ -150,6 +159,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
         resValues = fcmEnabled
     }
@@ -211,7 +221,7 @@ tasks.withType<Test>().configureEach {
 dependencies {
     if (fcmEnabled) implementation("com.google.firebase:firebase-messaging:25.0.1")
     // The play flavor (src/play) pays through Google Play Billing; the github flavor has no store.
-    "playImplementation"("com.android.billingclient:billing:9.1.0")
+    "playImplementation"("com.revenuecat.purchases:purchases:11.10.1")
     // Billing's Play services pull in fragment 1.1, too old for the activity result APIs (lint error).
     "playImplementation"("androidx.fragment:fragment:1.9.1")
     // Phone and messages UI (phase 2).

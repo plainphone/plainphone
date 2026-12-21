@@ -15,4 +15,15 @@
     <string name="monitoring_channel">Plainphone er slået til</string>
     <string name="monitoring_title">Plainphone er slået til</string>
     <string name="monitoring_body">Dine forældres regler gælder på denne telefon. Tryk for at se, hvad de kan se.</string>
+    <string name="plus_monthly">Månedligt, %1$s</string>
+    <string name="plus_yearly">Årligt, %1$s</string>
+    <string name="plus_renewal">Fornyes automatisk. Du kan opsige abonnementet i appbutikken.</string>
+    <string name="plus_restore">Gendan køb</string>
+    <string name="plus_busy">Kontakter butikken…</string>
+    <string name="plus_waiting">Venter på, at serveren bekræfter Plus.</string>
+    <string name="plus_empty">Fandt intet aktivt abonnement.</string>
+    <string name="plus_failed">Kunne ikke kontakte butikken. Prøv igen.</string>
+    <string name="plus_refresh">Tjek abonnement</string>
+    <string name="plus_active">Familien har Plus.</string>
+    <string name="plus_title">Med Plus får I flere telefoner, flere betroede personer og hurtigere support.</string>
 </resources>

@@ -180,6 +180,7 @@ jobs:
         if: needs.changes.outputs.android == 'true'
         env:
           ROBOLECTRIC_SDK_CACHE_HIT: ${{ steps.robolectric.outputs.cache-hit }}
+          PLAINPHONE_REVENUECAT_ANDROID_KEY: ${{ secrets.PLAINPHONE_REVENUECAT_ANDROID_KEY }}
         run: ./gradlew --no-daemon assemblePlayRelease bundlePlayRelease testPlayDebugUnitTest lintPlayDebug
 
       - name: Smoke test of the Play release APK (what Play forbids is gone)
