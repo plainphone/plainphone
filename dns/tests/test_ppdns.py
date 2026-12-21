@@ -181,8 +181,15 @@ class TagRulesTest(unittest.TestCase):
         day = 24 * 3600
         with tempfile.TemporaryDirectory() as tmp:
             lists.build(tmp, opener=opener)
+            # Make the good copies due, so the next build really tries to download.
+            old = time.time() - 2 * day
+            tagged = [s for s in lists.SOURCES if s.tag]
+            for source in tagged:
+                os.utime(lists.local_path(tmp, source), (old, old))
             retry_at: dict[str, float] = {}
-            lists.build(tmp, opener=broken, retry_at=retry_at, max_age=day)
+            result = lists.build(tmp, opener=broken, retry_at=retry_at, max_age=day)
+            self.assertEqual(set(result.values()), {"kept"})
+            self.assertEqual(sorted(retry_at), sorted(s.key for s in tagged))
             for key in retry_at:
                 self.assertGreater(retry_at[key] - time.time(), day - 60)
 
