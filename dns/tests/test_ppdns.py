@@ -152,6 +152,40 @@ class TagRulesTest(unittest.TestCase):
                     self.assertTrue(os.path.exists(lists.local_path(tmp, source)))
             self.assertEqual(set(lists.build(tmp, opener=broken).values()), {"kept"})
 
+    def test_a_list_without_a_usable_copy_is_retried_soon(self):
+        def broken(*_args, **_kwargs):
+            raise OSError("offline")
+
+        day = 24 * 3600
+        with tempfile.TemporaryDirectory() as tmp:
+            retry_at: dict[str, float] = {}
+            lists.build(tmp, opener=broken, max_age=day, retry_at=retry_at)
+            tagged = [s.key for s in lists.SOURCES if s.tag]
+            self.assertEqual(sorted(retry_at), sorted(tagged))
+            for key in tagged:
+                self.assertLessEqual(retry_at[key] - time.time(), lists.PLACEHOLDER_RETRY_SECONDS)
+            self.assertLessEqual(lists.refresh_delay(tmp, day, retry_at), lists.PLACEHOLDER_RETRY_SECONDS)
+            # Still only a placeholder after the next failure: still retried soon.
+            retry_at = {key: 0 for key in tagged}
+            lists.build(tmp, opener=broken, max_age=day, retry_at=retry_at)
+            for key in tagged:
+                self.assertLessEqual(retry_at[key] - time.time(), lists.PLACEHOLDER_RETRY_SECONDS)
+
+    def test_a_list_with_a_good_copy_waits_the_full_interval_after_a_failure(self):
+        def opener(*_args, **_kwargs):
+            return io.BytesIO(b"example.org\n")
+
+        def broken(*_args, **_kwargs):
+            raise OSError("offline")
+
+        day = 24 * 3600
+        with tempfile.TemporaryDirectory() as tmp:
+            lists.build(tmp, opener=opener)
+            retry_at: dict[str, float] = {}
+            lists.build(tmp, opener=broken, retry_at=retry_at, max_age=day)
+            for key in retry_at:
+                self.assertGreater(retry_at[key] - time.time(), day - 60)
+
     def test_download_is_rewritten(self):
         class Response(io.BytesIO):
             def __enter__(self):
