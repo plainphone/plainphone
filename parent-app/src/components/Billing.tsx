@@ -1,36 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
-//
-// The hosted plan and paid early unlock in the parent app (docs/billing.md). This is a store app,
-// so it never sells anything: no upgrade, no payment page, no price for buying and no pointer to where
-// one could pay. It shows the plan read-only and, for an early unlock bought elsewhere, its state
-// and the withdrawal control, which must always stay reachable. Nothing shows while billing is off.
-
+// The server decides the plan, including after a purchase or restore.
+import { Plus } from "../purchases/Plus";
+import { storeKey } from "../purchases/products";
 import { useState } from "react";
 import { View } from "react-native";
 import { client, unwrap } from "../api/client";
 import type { EarlyUnlockPurchase, PendingChange, Plan } from "../api/models";
 import { useI18n } from "../i18n/I18n";
-import { useMe } from "../lib/session";
+import { useActiveHousehold, useMe } from "../lib/session";
 import { space } from "../lib/theme";
 import { planNowKey, purchaseLine, usageText } from "@plainphone/shared/billing";
 import { intlLocale } from "@plainphone/shared/format";
 import { Button, Card, errorMessage, Field, LiveStatus, type NoticeValue, Row, Stack as VStack, Text, useLoad } from "./ui";
 
 /** The household's plan, or null while loading, on an old server or after any error (= no billing UI). */
-export function usePlan(): Plan | null {
-  const me = useMe();
-  const hid = me.households[0]?.id;
-  const res = useLoad<Plan | null>(
+function useHouseholdPlan(hid?: string) {
+  return useLoad<Plan | null>(
     () => (hid ? unwrap<Plan>(client.GET("/households/{hid}/plan", { params: { path: { hid } } })) : Promise.resolve(null)),
     [hid],
   );
-  return res.data ?? null;
 }
 
-/** Read-only plan: what the household has, usage against limits, and what always stays free. */
+export function usePlan(): Plan | null {
+  return useHouseholdPlan(useActiveHousehold()?.id).data ?? null;
+}
+
+
 export function PlanCard() {
   const { t, locale } = useI18n();
-  const plan = usePlan();
+  const hid = useActiveHousehold()?.id;
+  const { data: plan, reloadQuiet } = useHouseholdPlan(hid);
   const now = plan ? planNowKey(plan) : null;
   if (!plan || !now) return null;
   const until = plan.until ? new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long" }).format(new Date(plan.until)) : null;
@@ -51,13 +50,15 @@ export function PlanCard() {
         <Text>{t("plan.freeOne")}</Text>
         <Text>{t("plan.freeNever")}</Text>
       </VStack>
+      {hid && storeKey() && plan.revenueCat && plan.plan === "free" ?
+        <Plus key={hid} hid={hid} reload={reloadQuiet} /> : null}
     </Card>
   );
 }
 
 /**
  * A bought early unlock on a waiting change: its state and "Withdraw from contract" while it can
- * still be withdrawn. Nothing for an offer without a purchase: the app does not sell.
+ * still be withdrawn. Nothing for an offer without a purchase: early unlock is unavailable here.
  */
 export function EarlyUnlockStatus({ change, onChanged }: { change: Pick<PendingChange, "id" | "earlyUnlock">; onChanged: () => void }) {
   const { t, locale } = useI18n();

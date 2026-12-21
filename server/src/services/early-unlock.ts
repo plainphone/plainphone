@@ -54,7 +54,7 @@ export interface Offer {
  */
 export function eligible(ctx: Ctx, phone: Phone, key: Key | undefined, change: Change): boolean {
   return (
-    billingOn(ctx) &&
+    !ctx.cfg.REVENUECAT_WEBHOOK_SECRET && billingOn(ctx) &&
     phone.profile === "self" &&
     key?.keyType === "delay" &&
     key.payUnlockEnabled &&

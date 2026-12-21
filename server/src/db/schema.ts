@@ -78,7 +78,7 @@ export const households = pgTable("households", {
   /** Hosted plan (docs/billing.md). Only read while BILLING_ENABLED is on. */
   plan: text("plan", { enum: ["free", "plus"] }).notNull().default("free"),
   /** Who granted the paid plan: a Play subscription, a Stripe subscription or Mahope by hand. */
-  planSource: text("plan_source", { enum: ["play", "stripe", "manual"] }),
+  planSource: text("plan_source", { enum: ["play", "stripe", "manual", "revenuecat"] }),
   /** The paid plan ends here (null: no end, only for manual grants). */
   planUntil: timestamp("plan_until", { withTimezone: true }),
   createdAt: createdAt(),
@@ -1168,7 +1168,7 @@ export const billingSubscriptions = pgTable(
     householdId: uuid("household_id")
       .notNull()
       .references(() => households.id, { onDelete: "cascade" }),
-    provider: text("provider", { enum: ["stripe", "play"] }).notNull(),
+    provider: text("provider", { enum: ["stripe", "play", "revenuecat"] }).notNull(),
     subscriptionRef: text("subscription_ref").notNull(),
     customerRef: text("customer_ref"),
     productRef: text("product_ref"),
@@ -1188,7 +1188,7 @@ export const billingSubscriptions = pgTable(
 export const billingEvents = pgTable(
   "billing_events",
   {
-    provider: text("provider", { enum: ["stripe", "play"] }).notNull(),
+    provider: text("provider", { enum: ["stripe", "play", "revenuecat"] }).notNull(),
     eventId: text("event_id").notNull(),
     type: text("type").notNull(),
     receivedAt: timestamp("received_at", { withTimezone: true }).notNull(),

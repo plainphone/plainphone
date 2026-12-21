@@ -4,6 +4,7 @@
 // server/openapi.yaml. Native apps authenticate with
 // `Authorization: Bearer pp_s_…` and never send cookies.
 import createClient, { type Middleware } from "openapi-fetch";
+import { storeKey } from "../purchases/products";
 import { SERVER_URL } from "../lib/config";
 import type { paths } from "@plainphone/api-client/schema";
 
@@ -47,6 +48,7 @@ export function setUnauthorizedHandler(fn: ((rejected: string | null) => void) |
 const auth: Middleware = {
   onRequest({ request }) {
     if (token) request.headers.set("authorization", `Bearer ${token}`);
+    if (storeKey()) request.headers.set("X-Plainphone-Store", "revenuecat");
     request.headers.set("accept", "application/json");
     // The server refuses writes without a JSON content type (415), even with an empty body.
     if (request.method !== "GET" && !request.headers.has("content-type")) {

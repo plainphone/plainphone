@@ -51,6 +51,7 @@ class PlainphoneApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        org.plainphone.app.billing.Stores.rememberInstallation(this)
         applyStoredPhoneLanguage()
         runCatching {
             // Install window (catalog apps) and new apps: react the moment a package arrives.

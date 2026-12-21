@@ -115,3 +115,25 @@ describe("Screen Time module in iPhone builds", () => {
     expect(await runPodfileMod(excludeScreenTimeModule(podfile))).toBe(podfile);
   });
 });
+
+it("guards the generated iOS release phase without blocking debug builds", async () => {
+  const { spawnSync } = jest.requireActual<typeof import("node:child_process")>("node:child_process");
+  const addBuildPhase = jest.fn();
+  const project = {
+    getFirstTarget: () => ({ uuid: "fixture" }),
+    pbxShellScriptBuildPhaseSection: () => ({}),
+    addBuildPhase,
+  };
+  type Mod = (config: { modResults: typeof project; modRequest: object }) => Promise<unknown>;
+  const mod = (appConfig(context) as { mods?: { ios?: { xcodeproj?: Mod } } }).mods?.ios?.xcodeproj;
+  if (!mod) throw new Error("Missing Xcode project mod");
+  await mod({ modResults: project, modRequest: {} });
+  const script = addBuildPhase.mock.calls[0][4].shellScript;
+  const run = (configuration: string, key = "") =>
+    spawnSync("/bin/sh", ["-c", script], {
+      env: { NODE_ENV: "test", CONFIGURATION: configuration, EXPO_PUBLIC_REVENUECAT_IOS_KEY: key },
+    }).status;
+  expect(run("Debug")).toBe(0);
+  expect(run("Release")).toBe(1);
+  expect(run("Release", ["appl", "fixture"].join("_"))).toBe(0);
+});

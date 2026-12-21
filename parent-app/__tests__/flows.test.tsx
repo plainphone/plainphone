@@ -446,6 +446,7 @@ describe("signed in", () => {
     await renderRouter(routes, { initialUrl: "/settings" });
     await fireEvent.press(await screen.findByTestId("delete-account"));
     expect(screen.getByText("Your account is deleted immediately and can’t be recovered.")).toBeTruthy();
+    expect(screen.getByText(/Apple.*Google Play/)).toBeTruthy();
     // Nothing happens until the own address is typed.
     await fireEvent.press(screen.getByTestId("delete-account-confirm"));
     expect(api.calls.some((c) => c.method === "DELETE" && c.path === "/me")).toBe(false);

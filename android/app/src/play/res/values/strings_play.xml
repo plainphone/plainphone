@@ -16,4 +16,15 @@
     <string name="monitoring_channel">Plainphone is on</string>
     <string name="monitoring_title">Plainphone is on</string>
     <string name="monitoring_body">Your parents’ rules apply on this phone. Tap to see what they can see.</string>
+    <string name="plus_monthly">Monthly, %1$s</string>
+    <string name="plus_yearly">Yearly, %1$s</string>
+    <string name="plus_renewal">Renews automatically. Manage or cancel in your app store.</string>
+    <string name="plus_restore">Restore purchases</string>
+    <string name="plus_busy">Contacting the store…</string>
+    <string name="plus_waiting">Waiting for the server to confirm Plus.</string>
+    <string name="plus_empty">No active subscription found.</string>
+    <string name="plus_failed">Could not reach the store. Please try again.</string>
+    <string name="plus_refresh">Check plan</string>
+    <string name="plus_active">Plus is active for this household.</string>
+    <string name="plus_title">Plus adds more phones, more trusted people and priority support.</string>
 </resources>

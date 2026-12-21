@@ -3395,6 +3395,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/revenuecat/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RevenueCat subscription events (Authorization Bearer REVENUECAT_WEBHOOK_SECRET) */
+        post: operations["postRevenueCatWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/stripe/webhook": {
         parameters: {
             query?: never;
@@ -4546,12 +4563,13 @@ export interface components {
             canWithdraw: boolean;
         };
         Plan: {
-            /** @description False while BILLING_ENABLED is off; then plan is "unlimited". */
             billing: boolean;
+            /** @description Mobile store subscriptions enabled for this request. */
+            revenueCat?: boolean;
             /** @enum {unknown} */
             plan: "unlimited" | "grandfathered" | "free" | "plus";
             /** @enum {string|null} */
-            source: "play" | "stripe" | "manual" | null;
+            source: "play" | "stripe" | "manual" | "revenuecat" | null;
             /** Format: date-time */
             until: string | null;
             limits: {
@@ -12703,6 +12721,31 @@ export interface operations {
             };
             404: components["responses"]["Error"];
             409: components["responses"]["Error"];
+        };
+    };
+    postRevenueCatWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Received or ignored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
     postStripeWebhook: {

@@ -265,9 +265,13 @@ class PlainphoneApi private constructor(
     baseUrl: String,
     private val openConnection: (URL) -> HttpURLConnection,
     private val openFreshConnection: (URL) -> HttpURLConnection,
+    private val storeParticipant: Boolean = false,
     private val setupKey: () -> JSONObject? = { null },
     private val initialFilterMethod: () -> String? = { null },
 ) : SyncApi, MoveApi {
+    internal constructor(baseUrl: String, storeParticipant: Boolean, openConnection: (URL) -> HttpURLConnection) :
+        this(baseUrl, openConnection, openConnection, storeParticipant)
+
     internal constructor(baseUrl: String) : this(baseUrl, { it.openConnection() as HttpURLConnection })
 
     internal constructor(baseUrl: String, openConnection: (URL) -> HttpURLConnection) :
@@ -284,6 +288,7 @@ class PlainphoneApi private constructor(
             // A new Network instance has its own, initially empty connection pool.
             Network.fromNetworkHandle(network.networkHandle).openConnection(url) as HttpURLConnection
         },
+        org.plainphone.app.billing.Stores.participates(context, baseUrl),
         { org.plainphone.app.light.LightSetup.selfKey(context) },
         { org.plainphone.app.light.LightSetup.initialFilterMethod(context) },
     )
@@ -485,7 +490,8 @@ class PlainphoneApi private constructor(
     }
 
     fun trustedInviteUrl(token: String): String? {
-        val r = call("POST", "/device/trusted-invite", token, JSONObject())
+        val headers = if (storeParticipant) mapOf("X-Plainphone-Store" to "revenuecat") else emptyMap()
+        val r = call("POST", "/device/trusted-invite", token, JSONObject(), headers)
         if (r.status == 409) return null
         if (r.status != 201) throw HttpError(r.status, r.body)
         return JSONObject(r.body).getString("url")

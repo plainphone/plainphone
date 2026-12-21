@@ -57,6 +57,7 @@ export function DeleteAccount() {
       <Text>{t("settings.deleteAccount")}</Text>
       <Text>{t("settings.deleteShared")}</Text>
       <Text>{t("settings.deletePhones")}</Text>
+      <Text>{t("settings.deleteSubscription")}</Text>
       <Field
         testID="delete-account-email"
         label={t("settings.deleteConfirmLabel")}
