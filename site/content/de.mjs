@@ -4,7 +4,7 @@ export default {
   lang: "de",
   path: "/de/",
   title: "Plainphone | Kindersicherung für das erste Android-Handy",
-  description: "Richten Sie ein Android-Handy für Ihr Kind oder als einfaches Handy für sich selbst ein. Behalten Sie Anrufe und wichtige Apps und wählen Sie, welche Apps und Webseiten Sie begrenzen.",
+  description: "Machen Sie ein Android-Handy zum ersten Handy für Ihr Kind oder zum einfachen Telefon für sich selbst. Wählen Sie, welche Apps und Websites erlaubt sind.",
   ogAlt: "Plainphone: Ihr Telefon ohne Ablenkung. Anrufe, SMS und Kamera sind an, soziale Medien und der App-Store sind aus.",
   landing: {
     setup: "Einrichtung",
@@ -170,6 +170,7 @@ export default {
   why: {
     path: "/de/why/",
     h1: "Warum Plainphone so funktioniert, wie es funktioniert",
+    description: "Plainphone ist für Familien, die ihrem Kind ein Telefon geben möchten, bevor es ein vollwertiges Smartphone bekommt.",
     lead: "Plainphone ist für Familien gedacht, die möchten, dass ihr Kind ein Telefon hat, während es darauf wartet, ihm ein vollwertiges Smartphone zu geben. Forschung hilft uns bei der Entscheidung, was wir bauen wollen.",
     sections: [
       ["Schlafenszeit", "Ein Telefon im Schlafzimmer führt bei Kindern und Jugendlichen zu schlechterem Schlaf. Der Schlafenszeitplan von Plainphone schränkt die verfügbaren Apps ein, und das Telefon bleibt still: Nur Eltern, 112 und Hilfetelefone klingeln. Das lässt sich ausschalten. Die dänische Gesundheitsbehörde empfiehlt, das Telefon außerhalb des Schlafzimmers zu lassen."],
@@ -198,7 +199,7 @@ export default {
     path: "/de/privacy/",
     title: "Datenschutzerklärung: Plainphone",
     description:
-      "Was Plainphone über Sie und die von Ihnen verwalteten Telefone speichert, wie lange, wer sonst noch beteiligt ist und wie Sie uns bitten können, die Daten zu korrigieren oder zu löschen.",
+      "Erfahren Sie, welche Daten Plainphone wie lange speichert, wer Zugriff hat und wie Sie Ihre Daten berichtigen oder löschen lassen können.",
     h1: "Datenschutzerklärung",
     updated: "Zuletzt aktualisiert am 22. November 2026",
     lead:

@@ -50,6 +50,7 @@ export default {
   compatibility: {
     path: "/da/apps/",
     title: "Virker min app med Plainphone?",
+    description: "Se, om en Android-app virker med Plainphone, og hvilke hjemmesider webfilteret blokerer som standard.",
     lead: "Find Android-apps, og se, hvilke hjemmesider webfilteret blokerer som standard.",
     label: "App eller hjemmeside",
     hint: "Prøv MitID eller youtube.com. Du kan også bruge pakkenavne og links.",

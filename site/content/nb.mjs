@@ -3,8 +3,8 @@
 export default {
   lang: "nb",
   path: "/nb/",
-  title: "Plainphone | Foreldrekontroll for barnets første Android-mobil",
-  description: "Gjør en Android til barnets første mobil eller en enkel telefon for deg selv. Behold samtaler og viktige apper, og velg hvilke apper og nettsteder du vil begrense.",
+  title: "Plainphone | Foreldrekontroll for barnets første mobil",
+  description: "Gjør en Android til barnets første mobil eller en enkel telefon for deg selv. Behold samtaler og viktige apper og begrens resten.",
   ogAlt: "Plainphone: Telefonen din uten all støyen. Samtaler, SMS og kamera er på, sosiale medier og appbutikken er av.",
   landing: {
     setup: "Oppsett",
@@ -170,6 +170,7 @@ export default {
   why: {
     path: "/nb/why/",
     h1: "Hvorfor Plainphone fungerer slik den gjør",
+    description: "Plainphone er for familier som vil gi barnet en mobil, men vente med en smarttelefon. Les hvordan forskning påvirker valgene våre.",
     lead: "Plainphone er for familier som vil at barnet deres skal ha en telefon mens de venter på å gi dem en full smarttelefon. Forskning hjelper oss å velge hva vi skal bygge.",
     sections: [
       ["Sengetid", "Å ha en telefon på soverommet er knyttet til dårligere søvn hos barn og tenåringer. Plainphones sengetidsplan begrenser hvilke apper som er tilgjengelige, og telefonen er stille: bare foreldre, 112 og hjelpelinjer ringer. Du kan slå det av. Den danske Sundhedsstyrelsen anbefaler å la telefonen ligge utenfor soverommet."],

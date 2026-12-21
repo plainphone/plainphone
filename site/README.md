@@ -26,6 +26,12 @@ npm run check          # search and zip tests, links, language counterparts, pre
 npm run check:external # also fetches external links
 ```
 
+For pages listed in `shortMetadataPaths`, the site check limits titles to 60
+characters and descriptions to 155. Help, app lookup and research pages can
+set `description` separately from the visible `lead`. Help pages can also set
+`metaTitle` separately from the heading. The dashboard in `web/index.html`
+uses `noindex` to keep it out of search results.
+
 Preview with any static server, e.g. `python3 -m http.server -d dist 4321`.
 
 ## Where things are
