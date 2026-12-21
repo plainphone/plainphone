@@ -948,9 +948,10 @@ components:
       type: object
       required: [billing, plan, source, until, limits, usage, prioritySupport, prices, channels, canManage]
       properties:
-        billing: { type: boolean, description: False while BILLING_ENABLED is off; then plan is "unlimited". }
+        billing: { type: boolean }
+        revenueCat: { type: boolean, description: Mobile store subscriptions enabled for this request. }
         plan: { enum: [unlimited, grandfathered, free, plus] }
-        source: { type: [string, "null"], enum: [play, stripe, manual, null] }
+        source: { type: [string, "null"], enum: [play, stripe, manual, revenuecat, null] }
         until: { type: [string, "null"], format: date-time }
         limits:
           type: object
@@ -6631,6 +6632,22 @@ paths:
               schema: { $ref: "#/components/schemas/EarlyUnlockPurchase" }
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+  /billing/revenuecat/webhook:
+    post:
+      operationId: postRevenueCatWebhook
+      tags: [billing]
+      summary: RevenueCat subscription events (Authorization Bearer REVENUECAT_WEBHOOK_SECRET)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: Received or ignored }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /billing/stripe/webhook:
     post:
       operationId: postStripeWebhook

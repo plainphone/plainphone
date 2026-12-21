@@ -17,7 +17,7 @@ import {
 import { body, param, RateLimiter } from "../lib/http.js";
 import { playStatus } from "../providers/play-billing.js";
 import { verifyStripeSignature } from "../providers/stripe.js";
-import { billingOn, entitlements, recordSubscription } from "../services/billing.js";
+import { billingOn, entitlements, planContext, recordSubscription, revenueCatOn } from "../services/billing.js";
 import type { DbLike } from "../services/changes.js";
 import type { Ctx } from "../services/context.js";
 import {
@@ -37,7 +37,7 @@ function rethrow(err: unknown): never {
 }
 
 /** Records an event id; false when it was handled before (providers retry webhooks). */
-async function firstTime(db: DbLike, provider: "stripe" | "play", eventId: string, type: string, now: Date) {
+async function firstTime(db: DbLike, provider: "stripe" | "play" | "revenuecat", eventId: string, type: string, now: Date) {
   const rows = await db.insert(billingEvents).values({ provider, eventId, type, receivedAt: now })
     .onConflictDoNothing().returning({ id: billingEvents.eventId });
   return rows.length > 0;
@@ -165,10 +165,55 @@ function sameSecret(a: string, b: string) {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
+const timestamp = z.number().int().positive().max(8640000000000000);
+const revenueCatSubscription = z.object({
+  id: z.string().min(1).max(255),
+  type: z.enum(["INITIAL_PURCHASE", "RENEWAL", "UNCANCELLATION", "CANCELLATION", "EXPIRATION",
+    "SUBSCRIPTION_EXTENDED", "REFUND_REVERSED", "BILLING_ISSUE"]),
+  environment: z.literal("PRODUCTION"),
+  app_id: z.string().min(1),
+  app_user_id: z.uuid(),
+  original_transaction_id: z.string().min(1),
+  entitlement_ids: z.array(z.string()).refine((ids) => ids.includes("plus")),
+  product_id: z.enum(["plus_household:monthly", "plus_household:yearly", "plainphone_plus_monthly", "plainphone_plus_yearly"]),
+  event_timestamp_ms: timestamp,
+  expiration_at_ms: timestamp,
+  grace_period_expiration_at_ms: timestamp.nullish(),
+});
+
 /** Public: the signed provider webhooks, mounted at /api/billing. */
 export function billingWebhookRoutes(ctx: Ctx) {
   const app = new Hono();
   const limit = bodyLimit({ maxSize: 256 * 1024 });
+
+  app.post("/revenuecat/webhook", limit, async (c) => {
+    if (!revenueCatOn(ctx)) throw new HTTPException(404, { message: "not found" });
+    const expected = Buffer.from(`Bearer ${ctx.cfg.REVENUECAT_WEBHOOK_SECRET}`);
+    const given = Buffer.from(c.req.header("authorization") ?? "");
+    if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
+      return c.json({ error: "unauthorized" }, 401);
+    }
+    const input = await c.req.json().catch(() => null);
+    const envelope = z.object({ event: z.object({ id: z.string().min(1), type: z.string() }) }).safeParse(input);
+    if (!envelope.success) return c.json({ error: "invalid event" }, 400);
+    const e = revenueCatSubscription.safeParse(input.event);
+    // Test, sandbox, unrelated products and non-state events never grant access.
+    if (!e.success) return c.json({ received: true });
+    const event = e.data;
+    await ctx.db.transaction(async (tx) => {
+      if (!await firstTime(tx, "revenuecat", event.id, event.type, ctx.now())) return;
+      await recordSubscription(ctx, tx, {
+        householdId: event.app_user_id,
+        provider: "revenuecat",
+        subscriptionRef: JSON.stringify([event.app_id, event.original_transaction_id]),
+        productRef: event.product_id,
+        status: event.type === "EXPIRATION" ? "expired" : event.type === "CANCELLATION" ? "canceled" : "active",
+        currentPeriodEnd: new Date(event.grace_period_expiration_at_ms ?? event.expiration_at_ms),
+        stateAt: new Date(event.event_timestamp_ms),
+      });
+    });
+    return c.json({ received: true });
+  });
 
   app.post("/stripe/webhook", limit, async (c) => {
     requireBilling(ctx);
@@ -303,14 +348,15 @@ export function parentBillingRoutes<E extends { Variables: { user: { id: string;
     const hid = param(c, "hid");
     await helpers.requireMember(c, hid);
     c.header("Cache-Control", "no-store");
-    const ent = await entitlements(ctx, hid);
+    const ent = await entitlements(planContext(ctx, c.req.header("X-Plainphone-Store")), hid);
     const [stripeSub] = await ctx.db.select({ id: billingSubscriptions.id }).from(billingSubscriptions)
       .where(and(eq(billingSubscriptions.householdId, hid), eq(billingSubscriptions.provider, "stripe")));
     return c.json({
       ...ent,
+      revenueCat: ent.billing && revenueCatOn(ctx),
       prices: prices(),
       channels: {
-        stripe: ent.billing && Boolean(ctx.billing?.stripe && ctx.cfg.STRIPE_PRICE_PLUS),
+        stripe: ent.billing && !revenueCatOn(ctx) && Boolean(ctx.billing?.stripe && ctx.cfg.STRIPE_PRICE_PLUS),
         play: ent.billing && Boolean(ctx.billing?.play),
       },
       canManage: Boolean(stripeSub && ctx.billing?.stripe),
@@ -318,6 +364,7 @@ export function parentBillingRoutes<E extends { Variables: { user: { id: string;
   });
 
   app.post("/households/:hid/plan/checkout", async (c) => {
+    if (revenueCatOn(ctx)) throw new HTTPException(404, { message: "not found" });
     requireBilling(ctx);
     const hid = param(c, "hid");
     await helpers.requireMember(c, hid);
@@ -427,11 +474,13 @@ export function deviceBillingRoutes<E extends { Variables: { phone: Phone } }>(a
   }
 
   app.get("/billing", async (c) => {
-    requireBilling(ctx);
+    const mobile = planContext(ctx, "revenuecat");
+    requireBilling(mobile);
     const phone = c.get("phone");
     c.header("Cache-Control", "no-store");
-    const ent = await entitlements(ctx, phone.householdId);
+    const ent = await entitlements(mobile, phone.householdId);
     return c.json({
+      accountId: revenueCatOn(ctx) ? phone.householdId : null,
       plan: ent.plan,
       until: ent.until,
       limits: ent.limits,

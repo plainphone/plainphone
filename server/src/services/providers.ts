@@ -70,7 +70,7 @@ export function buildOptionalProviders(cfg: Config): Pick<Ctx, "mail" | "push" |
  * server without billing never talks to Stripe or Google Play.
  */
 export function buildBilling(cfg: Config, fail: (reason: string) => void): Ctx["billing"] {
-  if (!cfg.BILLING_ENABLED) return undefined;
+  if (!cfg.BILLING_ENABLED || cfg.REVENUECAT_WEBHOOK_SECRET) return undefined;
   const out: NonNullable<Ctx["billing"]> = {};
   if (cfg.STRIPE_SECRET_KEY) {
     if (!/^(sk|rk)_(test|live)_/.test(cfg.STRIPE_SECRET_KEY)) fail("stripe: invalid STRIPE_SECRET_KEY");

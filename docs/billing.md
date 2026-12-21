@@ -43,7 +43,7 @@ Existing phones are never switched off, locked or hidden because of a plan.
 | `free` | otherwise | `BILLING_FREE_PHONES` phones (1), `BILLING_FREE_TRUSTED` trusted people (1) |
 | `plus` | a paid subscription or a manual grant is active | none, plus priority support |
 
-The household row holds `plan` (`free` or `plus`), `plan_source` (`play`, `stripe` or `manual`) and
+The household row holds `plan` (`free` or `plus`), `plan_source` (`revenuecat`, `play`, `stripe` or `manual`) and
 `plan_until`. One function answers "is this allowed": `isAllowed()` in `services/billing.ts`. It is
 called when a phone is claimed or enrolled, when a trusted person is set on a key and when a helper
 invitation is made; it answers `402 {error: "plan_limit", limit, max}` when the free plan is full.
@@ -55,23 +55,22 @@ Someone who already helps on one phone of the household can help on another at n
 A manual grant (`plan = 'plus', plan_source = 'manual'`, `plan_until` null or a date) is set by hand
 in the database and is never changed by a provider event.
 
-### Paying
+### Mobile subscriptions
 
-- **Web dashboard (sideloaded phones):** Stripe Checkout on the plan page (`/plan`), through
-  Mahoje's Stripe account. The Stripe customer portal handles changes and cancellation.
-- **Play installs:** a Google Play subscription, bought in the Play build of the phone app
-  (the `play` flavor, see [ci-build.md](ci-build.md)). The purchase carries the household id
-  as `obfuscatedAccountId`.
-- **The parent app** (App Store and Google Play) shows the plan read-only. It never shows a price
-  to buy, a checkout, or a pointer to buying on the web (store rules). A test
-  (`parent-app/__tests__/no-steering.test.ts`) fails if it does.
+Keep `BILLING_ENABLED=false` by default. To enable mobile plans, set a permanent
+`BILLING_GRANDFATHER_BEFORE` at launch, a random `REVENUECAT_WEBHOOK_SECRET` (at least
+24 characters) and `BILLING_ENABLED=true`. Configure a production-only HTTPS POST to
+`/api/billing/revenuecat/webhook` with `Authorization: Bearer <secret>`. The webhook
+uses the household UUID, event ID, original transaction per app and provider timestamp.
+Cancellation keeps access to period end. Expiration revokes it. Keep purchases with the
+original App User ID in RevenueCat and disable transfers. Store subscriptions must be
+cancelled in the original store, including before deleting the last parent account.
 
-The plan is only ever taken from the provider: a Stripe webhook with a valid signature, or a Play
-purchase looked up with the Google Play Developer API. The success page after checkout grants
-nothing. Both webhooks are idempotent (`billing_events` keeps each event or Pub/Sub message id), and
-an event older than the stored state is ignored. A cancelled subscription keeps the paid plan until
-the end of the paid period. Deleting an account that is the only member of a paying household
-cancels its subscription at the provider.
+The RevenueCat secret selects mobile billing instead of the legacy Stripe and direct
+Play integrations. Store clients send `X-Plainphone-Store: revenuecat` to opt into limits.
+This is a distribution choice, never proof of payment. The dashboard and clients without
+a key can always use the free web path. Only the server grants Plus and priority support.
+The following early unlock and legacy configuration apply to the old provider mode only.
 
 ## Paid early unlock on Myself (#103)
 

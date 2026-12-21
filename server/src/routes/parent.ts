@@ -79,7 +79,7 @@ import { locationRoutes, setLocationMode } from "./location.js";
 import { parentSosRoutes } from "./sos.js";
 import { parentAgeRoutes } from "./age-agreement.js";
 import { parentBillingRoutes } from "./billing.js";
-import { cancelSubscriptions, isAllowed, planLimitBody, subscriptionsOfSoleHouseholds } from "../services/billing.js";
+import { cancelSubscriptions, isAllowed, planContext, planLimitBody, subscriptionsOfSoleHouseholds } from "../services/billing.js";
 import { offerFor } from "../services/early-unlock.js";
 import { recentLinks, SIGNUP_CAP_CODE, SignupCapError } from "../services/signup-cap.js";
 import { addressKey, DbRateLimiter } from "../services/rate-limits.js";
@@ -684,7 +684,7 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
     // The plan only limits adding phones (docs/billing.md); existing phones are never touched.
     // A soft limit: checked outside the transaction, so two enrolments at the same instant can
     // both pass. That only ever errs towards the family, which is the safe side.
-    const allowed = await isAllowed(ctx, householdId, "phone.add");
+    const allowed = await isAllowed(planContext(ctx, c.req.header("X-Plainphone-Store")), householdId, "phone.add");
     if (!allowed.ok) return c.json(planLimitBody(allowed), 402);
 
     const deviceToken = randomToken(DEVICE_PREFIX);
@@ -754,7 +754,7 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
       return c.json({ error: "unknown time zone" }, 400);
     }
     if (input.template && input.profile !== "self") return c.json({ error: "only Self phones can copy rules" }, 400);
-    const allowed = await isAllowed(ctx, householdId, "phone.add");
+    const allowed = await isAllowed(planContext(ctx, c.req.header("X-Plainphone-Store")), householdId, "phone.add");
     if (!allowed.ok) return c.json(planLimitBody(allowed), 402);
     const phone = await ctx.db.transaction(async (tx) => {
       const refused = await phoneCapReached(ctx, tx, householdId);
@@ -1286,7 +1286,7 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
       return c.json({ error: "the trusted person must be someone else" }, 400);
     }
     if (key.keyType === "trusted") {
-      const allowed = await isAllowed(ctx, phone.householdId, "trusted.add", { phoneId: phone.id, trusted: { email: key.trustedEmail } });
+      const allowed = await isAllowed(planContext(ctx, c.req.header("X-Plainphone-Store")), phone.householdId, "trusted.add", { phoneId: phone.id, trusted: { email: key.trustedEmail } });
       if (!allowed.ok) return c.json(planLimitBody(allowed), 402);
     }
     return change(c, phone, { type: "key.set", key });
@@ -1303,7 +1303,7 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
 
   app.post("/phones/:pid/trusted-invite", async (c) => {
     const phone = await requirePhone(c);
-    const allowed = await isAllowed(ctx, phone.householdId, "trusted.add", { phoneId: phone.id });
+    const allowed = await isAllowed(planContext(ctx, c.req.header("X-Plainphone-Store")), phone.householdId, "trusted.add", { phoneId: phone.id });
     if (!allowed.ok) return c.json(planLimitBody(allowed), 402);
     const invite = await issueTrustedInvite(ctx, phone.id, { userId: c.get("user").id });
     if (!invite) return c.json({ error: "this phone cannot invite a helper right now" }, 409);

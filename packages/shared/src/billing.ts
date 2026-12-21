@@ -12,8 +12,9 @@ export type PlanName = "unlimited" | "grandfathered" | "free" | "plus";
 /** `GET /households/{hid}/plan`. Always answers; with billing off it is `billing: false`, `plan: "unlimited"`. */
 export interface Plan {
   billing: boolean;
+  revenueCat?: boolean;
   plan: PlanName;
-  source: "play" | "stripe" | "manual" | null;
+  source: "play" | "stripe" | "manual" | "revenuecat" | null;
   until: string | null;
   /** Null means no limit. */
   limits: { phones: number | null; trusted: number | null };
