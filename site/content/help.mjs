@@ -6,6 +6,8 @@ export const help = {
   en: {
     path: "/help/",
     title: "Help and support",
+    metaTitle: "Help: install, unlock or factory reset a phone",
+    description: "Install Plainphone, release a locked phone or factory reset it. Find fixes for Play Protect, restricted settings and VPN conflicts.",
     topics: "Help topics",
     lead: "Get help installing, unlocking or resetting a phone with Plainphone.",
     sections: [
@@ -64,6 +66,8 @@ export const help = {
   da: {
     path: "/da/help/",
     title: "Hjælp og support",
+    metaTitle: "Hjælp: installér, frigiv eller nulstil",
+    description: "Installér Plainphone, frigiv en låst telefon, eller nulstil den. Find løsninger på problemer med Play Protect, begrænsede indstillinger og VPN.",
     topics: "Emner på hjælpesiden",
     lead: "Få hjælp til at installere Plainphone, frigive en telefon eller nulstille den.",
     sections: [

@@ -50,6 +50,7 @@ export default {
   compatibility: {
     path: "/apps/",
     title: "Does my app work with Plainphone?",
+    description: "Check whether an Android app works with Plainphone and see which websites the web filter blocks by default.",
     lead: "Find Android apps and check which websites the web filter blocks by default.",
     label: "App or website",
     hint: "Try MitID or youtube.com. Package names and pasted links work too.",
@@ -471,7 +472,7 @@ export default {
     path: "/setup/",
     title: "Set up a phone: Plainphone",
     h1: "Set up a phone",
-    description: "Set up Plainphone on a new Android phone or one already in use, with a private setup code from your dashboard.",
+    description: "Activate Plainphone on a new Android phone or one already in use with the private setup code from your dashboard.",
     lead: "You need an Android 10 or newer phone and the dashboard open on a second device.",
     question: "Is the phone new or already in use?",
     strong: "It is new or reset",
