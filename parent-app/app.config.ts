@@ -6,7 +6,7 @@
 // Android package (PLAINPHONE_ANDROID_PACKAGE); then set the
 // matching APPLE_APP_IDS and ANDROID_APP_* on the server (docs/parent-app.md).
 import type { ConfigContext, ExpoConfig } from "expo/config";
-import { type ConfigPlugin, withPodfile } from "expo/config-plugins";
+import { type ConfigPlugin, withPodfile, withAppBuildGradle, withXcodeProject } from "expo/config-plugins";
 
 const SERVER_URL = (process.env.PLAINPHONE_SERVER_URL ?? "https://app.plainphone.org").replace(/\/+$/, "");
 const HOST = new URL(SERVER_URL).host;
@@ -185,7 +185,39 @@ const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
   extra: { serverUrl: SERVER_URL, iosChildRole: process.env.PLAINPHONE_IOS_CHILD === "1" },
 });
 
+// Only native release tasks require store keys. Expo exports and debug builds stay keyless.
+const withStoreKeys: ConfigPlugin = (config) => {
+  config = withAppBuildGradle(config, (mod) => {
+    const marker = "// Plainphone store key";
+    if (!mod.modResults.contents.includes(marker)) {
+      mod.modResults.contents += `
+${marker}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    doFirst {
+        if (!System.getenv('EXPO_PUBLIC_REVENUECAT_ANDROID_KEY')?.startsWith('goog_')) {
+            throw new GradleException('Missing EXPO_PUBLIC_REVENUECAT_ANDROID_KEY')
+        }
+    }
+}
+`;
+    }
+    return mod;
+  });
+  return withXcodeProject(config, (mod) => {
+    const project = mod.modResults;
+    const name = "Check Plainphone store key";
+    if (!Object.values(project.pbxShellScriptBuildPhaseSection()).some((phase) =>
+      typeof phase === "object" && phase && "name" in phase && String(phase.name).includes(name))) {
+      project.addBuildPhase([], "PBXShellScriptBuildPhase", name, project.getFirstTarget().uuid, {
+        shellPath: "/bin/sh",
+        shellScript: JSON.stringify('if [ "$CONFIGURATION" = Release ]; then\n  case "$EXPO_PUBLIC_REVENUECAT_IOS_KEY" in appl_*) ;; *) echo "error: Missing EXPO_PUBLIC_REVENUECAT_IOS_KEY"; exit 1 ;; esac\nfi'),
+      });
+    }
+    return mod;
+  });
+};
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   // Parent-only builds ship without the Screen Time APIs (see excludeScreenTimeModule).
-  return withScreenTimeModule(process.env.PLAINPHONE_IOS_CHILD === "1")(baseConfig(config));
+  return withStoreKeys(withScreenTimeModule(process.env.PLAINPHONE_IOS_CHILD === "1")(baseConfig(config)));
 };

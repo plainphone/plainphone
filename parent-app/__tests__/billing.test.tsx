@@ -2,7 +2,7 @@
 //
 // Billing in the store app (docs/billing.md): nothing at all while billing is off; with billing on
 // a read-only plan, the "Offer early unlock" switch on the delay key, and a bought early unlock's
-// state with the withdrawal control. Never anything to buy.
+// state with the withdrawal control. Only configured store builds sell Plus.
 import * as SecureStore from "expo-secure-store";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { makeT } from "@plainphone/i18n/translate";
@@ -149,4 +149,38 @@ describe("early unlock on a waiting change", () => {
     await waitFor(() => expect(fake.calls.find((c) => c.path.endsWith("/withdraw"))?.body).toEqual({ confirm: true }));
     expect(await screen.findByText(t("early.withdrawDone"))).toBeTruthy();
   });
+});
+
+jest.mock("react-native-purchases", () => ({
+  __esModule: true, default: {
+  configure: jest.fn(), logIn: jest.fn(), getOfferings: jest.fn(),
+  purchasePackage: jest.fn(), restorePurchases: jest.fn(),
+  },
+}));
+
+it("uses the household and localized store prices, then waits for the server", async () => {
+  const sdk = jest.requireMock("react-native-purchases").default;
+  const monthly = { identifier: "$rc_monthly", product: { identifier: "plainphone_plus_monthly", priceString: "store price" } };
+  sdk.getOfferings.mockResolvedValue({ all: { default: { availablePackages: [monthly] } } });
+  sdk.restorePurchases.mockResolvedValue({ entitlements: { active: {} } });
+  sdk.purchasePackage.mockResolvedValue({ customerInfo: { entitlements: { active: { plus: {} } } } });
+  const old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+  process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";
+  try {
+    await SecureStore.setItemAsync("pp.beforePlus", "no");
+    api({ ...free, revenueCat: true });
+    await renderRouter(routes, { initialUrl: "/household" });
+    await screen.findByText(t("plan.restore"));
+    expect(await screen.findByText(/store price/)).toBeTruthy();
+    expect(sdk.logIn).toHaveBeenCalledWith(HID);
+    await fireEvent.press(screen.getByText(t("plan.restore")));
+    expect(await screen.findByText(t("plan.empty"))).toBeTruthy();
+    await fireEvent.press(screen.getByText(/store price/));
+    expect(sdk.purchasePackage).toHaveBeenCalledWith(monthly);
+    expect(await screen.findByText(t("plan.waiting"))).toBeTruthy();
+    expect(screen.getByText(t("plan.now.free"))).toBeTruthy();
+  } finally {
+    if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
+  }
 });

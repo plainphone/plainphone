@@ -184,3 +184,13 @@ These need a decision or a go from Mahoje, after the trial with 10 to 20 familie
    for Play purchases.
 5. Permission from each organisation on the giving page before it is linked and indexed.
 6. Then set `BILLING_ENABLED=true` with the cutoff.
+
+## Store products
+
+In the Plainphone RevenueCat project, attach both periods in each app to
+`plus`. Use offering `default`, packages `$rc_monthly` and `$rc_annual`.
+Apple IDs are `plainphone_plus_monthly` and `plainphone_plus_yearly`. Both
+Play listings use the existing subscription ID `plus_household` with base
+plans `monthly` and `yearly`. Only show the store's localized price.
+The parent app uses the selected household UUID for login, purchase and restore.
+See [parent build settings](../parent-app/README.md#plus).
