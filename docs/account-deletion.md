@@ -66,6 +66,15 @@ RevenueCat purchases keep renewing. Before deleting your account, use the purcha
 to cancel Plus in Apple Account → Subscriptions or Google Play → Payments and subscriptions →
 Subscriptions. Removing the app or deleting the household does not cancel those purchases.
 
+When a household is deleted, the server deletes its customer in RevenueCat (the app user ID is the
+household ID; RevenueCat holds it with the purchase history and device details the store SDK sends).
+This happens after the deletion is committed, whether billing is on or off, as long as
+`REVENUECAT_API_KEY` and `REVENUECAT_PROJECT_ID` are set. A customer RevenueCat does not know counts
+as deleted. If RevenueCat fails or cannot be reached, the account and household are deleted anyway
+and one line is logged without the household ID (`revenuecat: could not delete the customer of a
+deleted household: …`); there is no automatic retry. A parent leaving a household that another
+parent keeps does not touch the customer.
+
 Paid early unlocks
 (`early_unlocks`) are purchase records that bookkeeping law requires us to keep, so they stay after
 the phone, household or account is deleted, with those links set to null. They hold amounts, times

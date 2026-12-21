@@ -106,6 +106,9 @@ services:
       # Billing (docs/billing.md): off unless BILLING_ENABLED=true and BILLING_GRANDFATHER_BEFORE
       # are set. Empty values keep the server's defaults.
       REVENUECAT_WEBHOOK_SECRET: ${REVENUECAT_WEBHOOK_SECRET:-}
+      # Deletes a deleted household's RevenueCat customer (docs/account-deletion.md).
+      REVENUECAT_API_KEY: ${REVENUECAT_API_KEY:-}
+      REVENUECAT_PROJECT_ID: ${REVENUECAT_PROJECT_ID:-}
       BILLING_ENABLED: ${BILLING_ENABLED:-false}
       BILLING_GRANDFATHER_BEFORE: ${BILLING_GRANDFATHER_BEFORE:-}
       BILLING_FREE_PHONES: ${BILLING_FREE_PHONES:-}

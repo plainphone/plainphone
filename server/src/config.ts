@@ -148,6 +148,14 @@ const schema = z.object({
   PLAY_PRODUCT_EARLY_UNLOCK: unsetIfEmpty(z.string().default("early_unlock")),
   /** Shared secret in the Pub/Sub push URL for real-time developer notifications (?token=...). */
   REVENUECAT_WEBHOOK_SECRET: unsetIfEmpty(z.string().min(24).optional()),
+  /**
+   * A RevenueCat API v2 secret key with customer information read & write, and the project id
+   * (proj…). With both set, deleting a household also deletes its customer in RevenueCat
+   * (docs/account-deletion.md). Independent of BILLING_ENABLED: purchases made before billing
+   * was switched off are deleted too.
+   */
+  REVENUECAT_API_KEY: unsetIfEmpty(z.string().optional()),
+  REVENUECAT_PROJECT_ID: unsetIfEmpty(z.string().optional()),
   PLAY_RTDN_TOKEN: unsetIfEmpty(z.string().min(24).optional()),
   /**
    * Sign-in for app store review (docs/store-review.md): only this address can sign in with this
