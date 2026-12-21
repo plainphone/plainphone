@@ -192,3 +192,28 @@ it("remembers a pre-existing installation before the first plan request", async 
     else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
   }
 });
+
+it.each(["plus", "offline"])("rechecks the plan before opening checkout (%s)", async (state) => {
+  const sdk = jest.requireMock("react-native-purchases").default;
+  sdk.purchasePackage.mockClear();
+  sdk.getOfferings.mockResolvedValue({ all: { default: { availablePackages: [
+    { identifier: "$rc_monthly", product: { identifier: "plainphone_plus_monthly", priceString: "store price" } },
+  ] } } });
+  const old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+  process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";
+  try {
+    await SecureStore.setItemAsync("pp.beforePlus", "no");
+    let stale = false;
+    api(free, { [`GET /households/${HID}/plan`]: () => stale && state === "offline"
+      ? { status: 503 } : { body: { ...free, revenueCat: true, plan: stale ? "plus" : "free" } } });
+    await renderRouter(routes, { initialUrl: "/household" });
+    const button = await screen.findByText(/store price/);
+    stale = true;
+    await fireEvent.press(button);
+    expect(sdk.purchasePackage).not.toHaveBeenCalled();
+    expect(await screen.findByText(t(state === "offline" ? "plan.failed" : "plan.now.plus"))).toBeTruthy();
+  } finally {
+    if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
+  }
+});

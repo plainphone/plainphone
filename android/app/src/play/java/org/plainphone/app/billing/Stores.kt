@@ -31,8 +31,32 @@ import org.plainphone.app.ConfigStore
 import org.plainphone.app.MaintenanceStyle
 import org.plainphone.app.PolicyConfig
 import org.plainphone.app.R
+import org.plainphone.app.sync.DeviceBilling
 import org.plainphone.app.sync.PlainphoneApi
 import org.plainphone.app.sync.SyncStore
+
+internal fun offerLabel(identifier: String, product: String): Int? = when (identifier to product) {
+    "\$rc_monthly" to "plus_household:monthly" -> R.string.plus_monthly
+    "\$rc_annual" to "plus_household:yearly" -> R.string.plus_yearly
+    else -> null
+}
+
+internal class PlayCheckout(
+    displayed: DeviceBilling,
+    private val login: suspend (String) -> Unit,
+    private val plan: suspend () -> DeviceBilling,
+) {
+    private val family = requireNotNull(displayed.accountId)
+
+    suspend fun purchase(buy: suspend () -> Unit) {
+        login(family)
+        val current = plan()
+        check(current.accountId == family)
+        if (current.plan == "plus") return
+        check(current.plan == "free")
+        buy()
+    }
+}
 
 object Stores {
     // The old one-time early unlock has no store in the subscription edition.
@@ -41,6 +65,13 @@ object Stores {
     fun billing(context: Context): StoreBilling? = null
 
     private val lock = Mutex()
+
+    internal fun participates(server: String, key: String, existing: Boolean) =
+        server == PolicyConfig.DEFAULT_SERVER_URL && key.isNotBlank() && !existing
+
+    fun participates(context: Context, server: String) = participates(
+        server, BuildConfig.REVENUECAT_KEY, context.getSharedPreferences("plus", Context.MODE_PRIVATE).getBoolean("existing", true),
+    )
 
     fun rememberInstallation(context: Context) {
         val prefs = context.getSharedPreferences("plus", Context.MODE_PRIVATE)
@@ -52,9 +83,8 @@ object Stores {
     /** Only reached after a parent entered a non-default PIN. Never prompt on the child's home screen. */
     fun showPlan(activity: Activity, column: LinearLayout): Job? {
         val key = BuildConfig.REVENUECAT_KEY
-        if (key.isBlank() || activity.getSharedPreferences("plus", Context.MODE_PRIVATE).getBoolean("existing", true)) return null
         val server = ConfigStore(activity).load().serverUrl
-        if (server != PolicyConfig.DEFAULT_SERVER_URL) return null
+        if (!participates(activity, server)) return null
         val token = SyncStore(activity).deviceToken() ?: return null
         val api = PlainphoneApi(server, activity.applicationContext)
         val style = MaintenanceStyle(activity)
@@ -85,29 +115,37 @@ object Stores {
                 val family = current.accountId ?: return@launch
                 if (current.plan == "plus") active()
                 if (current.plan != "free" && current.plan != "plus") return@launch
-                suspend fun <T> store(action: suspend (Purchases) -> T): T = lock.withLock {
+                fun checkPairing() {
                     check(SyncStore(activity).deviceToken() == token && ConfigStore(activity).load().serverUrl == server)
+                }
+                suspend fun login(id: String) {
+                    checkPairing()
                     if (!Purchases.isConfigured) {
                         Purchases.configure(PurchasesConfiguration.Builder(activity.applicationContext, key)
-                            .appUserID(family)
+                            .appUserID(id)
                             .deviceIdentifierCollectionMode(DeviceIdentifierCollectionMode.MANUAL_ONLY)
                             .build())
                     }
-                    val sdk = Purchases.sharedInstance
-                    sdk.awaitLogIn(family)
-                    action(sdk)
+                    Purchases.sharedInstance.awaitLogIn(id)
+                }
+                val checkout = PlayCheckout(current, ::login, ::plan)
+                suspend fun <T> store(action: suspend (Purchases) -> T): T = lock.withLock {
+                    login(family)
+                    action(Purchases.sharedInstance)
                 }
                 fun submit(pkg: Package?) {
                     enabled(false)
                     message.setText(R.string.plus_busy)
                     scope.launch {
                         try {
-                            val found = store { sdk ->
-                                if (pkg == null) sdk.awaitRestore().entitlements.active.containsKey("plus")
-                                else {
-                                    sdk.awaitPurchase(PurchaseParams.Builder(activity, pkg).build())
-                                    true
+                            val found = if (pkg == null) {
+                                store { it.awaitRestore().entitlements.active.containsKey("plus") }
+                            } else lock.withLock {
+                                checkout.purchase {
+                                    checkPairing()
+                                    Purchases.sharedInstance.awaitPurchase(PurchaseParams.Builder(activity, pkg).build())
                                 }
+                                true
                             }
                             if (!found) message.setText(R.string.plus_empty)
                             else {
@@ -147,11 +185,7 @@ object Stores {
                 line(R.string.plus_title)
                 line(R.string.plus_renewal)
                 for (pkg in packages) {
-                    val label = when (pkg.identifier to pkg.product.id) {
-                        "\$rc_monthly" to "plus_household:monthly" -> R.string.plus_monthly
-                        "\$rc_annual" to "plus_household:yearly" -> R.string.plus_yearly
-                        else -> continue
-                    }
+                    val label = offerLabel(pkg.identifier, pkg.product.id) ?: continue
                     button(activity.getString(label, pkg.product.price.formatted)) { submit(pkg) }
                 }
                 button(activity.getString(R.string.plus_restore)) { submit(null) }

@@ -60,8 +60,13 @@ pass after start, for example
 It never logs ids, addresses or names, and a failed DNS delete is logged without its ClientID.
 
 Billing is switched off ([billing.md](billing.md)). When it is on: a household's subscriptions
-(`billing_subscriptions`) are deleted with the household, and deleting an account that is the only
-member of a paying household cancels the subscription at Stripe or Google Play. Paid early unlocks
+(`billing_subscriptions`) are deleted with the household. When the last member deletes their
+account, the server requests cancellation only for legacy Stripe and direct Google Play subscriptions.
+RevenueCat purchases keep renewing. Before deleting your account, use the purchasing account
+to cancel Plus in Apple Account → Subscriptions or Google Play → Payments and subscriptions →
+Subscriptions. Removing the app or deleting the household does not cancel those purchases.
+
+Paid early unlocks
 (`early_unlocks`) are purchase records that bookkeeping law requires us to keep, so they stay after
 the phone, household or account is deleted, with those links set to null. They hold amounts, times
 and the provider's references, never a name, an address or card data.

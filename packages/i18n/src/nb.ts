@@ -1049,6 +1049,7 @@ export const nb: Messages = {
   "settings.account": "Konto",
   "settings.signedInAs": "Pålogget som {email}",
   "settings.delete": "Slett kontoen min",
+  "settings.deleteSubscription": "Hvis du har kjøpt Plus i appen, fortsetter abonnementet når du sletter kontoen. Si det opp først under Abonnementer på Apple-kontoen din eller under Betalinger og abonnementer i Google Play.",
   "settings.deleteAccount": "Kontoen din slettes umiddelbart og kan ikke gjenopprettes.",
   "settings.deleteShared": "Delte husholdninger og deres telefoner blir hos de andre omsorgspersonene.",
   "settings.deletePhones": "Alle husstander der du er den eneste omsorgspersonen og deres lagrede telefondata slettes permanent. Det egendefinerte nettfilteret ditt stopper på disse telefonene. De holder låsene sine og andre regler. Nye regler trenger et nytt oppsett.",

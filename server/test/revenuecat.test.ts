@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { selfKeys } from "../src/db/schema.js";
 import { expect, it } from "vitest";
 import { enableBilling, RTDN_TOKEN } from "./billing-helpers.js";
 import { pairPhone, signIn, useHarness } from "./harness.js";
@@ -57,4 +58,46 @@ it("keeps the master switch and household cutoff authoritative", async () => {
   expect((await parent.post(`/api/households/${hid}/plan/checkout`)).status).toBe(404);
   enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: "short" });
   expect(h.ctx.cfg.BILLING_ENABLED).toBe(false);
+});
+
+it.each([[0, false], [1, false], [0, true], [1, true]])(
+  "keeps grace through billing cancellation (offset %i, reversed %s)", async (offset, reversed) => {
+    enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN });
+    const parent = await signIn(h, "grace@example.org");
+    const hid = (await parent.get("/api/me")).json.households[0].id;
+    const plan = async () => (await parent.get(`/api/households/${hid}/plan`, native)).json;
+    const now = h.clock.now.getTime();
+    const send = async (type: string, delta: number, extra = {}) => {
+      const result = await h.app.request("/api/billing/revenuecat/webhook", {
+        method: "POST", headers: { authorization: `Bearer ${RTDN_TOKEN}`, "content-type": "application/json" },
+        body: JSON.stringify({ event: {
+          id: type, type, environment: "PRODUCTION", app_user_id: hid, app_id: "app1",
+          original_transaction_id: "order", entitlement_ids: ["plus"], product_id: "plus_household:monthly",
+          event_timestamp_ms: now + delta, expiration_at_ms: now - 1, ...extra,
+        } }),
+      });
+      expect(result.status).toBe(200);
+    };
+    const issue = () => send("BILLING_ISSUE", 0, { grace_period_expiration_at_ms: now + 60000 });
+    const cancel = () => send("CANCELLATION", Number(offset), { cancel_reason: "BILLING_ERROR" });
+    for (const event of reversed ? [cancel, issue] : [issue, cancel]) await event();
+    expect(await plan()).toMatchObject({ plan: "plus", until: new Date(now + 60000).toISOString() });
+    await send("EXPIRATION", 2);
+    expect((await plan()).plan).toBe("free");
+    await send("RENEWAL", 3, { expiration_at_ms: now + 120000 });
+    expect(await plan()).toMatchObject({ plan: "plus", until: new Date(now + 120000).toISOString() });
+  },
+);
+
+it("limits device helper invitations only for participating store installations", async () => {
+  enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN, BILLING_FREE_TRUSTED: "0" });
+  const parent = await signIn(h, "helper@example.org");
+  const { device } = await pairPhone(h, parent, { name: "One", profile: "self" });
+  await h.ctx.db.update(selfKeys).set({ keyType: "trusted" });
+  const path = "/api/device/trusted-invite";
+  const invite = () => device.call("POST", path, {}, native);
+  expect(await invite()).toMatchObject({ status: 402, json: { limit: "trusted", max: 0 } });
+  expect((await device.post(path)).status).toBe(201);
+  enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN, BILLING_FREE_TRUSTED: "0", BILLING_GRANDFATHER_BEFORE: "2099-01-01T00:00:00Z" });
+  expect((await invite()).status).toBe(201);
 });

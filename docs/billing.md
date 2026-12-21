@@ -62,7 +62,9 @@ Keep `BILLING_ENABLED=false` by default. To enable mobile plans, set a permanent
 24 characters) and `BILLING_ENABLED=true`. Configure a production-only HTTPS POST to
 `/api/billing/revenuecat/webhook` with `Authorization: Bearer <secret>`. The webhook
 uses the household UUID, event ID, original transaction per app and provider timestamp.
-Cancellation keeps access to period end. Expiration revokes it. Keep purchases with the
+Both apps recheck the family plan immediately before checkout. A billing error cancellation
+is informational. The paired billing issue sets the grace deadline, in either delivery order.
+Other cancellations keep access to period end. Expiration revokes it. Keep purchases with the
 original App User ID in RevenueCat and disable transfers. Store subscriptions must be
 cancelled in the original store, including before deleting the last parent account.
 

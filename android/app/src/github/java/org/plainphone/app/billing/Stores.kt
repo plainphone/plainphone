@@ -7,6 +7,7 @@ import android.content.Context
 /** The `github` flavor (GitHub Releases, F-Droid): no app store, so no paid offers are shown. */
 @Suppress("UNUSED_PARAMETER")
 object Stores {
+    fun participates(context: Context, server: String) = false
     fun rememberInstallation(context: Context) = Unit
     fun showPlan(activity: android.app.Activity, column: android.widget.LinearLayout): kotlinx.coroutines.Job? = null
 

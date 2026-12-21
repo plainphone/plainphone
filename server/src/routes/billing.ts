@@ -178,6 +178,7 @@ const revenueCatSubscription = z.object({
   product_id: z.enum(["plus_household:monthly", "plus_household:yearly", "plainphone_plus_monthly", "plainphone_plus_yearly"]),
   event_timestamp_ms: timestamp,
   expiration_at_ms: timestamp,
+  cancel_reason: z.string().nullish(),
   grace_period_expiration_at_ms: timestamp.nullish(),
 });
 
@@ -200,6 +201,9 @@ export function billingWebhookRoutes(ctx: Ctx) {
     const event = e.data;
     await ctx.db.transaction(async (tx) => {
       if (!await firstTime(tx, "revenuecat", event.id, event.type, ctx.now())) return;
+      // BILLING_ISSUE owns the grace deadline. Its companion cancellation can arrive
+      // first with a later timestamp and must not advance the subscription clock.
+      if (event.type === "CANCELLATION" && event.cancel_reason === "BILLING_ERROR") return;
       await recordSubscription(ctx, tx, {
         householdId: event.app_user_id,
         provider: "revenuecat",
@@ -473,11 +477,10 @@ export function deviceBillingRoutes<E extends { Variables: { phone: Phone } }>(a
   }
 
   app.get("/billing", async (c) => {
-    const mobile = planContext(ctx, "revenuecat");
-    requireBilling(mobile);
+    requireBilling(ctx);
     const phone = c.get("phone");
     c.header("Cache-Control", "no-store");
-    const ent = await entitlements(mobile, phone.householdId);
+    const ent = await entitlements(ctx, phone.householdId);
     return c.json({
       accountId: revenueCatOn(ctx) ? phone.householdId : null,
       plan: ent.plan,

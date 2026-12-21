@@ -9,6 +9,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.plainphone.app.PolicyConfig
+import org.plainphone.app.billing.Stores
 import org.plainphone.app.light.LightSetup
 import org.plainphone.app.light.Protections
 import org.plainphone.app.sync.AndroidSyncDevice
@@ -20,6 +22,10 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class GithubEditionTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test fun `community builds never opt into store limits on the hosted server`() {
+        assertThat(Stores.participates(context, PolicyConfig.DEFAULT_SERVER_URL)).isFalse()
+    }
 
     @Test fun `the GitHub build keeps its device admins and says github`() {
         val receivers = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_RECEIVERS).receivers.orEmpty()

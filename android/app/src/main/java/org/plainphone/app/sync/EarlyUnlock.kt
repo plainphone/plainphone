@@ -109,7 +109,7 @@ data class DeviceBilling(val plan: String, val play: Play?, val accountId: Strin
             val play = j.optJSONObject("play")?.let {
                 Play(it.getString("earlyUnlockProductId"), it.getString("plusProductId"), it.getString("accountId"))
             }
-            return DeviceBilling(j.optString("plan", "free"), play,
+            return DeviceBilling(j.optString("plan", ""), play,
                 j.optString("accountId").takeIf { it.isNotBlank() && it != "null" })
         }
     }

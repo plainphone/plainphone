@@ -2,6 +2,8 @@
 package org.plainphone.app.billing
 
 import android.app.Application
+import java.net.HttpURLConnection
+import org.plainphone.app.sync.PlainphoneApi
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -12,6 +14,31 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class HouseholdPlanTest {
+    @Test fun onlyParticipatingDevicesSendStoreHeaderOnQrInvites() {
+        for (participates in listOf(true, false)) {
+            var header: String? = null
+            val api = PlainphoneApi("https://example.org", participates) { url ->
+                object : HttpURLConnection(url) {
+                    override fun connect() = Unit
+                    override fun usingProxy() = false
+                    override fun disconnect() = Unit
+                    override fun getOutputStream() = java.io.ByteArrayOutputStream()
+                    override fun getResponseCode(): Int {
+                        header = getRequestProperty("X-Plainphone-Store")
+                        return 201
+                    }
+                    override fun getInputStream() = """{"url":"invite"}""".byteInputStream()
+                }
+            }
+            assertThat(api.trustedInviteUrl("token")).isEqualTo("invite")
+            assertThat(header).isEqualTo(if (participates) "revenuecat" else null)
+        }
+    }
+
+    @Test fun missingPlanIsNeverFree() {
+        assertThat(DeviceBilling.parse("""{"accountId":"family"}""").plan).isNotEqualTo("free")
+    }
+
     @Test
     fun readsTheFamilyFromTheAuthenticatedPlan() {
         val family = "11111111-0000-4000-8000-000000000001"
