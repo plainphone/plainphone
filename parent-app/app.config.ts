@@ -128,6 +128,8 @@ const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
     output: "single",
   },
   plugins: [
+    // react-native-purchases 12: RevenueCat's iOS pods from their release commits (CocoaPods trunk takes no new versions).
+    "./plugins/with-revenuecat-pods",
     "expo-router",
     "expo-localization",
     "expo-secure-store",
@@ -207,7 +209,8 @@ tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
   return withXcodeProject(config, (mod) => {
     const project = mod.modResults;
     const name = "Check Plainphone store key";
-    if (!Object.values(project.pbxShellScriptBuildPhaseSection()).some((phase) =>
+    const phases = project.getPBXObject("PBXShellScriptBuildPhase") ?? {};
+    if (!Object.values(phases).some((phase) =>
       typeof phase === "object" && phase && "name" in phase && String(phase.name).includes(name))) {
       project.addBuildPhase([], "PBXShellScriptBuildPhase", name, project.getFirstTarget().uuid, {
         shellPath: "/bin/sh",

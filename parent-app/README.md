@@ -79,3 +79,12 @@ work without a key. The household screen offers purchase and restore only
 when enabled by the [server](../docs/billing.md). A saved hosted session on
 first launch marks the installation as existing in SecureStore. The server
 also preserves all households created before launch across reinstalls.
+
+`react-native-purchases` 12 needs PurchasesHybridCommon 21.x and RevenueCat iOS
+5.1xx, which are not on the CocoaPods trunk (it takes no new releases). The
+config plugin [`plugins/with-revenuecat-pods.js`](plugins/with-revenuecat-pods.js)
+adds both pods to the Podfile from RevenueCat's podspecs, pinned to the commit
+of each release tag, and stops the prebuild on an unknown version: after an SDK
+update, add the new versions and commits to its `PODS` table. Swift Package
+Manager, RevenueCat's recommended route, cannot build expo-router in Expo SDK 58
+(fixed in expo-router 59.0.2); switch with Expo SDK 59 and drop the plugin.
