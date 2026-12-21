@@ -105,6 +105,7 @@ const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
     permissions: ["android.permission.CAMERA", "android.permission.POST_NOTIFICATIONS"],
     // Pulled in by libraries, not used by the app.
     blockedPermissions: [
+      "com.google.android.gms.permission.AD_ID",
       "android.permission.RECORD_AUDIO",
       "android.permission.SYSTEM_ALERT_WINDOW",
       "android.permission.READ_EXTERNAL_STORAGE",
@@ -210,7 +211,7 @@ tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
       typeof phase === "object" && phase && "name" in phase && String(phase.name).includes(name))) {
       project.addBuildPhase([], "PBXShellScriptBuildPhase", name, project.getFirstTarget().uuid, {
         shellPath: "/bin/sh",
-        shellScript: JSON.stringify('if [ "$CONFIGURATION" = Release ]; then\n  case "$EXPO_PUBLIC_REVENUECAT_IOS_KEY" in appl_*) ;; *) echo "error: Missing EXPO_PUBLIC_REVENUECAT_IOS_KEY"; exit 1 ;; esac\nfi'),
+        shellScript: 'if [ "$CONFIGURATION" = Release ]; then case "$EXPO_PUBLIC_REVENUECAT_IOS_KEY" in appl_?*) ;; *) echo "error: Missing EXPO_PUBLIC_REVENUECAT_IOS_KEY"; exit 1 ;; esac; fi',
       });
     }
     return mod;

@@ -151,13 +151,6 @@ describe("early unlock on a waiting change", () => {
   });
 });
 
-jest.mock("react-native-purchases", () => ({
-  __esModule: true, default: {
-  configure: jest.fn(), logIn: jest.fn(), getOfferings: jest.fn(),
-  purchasePackage: jest.fn(), restorePurchases: jest.fn(),
-  },
-}));
-
 it("uses the household and localized store prices, then waits for the server", async () => {
   const sdk = jest.requireMock("react-native-purchases").default;
   const monthly = { identifier: "$rc_monthly", product: { identifier: "plainphone_plus_monthly", priceString: "store price" } };
@@ -179,6 +172,21 @@ it("uses the household and localized store prices, then waits for the server", a
     expect(sdk.purchasePackage).toHaveBeenCalledWith(monthly);
     expect(await screen.findByText(t("plan.waiting"))).toBeTruthy();
     expect(screen.getByText(t("plan.now.free"))).toBeTruthy();
+  } finally {
+    if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
+  }
+});
+
+it("remembers a pre-existing installation before the first plan request", async () => {
+  const old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+  process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";
+  try {
+    api({ ...free, revenueCat: true });
+    await renderRouter(routes, { initialUrl: "/household" });
+    expect(await screen.findByTestId("plan-card")).toBeTruthy();
+    expect(await SecureStore.getItemAsync("pp.beforePlus")).toBe("yes");
+    expect(screen.queryByText(t("plan.restore"))).toBeNull();
   } finally {
     if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
     else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;

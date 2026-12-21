@@ -13,7 +13,7 @@ function withFamily<T>(hid: string, operation: (sdk: SDK) => Promise<T>) {
     const apiKey = storeKey();
     if (!apiKey || !hid) throw new Error("Store unavailable");
     if (!configured) {
-      sdk.configure({ apiKey, appUserID: hid });
+      sdk.configure({ apiKey, appUserID: hid, deviceIdentifierCollectionMode: sdk.DEVICE_IDENTIFIER_COLLECTION_MODE.MANUAL_ONLY });
       configured = true;
     }
     await sdk.logIn(hid);

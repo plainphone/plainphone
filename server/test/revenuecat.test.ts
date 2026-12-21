@@ -27,8 +27,12 @@ it("shares only authenticated Plus events across the household and keeps web fre
   await post("other", { entitlement_ids: ["something_else"] });
   expect(await plan()).toMatchObject({ plan: "free", revenueCat: true });
   expect((await parent.get(url)).json.plan).toBe("unlimited");
+  const addPhone = (headers = {}) => parent.call("POST", "/api/phones/enroll", { name: "Two", profile: "child" }, headers);
+  expect((await addPhone(native)).status).toBe(402);
+  expect((await addPhone()).status).toBe(201);
   expect((await post("1")).status).toBe(200);
   expect(await plan()).toMatchObject({ plan: "plus", source: "revenuecat" });
+  expect((await addPhone(native)).status).toBe(201);
   expect((await device.get("/api/device/billing")).json).toMatchObject({ plan: "plus", accountId: hid });
   await post("2", { type: "CANCELLATION", event_timestamp_ms: now + 1 });
   expect((await plan()).plan).toBe("plus");
@@ -40,4 +44,17 @@ it("shares only authenticated Plus events across the household and keeps web fre
   expect((await plan()).plan).toBe("plus");
   h.clock.advance(86400001);
   expect((await plan()).plan).toBe("free");
+});
+
+it("keeps the master switch and household cutoff authoritative", async () => {
+  const secret = { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN };
+  enableBilling(h, { ...secret, BILLING_ENABLED: "false" });
+  expect((await h.app.request("/api/billing/revenuecat/webhook", { method: "POST" })).status).toBe(404);
+  enableBilling(h, { ...secret, BILLING_GRANDFATHER_BEFORE: "2099-01-01T00:00:00Z" });
+  const parent = await signIn(h, "early@example.org");
+  const hid = (await parent.get("/api/me")).json.households[0].id;
+  expect((await parent.get(`/api/households/${hid}/plan`, native)).json.plan).toBe("grandfathered");
+  expect((await parent.post(`/api/households/${hid}/plan/checkout`)).status).toBe(404);
+  enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: "short" });
+  expect(h.ctx.cfg.BILLING_ENABLED).toBe(false);
 });

@@ -252,6 +252,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   for (const [key, check] of softBilling) {
     const raw = sane[key];
     if (raw === undefined || raw === "" || check.safeParse(raw).success) continue;
+    // A mistyped mobile secret must not accidentally enable legacy web limits.
+    if (key === "REVENUECAT_WEBHOOK_SECRET") sane.BILLING_ENABLED = "false";
     delete sane[key];
     warnings.other.push(`billing: invalid ${key}`);
   }

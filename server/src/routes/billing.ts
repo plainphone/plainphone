@@ -188,9 +188,7 @@ export function billingWebhookRoutes(ctx: Ctx) {
 
   app.post("/revenuecat/webhook", limit, async (c) => {
     if (!revenueCatOn(ctx)) throw new HTTPException(404, { message: "not found" });
-    const expected = Buffer.from(`Bearer ${ctx.cfg.REVENUECAT_WEBHOOK_SECRET}`);
-    const given = Buffer.from(c.req.header("authorization") ?? "");
-    if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
+    if (!sameSecret(c.req.header("authorization") ?? "", `Bearer ${ctx.cfg.REVENUECAT_WEBHOOK_SECRET}`)) {
       return c.json({ error: "unauthorized" }, 401);
     }
     const input = await c.req.json().catch(() => null);
@@ -217,6 +215,7 @@ export function billingWebhookRoutes(ctx: Ctx) {
 
   app.post("/stripe/webhook", limit, async (c) => {
     requireBilling(ctx);
+    if (revenueCatOn(ctx)) throw new HTTPException(404, { message: "not found" });
     const secret = ctx.cfg.STRIPE_WEBHOOK_SECRET;
     if (!secret) throw new HTTPException(404, { message: "not found" });
     const raw = await c.req.text();
