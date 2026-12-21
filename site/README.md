@@ -34,6 +34,14 @@ uses `noindex` to keep it out of search results.
 
 Preview with any static server, e.g. `python3 -m http.server -d dist 4321`.
 
+## Verify search metadata after release
+
+Check the published titles and descriptions against the built HTML and confirm
+that the dashboard still serves `noindex`. Record the release date. After 28 days,
+compare the average search position of `/setup/` and `/help/` separately with
+the 28 days before release. Comment on the original issue even if it closed
+at merge. Describe the trend without publishing private analytics.
+
 ## Where things are
 
 | Path | What |
