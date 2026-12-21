@@ -121,7 +121,7 @@ it("guards the generated iOS release phase without blocking debug builds", async
   const addBuildPhase = jest.fn();
   const project = {
     getFirstTarget: () => ({ uuid: "fixture" }),
-    pbxShellScriptBuildPhaseSection: () => ({}),
+    getPBXObject: (_name: string) => undefined,
     addBuildPhase,
   };
   type Mod = (config: { modResults: typeof project; modRequest: object }) => Promise<unknown>;

@@ -209,8 +209,7 @@ tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
   return withXcodeProject(config, (mod) => {
     const project = mod.modResults;
     const name = "Check Plainphone store key";
-    // the xcode package has no pbxShellScriptBuildPhaseSection(); read the section from the parsed project
-    const phases = project.hash.project.objects.PBXShellScriptBuildPhase ?? {};
+    const phases = project.getPBXObject("PBXShellScriptBuildPhase") ?? {};
     if (!Object.values(phases).some((phase) =>
       typeof phase === "object" && phase && "name" in phase && String(phase.name).includes(name))) {
       project.addBuildPhase([], "PBXShellScriptBuildPhase", name, project.getFirstTarget().uuid, {
