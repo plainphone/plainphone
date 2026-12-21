@@ -128,6 +128,8 @@ const baseConfig = (config: ConfigContext["config"]): ExpoConfig => ({
     output: "single",
   },
   plugins: [
+    // react-native-purchases 12: RevenueCat's iOS pods from their release commits (CocoaPods trunk takes no new versions).
+    "./plugins/with-revenuecat-pods",
     "expo-router",
     "expo-localization",
     "expo-secure-store",
