@@ -209,6 +209,8 @@ relationship between the two accounts.
 **Draft for review before store launch.** For in-app subscriptions, Apple or Google handles payment. RevenueCat, our US data processor, uses the household ID, purchase history and technical device information to verify and restore Plus across your family’s phones. We use EU Standard Contractual Clauses for the transfer. We do not send your email to RevenueCat or use purchase data for advertising.
 
 RevenueCat subscriptions are managed in the original app store. Deleting a household does not cancel renewal.
+When a household is deleted, the server also deletes its customer in RevenueCat (household ID and
+purchase history there), see [account-deletion.md](account-deletion.md).
 
 The hosted service does not charge anything yet: billing is off until a trial with families is
 done, and self-hosted servers keep it off ([billing.md](billing.md)). When it is on, the server

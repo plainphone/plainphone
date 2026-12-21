@@ -330,7 +330,7 @@ export default {
             ],
           },
           "Apple oder Google sendet den Beleg. Das Löschen des Kontos kündigt das Abo nicht. Kündigen Sie es in dem Store, in dem Sie es gekauft haben.",
-          "Apple oder Google wickelt Zahlungen für In-App-Abos ab. RevenueCat, unser Auftragsverarbeiter in den USA, nutzt die Haushalts-ID, den Kaufverlauf und technische Gerätedaten, um Plus auf den Telefonen der Familie zu bestätigen und wiederherzustellen. Die Übermittlung erfolgt auf Grundlage der EU-Standardvertragsklauseln. Wir senden keine E-Mail-Adresse an RevenueCat und verwenden Kaufdaten nicht für Werbung.",
+          "Apple oder Google wickelt Zahlungen für In-App-Abos ab. RevenueCat, unser Auftragsverarbeiter in den USA, nutzt die Haushalts-ID, den Kaufverlauf und technische Gerätedaten, um Plus auf den Telefonen der Familie zu bestätigen und wiederherzustellen. Die Übermittlung erfolgt auf Grundlage der EU-Standardvertragsklauseln. Wir senden keine E-Mail-Adresse an RevenueCat und verwenden Kaufdaten nicht für Werbung. Wird ein Haushalt gelöscht, löschen wir auch seine Haushalts-ID und seinen Kaufverlauf bei RevenueCat.",
           "Wir erhalten oder speichern keine Kartendaten.",
           "Wenn ein Handy oder ein Haushalt gelöscht wird, bleiben die Kaufdaten für die Buchhaltung gespeichert, wie es das Buchführungsrecht verlangt. Sobald Ihr Konto gelöscht ist, bleiben sie ohne Verbindung zum Konto erhalten.",
         ],

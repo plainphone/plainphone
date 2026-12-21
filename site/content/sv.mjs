@@ -330,7 +330,7 @@ export default {
             ],
           },
           "Apple eller Google skickar kvittot. Om du tar bort kontot fortsätter abonnemanget att förnyas. Säg upp det i butiken där du köpte det.",
-          "Apple eller Google hanterar betalningen för abonnemang i appen. RevenueCat är vårt personuppgiftsbiträde i USA och använder hushållets id, köphistorik och tekniska enhetsuppgifter för att bekräfta och återställa Plus på familjens telefoner. Överföringen sker enligt EU:s standardavtalsklausuler. Vi skickar inte din e-postadress till RevenueCat och använder inte köpuppgifter för reklam.",
+          "Apple eller Google hanterar betalningen för abonnemang i appen. RevenueCat är vårt personuppgiftsbiträde i USA och använder hushållets id, köphistorik och tekniska enhetsuppgifter för att bekräfta och återställa Plus på familjens telefoner. Överföringen sker enligt EU:s standardavtalsklausuler. Vi skickar inte din e-postadress till RevenueCat och använder inte köpuppgifter för reklam. När ett hushåll raderas raderar vi också hushållets id och köphistorik hos RevenueCat.",
           "Vi tar aldrig emot eller lagrar kortuppgifter.",
           "När en telefon eller ett hushåll tas bort sparas köpuppgifterna för bokföring, som bokföringslagen kräver. När ditt konto är raderat sparas de utan koppling till kontot.",
         ],

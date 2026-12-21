@@ -331,7 +331,7 @@ export default {
             ],
           },
           "Apple or Google issues the receipt. Deleting your account does not cancel renewal. Cancel in the store where you subscribed.",
-          "For in-app subscriptions, Apple or Google handles payment. RevenueCat, our US data processor, uses the household ID, purchase history and technical device information to verify and restore Plus across your family’s phones. We use EU Standard Contractual Clauses for the transfer. We do not send your email to RevenueCat or use purchase data for advertising.",
+          "For in-app subscriptions, Apple or Google handles payment. RevenueCat, our US data processor, uses the household ID, purchase history and technical device information to verify and restore Plus across your family’s phones. We use EU Standard Contractual Clauses for the transfer. We do not send your email to RevenueCat or use purchase data for advertising. When a household is deleted, we also delete its household ID and purchase history at RevenueCat.",
           "We never receive or store card details.",
           "When a phone or a household is deleted, the purchase records are kept for bookkeeping, as bookkeeping law requires. Once your account is deleted, they are kept without any link to the account.",
         ],

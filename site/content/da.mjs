@@ -331,7 +331,7 @@ export default {
             ],
           },
           "Apple eller Google sender kvitteringen. Sletning af din konto stopper ikke fornyelsen. Opsig i den butik, hvor du købte abonnementet.",
-          "Apple eller Google håndterer betalingen for abonnementer i appen. RevenueCat er vores databehandler i USA og bruger husstandens id, købshistorik og tekniske oplysninger om enheden til at bekræfte og gendanne Plus på familiens telefoner. Overførslen sker efter EU’s standardkontraktbestemmelser. Vi sender ikke din mailadresse til RevenueCat og bruger ikke købsdata til reklamer.",
+          "Apple eller Google håndterer betalingen for abonnementer i appen. RevenueCat er vores databehandler i USA og bruger husstandens id, købshistorik og tekniske oplysninger om enheden til at bekræfte og gendanne Plus på familiens telefoner. Overførslen sker efter EU’s standardkontraktbestemmelser. Vi sender ikke din mailadresse til RevenueCat og bruger ikke købsdata til reklamer. Når en husstand slettes, sletter vi også husstandens id og købshistorik hos RevenueCat.",
           "Vi modtager eller gemmer aldrig kortoplysninger.",
           "Når en telefon eller en husstand slettes, gemmes købsregistreringerne til bogføring, som bogføringsloven kræver. Når din konto er slettet, gemmes de uden forbindelse til kontoen.",
         ],

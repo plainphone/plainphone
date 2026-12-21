@@ -67,6 +67,10 @@ is informational. The paired billing issue sets the grace deadline, in either de
 Other cancellations keep access to period end. Expiration revokes it. Keep purchases with the
 original App User ID in RevenueCat and disable transfers. Store subscriptions must be
 cancelled in the original store, including before deleting the last parent account.
+Set `REVENUECAT_API_KEY` (an API v2 secret key with only customer information read & write) and
+`REVENUECAT_PROJECT_ID` (`proj…`) so that deleting a household also deletes its RevenueCat
+customer ([account-deletion.md](account-deletion.md)). With the webhook secret but no key,
+`/api/health` reports it.
 
 The RevenueCat secret selects mobile billing instead of the legacy Stripe and direct
 Play integrations. Store clients send `X-Plainphone-Store: revenuecat` to opt into limits.
