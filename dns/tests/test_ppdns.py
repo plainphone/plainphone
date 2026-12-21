@@ -193,6 +193,28 @@ class TagRulesTest(unittest.TestCase):
             for key in retry_at:
                 self.assertGreater(retry_at[key] - time.time(), day - 60)
 
+    def test_an_old_copy_under_another_tag_waits_the_full_interval_after_a_failure(self):
+        def opener(*_args, **_kwargs):
+            return io.BytesIO(b"example.org\n")
+
+        def broken(*_args, **_kwargs):
+            raise OSError("offline")
+
+        day = 24 * 3600
+        with tempfile.TemporaryDirectory() as tmp:
+            lists.build(tmp, opener=opener)
+            old = time.time() - 2 * day
+            tagged = [s for s in lists.SOURCES if s.tag]
+            for source in tagged:
+                path = lists.local_path(tmp, source)
+                self.assertTrue(lists.retag_file(path, "some_old_tag"))
+                os.utime(path, (old, old))
+            retry_at: dict[str, float] = {}
+            lists.build(tmp, opener=broken, retry_at=retry_at, max_age=day)
+            self.assertEqual(sorted(retry_at), sorted(s.key for s in tagged))
+            for key in retry_at:
+                self.assertGreater(retry_at[key] - time.time(), day - 60)
+
     def test_download_is_rewritten(self):
         class Response(io.BytesIO):
             def __enter__(self):
