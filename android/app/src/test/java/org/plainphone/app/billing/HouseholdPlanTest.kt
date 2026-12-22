@@ -3,6 +3,7 @@ package org.plainphone.app.billing
 
 import android.app.Application
 import java.net.HttpURLConnection
+import org.plainphone.app.sync.PairPoll
 import org.plainphone.app.sync.PlainphoneApi
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
@@ -33,6 +34,20 @@ class HouseholdPlanTest {
             assertThat(api.trustedInviteUrl("token")).isEqualTo("invite")
             assertThat(header).isEqualTo(if (participates) "revenuecat" else null)
         }
+    }
+
+    @Test fun aWaitingPhoneLearnsThatThePlanRefusedIt() {
+        fun poll(body: String) = PlainphoneApi("https://example.org", false) { url ->
+            object : HttpURLConnection(url) {
+                override fun connect() = Unit
+                override fun usingProxy() = false
+                override fun disconnect() = Unit
+                override fun getResponseCode() = 202
+                override fun getInputStream() = body.byteInputStream()
+            }
+        }.pollPairing("id", "secret")
+        assertThat(poll("""{"status":"waiting"}""")).isEqualTo(PairPoll.Waiting)
+        assertThat(poll("""{"status":"waiting","reason":"plan_limit"}""")).isEqualTo(PairPoll.PlanLimit)
     }
 
     @Test fun missingPlanIsNeverFree() {

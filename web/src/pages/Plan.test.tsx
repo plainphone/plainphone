@@ -112,7 +112,7 @@ it("links the plan from Settings while billing is on", async () => {
   expect(container.textContent).toContain(t("plan.now.free"));
 });
 
-it("shows the free plan: usage, what stays free, what Plus adds at the server's price, and an upgrade", async () => {
+it("shows the free plan: usage, what stays free, what Familie adds at the server's price, and an upgrade", async () => {
   plan = free;
   await mount("/plan");
   const text = container.textContent!;
@@ -128,13 +128,20 @@ it("shows the free plan: usage, what stays free, what Plus adds at the server's 
   expect(assign).toHaveBeenCalledWith("https://checkout.stripe.test/plan");
 });
 
+it("says that the phones work as before when the household has more than the free plan covers", async () => {
+  plan = { ...free, usage: { phones: 3, trusted: 0 } };
+  await mount("/plan");
+  expect(container.textContent).toContain(t("plan.over", { used: 3, max: 1 }));
+  expect(container.textContent).toContain(t("plan.plusTitle"));
+});
+
 it("hides the upgrade when card payments are not set up", async () => {
   plan = { ...free, channels: { stripe: false, play: true } };
   await mount("/plan");
   expect(button(t("plan.upgrade"))).toBeUndefined();
 });
 
-it("shows Plus with its end date and Manage or cancel, without an upgrade", async () => {
+it("shows Familie with its end date and Manage or cancel, without an upgrade", async () => {
   plan = plus;
   await mount("/plan");
   const text = container.textContent!;
