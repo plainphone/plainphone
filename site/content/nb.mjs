@@ -413,7 +413,7 @@ export default {
                   "Kan ryddes opp 30 dager etter at koden utløper. De slettes når telefonen fjernes",
                 ],
                 ["Nettfiltertellere", "24 timer"],
-                ["Besøksstatistikk for nettstedet", "Vi har ikke satt en tidsgrense ennå, og den slettes ikke automatisk"],
+                ["Besøksstatistikk for nettstedet", "24 måneder, deretter slettes den automatisk. Den kan ligge i sikkerhetskopiene våre i opptil 90 dager til"],
                 [
                   "Sikkerhetskopier av databasen",
                   "Tas hver natt og oppbevares i opptil 30 dager. Slettede data kan forbli i en sikkerhetskopi til de roterer ut",

@@ -413,7 +413,7 @@ export default {
                   "Können 30 Tage nach Ablauf des Codes bereinigt werden. Beim Entfernen des Telefons werden sie gelöscht",
                 ],
                 ["Webfilterzähler", "24 Stunden"],
-                ["Besuchsstatistik dieser Website", "Wir haben noch keine Frist festgelegt, und sie wird nicht automatisch gelöscht"],
+                ["Besuchsstatistik dieser Website", "24 Monate, danach wird sie automatisch gelöscht. In unseren Backups kann sie bis zu 90 Tage länger liegen"],
                 [
                   "Backups der Datenbank",
                   "Jede Nacht eingenommen und bis zu 30 Tage lang aufbewahrt. Gelöschte Daten können in einem Backup verbleiben, bis sie rotiert werden",
