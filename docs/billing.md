@@ -1,7 +1,7 @@
 # Billing (behind a flag)
 
 Plainphone, its source code and the Android app stay free under Apache-2.0. The hosted service at
-app.plainphone.org may later charge a paid plan per household (#97), and Myself phones may later
+app.plainphone.org may later charge a subscription per household, **Familie** (#97), and Myself phones may later
 offer a paid early unlock (#103). **Both are switched off.** `BILLING_ENABLED` defaults to `false`,
 and while it is off:
 
@@ -14,6 +14,20 @@ Self-hosted servers keep it off. Nothing here needs a payment provider to run Pl
 
 The decisions behind it are in [research/monetization.md](research/monetization.md) and
 [research/buy-free.md](research/buy-free.md). Prices are configuration (see below), not copy.
+
+## The model
+
+- **Free:** a household with one paired child phone.
+- **Familie:** more paired phones, up to `HOUSEHOLD_PHONE_CAP`
+  ([operations.md](operations.md#phones-per-household)). It also adds more trusted people and priority support.
+- The payment belongs to the household, not to one parent: a purchase in the parent app also covers
+  the phones and the other parents of the household.
+- Parents (household members) are never counted or limited. That is a safety rule (`NEVER_GATED`).
+  The limit is the number of paired phones.
+
+`plus` is the internal id of the Familie plan, in the database (`households.plan`), the API
+(`Plan.plan`, the OpenAPI enum) and configuration names (`*_PLUS`). Released clients read it, so it
+stays. Everything a person or a store sees says Familie.
 
 ## What a paywall never touches
 
@@ -36,6 +50,8 @@ Existing phones are never switched off, locked or hidden because of a plan.
 
 ## The household plan (#97)
 
+The `plus` row is Familie.
+
 | Plan | When | Limits |
 |---|---|---|
 | `unlimited` | `BILLING_ENABLED` is off | none |
@@ -48,6 +64,36 @@ The household row holds `plan` (`free` or `plus`), `plan_source` (`revenuecat`, 
 called when a phone is claimed or enrolled, when a trusted person is set on a key and when a helper
 invitation is made; it answers `402 {error: "plan_limit", limit, max}` when the free plan is full.
 Someone who already helps on one phone of the household can help on another at no extra cost.
+Importing phones from another server also creates phones, and is deliberately not limited.
+
+### Where the limit applies
+
+With store subscriptions on (`REVENUECAT_WEBHOOK_SECRET` set), the server limits **only requests that
+send `X-Plainphone-Store: revenuecat`**, which store builds of the apps do. **The server does not
+limit the web dashboard, self-hosted servers or community builds: they stay free.**
+
+The apps show the offer before anyone runs into an error:
+
+- **Parent app:** the add-phone screens compare `usage.phones` with `limits.phones` from
+  `GET /households/{hid}/plan`, and also handle the 402. They show a short explanation and the
+  Familie offer.
+- **A phone waiting to be added** (Google Play edition): after a refused claim, its pairing poll
+  answers `{"status": "waiting", "reason": "plan_limit"}` and the screen says a parent can choose
+  Familie in the parent app. The phone itself sells nothing there; buying on the phone stays on the
+  Maintenance screen, behind the PIN. The server keeps this note in memory for the life of the code.
+
+## When Familie ends
+
+This covers expiry, a cancellation once the paid period is over, and a refund.
+
+- Phones are **not unpaired**. They keep their rules, the lock, emergency functions and every safety
+  feature.
+- Only **new** phones cannot be added until Familie is back, or enough phones are removed. A
+  household can show "3 of 1 phones".
+- The plan screens (parent app, phone Maintenance screen and web) say how many phones there are, how
+  many the free plan covers and that the phones work as before. No countdown, no locked screens, no
+  alarming text.
+- A payment problem (grace period) keeps the plan active until the store says otherwise.
 
 **Longer history is not built.** Histories are 30 days for every household today
 ([account-deletion.md](account-deletion.md)); the paid plan does not change that yet.
@@ -159,14 +205,14 @@ All values come from the environment; never commit them.
 | `BILLING_FREE_PHONES` | `1` | Phones on the free plan. `HOUSEHOLD_PHONE_CAP` ([operations.md](operations.md#phones-per-household)) applies on top, to every plan |
 | `BILLING_FREE_TRUSTED` | `1` | Trusted people (buddies) on the free plan |
 | `BILLING_CURRENCY` | `DKK` | Currency of the prices below |
-| `BILLING_PLUS_PRICE_MINOR` | `2900` | Shown price of the paid plan per household per month, in øre/cents |
+| `BILLING_PLUS_PRICE_MINOR` | `1900` | Price of Familie per household per month shown on the web plan page (legacy Stripe), in øre/cents. The apps never use it: they show the store's price, and the stores decide it |
 | `BILLING_EARLY_UNLOCK_PRICE_MINOR` | `1000` | Price of an early unlock incl. VAT (Stripe charges this amount) |
 | `STRIPE_SECRET_KEY` | | `sk_…` or a restricted `rk_…` key with Checkout, Refunds, Subscriptions and Billing portal access |
 | `STRIPE_WEBHOOK_SECRET` | | `whsec_…` of the endpoint `<PUBLIC_URL>/api/billing/stripe/webhook` |
 | `STRIPE_PRICE_PLUS` | | The recurring Price id (`price_…`) of the paid plan |
 | `PLAY_PACKAGE_NAME` | `org.plainphone.app` | The Play app that sells |
 | `PLAY_SERVICE_ACCOUNT_JSON` / `PLAY_SERVICE_ACCOUNT_FILE` | | A service account with access to the Google Play Developer API for that app |
-| `PLAY_PRODUCT_PLUS` | `plus_household` | Subscription product id in Play Console |
+| `PLAY_PRODUCT_PLUS` | `familie` | Subscription product id in Play Console |
 | `PLAY_PRODUCT_EARLY_UNLOCK` | `early_unlock` | One-time (consumable) product id in Play Console |
 | `PLAY_RTDN_TOKEN` | | At least 24 random characters (a shorter value is dropped and reported, and RTDN is refused). The Pub/Sub push endpoint is `<PUBLIC_URL>/api/billing/play/rtdn?token=<PLAY_RTDN_TOKEN>` |
 
@@ -177,13 +223,18 @@ Stripe webhook events to send: `checkout.session.completed`,
 
 ## Store products
 
-In the Plainphone RevenueCat project, attach both periods in each app to
-`plus`. Use offering `default`, packages `$rc_monthly` and `$rc_annual`.
-Apple IDs are `plainphone_plus_monthly` and `plainphone_plus_yearly`. Both
-Play listings use the existing subscription ID `plus_household` with base
-plans `monthly` and `yearly`. Only show the store's localized price.
+In the Plainphone RevenueCat project the entitlement is `familie`, and the current offering
+`default` has the packages `$rc_monthly` and `$rc_annual`.
+
+| Store | App | Monthly | Yearly |
+|---|---|---|---|
+| App Store (one subscription group) | `org.plainphone.parent` | `plainphone_familie_monthly` | `plainphone_familie_yearly` |
+| Google Play, subscription `familie` | `org.plainphone.parent` and `org.plainphone.app` | base plan `monthly` (`familie:monthly`) | base plan `yearly` (`familie:yearly`) |
+
+The webhook accepts only these product ids with the `familie` entitlement. Prices are set in the
+stores and can change without new code; the apps show the store's localized price.
 The parent app uses the selected household UUID for login, purchase and restore.
-See [parent build settings](../parent-app/README.md#plus).
+See [parent build settings](../parent-app/README.md#familie).
 
 The child's Play edition reads `PLAINPHONE_REVENUECAT_ANDROID_KEY` from CI.
 The parent can buy or restore from Maintenance after entering a non-default PIN.

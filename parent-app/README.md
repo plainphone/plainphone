@@ -76,7 +76,8 @@ Store builds use RevenueCat on the hosted server. Set the platform's
 `EXPO_PUBLIC_REVENUECAT_IOS_KEY` or `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in CI
 during bundling and native release builds. Never commit keys. Debug and web
 work without a key. The household screen offers purchase and restore only
-when enabled by the [server](../docs/billing.md). A saved hosted session on
+when enabled by the [server](../docs/billing.md), and the add-phone screens show it to a free
+household that is full. A saved hosted session on
 first launch marks the installation as existing in SecureStore. The server
 also preserves all households created before launch across reinstalls.
 
