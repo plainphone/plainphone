@@ -217,3 +217,73 @@ it.each(["plus", "offline"])("rechecks the plan before opening checkout (%s)", a
     else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
   }
 });
+
+describe("adding a phone to a full free household", () => {
+  const full = { ...free, revenueCat: true };
+  const room = { ...full, usage: { phones: 0, trusted: 0 } };
+  const refused = { status: 402, body: { error: "plan_limit", limit: "phones", max: 1 } };
+  const PAIR = "/pair?profile=self&code=K7MP-4QXR";
+  const sdk = jest.requireMock("react-native-purchases").default;
+  let old: string | undefined;
+
+  beforeEach(async () => {
+    old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";
+    await SecureStore.setItemAsync("pp.beforePlus", "no");
+    sdk.getOfferings.mockResolvedValue({ all: { default: { availablePackages: [
+      { identifier: "$rc_monthly", product: { identifier: "plainphone_familie_monthly", priceString: "store price" } },
+    ] } } });
+  });
+  afterEach(() => {
+    if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
+  });
+
+  async function submit() {
+    await fireEvent.changeText(await screen.findByTestId("pair-name"), "Two");
+    await waitFor(() => expect(screen.getByTestId("pair-submit")).toBeEnabled());
+    await fireEvent.press(screen.getByTestId("pair-submit"));
+  }
+
+  it("offers Familie before anything is submitted", async () => {
+    const fake = api(full);
+    await renderRouter(routes, { initialUrl: PAIR });
+    expect(await screen.findByText(t("plan.limitPhones", { max: 1 }))).toBeTruthy();
+    expect(await screen.findByText(/store price/)).toBeTruthy();
+    expect(fake.calls.some((c) => c.path === "/phones/claim")).toBe(false);
+  });
+
+  it("answers a 402 from claim with the offer, not an error", async () => {
+    api(room, { "POST /phones/pairing-profile": { body: {} }, "POST /phones/claim": refused });
+    await renderRouter(routes, { initialUrl: PAIR });
+    await screen.findByTestId("pair-name");
+    expect(screen.queryByTestId("phone-limit")).toBeNull();
+    await submit();
+    expect(await screen.findByTestId("phone-limit")).toBeTruthy();
+    expect(await screen.findByText(/store price/)).toBeTruthy();
+    expect(screen.queryByText(t("error.generic"))).toBeNull();
+  });
+
+  it("does the same on the strong setup screen", async () => {
+    api(room, { "POST /phones/enroll": refused, "GET /age-presets": { body: { presets: [] } } });
+    await renderRouter(routes, { initialUrl: "/strong-setup" });
+    await fireEvent.changeText(await screen.findByLabelText(t("pair.name")), "Mine");
+    await fireEvent.press(screen.getByText(t("profile.self")));
+    await fireEvent.press(screen.getByText(t("phoneLanguage.browser")));
+    expect(await screen.findByTestId("phone-limit")).toBeTruthy();
+  });
+
+  it("says nothing about a plan while there is room", async () => {
+    api(room);
+    await renderRouter(routes, { initialUrl: PAIR });
+    expect(await screen.findByTestId("pair-name")).toBeTruthy();
+    expect(screen.queryByTestId("phone-limit")).toBeNull();
+  });
+
+  it("says that the phones work as before when Familie has ended", async () => {
+    api({ ...full, usage: { phones: 3, trusted: 0 } });
+    await renderRouter(routes, { initialUrl: "/household" });
+    expect(await screen.findByText(t("plan.over", { used: 3, max: 1 }))).toBeTruthy();
+    expect(await screen.findByText(/store price/)).toBeTruthy();
+  });
+});
