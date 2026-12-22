@@ -434,7 +434,7 @@ function compatibilityPage(t) {
   return `${head(t, {
     path: p.path,
     title: p.title,
-    description: p.lead,
+    description: p.description ?? p.lead,
     ogTitle: p.title,
     alternates: pages.map((page) => ({ lang: page.lang, path: page.compatibility.path })),
     xDefault: en.compatibility.path,
@@ -475,7 +475,7 @@ function whyPage(t) {
   return `${head(t, {
     path: p.path,
     title: p.h1,
-    description: p.lead,
+    description: p.description ?? p.lead,
     ogTitle: p.h1,
     alternates: pages.map((x) => ({ lang: x.lang, path: x.why.path })),
     xDefault: pages[0].why.path,
@@ -508,7 +508,7 @@ ${body.map((block) => typeof block === "string"
     : `<ol>${block.steps.map((step) => `<li>${step}</li>`).join("")}</ol>`).join("\n")}
 </section>`;
   return `${head(t, {
-    path: p.path, title: `${p.title} | Plainphone`, description: p.lead, ogTitle: p.title,
+    path: p.path, title: `${p.metaTitle ?? p.title} | Plainphone`, description: p.description ?? p.lead, ogTitle: p.title,
     alternates: alternatives, xDefault: help.en.path,
   })}
 <body>

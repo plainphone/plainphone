@@ -30,3 +30,12 @@ jest.mock("expo-notifications", () => ({
   AndroidNotificationVisibility: { PUBLIC: 1 },
   IosAuthorizationStatus: { PROVISIONAL: 3 },
 }));
+
+// Native store calls are fixtures, just like notifications and the keychain.
+jest.mock("react-native-purchases", () => ({
+  __esModule: true, default: {
+    DEVICE_IDENTIFIER_COLLECTION_MODE: { MANUAL_ONLY: "MANUAL_ONLY" },
+    configure: jest.fn(), logIn: jest.fn(), getOfferings: jest.fn(),
+    purchasePackage: jest.fn(), restorePurchases: jest.fn(),
+  },
+}));

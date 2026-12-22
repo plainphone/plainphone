@@ -37,6 +37,16 @@ describe("native app identifiers", () => {
     expect(appConfig(context).ios?.bundleIdentifier).toBe("org.plainphone.app");
     expect(appConfig(context).android?.package).toBe("org.example.android.test");
   });
+
+  it("marks only a build with the store identifiers as the store build (Rate and Share the app)", () => {
+    // App Store id 6836060652 is org.plainphone.parent; the default org.plainphone.app is another record.
+    expect(appConfig(context).extra?.officialStore).toEqual({ ios: false, android: true });
+    process.env.PLAINPHONE_BUNDLE_ID = "org.plainphone.parent";
+    expect(appConfig(context).extra?.officialStore).toEqual({ ios: true, android: true });
+    process.env.PLAINPHONE_BUNDLE_ID = "org.example.ios-test";
+    process.env.PLAINPHONE_ANDROID_PACKAGE = "org.example.android.test";
+    expect(appConfig(context).extra?.officialStore).toEqual({ ios: false, android: false });
+  });
 });
 
 describe("iOS privacy manifest", () => {
@@ -114,4 +124,26 @@ describe("Screen Time module in iPhone builds", () => {
     expect(await runPodfileMod(podfile)).toBe(podfile);
     expect(await runPodfileMod(excludeScreenTimeModule(podfile))).toBe(podfile);
   });
+});
+
+it("guards the generated iOS release phase without blocking debug builds", async () => {
+  const { spawnSync } = jest.requireActual<typeof import("node:child_process")>("node:child_process");
+  const addBuildPhase = jest.fn();
+  const project = {
+    getFirstTarget: () => ({ uuid: "fixture" }),
+    getPBXObject: (_name: string) => undefined,
+    addBuildPhase,
+  };
+  type Mod = (config: { modResults: typeof project; modRequest: object }) => Promise<unknown>;
+  const mod = (appConfig(context) as { mods?: { ios?: { xcodeproj?: Mod } } }).mods?.ios?.xcodeproj;
+  if (!mod) throw new Error("Missing Xcode project mod");
+  await mod({ modResults: project, modRequest: {} });
+  const script = addBuildPhase.mock.calls[0][4].shellScript;
+  const run = (configuration: string, key = "") =>
+    spawnSync("/bin/sh", ["-c", script], {
+      env: { NODE_ENV: "test", CONFIGURATION: configuration, EXPO_PUBLIC_REVENUECAT_IOS_KEY: key },
+    }).status;
+  expect(run("Debug")).toBe(0);
+  expect(run("Release")).toBe(1);
+  expect(run("Release", ["appl", "fixture"].join("_"))).toBe(0);
 });

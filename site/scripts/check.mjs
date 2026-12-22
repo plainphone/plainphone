@@ -21,6 +21,10 @@ const recoveryStatus = {
   de: "ob der letzte Bericht des Handys zeigt, dass der Schutz vor dem Zurücksetzen aktiv ist",
 };
 const lookupRoute = "apps/";
+const shortMetadataPaths = new Set([
+  "/setup/", "/help/", "/da/help/", "/apps/", "/da/apps/",
+  "/de/", "/de/privacy/", "/de/why/", "/sv/", "/sv/why/", "/nb/", "/nb/why/",
+]);
 const routes = ["", "setup/", "privacy/", "terms/", "delete-account/", "why/", "help/", lookupRoute, "press/"];
 const pagePaths = routes.map((page) =>
   Object.fromEntries(locales.map((lang) => [
@@ -196,6 +200,14 @@ for (const file of html) {
     if (!locales.includes(ownLang) || !counterparts) {
       errors.push(`${name}: unexpected page for language ${ownLang}`);
       continue;
+    }
+    if (shortMetadataPaths.has(counterparts[ownLang])) {
+      const title = src.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+      const description = src.match(/<meta name="description" content="([^"]*)">/)?.[1] ?? "";
+      for (const [field, value, limit] of [["title", title, 60], ["description", description, 155]]) {
+        const length = [...value.replace(/&(?:amp|lt|gt|quot);/g, "x")].length;
+        if (length > limit) errors.push(`${name}: ${field} has ${length} characters (max ${limit})`);
+      }
     }
     if (counterparts[ownLang].endsWith("/help/") && recoveryStatus[ownLang]) {
       const recovery = src.match(/<section id="recovery"[\s\S]*?<\/section>/)?.[0];

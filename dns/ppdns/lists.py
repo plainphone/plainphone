@@ -21,6 +21,9 @@ import urllib.request
 
 log = logging.getLogger("ppdns.lists")
 
+# A list with no usable copy yet (only the placeholder) is retried this soon, not after a full interval.
+PLACEHOLDER_RETRY_SECONDS = 15 * 60
+
 # AdGuard Home has a fixed set of client tags (a client cannot have any other). Plainphone uses
 # three of them as flags; the names mean nothing here. Which list each one switches on:
 #
@@ -262,8 +265,6 @@ def build(
                 retry_at.pop(source.key, None)
             log.info("list %s: %d rules", source.key, count)
         except Exception as exc:  # noqa: BLE001 - keep serving with the old list
-            if retry_at is not None:
-                retry_at[source.key] = time.time() + max_age
             log.warning("list %s: download failed (%s)", source.key, exc)
             if os.path.exists(target):
                 try:
@@ -276,6 +277,9 @@ def build(
                 with open(target, "w", encoding="utf-8") as out:
                     out.write("! placeholder until the first successful download\n")
                 result[source.key] = "empty"
+            if retry_at is not None:
+                usable = _download_age(target, source) is not None
+                retry_at[source.key] = time.time() + (max_age if usable else min(max_age, PLACEHOLDER_RETRY_SECONDS))
         finally:
             if tmp is not None and os.path.exists(tmp):
                 os.unlink(tmp)

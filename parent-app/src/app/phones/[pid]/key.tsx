@@ -62,7 +62,7 @@ function KeyForm({ current, onSaved }: { current: SelfKey; onSaved: () => void }
   const keyType: KeyInput["keyType"] = choice === "strict" ? "trusted" : "delay";
   // Paid early unlock (docs/billing.md): only with billing on, and only for the user's own delay key.
   // The switch only allows it; buying happens outside this app.
-  const offerSwitch = Boolean(plan?.billing) && keyType === "delay";
+  const offerSwitch = Boolean(plan?.billing) && !plan?.revenueCat && keyType === "delay";
   const shownHours = choice === "mild" ? "1" : choice === "firm" ? "24" : hours;
   const sentHours = choice === "mild" ? 1 : choice === "firm" ? 24 : Number(hours);
   const waitingForInvite = current.keyType === "trusted" && !current.trustedEmail && !current.trustedAccepted;

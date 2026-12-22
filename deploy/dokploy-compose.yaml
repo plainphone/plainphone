@@ -13,7 +13,7 @@
 # Optional, unset keeps the server default: LATENCY_STATS, METRICS_TOKEN, MIGRATE_ON_START,
 # DB_POOL_MAX (docs/operations.md#capacity),
 # the APK_* and PROVISIONING_DNS_HOST setup-QR settings, and billing (docs/billing.md:
-# BILLING_*, STRIPE_*, PLAY_*; off until BILLING_ENABLED=true with BILLING_GRANDFATHER_BEFORE).
+# BILLING_*, STRIPE_*, PLAY_*, REVENUECAT_*; off until BILLING_ENABLED=true with BILLING_GRANDFATHER_BEFORE).
 # server/test/env-wiring.test.ts checks this file against server/src/config.ts.
 services:
   db:
@@ -105,6 +105,10 @@ services:
       METRICS_TOKEN: ${METRICS_TOKEN:-}
       # Billing (docs/billing.md): off unless BILLING_ENABLED=true and BILLING_GRANDFATHER_BEFORE
       # are set. Empty values keep the server's defaults.
+      REVENUECAT_WEBHOOK_SECRET: ${REVENUECAT_WEBHOOK_SECRET:-}
+      # Deletes a deleted household's RevenueCat customer (docs/account-deletion.md).
+      REVENUECAT_API_KEY: ${REVENUECAT_API_KEY:-}
+      REVENUECAT_PROJECT_ID: ${REVENUECAT_PROJECT_ID:-}
       BILLING_ENABLED: ${BILLING_ENABLED:-false}
       BILLING_GRANDFATHER_BEFORE: ${BILLING_GRANDFATHER_BEFORE:-}
       BILLING_FREE_PHONES: ${BILLING_FREE_PHONES:-}

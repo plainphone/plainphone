@@ -48,7 +48,7 @@ import { approveMoreTimeOnPhone, MoreTimeError, moreTimeJson, sendMoreTimeReceip
 import { deviceMoreTimeRoutes } from "./more-time.js";
 import { deviceSosRoutes } from "./sos.js";
 import { deviceBillingRoutes } from "./billing.js";
-import { isAllowed, planLimitBody } from "../services/billing.js";
+import { isAllowed, planContext, planLimitBody } from "../services/billing.js";
 import { deviceIosSelectionRoutes } from "./ios-selection.js";
 import { finishWake } from "../services/latency.js";
 
@@ -482,7 +482,7 @@ export function deviceRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
 
   app.post("/trusted-invite", async (c) => {
     const phone = c.get("phone");
-    const allowed = await isAllowed(ctx, phone.householdId, "trusted.add", { phoneId: phone.id });
+    const allowed = await isAllowed(planContext(ctx, c.req.header("X-Plainphone-Store")), phone.householdId, "trusted.add", { phoneId: phone.id });
     if (!allowed.ok) return c.json(planLimitBody(allowed), 402);
     const invite = await issueTrustedInvite(ctx, phone.id, { deviceHash: phone.deviceTokenHash });
     if (!invite) return c.json({ error: "this phone cannot invite a helper right now" }, 409);

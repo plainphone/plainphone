@@ -14,6 +14,7 @@ import {
   users,
 } from "../db/schema.js";
 import type { Ctx } from "./context.js";
+import { errorSummary } from "../lib/log.js";
 import { queueDnsDeletions, retryDnsDeletions } from "./dns.js";
 
 export type DeleteAccountResult =
@@ -32,11 +33,12 @@ export type DeleteAccountResult =
  *   those phones first (through the key), then deletes the account.
  * - Where the user is someone's trusted person, that key falls back to the delay, and
  *   requests waiting for them start the delay from now.
+ * - After the commit, each deleted household's customer is deleted in RevenueCat (best effort).
  */
 export async function deleteAccount(ctx: Ctx, userId: string): Promise<DeleteAccountResult> {
   const out = await ctx.db.transaction(async (tx) => {
     const [user] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
-    if (!user) return { status: "deleted" as const, householdsDeleted: 0, phonesRemoved: 0, clientIds: [] };
+    if (!user) return { status: "deleted" as const, householdsDeleted: 0, phonesRemoved: 0, clientIds: [], householdIds: [] as string[] };
 
     const mine = await tx
       .select({ householdId: householdMembers.householdId, role: householdMembers.role })
@@ -133,9 +135,28 @@ export async function deleteAccount(ctx: Ctx, userId: string): Promise<DeleteAcc
       householdsDeleted: soleHids.length,
       phonesRemoved: solePhones.length,
       clientIds: solePhones.map((p) => p.clientId),
+      householdIds: soleHids,
     };
   });
   if (out.status === "blocked") return out;
+  // Never throws, so it goes before the DNS retry, which can (a database error).
+  await deleteRevenueCatCustomers(ctx, out.householdIds);
   if (out.clientIds.length) await retryDnsDeletions(ctx, out.clientIds);
   return { status: "deleted", householdsDeleted: out.householdsDeleted, phonesRemoved: out.phonesRemoved };
+}
+
+/**
+ * Deletes the RevenueCat customers of deleted households (the app user id is the household id).
+ * Runs after the commit and never throws: a RevenueCat outage must not undo or block a deletion.
+ * A failure is logged without the household id (docs/account-deletion.md).
+ */
+export async function deleteRevenueCatCustomers(ctx: Ctx, householdIds: string[]) {
+  if (!ctx.revenuecat) return;
+  for (const hid of householdIds) {
+    try {
+      await ctx.revenuecat.deleteCustomer(hid);
+    } catch (err) {
+      console.error(`revenuecat: could not delete the customer of a deleted household: ${errorSummary(err)}`);
+    }
+  }
 }

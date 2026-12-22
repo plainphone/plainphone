@@ -32,13 +32,11 @@ import { describeOp } from "@plainphone/shared/ops";
 import { Chevron } from "./Phones";
 import { BATTERY_EXEMPTION_POLICY } from "@plainphone/shared/failedPolicies";
 import { isRemoteReleaseTooOld } from "@plainphone/shared/phoneSupport";
-import { PhoneSupport, ReleaseNotice } from "./PhoneSupport";
-import { ServerMoveToggle } from "../components/ServerMoveToggle";
+import { ReleaseNotice } from "./PhoneSupport";
 import { MoreTimeSection } from "../components/MoreTimeSection";
 import { PhoneStateHint, PhoneStateTitle } from "../components/PhoneState";
 import { PhoneAppVersion } from "./PhoneAppVersion";
-import { AppUpdates } from "../components/AppUpdates";
-import { appUpdateReceiptLine } from "@plainphone/shared/app-updates";
+import { appUpdateLines, appUpdateReceiptLine } from "@plainphone/shared/app-updates";
 import { healthRows, receiptText } from "@plainphone/shared/phone-health";
 import { AlertSpeed } from "../components/AlertSpeed";
 import { isIphone, platformLine, ruleRowUnavailable } from "@plainphone/shared/platform";
@@ -673,16 +671,13 @@ export function PhoneOverview() {
 
       {phone.status?.lockIntact !== false && <PhoneStatusBlock phone={phone} now={now} />}
 
-      {phone.pairedAt && <AppUpdates phone={phone} setPhone={setPhone} notify={notify} />}
-      <PhoneDisplayPreferences />
       {phone.profile === "child" && phone.pairedAt && (
         <section className="section" aria-label={t("pin.toggle")}>
           <PhoneSwitch phone={phone} field="pinApprovalEnabled" label={t("pin.toggle")} help={t("pin.help")} setPhone={setPhone} notify={notify} />
         </section>
       )}
       {phone.mode === "light" && !isIphone(phone) && <LightModeSection phone={phone} />}
-      <PhoneSupport phone={phone} setPhone={setPhone} notify={notify} />
-      {phone.pairedAt && <ServerMoveToggle />}
+      <MoreLink />
       <ManagePhone />
     </>
   );
@@ -864,6 +859,34 @@ function LightModeSection({ phone }: { phone: Phone }) {
 }
 
 /**
+ * The way to the phone's less frequent settings (app updates, what to show, faster rule updates,
+ * help and server move). A failed app update window is named here, so moving it off the overview hides nothing.
+ */
+function MoreLink() {
+  const { t, locale } = useI18n();
+  const { phone } = usePhone();
+  const updatesNeedLook = phone.mode === "strong" && phone.pairedAt !== null &&
+    appUpdateLines(phone.status?.appUpdates, locale).some((line) => line.tone === "warn");
+  return (
+    <section className="section" aria-label={t("phone.more")}>
+      <ul className="list phone-rules">
+        <li>
+          <Link to={`/phones/${phone.id}/more`} className="row-link">
+            <span className="row-main">
+              <span className="row-title">{t("phone.more")}</span>
+              <span className="row-meta">{t(!phone.pairedAt ? "phone.moreHintUnpaired"
+                : phone.mode === "strong" ? "phone.moreHint" : "phone.moreHintNoUpdates")}</span>
+              {updatesNeedLook && <span className="row-meta"><span className="tag tag-waiting">{t("phone.moreUpdatesWarn")}</span></span>}
+            </span>
+            <Chevron />
+          </Link>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+/**
  * Rename the phone, release it, or remove it. Releasing switches Plainphone off on the phone;
  * removing only deletes it here. On a Self phone both wait for the key.
  */
@@ -873,7 +896,6 @@ export function ManagePhone() {
   const navigate = useNavigate();
   const [name, setName] = useState(phone.name);
   const [saving, setSaving] = useState(false);
-  const [changingWakeups, setChangingWakeups] = useState(false);
   const [confirming, setConfirming] = useState<"release" | "remove" | null>(null);
   const [working, setWorking] = useState(false);
   const trimmed = name.trim();
@@ -897,17 +919,6 @@ export function ManagePhone() {
       notify({ tone: "error", text: errorMessage(err, t) });
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function changeWakeups(settings: { pushWakeups: boolean } | { preferUnifiedPush: boolean }) {
-    setChangingWakeups(true);
-    try {
-      setPhone(await api.patch<Phone>(`/phones/${phone.id}`, settings));
-    } catch (err) {
-      notify({ tone: "error", text: errorMessage(err, t) });
-    } finally {
-      setChangingWakeups(false);
     }
   }
 
@@ -949,21 +960,6 @@ export function ManagePhone() {
           {saving ? t("app.saving") : t("phone.rename")}
         </button>
       </form>
-      {phone.pushWakeups !== undefined && !phone.releaseRequestedAt ? (
-        <div className="stack-sm">
-          <Switch checked={phone.pushWakeups} busy={changingWakeups}
-            label={t("phone.pushWakeups")} description={t("phone.pushWakeupsHelp")}
-            onChange={(enabled) => void changeWakeups({ pushWakeups: enabled })} />
-          {phone.pushWakeups && phone.preferUnifiedPush !== undefined ? (
-            <Switch checked={phone.preferUnifiedPush} busy={changingWakeups}
-              label={t("phone.pushGoogleFree")} description={t("phone.pushGoogleFreeHelp")}
-              onChange={(enabled) => void changeWakeups({ preferUnifiedPush: enabled })} />
-          ) : null}
-          <p className="muted">{t(!phone.pushWakeups ? "phone.pushPolling" : phone.status?.pushProvider === "fcm"
-            ? "phone.pushFcm" : phone.status?.pushProvider === "unifiedpush" ? "phone.pushUnified"
-            : phone.status?.pushProvider === "none" ? "phone.pushPolling" : "phone.pushWaiting")}</p>
-        </div>
-      ) : null}
       <div className="danger-zone">
         {confirming ? (
           <div className="stack-sm" role="group" aria-labelledby="danger-q">
@@ -1022,7 +1018,7 @@ const displayPreferences = [
   { key: "weeklySummaryEnabled", label: "summary.phoneToggle", help: "summary.phoneHelp" },
 ] as const;
 
-function PhoneDisplayPreferences() {
+export function PhoneDisplayPreferences() {
   const { t } = useI18n();
   const { phone, setPhone, notify } = usePhone();
   const [saving, setSaving] = useState(false);

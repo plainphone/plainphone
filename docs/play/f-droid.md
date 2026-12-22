@@ -27,7 +27,7 @@ APK with our signature. The recipe then lists the certificate in `AllowedAPKSign
    build that ("NonFreeDep"). The `github` flavor without FCM (no Play Billing) only *links* free
    libraries: Compose, AndroidX, WorkManager, Tink, Gson and json-canonicalization, all under open
    licences. But `android/app/build.gradle.kts` still *names* `firebase-messaging` and
-   `com.android.billingclient`, behind `if (fcmEnabled)` and `"playImplementation"`, and F-Droid's
+   `com.revenuecat.purchases`, behind `if (fcmEnabled)` and `"playImplementation"`, and F-Droid's
    scanner reads the build file as text, so it flags them anyway. The recipe therefore deletes
    those two lines in `prebuild` and removes the unused `src/fcm` and `src/play` source sets
    with `rm` (below), so nothing that imports Firebase or Play Billing is left. Both are inert in
@@ -104,7 +104,7 @@ Builds:
     rm:
       - android/app/src/fcm
       - android/app/src/play
-    prebuild: sed -i -e '/firebase-messaging/d' -e '/billingclient/d' build.gradle.kts
+    prebuild: sed -i -e '/firebase-messaging/d' -e '/com.revenuecat.purchases/d' build.gradle.kts
     gradle:
       - github
     binary: https://github.com/plainphone/plainphone/releases/download/v%v/plainphone-%v-foss.apk

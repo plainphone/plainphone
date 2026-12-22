@@ -64,6 +64,32 @@ describe("accounts", () => {
     expect((await c.get("/api/phones")).status).toBe(401);
   });
 
+  it("says whether there is a session without a 401 (#288)", async () => {
+    const anon = new Client(h);
+    const out = await anon.get("/api/session");
+    expect(out.status).toBe(200);
+    expect(out.json).toEqual({ signedIn: false });
+    expect(out.headers.get("cache-control")).toBe("no-store");
+    // /me keeps its 401 for the parent app and older dashboards.
+    expect((await anon.get("/api/me")).status).toBe(401);
+
+    const stale = new Client(h);
+    stale.token = "pp_s_not-a-real-session";
+    expect((await stale.get("/api/session")).json).toEqual({ signedIn: false });
+
+    const c = await signIn(h, "a@example.org");
+    const signedIn = await c.get("/api/session");
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.json).toEqual({ signedIn: true, me: (await c.get("/api/me")).json });
+    expect(signedIn.json.me.user.email).toBe("a@example.org");
+    // The PWA sends the HttpOnly cookie, not a bearer token.
+    const viaCookie = await new Client(h).call("GET", "/api/session", undefined, { cookie: `pp_session=${c.token}` });
+    expect(viaCookie.json.signedIn).toBe(true);
+
+    expect((await c.post("/api/auth/logout")).status).toBe(204);
+    expect((await c.get("/api/session")).json).toEqual({ signedIn: false });
+  });
+
   it("refuses cross-site writes made with the session cookie", async () => {
     const c = await signIn(h, "a@example.org");
     const cookie = `pp_session=${c.token}`;

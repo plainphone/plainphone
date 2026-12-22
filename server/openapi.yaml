@@ -159,6 +159,29 @@ components:
     contactId: { name: cid, in: path, required: true, schema: { type: string, format: uuid }, description: An extended contact }
 
   schemas:
+    Me:
+      type: object
+      description: The body of `GET /me`, also sent as `me` by `GET /session`.
+      required: [user, households, mailEnabled, iosPairing]
+      properties:
+        user:
+          type: object
+          required: [id, email, locale]
+          properties:
+            id: { type: string }
+            email: { type: string }
+            locale: { type: string }
+        households:
+          type: array
+          items:
+            type: object
+            required: [id, name, role]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              role: { enum: [owner, parent] }
+        mailEnabled: { type: boolean, description: "Whether this server can send mail." }
+        iosPairing: { type: boolean, description: "True when this server pairs iPhones: show \"Add an iPhone\"." }
     SummarySettings:
       type: object
       required: [enabled, byMail, byPush, actNowOnly, day, hour, minute, timeZone, mailEnabled]
@@ -948,9 +971,10 @@ components:
       type: object
       required: [billing, plan, source, until, limits, usage, prioritySupport, prices, channels, canManage]
       properties:
-        billing: { type: boolean, description: False while BILLING_ENABLED is off; then plan is "unlimited". }
+        billing: { type: boolean }
+        revenueCat: { type: boolean, description: Mobile store subscriptions enabled for this request. }
         plan: { enum: [unlimited, grandfathered, free, plus] }
-        source: { type: [string, "null"], enum: [play, stripe, manual, null] }
+        source: { type: [string, "null"], enum: [play, stripe, manual, revenuecat, null] }
         until: { type: [string, "null"], format: date-time }
         limits:
           type: object
@@ -4130,6 +4154,31 @@ paths:
       responses:
         "204": { description: "Signed out" }
 
+  /session:
+    get:
+      operationId: getSession
+      summary: Am I signed in?
+      description: |
+        Answers 200 with or without a session, so a signed-out start produces no error status
+        (browsers log a 401 as a console error). Signed in, `me` is the body of `GET /me`.
+        An unknown, expired or device token counts as signed out. `GET /me` still answers 401
+        without a session.
+      tags: [auth]
+      security: [{}, { session: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: "`{signedIn: false}`, or `{signedIn: true, me}`"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [signedIn]
+                properties:
+                  signedIn: { type: boolean }
+                  me:
+                    description: Only when `signedIn` is true
+                    allOf: [{ $ref: "#/components/schemas/Me" }]
+
   /me:
     get:
       operationId: getMe
@@ -4137,7 +4186,11 @@ paths:
       tags: [auth]
       security: [{ session: [] }, { cookie: [] }]
       responses:
-        "200": { description: "User, households, `mailEnabled` and `iosPairing` (true when this server pairs iPhones: show \"Add an iPhone\")" }
+        "200":
+          description: User, households, `mailEnabled` and `iosPairing`
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
     patch:
       operationId: patchMe
       summary: Change my language
@@ -6631,6 +6684,22 @@ paths:
               schema: { $ref: "#/components/schemas/EarlyUnlockPurchase" }
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+  /billing/revenuecat/webhook:
+    post:
+      operationId: postRevenueCatWebhook
+      tags: [billing]
+      summary: RevenueCat subscription events (Authorization Bearer REVENUECAT_WEBHOOK_SECRET)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: Received or ignored }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /billing/stripe/webhook:
     post:
       operationId: postStripeWebhook

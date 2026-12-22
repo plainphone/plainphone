@@ -7,6 +7,7 @@ import { configureNativePush, NativeParentPush, normalizeServiceAccount } from "
 import { NoParentPushProvider, WebPushProvider } from "../providers/parent-push.js";
 import { PhonePushProvider } from "../providers/push.js";
 import { HttpPlay } from "../providers/play-billing.js";
+import { HttpRevenueCat } from "../providers/revenuecat.js";
 import { HttpStripe } from "../providers/stripe.js";
 import type { Ctx } from "./context.js";
 
@@ -16,7 +17,7 @@ import type { Ctx } from "./context.js";
  * or the underlying error text) and the reason is reported by /api/health. Required settings,
  * such as the database, stay fail-fast in loadConfig and main.
  */
-export function buildOptionalProviders(cfg: Config): Pick<Ctx, "mail" | "push" | "parentPush" | "degraded" | "billing"> {
+export function buildOptionalProviders(cfg: Config): Pick<Ctx, "mail" | "push" | "parentPush" | "degraded" | "billing" | "revenuecat"> {
   const degraded = { push: [] as string[], other: [] as string[] };
   const fail = (list: string[], reason: string) => {
     list.push(reason);
@@ -55,9 +56,11 @@ export function buildOptionalProviders(cfg: Config): Pick<Ctx, "mail" | "push" |
   const parentWeb = vapid ? new WebPushProvider(vapid, cfg.VAPID_SUBJECT) : new NoParentPushProvider();
 
   const billing = buildBilling(cfg, (r) => fail(degraded.other, r));
+  const revenuecat = buildRevenueCat(cfg, (r) => fail(degraded.other, r));
 
   return {
     billing,
+    revenuecat,
     mail,
     push: new PhonePushProvider(cfg, fcm),
     parentPush: new NativeParentPush(parentWeb, fcm, apns),
@@ -66,11 +69,33 @@ export function buildOptionalProviders(cfg: Config): Pick<Ctx, "mail" | "push" |
 }
 
 /**
+ * RevenueCat's API, used only to delete a deleted household's customer (docs/account-deletion.md).
+ * A server that takes RevenueCat webhooks without the key keeps working, and /api/health says why.
+ */
+export function buildRevenueCat(cfg: Config, fail: (reason: string) => void): Ctx["revenuecat"] {
+  const key = cfg.REVENUECAT_API_KEY;
+  const project = cfg.REVENUECAT_PROJECT_ID;
+  if (!key && !project) {
+    if (cfg.REVENUECAT_WEBHOOK_SECRET) fail("revenuecat: REVENUECAT_API_KEY missing, customers are not deleted with their household");
+    return undefined;
+  }
+  if (!key || !project) {
+    fail("revenuecat: needs both REVENUECAT_API_KEY and REVENUECAT_PROJECT_ID");
+    return undefined;
+  }
+  if (!key.startsWith("sk_") || !/^proj[A-Za-z0-9]+$/.test(project)) {
+    fail("revenuecat: invalid REVENUECAT_API_KEY or REVENUECAT_PROJECT_ID");
+    return undefined;
+  }
+  return new HttpRevenueCat(key, project);
+}
+
+/**
  * Payment providers (docs/billing.md). Nothing is built while BILLING_ENABLED is off, so a
  * server without billing never talks to Stripe or Google Play.
  */
 export function buildBilling(cfg: Config, fail: (reason: string) => void): Ctx["billing"] {
-  if (!cfg.BILLING_ENABLED) return undefined;
+  if (!cfg.BILLING_ENABLED || cfg.REVENUECAT_WEBHOOK_SECRET) return undefined;
   const out: NonNullable<Ctx["billing"]> = {};
   if (cfg.STRIPE_SECRET_KEY) {
     if (!/^(sk|rk)_(test|live)_/.test(cfg.STRIPE_SECRET_KEY)) fail("stripe: invalid STRIPE_SECRET_KEY");

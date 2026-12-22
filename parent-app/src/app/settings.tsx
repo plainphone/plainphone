@@ -13,6 +13,8 @@ import { ServerChoice } from "../components/ServerChoice";
 import { WeeklySummarySettings } from "../components/WeeklySummarySettings";
 import { openSosChannelSettings, syncNativePush, type PushState } from "../lib/notifications";
 import { useMe, useSession } from "../lib/session";
+import { StoreCard } from "../components/StoreCard";
+import { STORE_LINKS } from "../lib/store";
 
 /** The public status page, served by Uptime Kuma. */
 const STATUS_URL = "https://status.plainphone.org";
@@ -91,6 +93,7 @@ function Settings() {
         testID="status-link"
         onPress={() => void Linking.openURL(STATUS_URL)}
       />
+      {STORE_LINKS ? <StoreCard links={STORE_LINKS} /> : null}
       <Card>
         <Text variant="heading">{t("settings.freeTitle")}</Text>
         <Text>{t("settings.freePromise")}</Text>
