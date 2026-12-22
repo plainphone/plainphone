@@ -414,7 +414,7 @@ export default {
                   "Eligible for cleanup 30 days after the code expires. Removing the phone deletes them",
                 ],
                 ["Web filter counters", "24 hours"],
-                ["Visit statistics for this website", "We have not set a time limit yet, and they are not deleted automatically"],
+                ["Visit statistics for this website", "24 months, then they are deleted automatically. They can stay in our backups for up to 90 days more"],
                 [
                   "Backups of the database",
                   "Taken every night and kept for up to 30 days. Deleted data can stay in a backup until it rotates out",

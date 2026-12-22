@@ -414,7 +414,7 @@ export default {
                   "Kan ryddes op 30 dage efter kodens udløb. De slettes, når telefonen fjernes",
                 ],
                 ["Webfilterets tællere", "24 timer"],
-                ["Besøgsstatistik for hjemmesiden", "Vi har endnu ikke sat en tidsgrænse, og den slettes ikke automatisk"],
+                ["Besøgsstatistik for hjemmesiden", "24 måneder, derefter slettes den automatisk. Den kan ligge i vores backup i op til 90 dage mere"],
                 [
                   "Sikkerhedskopier af databasen",
                   "Tages hver nat og gemmes i op til 30 dage. Slettede oplysninger kan ligge i en sikkerhedskopi, til den udløber",

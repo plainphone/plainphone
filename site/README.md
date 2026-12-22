@@ -150,6 +150,9 @@ Umami sets no cookies. It uses the IP address to find an approximate location an
 apart, but its database has no field for it. It does store the page address with its query
 string, so never put codes or personal data in links to this site.
 
+Visits are deleted after 24 months by the nightly retention job on the statistics server. The privacy
+policy states the same period in every language, so change both together.
+
 Only this website is counted. The dashboard (`web/`), the parent app and the phone app have no
 analytics and must not get any. `npm run check` requires the script on every page and fails if a
 page promises that there are no statistics (`scripts/promises.mjs`).

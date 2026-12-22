@@ -413,7 +413,7 @@ export default {
                   "Kan rensas bort 30 dagar efter att koden har gått ut. De raderas när telefonen tas bort",
                 ],
                 ["Webbfilterräknare", "24 timmar"],
-                ["Besöksstatistik för webbplatsen", "Vi har inte satt någon tidsgräns ännu, och den raderas inte automatiskt"],
+                ["Besöksstatistik för webbplatsen", "24 månader, därefter raderas den automatiskt. Den kan finnas kvar i våra säkerhetskopior i upp till 90 dagar till"],
                 [
                   "Säkerhetskopiering av databasen",
                   "Tas varje kväll och förvaras i upp till 30 dagar. Raderad data kan stanna i en säkerhetskopia tills den roterar ut",
