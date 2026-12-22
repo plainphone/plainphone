@@ -47,4 +47,12 @@ class HouseholdPlanTest {
         assertThat(plan.accountId).isEqualTo(family)
         assertThat(DeviceBilling.parse("""{"plan":"free","accountId":null}""").accountId).isNull()
     }
+
+    @Test fun `only a free household above its limit is over it`() {
+        fun parse(plan: String, phones: Int, limit: String) = DeviceBilling.parse(
+            """{"plan":"$plan","accountId":null,"play":null,"usage":{"phones":$phones},"limits":{"phones":$limit}}""")
+        assertThat(parse("free", 3, "1").overPhoneLimit).isEqualTo(3 to 1)
+        assertThat(parse("free", 1, "1").overPhoneLimit).isNull()
+        assertThat(parse("plus", 3, "null").overPhoneLimit).isNull()
+    }
 }

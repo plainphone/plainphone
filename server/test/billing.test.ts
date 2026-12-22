@@ -215,12 +215,12 @@ describe("Google Play", () => {
     expect((await playRtdn(h, { testNotification: {} }, { token: "wrong-token-wrong-token-wrong" })).status).toBe(401);
     expect((await playRtdn(h, { testNotification: {} })).status).toBe(200);
 
-    play.subscriptions.set("tok-other-household", { state: "SUBSCRIPTION_STATE_ACTIVE", expiryTime: new Date(h.clock.now.getTime() + 86_400_000), accountId: "7d7d7d7d-0000-4000-8000-000000000000", acknowledged: false, productId: "plus_household" });
-    const stolen = await device.post("/api/device/billing/play", { kind: "plan", productId: "plus_household", purchaseToken: "tok-other-household" });
+    play.subscriptions.set("tok-other-household", { state: "SUBSCRIPTION_STATE_ACTIVE", expiryTime: new Date(h.clock.now.getTime() + 86_400_000), accountId: "7d7d7d7d-0000-4000-8000-000000000000", acknowledged: false, productId: "familie" });
+    const stolen = await device.post("/api/device/billing/play", { kind: "plan", productId: "familie", purchaseToken: "tok-other-household" });
     expect(stolen.status).toBe(409);
 
-    play.subscriptions.set("tok-mine-0001", { state: "SUBSCRIPTION_STATE_ACTIVE", expiryTime: new Date(h.clock.now.getTime() + 30 * 86_400_000), accountId: hid, acknowledged: false, productId: "plus_household" });
-    const mine = await device.post("/api/device/billing/play", { kind: "plan", productId: "plus_household", purchaseToken: "tok-mine-0001" });
+    play.subscriptions.set("tok-mine-0001", { state: "SUBSCRIPTION_STATE_ACTIVE", expiryTime: new Date(h.clock.now.getTime() + 30 * 86_400_000), accountId: hid, acknowledged: false, productId: "familie" });
+    const mine = await device.post("/api/device/billing/play", { kind: "plan", productId: "familie", purchaseToken: "tok-mine-0001" });
     expect(mine.status).toBe(200);
     expect(mine.json.plan).toBe("plus");
     expect(play.acknowledged).toEqual(["tok-mine-0001"]);
@@ -228,7 +228,7 @@ describe("Google Play", () => {
     // Real-time notification: on hold → back to free. A repeated message changes nothing.
     play.subscriptions.set("tok-mine-0001", { ...play.subscriptions.get("tok-mine-0001")!, state: "SUBSCRIPTION_STATE_ON_HOLD", acknowledged: true });
     h.clock.advance(1000);
-    const note = { subscriptionNotification: { version: "1.0", notificationType: 5, purchaseToken: "tok-mine-0001", subscriptionId: "plus_household" } };
+    const note = { subscriptionNotification: { version: "1.0", notificationType: 5, purchaseToken: "tok-mine-0001", subscriptionId: "familie" } };
     expect((await playRtdn(h, note, { messageId: "m1" })).status).toBe(200);
     expect((await parent.get(`/api/households/${hid}/plan`)).json.plan).toBe("free");
     play.subscriptions.set("tok-mine-0001", { ...play.subscriptions.get("tok-mine-0001")!, state: "SUBSCRIPTION_STATE_ACTIVE" });

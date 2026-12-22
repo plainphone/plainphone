@@ -146,6 +146,19 @@ export function planLimitBody(a: Extract<Allowed, { ok: false }>) {
   return { error: "plan_limit", limit: a.limit, max: a.max };
 }
 
+// Pairings whose claim the free plan refused, so the waiting phone can say why (docs/billing.md).
+// In memory on purpose: a pairing code lives minutes, and losing this only loses one line of text.
+const refusedPairings = new Map<string, number>();
+
+export function notePlanRefusal(ctx: Ctx, pairing: { id: string; expiresAt: Date }) {
+  for (const [id, until] of refusedPairings) if (until <= ctx.now().getTime()) refusedPairings.delete(id);
+  refusedPairings.set(pairing.id, pairing.expiresAt.getTime());
+}
+
+export function planRefused(pairingId: string) {
+  return refusedPairings.has(pairingId);
+}
+
 /** Provider states that keep the paid plan until `currentPeriodEnd`. */
 const PAID_STATES = new Set(["active", "grace", "canceled"]);
 

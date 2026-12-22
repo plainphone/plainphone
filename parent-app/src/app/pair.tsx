@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { ApiError, client, unwrap } from "../api/client";
 import type { Phone, Profile } from "../api/models";
+import { useHouseholdPlan } from "../components/Billing";
+import { PhoneLimit } from "../components/PhoneLimit";
 import { AgePicker, AgreementFields, type AgreementDraft, agreementProblems, ReviewPicker } from "../components/AgeControls";
 import { RequireAuth } from "../components/RequireAuth";
 import { useActiveHousehold } from "../lib/session";
@@ -13,6 +15,7 @@ import { useI18n } from "../i18n/I18n";
 import { DEFAULT_AGE_CHOICES, saveSetupChoices, type AgeChoices } from "../lib/setup-choices";
 import { fonts } from "../lib/theme";
 import { type AgePreset, parseLines } from "@plainphone/shared/age";
+import { planLimitOf } from "@plainphone/shared/billing";
 import { normaliseCode } from "@plainphone/shared/format";
 import { IOS_PAIRING_NOT_YET } from "@plainphone/shared/platform";
 
@@ -20,6 +23,8 @@ function PairForm() {
   const { t } = useI18n();
   // The household the app shows; without it the server picks any of the parent's households.
   const householdId = useActiveHousehold()?.id;
+  const { data: plan, reloadQuiet } = useHouseholdPlan(householdId);
+  const [refused, setRefused] = useState<number | null>(null);
   const router = useRouter();
   const params = useLocalSearchParams<{ code?: string; profile?: string }>();
   const [code, setCode] = useState(() => normaliseCode(params.code ?? ""));
@@ -99,6 +104,13 @@ function PairForm() {
       if (phone.pairedAt === null) setAwaitingPhone(true);
       else router.replace({ pathname: "/phones/[pid]", params: { pid: phone.id } });
     } catch (err) {
+      const limit = err instanceof ApiError ? planLimitOf(err.status, err.data) : null;
+      if (limit?.limit === "phones") {
+        setStage("form");
+        setRefused(limit.max);
+        void reloadQuiet();
+        return;
+      }
       if (err instanceof ApiError && [400, 403, 404, 409].includes(err.status)) setStage("form");
       if (err instanceof ApiError && err.data.code === IOS_PAIRING_NOT_YET) setNotice({ tone: "error", text: t("platform.iphone.notYet") });
       else if (err instanceof ApiError && err.status === 409) setNotice({ tone: "error", text: t("pair.profileMismatch") });
@@ -167,6 +179,7 @@ function PairForm() {
   return (
     <Screen testID="pair">
       <PageTitle sub={t("pair.intro")}>{t("pair.title")}</PageTitle>
+      <PhoneLimit hid={householdId} plan={plan} refused={refused} reload={reloadQuiet} />
       {canScan ? (
         <ScanCode
           onStatus={setNotice}

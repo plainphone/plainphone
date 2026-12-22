@@ -13,6 +13,9 @@ object Stores {
 
     const val available = false
 
+    /** No store here, so the pairing screen never mentions a paid plan. */
+    val pairingLimitText: Int? = null
+
     @Suppress("UNUSED_PARAMETER")
     fun billing(context: Context): StoreBilling? = null
 }

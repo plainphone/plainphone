@@ -48,7 +48,7 @@ import { approveMoreTimeOnPhone, MoreTimeError, moreTimeJson, sendMoreTimeReceip
 import { deviceMoreTimeRoutes } from "./more-time.js";
 import { deviceSosRoutes } from "./sos.js";
 import { deviceBillingRoutes } from "./billing.js";
-import { isAllowed, planContext, planLimitBody } from "../services/billing.js";
+import { isAllowed, planContext, planLimitBody, planRefused } from "../services/billing.js";
 import { deviceIosSelectionRoutes } from "./ios-selection.js";
 import { finishWake } from "../services/latency.js";
 
@@ -155,7 +155,10 @@ export function deviceRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
         return { status: 204 as const, clientId };
       }
       if (action === "cancel") return { status: 410 as const };
-      if (!p.claimedAt) return { status: p.expiresAt <= ctx.now() ? 410 as const : 202 as const };
+      if (!p.claimedAt) {
+        if (p.expiresAt <= ctx.now()) return { status: 410 as const };
+        return { status: 202 as const, planLimit: planRefused(p.id) };
+      }
       if (!p.pendingDeviceToken || !p.phoneId) return { status: 410 as const };
       const now = ctx.now();
       if (p.deliveredAt ? p.deliveredAt.getTime() + PAIRING_RECOVERY_MS <= now.getTime()
@@ -209,7 +212,8 @@ export function deviceRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
       if (result.clientId) await retryDnsDeletions(ctx, [result.clientId]);
       return c.body(null, 204);
     }
-    if (result.status === 202) return c.json(result.details ? { status: "confirm", ...result.details } : { status: "waiting" }, 202);
+    if (result.status === 202) return c.json(result.details ? { status: "confirm", ...result.details }
+      : { status: "waiting", ...(result.planLimit && { reason: "plan_limit" }) }, 202);
     if (result.sync) {
       await syncDns(ctx, result.phoneId);
       await sendInitialKeyInvite(ctx, decision?.key, result.ownerId, result.phoneId);

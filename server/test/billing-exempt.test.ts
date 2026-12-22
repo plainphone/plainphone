@@ -2,13 +2,14 @@
 //
 // A paywall must never touch locking, release, safety, SOS, 112 or the parents' ability to get a
 // phone back (#97). With billing on and a free household far over its limit, every path in
-// NEVER_GATED still works. Adding an entry to NEVER_GATED without a check here fails the test.
+// NEVER_GATED still works, also after a Familie subscription ends and leaves three phones behind.
+// Adding an entry to NEVER_GATED without a check here fails the test.
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { expect, it } from "vitest";
 import { households, phones } from "../src/db/schema.js";
 import { entitlements, NEVER_GATED } from "../src/services/billing.js";
-import { enableBilling } from "./billing-helpers.js";
+import { enableBilling, RTDN_TOKEN } from "./billing-helpers.js";
 import { type Client, pairPhone, signIn, useHarness } from "./harness.js";
 
 const h = useHarness();
@@ -18,7 +19,38 @@ const status = (rulesEtag: string | null, extra: object = {}) => ({
   failedPolicies: [], rulesEtag, rulesAppliedAt: h.clock.now.toISOString(), rulesReceiptConfirmed: true, dnsHost: null, ...extra,
 });
 
-it("keeps every never-gated path open with billing on and the free plan exceeded", async () => {
+/** RevenueCat's EXPIRATION, after a purchase that had made the household paid. */
+async function expireByWebhook(hid: string) {
+  enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN });
+  const now = h.clock.now.getTime();
+  for (const [i, type] of (["INITIAL_PURCHASE", "EXPIRATION"] as const).entries()) {
+    const res = await h.app.request("/api/billing/revenuecat/webhook", {
+      method: "POST", headers: { authorization: `Bearer ${RTDN_TOKEN}`, "content-type": "application/json" },
+      body: JSON.stringify({ event: {
+        id: type, type, environment: "PRODUCTION", app_user_id: hid, app_id: "app1", original_transaction_id: "order",
+        entitlement_ids: ["familie"], product_id: "familie:monthly", event_timestamp_ms: now + i, expiration_at_ms: now + 86_400_000,
+      } }),
+    });
+    expect(res.status).toBe(200);
+    if (type === "INITIAL_PURCHASE") expect((await entitlements(h.ctx, hid)).plan).toBe("plus");
+  }
+  // Without the secret every call counts against the plan, so the checks below need no store header.
+  enableBilling(h);
+}
+
+/** The paid period is over and no event has said so. */
+async function runPastPlanUntil(hid: string) {
+  enableBilling(h);
+  await h.ctx.db.update(households)
+    .set({ plan: "plus", planSource: "revenuecat", planUntil: new Date(h.clock.now.getTime() - 1000) })
+    .where(eq(households.id, hid));
+}
+
+it.each([
+  ["never paid", async () => void enableBilling(h)],
+  ["Familie expired by webhook", expireByWebhook],
+  ["Familie ran past plan_until", runPastPlanUntil],
+])("keeps every never-gated path open over the free limit: %s", async (_, lapse) => {
   // Phones added while billing was off: three, where the free plan allows one.
   const parent = await signIn(h, "parent@example.org");
   const hid = (await parent.get("/api/me")).json.households[0].id as string;
@@ -29,7 +61,12 @@ it("keeps every never-gated path open with billing on and the free plan exceeded
   await self.device.put("/api/device/apps", { apps: [{ packageName: "com.spotify.music", label: "Spotify" }] });
   await h.ctx.db.update(phones).set({ openMode: false }).where(eq(phones.id, self.phoneId));
 
-  enableBilling(h);
+  // The rules of all three phones, as they were before the plan ran out.
+  const rulesOf = () => Promise.all([child, second, self].map(async ({ device }) => (await device.get("/api/device/rules")).json));
+  const rulesBefore = await rulesOf();
+
+  await lapse(hid);
+  expect(await rulesOf()).toEqual(rulesBefore);
   const ent = await entitlements(h.ctx, hid);
   expect(ent).toMatchObject({ billing: true, plan: "free", limits: { phones: 1 }, usage: { phones: 3 } });
   // The limit itself does apply to a new phone: proof that billing is really on here.
@@ -110,5 +147,5 @@ it("keeps every never-gated path open with billing on and the free plan exceeded
   }
   // Still free and over the limit after all of that: nothing above needed a paid plan.
   const [after] = await h.ctx.db.select().from(households).where(eq(households.id, hid));
-  expect(after!.plan).toBe("free");
+  expect((await entitlements(h.ctx, after!.id)).plan).toBe("free");
 });

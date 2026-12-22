@@ -32,6 +32,10 @@ class PlayCheckoutTest {
         }
     }
 
+    @Test fun aRefusedPhoneIsPointedToTheParentApp() {
+        assertThat(Stores.pairingLimitText).isEqualTo(R.string.familie_pairing_limit)
+    }
+
     @Test fun networkFailureCannotStartCheckout() = runBlocking {
         var purchased = false
         val checkout = PlayCheckout(DeviceBilling("free", null, "family"), {}, { throw java.io.IOException() })

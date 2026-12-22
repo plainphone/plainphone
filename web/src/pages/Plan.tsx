@@ -9,7 +9,7 @@ import { Link, Navigate, useSearchParams } from "react-router";
 import { errorNotice, LiveStatus, LoadGate, type Notice, PageTitle, useLoad } from "../components/ui";
 import { useI18n } from "../i18n/I18n";
 import { api } from "../lib/api";
-import { formatPrice, type Plan, planNowKey, usageText } from "@plainphone/shared/billing";
+import { formatPrice, overPhoneLimit, type Plan, planNowKey, usageText } from "@plainphone/shared/billing";
 import { intlLocale } from "@plainphone/shared/format";
 import { useMe } from "../lib/session";
 import "../components/billing.css";
@@ -44,6 +44,7 @@ function PlanView({ hid, plan }: { hid: string; plan: Plan }) {
   );
   const [busy, setBusy] = useState(false);
   const now = planNowKey(plan);
+  const over = overPhoneLimit(plan);
   const price = formatPrice(plan.prices.plus, plan.prices.currency, locale);
   const until = plan.until ? new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long" }).format(new Date(plan.until)) : null;
 
@@ -73,6 +74,7 @@ function PlanView({ hid, plan }: { hid: string; plan: Plan }) {
         {plan.plan === "grandfathered" && <p>{t("plan.grandfathered")}</p>}
         {plan.plan === "plus" && until && <p className="help">{t("plan.until", { date: until })}</p>}
         {plan.plan === "plus" && plan.source === "play" && <p className="help">{t("plan.play")}</p>}
+        {over && <p>{t("plan.over", over)}</p>}
         <h3>{t("plan.usage")}</h3>
         <dl className="plan-usage">
           <dt>{t("plan.usage.phones")}</dt>

@@ -9,12 +9,12 @@ import type { EarlyUnlockPurchase, PendingChange, Plan } from "../api/models";
 import { useI18n } from "../i18n/I18n";
 import { useActiveHousehold, useMe } from "../lib/session";
 import { space } from "../lib/theme";
-import { planNowKey, purchaseLine, usageText } from "@plainphone/shared/billing";
+import { overPhoneLimit, planNowKey, purchaseLine, usageText } from "@plainphone/shared/billing";
 import { intlLocale } from "@plainphone/shared/format";
 import { Button, Card, errorMessage, Field, LiveStatus, type NoticeValue, Row, Stack as VStack, Text, useLoad } from "./ui";
 
 /** The household's plan, or null while loading, on an old server or after any error (= no billing UI). */
-function useHouseholdPlan(hid?: string) {
+export function useHouseholdPlan(hid?: string) {
   return useLoad<Plan | null>(
     () => (hid ? unwrap<Plan>(client.GET("/households/{hid}/plan", { params: { path: { hid } } })) : Promise.resolve(null)),
     [hid],
@@ -32,6 +32,7 @@ export function PlanCard() {
   const { data: plan, reloadQuiet } = useHouseholdPlan(hid);
   const now = plan ? planNowKey(plan) : null;
   if (!plan || !now) return null;
+  const over = overPhoneLimit(plan);
   const until = plan.until ? new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long" }).format(new Date(plan.until)) : null;
   return (
     <Card testID="plan-card">
@@ -40,6 +41,7 @@ export function PlanCard() {
       {plan.plan === "grandfathered" ? <Text>{t("plan.grandfathered")}</Text> : null}
       {plan.plan === "plus" && until ? <Text variant="small">{t("plan.until", { date: until })}</Text> : null}
       {plan.plan === "plus" && plan.source === "play" ? <Text variant="small">{t("plan.playShort")}</Text> : null}
+      {over ? <Text>{t("plan.over", over)}</Text> : null}
       <VStack gap={space.xs}>
         <Text variant="label">{t("plan.usage")}</Text>
         <Text>{`${t("plan.usage.phones")}: ${usageText(plan.usage.phones, plan.limits.phones, t)}`}</Text>
