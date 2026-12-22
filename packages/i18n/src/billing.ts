@@ -342,7 +342,7 @@ export const billingDe: Record<keyof typeof billingEn, string> = {
   "plan.manage": "Ändern oder kündigen",
   "plan.checkoutDone": "Danke. Es kann eine Minute dauern, bis der Tarif als bezahlt angezeigt wird.",
   "plan.limitPhones": "Ihr Haushalt hat so viele Handys, wie der kostenlose Tarif umfasst ({max}).",
-  "plan.over": "{used} Telefone, der kostenlose Tarif deckt {max} ab. Ihre Telefone funktionieren wie bisher.",
+  "plan.over": "{used} Handys, der kostenlose Tarif deckt {max} ab. Ihre Handys funktionieren wie bisher.",
   "plan.limitTrusted": "Dieses Handy hat so viele Vertrauenspersonen, wie der kostenlose Tarif umfasst ({max}).",
   "plan.limitLink": "Tarife ansehen",
   "plan.settingsTitle": "Tarif",

@@ -157,7 +157,7 @@ export function deviceRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
       if (action === "cancel") return { status: 410 as const };
       if (!p.claimedAt) {
         if (p.expiresAt <= ctx.now()) return { status: 410 as const };
-        return { status: 202 as const, planLimit: planRefused(p.id) };
+        return { status: 202 as const, planLimit: await planRefused(planContext(ctx, "revenuecat"), p.id, tx) };
       }
       if (!p.pendingDeviceToken || !p.phoneId) return { status: 410 as const };
       const now = ctx.now();

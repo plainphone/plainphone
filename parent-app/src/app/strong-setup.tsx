@@ -4,8 +4,7 @@ import { useState } from "react";
 import { Linking } from "react-native";
 import { ApiError, client, unwrap } from "../api/client";
 import type { Phone, Profile } from "../api/models";
-import { useHouseholdPlan } from "../components/Billing";
-import { PhoneLimit } from "../components/PhoneLimit";
+import { PhoneLimit, usePhoneLimit } from "../components/PhoneLimit";
 import { AgePicker, AgreementFields, type AgreementDraft, agreementProblems, ReviewPicker } from "../components/AgeControls";
 import { PhoneLanguagePicker } from "../components/PhoneLanguagePicker";
 import { RequireAuth } from "../components/RequireAuth";
@@ -24,8 +23,7 @@ function StrongSetup() {
   const { t } = useI18n();
   // The household the app shows; without it the server picks any of the parent's households.
   const householdId = useActiveHousehold()?.id;
-  const { data: plan, reloadQuiet } = useHouseholdPlan(householdId);
-  const [refused, setRefused] = useState<number | null>(null);
+  const limit = usePhoneLimit(householdId);
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("who");
   const [name, setName] = useState("");
@@ -52,6 +50,7 @@ function StrongSetup() {
   async function continueSetup(skipAgreement = false) {
     setBusy(true);
     setNotice(null);
+    limit.clear();
     try {
       let id = phoneId;
       if (!id) {
@@ -69,11 +68,10 @@ function StrongSetup() {
       await Linking.openURL(`${SERVER_URL}/phones/${id}/setup`);
       router.replace({ pathname: "/phones/[pid]", params: { pid: id } });
     } catch (err) {
-      const limit = err instanceof ApiError ? planLimitOf(err.status, err.data) : null;
-      if (limit?.limit === "phones") {
+      const refusal = err instanceof ApiError ? planLimitOf(err.status, err.data) : null;
+      if (refusal?.limit === "phones") {
         setStage("who");
-        setRefused(limit.max);
-        void reloadQuiet();
+        limit.refuse(refusal.max);
       } else setNotice({ tone: "error", text: errorMessage(err, t) });
     } finally {
       setBusy(false);
@@ -125,7 +123,7 @@ function StrongSetup() {
   return (
     <Screen>
       <PageTitle sub={t("phoneLanguage.browserHelp")}>{t("phoneLanguage.strong")}</PageTitle>
-      {phoneId ? null : <PhoneLimit hid={householdId} plan={plan} refused={refused} reload={reloadQuiet} />}
+      {phoneId ? null : <PhoneLimit hid={householdId} limit={limit} />}
       <Stack>
         <Field label={t("pair.name")} value={name} error={error} maxLength={40} editable={!busy && !phoneId} onChangeText={(value) => {
           setName(value);
@@ -143,6 +141,7 @@ function StrongSetup() {
         />
         <PhoneLanguagePicker value={language} onChange={setLanguage} setup={profile === "child"} disabled={busy || !!phoneId} />
         <LiveStatus notice={notice} />
+        <LiveStatus notice={limit.status} />
         <Button title={t(profile === "child" && !phoneId ? "age.continue" : "phoneLanguage.browser")} busy={busy} onPress={next} />
       </Stack>
     </Screen>

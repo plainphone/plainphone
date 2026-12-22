@@ -78,7 +78,7 @@ The apps show the offer before anyone runs into an error:
   `GET /households/{hid}/plan`, and also handle the 402. They show a short explanation and the
   Familie offer.
 - **A phone waiting to be added** (Google Play edition): after a refused claim, its pairing poll
-  answers `{"status": "waiting", "reason": "plan_limit"}` and the screen says a parent can choose
+  answers `{"status": "waiting", "reason": "plan_limit"}` (until the household has room again) and the screen says a parent can choose
   Familie in the parent app. The phone itself sells nothing there; buying on the phone stays on the
   Maintenance screen, behind the PIN. The server keeps this note in memory for the life of the code.
 
@@ -90,9 +90,11 @@ This covers expiry, a cancellation once the paid period is over, and a refund.
   feature.
 - Only **new** phones cannot be added until Familie is back, or enough phones are removed. A
   household can show "3 of 1 phones".
-- The plan screens (parent app, phone Maintenance screen and web) say how many phones there are, how
-  many the free plan covers and that the phones work as before. No countdown, no locked screens, no
-  alarming text.
+- The plan screens in the parent app and on the phone's Maintenance screen say how many phones there
+  are, how many the free plan covers and that the phones work as before. No countdown, no locked
+  screens, no alarming text.
+- With store subscriptions on, the web dashboard shows no such line: it is not limited, so its plan
+  answer says billing is off for it. The line appears on the web only in the legacy Stripe mode.
 - A payment problem (grace period) keeps the plan active until the store says otherwise.
 
 **Longer history is not built.** Histories are 30 days for every household today

@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { ApiError, client, unwrap } from "../api/client";
 import type { Phone, Profile } from "../api/models";
-import { useHouseholdPlan } from "../components/Billing";
-import { PhoneLimit } from "../components/PhoneLimit";
+import { PhoneLimit, usePhoneLimit } from "../components/PhoneLimit";
 import { AgePicker, AgreementFields, type AgreementDraft, agreementProblems, ReviewPicker } from "../components/AgeControls";
 import { RequireAuth } from "../components/RequireAuth";
 import { useActiveHousehold } from "../lib/session";
@@ -23,8 +22,7 @@ function PairForm() {
   const { t } = useI18n();
   // The household the app shows; without it the server picks any of the parent's households.
   const householdId = useActiveHousehold()?.id;
-  const { data: plan, reloadQuiet } = useHouseholdPlan(householdId);
-  const [refused, setRefused] = useState<number | null>(null);
+  const limit = usePhoneLimit(householdId);
   const router = useRouter();
   const params = useLocalSearchParams<{ code?: string; profile?: string }>();
   const [code, setCode] = useState(() => normaliseCode(params.code ?? ""));
@@ -90,6 +88,7 @@ function PairForm() {
 
   async function claim(skipAgreement = false) {
     setBusy(true);
+    limit.clear();
     try {
       let timezone: string | undefined;
       try {
@@ -104,11 +103,10 @@ function PairForm() {
       if (phone.pairedAt === null) setAwaitingPhone(true);
       else router.replace({ pathname: "/phones/[pid]", params: { pid: phone.id } });
     } catch (err) {
-      const limit = err instanceof ApiError ? planLimitOf(err.status, err.data) : null;
-      if (limit?.limit === "phones") {
+      const refusal = err instanceof ApiError ? planLimitOf(err.status, err.data) : null;
+      if (refusal?.limit === "phones") {
         setStage("form");
-        setRefused(limit.max);
-        void reloadQuiet();
+        limit.refuse(refusal.max);
         return;
       }
       if (err instanceof ApiError && [400, 403, 404, 409].includes(err.status)) setStage("form");
@@ -179,7 +177,7 @@ function PairForm() {
   return (
     <Screen testID="pair">
       <PageTitle sub={t("pair.intro")}>{t("pair.title")}</PageTitle>
-      <PhoneLimit hid={householdId} plan={plan} refused={refused} reload={reloadQuiet} />
+      <PhoneLimit hid={householdId} limit={limit} />
       {canScan ? (
         <ScanCode
           onStatus={setNotice}
@@ -238,6 +236,7 @@ function PairForm() {
         <Switch label={t("filter.otherVpn")} value={privateDns} onValueChange={setPrivateDns}
           help={privateDns ? t("filter.tailscaleTip") : t("filter.methodHelp")} />
       ) : null}
+      <LiveStatus notice={limit.status} />
       <Button testID="pair-submit" title={busy ? t("pair.adding") : t("pair.submit")} busy={busy} disabled={lookupPending} onPress={() => void submit()} />
     </Screen>
   );

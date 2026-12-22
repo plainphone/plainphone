@@ -148,15 +148,17 @@ export function planLimitBody(a: Extract<Allowed, { ok: false }>) {
 
 // Pairings whose claim the free plan refused, so the waiting phone can say why (docs/billing.md).
 // In memory on purpose: a pairing code lives minutes, and losing this only loses one line of text.
-const refusedPairings = new Map<string, number>();
+const refusedPairings = new Map<string, { householdId: string; until: number }>();
 
-export function notePlanRefusal(ctx: Ctx, pairing: { id: string; expiresAt: Date }) {
-  for (const [id, until] of refusedPairings) if (until <= ctx.now().getTime()) refusedPairings.delete(id);
-  refusedPairings.set(pairing.id, pairing.expiresAt.getTime());
+export function notePlanRefusal(ctx: Ctx, pairing: { id: string; expiresAt: Date }, householdId: string) {
+  for (const [id, note] of refusedPairings) if (note.until <= ctx.now().getTime()) refusedPairings.delete(id);
+  refusedPairings.set(pairing.id, { householdId, until: pairing.expiresAt.getTime() });
 }
 
-export function planRefused(pairingId: string) {
-  return refusedPairings.has(pairingId);
+/** Whether the waiting phone should still say so: checked again, as Familie may have started since. */
+export async function planRefused(ctx: Ctx, pairingId: string, db: DbLike) {
+  const note = refusedPairings.get(pairingId);
+  return !!note && !(await isAllowed(ctx, note.householdId, "phone.add", {}, db)).ok;
 }
 
 /** Provider states that keep the paid plan until `currentPeriodEnd`. */

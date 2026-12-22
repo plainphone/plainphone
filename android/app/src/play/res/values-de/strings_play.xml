@@ -25,7 +25,7 @@
     <string name="plus_failed">Store nicht erreichbar. Bitte erneut versuchen.</string>
     <string name="plus_refresh">Abo prüfen</string>
     <string name="plus_active">Familie ist für diesen Haushalt aktiv.</string>
-    <string name="plus_title">Mit Familie sind mehrere Telefone in der Familie möglich. Dazu kommen mehr Vertrauenspersonen und bevorzugter Support.</string>
-    <string name="familie_pairing_limit">Im kostenlosen Tarif ist kein Platz für weitere Telefone. Ein Elternteil kann in der Eltern-App Familie wählen.</string>
-    <string name="familie_over_limit">%1$d Telefone, der kostenlose Tarif deckt %2$d ab. Eure Telefone funktionieren wie bisher.</string>
+    <string name="plus_title">Mit Familie sind mehrere Handys in der Familie möglich. Dazu kommen mehr Vertrauenspersonen und bevorzugter Support.</string>
+    <string name="familie_pairing_limit">Im kostenlosen Tarif ist kein Platz für weitere Handys. Ein Elternteil kann in der Eltern-App Familie wählen.</string>
+    <string name="familie_over_limit">%1$d Handys, der kostenlose Tarif deckt %2$d ab. Eure Handys funktionieren wie bisher.</string>
 </resources>

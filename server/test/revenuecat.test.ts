@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { selfKeys } from "../src/db/schema.js";
+import { eq } from "drizzle-orm";
+import { households, selfKeys } from "../src/db/schema.js";
 import { expect, it } from "vitest";
 import { enableBilling, RTDN_TOKEN } from "./billing-helpers.js";
-import { pairPhone, signIn, useHarness } from "./harness.js";
+import { Client, pairPhone, signIn, useHarness } from "./harness.js";
 
 const h = useHarness();
 const native = { "X-Plainphone-Store": "revenuecat" };
@@ -26,6 +27,10 @@ it("shares only authenticated Plus events across the household and keeps web fre
   expect((await post("1", {}, "wrong")).status).toBe(401);
   expect((await post("sandbox", { environment: "SANDBOX" })).status).toBe(200);
   await post("other", { entitlement_ids: ["something_else"] });
+  // The products of the old Plus plan were never sold and are not accepted.
+  for (const product_id of ["plus_household:monthly", "plainphone_plus_monthly", "plainphone_plus_yearly"]) {
+    await post(product_id, { product_id });
+  }
   expect(await plan()).toMatchObject({ plan: "free", revenueCat: true });
   expect((await parent.get(url)).json.plan).toBe("unlimited");
   const addPhone = (headers = {}) => parent.call("POST", "/api/phones/enroll", { name: "Two", profile: "child" }, headers);
@@ -100,4 +105,18 @@ it("limits device helper invitations only for participating store installations"
   expect((await device.post(path)).status).toBe(201);
   enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN, BILLING_FREE_TRUSTED: "0", BILLING_GRANDFATHER_BEFORE: "2099-01-01T00:00:00Z" });
   expect((await invite()).status).toBe(201);
+});
+
+it("stops telling a waiting phone about the limit once the household has Familie", async () => {
+  enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN });
+  const parent = await signIn(h, "waiting@example.org");
+  const hid = (await parent.get("/api/me")).json.households[0].id;
+  await pairPhone(h, parent, { name: "One" });
+  const device = new Client(h);
+  const { pairingId, pollSecret, code } = (await device.post("/api/device/pairings", { mode: "light" })).json;
+  const poll = async () => (await device.get(`/api/device/pairings/${pairingId}`, { "x-poll-secret": pollSecret })).json;
+  expect((await parent.call("POST", "/api/phones/claim", { code, name: "Two", profile: "child" }, native)).status).toBe(402);
+  expect(await poll()).toMatchObject({ reason: "plan_limit" });
+  await h.ctx.db.update(households).set({ plan: "plus", planSource: "manual" }).where(eq(households.id, hid));
+  expect(await poll()).toEqual({ status: "waiting" });
 });

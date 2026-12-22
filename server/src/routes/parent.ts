@@ -688,7 +688,7 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
     if (!allowed.ok) {
       const [open] = await ctx.db.select({ id: pairings.id, expiresAt: pairings.expiresAt }).from(pairings)
         .where(and(eq(pairings.codeHash, sha256(input.code)), isNull(pairings.claimedAt), gt(pairings.expiresAt, ctx.now())));
-      if (open) notePlanRefusal(ctx, open);
+      if (open) notePlanRefusal(ctx, open, householdId);
       return c.json(planLimitBody(allowed), 402);
     }
 
