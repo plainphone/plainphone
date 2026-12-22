@@ -54,7 +54,7 @@ const lockup = `${mark}${wordmark}<span class="sr">Plainphone</span>`;
 // Visit statistics: our own Umami (cookieless), on every page of this site and nowhere else.
 // The website id is public. `data-domains` keeps previews and local builds out of the numbers.
 const STATS_ORIGIN = "https://stats.mahoje.dk";
-const statsScript = `<script defer src="${STATS_ORIGIN}/s.js" data-website-id="a9b978a6-4985-4f84-8b81-99e2c6de917e" data-domains="plainphone.org,www.plainphone.org"></script>`;
+const statsScript = `<script defer src="${STATS_ORIGIN}/s.js" data-website-id="8246a582-eccc-41b6-aa28-a807f6309a68" data-domains="plainphone.org,www.plainphone.org"></script>`;
 
 const ADVISORIES = `${GITHUB}/security/advisories/new`;
 const SECURITY_POLICY = `${GITHUB}/blob/main/SECURITY.md`;

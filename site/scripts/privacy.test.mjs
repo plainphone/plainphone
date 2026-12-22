@@ -55,7 +55,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
   });
 }
 
-const STATS_SCRIPT = '<script defer src="https://stats.mahoje.dk/s.js" data-website-id="a9b978a6-4985-4f84-8b81-99e2c6de917e" data-domains="plainphone.org,www.plainphone.org"></script>';
+const STATS_SCRIPT = '<script defer src="https://stats.mahoje.dk/s.js" data-website-id="8246a582-eccc-41b6-aa28-a807f6309a68" data-domains="plainphone.org,www.plainphone.org"></script>';
 
 // The website counts visits with our own Umami. The first three promises in each language were on
 // the site before that. Any others are close variants.

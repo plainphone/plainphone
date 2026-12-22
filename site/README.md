@@ -142,7 +142,7 @@ and [Intent Phone’s FAQ on keeping essential apps](https://intentphone.com/faq
 
 Every page, including the 404 page, loads `https://stats.mahoje.dk/s.js`: our own
 [Umami](https://docs.umami.is/docs/faq) on our own server in the EU. The website id is
-`a9b978a6-4985-4f84-8b81-99e2c6de917e`, and the tag is `statsScript` in `build.mjs`, added by `head()`.
+`8246a582-eccc-41b6-aa28-a807f6309a68`, and the tag is `statsScript` in `build.mjs`, added by `head()`.
 `data-domains` limits counting to plainphone.org and www.plainphone.org, so previews and local
 builds send nothing. The site works the same without JavaScript.
 

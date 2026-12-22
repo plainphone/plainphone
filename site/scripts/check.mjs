@@ -58,7 +58,7 @@ const searchPath = "/app-search.mjs";
 const searchFile = join(dist, searchPath);
 const searchHash = existsSync(searchFile) ? createHash("sha256").update(readFileSync(searchFile)).digest("base64") : null;
 const statsOrigin = "https://stats.mahoje.dk";
-const statsAttrs = ` defer src="${statsOrigin}/s.js" data-website-id="a9b978a6-4985-4f84-8b81-99e2c6de917e" data-domains="plainphone.org,www.plainphone.org"`;
+const statsAttrs = ` defer src="${statsOrigin}/s.js" data-website-id="8246a582-eccc-41b6-aa28-a807f6309a68" data-domains="plainphone.org,www.plainphone.org"`;
 if (!searchHash || directives.get("script-src")?.join(" ") !== `'sha256-${searchHash}' ${statsOrigin}`) {
   errors.push("_headers: script-src must allow only the published search module and the visit statistics");
 }
