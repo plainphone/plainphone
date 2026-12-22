@@ -1049,7 +1049,7 @@ export const de: Messages = {
   "settings.account": "Konto",
   "settings.signedInAs": "Angemeldet als {email}",
   "settings.delete": "Mein Konto löschen",
-  "settings.deleteSubscription": "Wenn Sie Ihr Konto löschen, läuft ein in der App abgeschlossenes Plus-Abo weiter. Kündigen Sie es zuerst unter Abonnements in Ihrem Apple Account oder unter Zahlungen und Abos bei Google Play.",
+  "settings.deleteSubscription": "Wenn Sie Ihr Konto löschen, läuft ein in der App abgeschlossenes Familie-Abo weiter. Kündigen Sie es zuerst unter Abonnements in Ihrem Apple Account oder unter Zahlungen und Abos bei Google Play.",
   "settings.deleteAccount": "Ihr Konto wird sofort gelöscht und kann nicht wiederhergestellt werden.",
   "settings.deleteShared": "Gemeinsame Haushalte und ihre Telefone bleiben bei den anderen Betreuern.",
   "settings.deletePhones": "Alle Haushalte, in denen Sie der einzige Betreuer sind, und deren gespeicherte Telefondaten werden dauerhaft gelöscht. Ihr benutzerdefinierter Webfilter stoppt auf diesen Telefonen. Sie behalten ihre Schlösser und andere Regeln. Neue Regeln erfordern ein neues Setup.",

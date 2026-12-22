@@ -5,7 +5,7 @@ import { Button, Text, useLoad } from "../components/ui";
 import { useI18n } from "../i18n/I18n";
 import { offers, purchase } from "./store";
 
-export function Plus({ hid, reload }: { hid: string; reload: () => Promise<void> }) {
+export function Familie({ hid, reload }: { hid: string; reload: () => Promise<void> }) {
   const { t } = useI18n();
   const packages = useLoad(() => offers(hid), [hid]);
   const pending = useRef(false);

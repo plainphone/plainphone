@@ -19,7 +19,7 @@ it("shares only authenticated Plus events across the household and keeps web fre
     method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify({ event: {
       id, type: "INITIAL_PURCHASE", environment: "PRODUCTION", app_user_id: hid, app_id: "app1",
-      original_transaction_id: "order", entitlement_ids: ["plus"], product_id: "plus_household:monthly",
+      original_transaction_id: "order", entitlement_ids: ["familie"], product_id: "familie:monthly",
       event_timestamp_ms: now, expiration_at_ms: now + 86400000, ...extra,
     } }),
   });
@@ -41,7 +41,7 @@ it("shares only authenticated Plus events across the household and keeps web fre
   await post("4", { type: "RENEWAL", event_timestamp_ms: now + 2 });
   await post("1", { event_timestamp_ms: now + 4 });
   expect((await plan()).plan).toBe("free");
-  await post("5", { type: "RENEWAL", product_id: "plainphone_plus_yearly", event_timestamp_ms: now + 5 });
+  await post("5", { type: "RENEWAL", product_id: "plainphone_familie_yearly", event_timestamp_ms: now + 5 });
   expect((await plan()).plan).toBe("plus");
   h.clock.advance(86400001);
   expect((await plan()).plan).toBe("free");
@@ -72,7 +72,7 @@ it.each([[0, false], [1, false], [0, true], [1, true]])(
         method: "POST", headers: { authorization: `Bearer ${RTDN_TOKEN}`, "content-type": "application/json" },
         body: JSON.stringify({ event: {
           id: type, type, environment: "PRODUCTION", app_user_id: hid, app_id: "app1",
-          original_transaction_id: "order", entitlement_ids: ["plus"], product_id: "plus_household:monthly",
+          original_transaction_id: "order", entitlement_ids: ["familie"], product_id: "familie:monthly",
           event_timestamp_ms: now + delta, expiration_at_ms: now - 1, ...extra,
         } }),
       });

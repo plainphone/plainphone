@@ -63,7 +63,7 @@ Billing is switched off ([billing.md](billing.md)). When it is on: a household's
 (`billing_subscriptions`) are deleted with the household. When the last member deletes their
 account, the server requests cancellation only for legacy Stripe and direct Google Play subscriptions.
 RevenueCat purchases keep renewing. Before deleting your account, use the purchasing account
-to cancel Plus in Apple Account → Subscriptions or Google Play → Payments and subscriptions →
+to cancel Familie in Apple Account → Subscriptions or Google Play → Payments and subscriptions →
 Subscriptions. Removing the app or deleting the household does not cancel those purchases.
 
 When a household is deleted, the server deletes its customer in RevenueCat (the app user ID is the

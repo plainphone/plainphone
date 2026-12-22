@@ -9,9 +9,9 @@ import org.plainphone.app.sync.DeviceBilling
 
 class PlayCheckoutTest {
     @Test fun onlyMatchingBasePlansAreOffered() {
-        assertThat(offerLabel("\$rc_monthly", "plus_household:monthly")).isEqualTo(R.string.plus_monthly)
-        assertThat(offerLabel("\$rc_annual", "plus_household:yearly")).isEqualTo(R.string.plus_yearly)
-        assertThat(offerLabel("\$rc_annual", "plus_household:monthly")).isNull()
+        assertThat(offerLabel("\$rc_monthly", "familie:monthly")).isEqualTo(R.string.plus_monthly)
+        assertThat(offerLabel("\$rc_annual", "familie:yearly")).isEqualTo(R.string.plus_yearly)
+        assertThat(offerLabel("\$rc_annual", "familie:monthly")).isNull()
         assertThat(offerLabel("\$rc_monthly", "other:monthly")).isNull()
     }
 

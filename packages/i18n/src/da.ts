@@ -1115,7 +1115,7 @@ export const da: Messages = {
   "settings.account": "Konto",
   "settings.signedInAs": "Logget ind som {email}",
   "settings.delete": "Slet min konto",
-  "settings.deleteSubscription": "Hvis du har købt Plus i appen, fortsætter abonnementet, når du sletter kontoen. Opsig det først under Abonnementer på din Apple-konto eller under Betalinger og abonnementer i Google Play.",
+  "settings.deleteSubscription": "Hvis du har købt Familie i appen, fortsætter abonnementet, når du sletter kontoen. Opsig det først under Abonnementer på din Apple-konto eller under Betalinger og abonnementer i Google Play.",
   "settings.deleteAccount": "Din konto slettes med det samme og kan ikke gendannes.",
   "settings.deleteShared": "Delte husstande og deres telefoner bliver hos de andre forældre.",
   "settings.deletePhones": "Husstande, hvor du er den eneste forælder, og deres gemte telefondata slettes permanent. Dit tilpassede webfilter stopper på de telefoner. De beholder deres lås og øvrige regler. Nye regler kræver en ny opsætning.",

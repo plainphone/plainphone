@@ -36,8 +36,8 @@ import org.plainphone.app.sync.PlainphoneApi
 import org.plainphone.app.sync.SyncStore
 
 internal fun offerLabel(identifier: String, product: String): Int? = when (identifier to product) {
-    "\$rc_monthly" to "plus_household:monthly" -> R.string.plus_monthly
-    "\$rc_annual" to "plus_household:yearly" -> R.string.plus_yearly
+    "\$rc_monthly" to "familie:monthly" -> R.string.plus_monthly
+    "\$rc_annual" to "familie:yearly" -> R.string.plus_yearly
     else -> null
 }
 
@@ -139,7 +139,7 @@ object Stores {
                     scope.launch {
                         try {
                             val found = if (pkg == null) {
-                                store { it.awaitRestore().entitlements.active.containsKey("plus") }
+                                store { it.awaitRestore().entitlements.active.containsKey("familie") }
                             } else lock.withLock {
                                 checkout.purchase {
                                     checkPairing()

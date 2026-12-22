@@ -89,7 +89,7 @@ describe("plan limits with billing on", () => {
 
     const plan = await parent.get(`/api/households/${hid}/plan`);
     expect(plan.json).toMatchObject({ billing: true, plan: "free", limits: { phones: 1 }, usage: { phones: 1 } });
-    expect(plan.json.prices).toEqual({ currency: "DKK", plus: 2900, earlyUnlock: 1000 });
+    expect(plan.json.prices).toEqual({ currency: "DKK", plus: 1900, earlyUnlock: 1000 });
   });
 
   it("grandfathers households created before the cutoff", async () => {

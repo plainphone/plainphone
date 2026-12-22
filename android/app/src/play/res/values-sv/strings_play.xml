@@ -20,10 +20,12 @@
     <string name="plus_renewal">Förnyas automatiskt. Du kan säga upp abonnemanget i appbutiken.</string>
     <string name="plus_restore">Återställ köp</string>
     <string name="plus_busy">Kontaktar butiken…</string>
-    <string name="plus_waiting">Väntar på att servern ska bekräfta Plus.</string>
+    <string name="plus_waiting">Väntar på att servern ska bekräfta Familj.</string>
     <string name="plus_empty">Inget aktivt abonnemang hittades.</string>
     <string name="plus_failed">Kunde inte nå butiken. Försök igen.</string>
     <string name="plus_refresh">Kontrollera abonnemang</string>
-    <string name="plus_active">Familjen har Plus.</string>
-    <string name="plus_title">Plus ger fler telefoner, fler betrodda personer och snabbare support.</string>
+    <string name="plus_active">Hushållet har Familj.</string>
+    <string name="plus_title">Med Familj kan ni ha fler telefoner i familjen. Ni får också fler betrodda personer och snabbare support.</string>
+    <string name="familie_pairing_limit">Hushållet har inte plats för fler telefoner i gratisplanen. En förälder kan välja Familj i föräldraappen.</string>
+    <string name="familie_over_limit">%1$d telefoner, gratisplanen täcker %2$d. Era telefoner fungerar som förut.</string>
 </resources>

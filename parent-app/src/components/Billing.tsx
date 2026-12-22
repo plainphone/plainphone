@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The server decides the plan, including after a purchase or restore.
-import { Plus } from "../purchases/Plus";
+import { Familie } from "../purchases/Familie";
 import { storeKey } from "../purchases/products";
 import { useState } from "react";
 import { View } from "react-native";
@@ -51,7 +51,7 @@ export function PlanCard() {
         <Text>{t("plan.freeNever")}</Text>
       </VStack>
       {hid && storeKey() && plan.revenueCat && plan.plan === "free" ?
-        <Plus key={hid} hid={hid} reload={reloadQuiet} /> : null}
+        <Familie key={hid} hid={hid} reload={reloadQuiet} /> : null}
     </Card>
   );
 }

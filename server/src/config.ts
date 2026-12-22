@@ -132,7 +132,7 @@ const schema = z.object({
   BILLING_FREE_TRUSTED: unsetIfEmpty(z.coerce.number().int().min(0).max(100).default(1)),
   /** Shown prices in minor units (øre/cents) and their currency. Working values, not final prices. */
   BILLING_CURRENCY: unsetIfEmpty(z.string().regex(/^[A-Z]{3}$/).default("DKK")),
-  BILLING_PLUS_PRICE_MINOR: unsetIfEmpty(z.coerce.number().int().min(0).default(2900)),
+  BILLING_PLUS_PRICE_MINOR: unsetIfEmpty(z.coerce.number().int().min(0).default(1900)),
   BILLING_EARLY_UNLOCK_PRICE_MINOR: unsetIfEmpty(z.coerce.number().int().min(0).default(1000)),
   /** Stripe (dashboard checkout for sideloaded phones). Keys come from the environment only. */
   STRIPE_SECRET_KEY: unsetIfEmpty(z.string().optional()),
@@ -144,7 +144,7 @@ const schema = z.object({
   PLAY_SERVICE_ACCOUNT_JSON: unsetIfEmpty(z.string().optional()),
   PLAY_SERVICE_ACCOUNT_FILE: unsetIfEmpty(z.string().optional()),
   /** Product ids in Play Console: the household subscription and the one-time early unlock. */
-  PLAY_PRODUCT_PLUS: unsetIfEmpty(z.string().default("plus_household")),
+  PLAY_PRODUCT_PLUS: unsetIfEmpty(z.string().default("familie")),
   PLAY_PRODUCT_EARLY_UNLOCK: unsetIfEmpty(z.string().default("early_unlock")),
   /** Shared secret in the Pub/Sub push URL for real-time developer notifications (?token=...). */
   REVENUECAT_WEBHOOK_SECRET: unsetIfEmpty(z.string().min(24).optional()),

@@ -2,7 +2,7 @@
 //
 // Billing in the store app (docs/billing.md): nothing at all while billing is off; with billing on
 // a read-only plan, the "Offer early unlock" switch on the delay key, and a bought early unlock's
-// state with the withdrawal control. Only configured store builds sell Plus.
+// state with the withdrawal control. Only configured store builds sell Familie.
 import * as SecureStore from "expo-secure-store";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { makeT } from "@plainphone/i18n/translate";
@@ -153,10 +153,10 @@ describe("early unlock on a waiting change", () => {
 
 it("uses the household and localized store prices, then waits for the server", async () => {
   const sdk = jest.requireMock("react-native-purchases").default;
-  const monthly = { identifier: "$rc_monthly", product: { identifier: "plainphone_plus_monthly", priceString: "store price" } };
+  const monthly = { identifier: "$rc_monthly", product: { identifier: "plainphone_familie_monthly", priceString: "store price" } };
   sdk.getOfferings.mockResolvedValue({ all: { default: { availablePackages: [monthly] } } });
   sdk.restorePurchases.mockResolvedValue({ entitlements: { active: {} } });
-  sdk.purchasePackage.mockResolvedValue({ customerInfo: { entitlements: { active: { plus: {} } } } });
+  sdk.purchasePackage.mockResolvedValue({ customerInfo: { entitlements: { active: { familie: {} } } } });
   const old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
   process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";
   try {
@@ -197,7 +197,7 @@ it.each(["plus", "offline"])("rechecks the plan before opening checkout (%s)", a
   const sdk = jest.requireMock("react-native-purchases").default;
   sdk.purchasePackage.mockClear();
   sdk.getOfferings.mockResolvedValue({ all: { default: { availablePackages: [
-    { identifier: "$rc_monthly", product: { identifier: "plainphone_plus_monthly", priceString: "store price" } },
+    { identifier: "$rc_monthly", product: { identifier: "plainphone_familie_monthly", priceString: "store price" } },
   ] } } });
   const old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
   process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";

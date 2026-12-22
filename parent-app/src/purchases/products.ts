@@ -3,10 +3,10 @@ import { Platform } from "react-native";
 import { HOSTED_SERVER, SERVER_URL } from "../lib/config";
 import { getItem, setItem } from "../lib/storage";
 
-export const entitlement = "plus";
+export const entitlement = "familie";
 export const products = {
-  $rc_monthly: { ios: "plainphone_plus_monthly", android: "plus_household:monthly" },
-  $rc_annual: { ios: "plainphone_plus_yearly", android: "plus_household:yearly" },
+  $rc_monthly: { ios: "plainphone_familie_monthly", android: "familie:monthly" },
+  $rc_annual: { ios: "plainphone_familie_yearly", android: "familie:yearly" },
 };
 
 let existing = false;

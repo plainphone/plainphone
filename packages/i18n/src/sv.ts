@@ -1049,7 +1049,7 @@ export const sv: Messages = {
   "settings.account": "Konto",
   "settings.signedInAs": "Inloggad som {email}",
   "settings.delete": "Ta bort mitt konto",
-  "settings.deleteSubscription": "Om du har köpt Plus i appen fortsätter abonnemanget när du raderar kontot. Avsluta det först under Abonnemang på ditt Apple-konto eller under Betalningar och prenumerationer i Google Play.",
+  "settings.deleteSubscription": "Om du har köpt Familj i appen fortsätter abonnemanget när du raderar kontot. Avsluta det först under Abonnemang på ditt Apple-konto eller under Betalningar och prenumerationer i Google Play.",
   "settings.deleteAccount": "Ditt konto raderas omedelbart och kan inte återställas.",
   "settings.deleteShared": "Delade hushåll och deras telefoner stannar hos de andra vårdgivarna.",
   "settings.deletePhones": "Alla hushåll där du är den enda vårdgivaren och deras sparade telefondata raderas permanent. Ditt anpassade webbfilter stannar på dessa telefoner. De behåller sina lås och andra regler. Nya regler behöver en ny inställning.",

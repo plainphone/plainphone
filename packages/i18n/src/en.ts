@@ -1117,7 +1117,7 @@ export const en = {
   "settings.account": "Account",
   "settings.signedInAs": "Signed in as {email}",
   "settings.delete": "Delete my account",
-  "settings.deleteSubscription": "Deleting your account won’t cancel Plus purchased in the app. Cancel it first under Subscriptions in your Apple account or under Payments and subscriptions in Google Play.",
+  "settings.deleteSubscription": "Deleting your account won’t cancel Family purchased in the app. Cancel it first under Subscriptions in your Apple account or under Payments and subscriptions in Google Play.",
   "settings.deleteAccount": "Your account is deleted immediately and can’t be recovered.",
   "settings.deleteShared": "Shared households and their phones stay with the other caregivers.",
   "settings.deletePhones": "Any households where you’re the only caregiver and their saved phone data are permanently deleted. Your custom web filter stops on those phones. They keep their locks and other rules. New rules need a new setup.",

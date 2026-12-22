@@ -70,7 +70,7 @@ Enable SOS notifications from Settings. Active alerts appear above the phone lis
 
 Building for the stores, app links and push: [docs/parent-app.md](../docs/parent-app.md). Google Play listing texts are in [`fastlane/metadata/android/`](fastlane/metadata/android); policy review, Data safety answers and submission steps in [docs/play/](../docs/play/README.md).
 
-## Plus
+## Familie
 
 Store builds use RevenueCat on the hosted server. Set the platform's
 `EXPO_PUBLIC_REVENUECAT_IOS_KEY` or `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in CI
