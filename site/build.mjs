@@ -51,6 +51,11 @@ if (!wordmark.includes('aria-hidden="true"') || wordmark.includes("aria-label"))
 const mark = '<svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect class="m-body" x="19" y="5" width="26" height="54" rx="13"/><circle class="m-knob" cx="32" cy="45" r="7.5"/></svg>';
 const lockup = `${mark}${wordmark}<span class="sr">Plainphone</span>`;
 
+// Visit statistics: our own Umami (cookieless), on every page of this site and nowhere else.
+// The website id is public. `data-domains` keeps previews and local builds out of the numbers.
+const STATS_ORIGIN = "https://stats.mahoje.dk";
+const statsScript = `<script defer src="${STATS_ORIGIN}/s.js" data-website-id="a9b978a6-4985-4f84-8b81-99e2c6de917e" data-domains="plainphone.org,www.plainphone.org"></script>`;
+
 const ADVISORIES = `${GITHUB}/security/advisories/new`;
 const SECURITY_POLICY = `${GITHUB}/blob/main/SECURITY.md`;
 const icons = ["favicon.svg", "favicon-32.png", "apple-touch-icon.png"];
@@ -122,6 +127,7 @@ ${ogAlternates}
 <meta name="twitter:image" content="${ORIGIN}/og-${t.lang}.png">
 <meta name="twitter:image:alt" content="${esc(t.ogAlt)}">
 ${structuredData.length ? `<script type="application/ld+json">${jsonLd}</script>` : ""}
+${statsScript}
 <style>${css}</style>
 </head>`;
 }
@@ -801,11 +807,12 @@ Canonical: ${ORIGIN}/.well-known/security.txt
 Policy: ${SECURITY_POLICY}
 `,
 );
-// Cloudflare Pages headers. The CSP pins the shared inline stylesheet and compatibility search module.
+// Cloudflare Pages headers. The CSP pins the shared inline stylesheet and
+// compatibility search module, and allows the visit statistics from our own server.
 writeFileSync(
   join(dist, "_headers"),
   `/*
-  Content-Security-Policy: default-src 'none'; style-src 'sha256-${cssHash}'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'sha256-${appSearchHash}'; style-src-attr 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; style-src 'sha256-${cssHash}'; img-src 'self'; font-src 'self'; connect-src 'self' ${STATS_ORIGIN}; script-src 'sha256-${appSearchHash}' ${STATS_ORIGIN}; style-src-attr 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()

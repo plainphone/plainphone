@@ -147,6 +147,18 @@ network (Tailscale).
 If you run the filter yourself ([self-hosting-dns.md](self-hosting-dns.md)),
 these settings come with the first configuration ppdns writes.
 
+## The website (`plainphone.org`)
+
+The website sets no cookies. It counts visits with our own Umami at `stats.mahoje.dk`, on a server
+in the EU. No other part of Plainphone is counted.
+
+| Data | Stored? |
+|---|---|
+| Page address and title, referring address, browser, operating system, device type, screen size, language, approximate location (country, region, city), time | Yes |
+| IP address | **No.** Used for the location and, hashed with the browser's user agent and a secret, for a session id. Umami's [database schema](https://github.com/umami-software/umami/blob/master/prisma/schema.prisma) has no field for it |
+
+See [Visit statistics](../site/README.md#visit-statistics) for where the script is.
+
 ## Help lines
 
 Plainphone does not send help-line call or SMS records to its server or to the

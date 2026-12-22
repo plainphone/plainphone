@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Checks the built site: every internal link, asset and #anchor resolves, every
 // page has lang, title, description and one h1, and no page loads anything
-// from another origin. With --external, external links are fetched as well.
+// from another origin except the visit statistics script. With --external, external links are fetched as well.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { brokenPromises } from "./promises.mjs";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const external = process.argv.includes("--external");
@@ -56,14 +57,19 @@ const cspHashes = new Set((directives.get("style-src") ?? []).map((value) => val
 const searchPath = "/app-search.mjs";
 const searchFile = join(dist, searchPath);
 const searchHash = existsSync(searchFile) ? createHash("sha256").update(readFileSync(searchFile)).digest("base64") : null;
-if (!searchHash || directives.get("script-src")?.join(" ") !== `'sha256-${searchHash}'`) {
-  errors.push("_headers: script-src must pin only the published search module");
+const statsOrigin = "https://stats.mahoje.dk";
+const statsAttrs = ` defer src="${statsOrigin}/s.js" data-website-id="a9b978a6-4985-4f84-8b81-99e2c6de917e" data-domains="plainphone.org,www.plainphone.org"`;
+if (!searchHash || directives.get("script-src")?.join(" ") !== `'sha256-${searchHash}' ${statsOrigin}`) {
+  errors.push("_headers: script-src must allow only the published search module and the visit statistics");
 }
 const seenHashes = new Set();
 for (const directive of ["default-src", "style-src-attr", "frame-ancestors", "base-uri", "form-action"]) {
   if (directives.get(directive)?.join(" ") !== "'none'") errors.push(`_headers: expected ${directive} 'none'`);
 }
-for (const directive of ["img-src", "font-src", "connect-src"]) {
+if (directives.get("connect-src")?.join(" ") !== `'self' ${statsOrigin}`) {
+  errors.push("_headers: connect-src must allow only 'self' and the visit statistics");
+}
+for (const directive of ["img-src", "font-src"]) {
   if (directives.get(directive)?.join(" ") !== "'self'") errors.push(`_headers: expected ${directive} 'self'`);
 }
 if (directives.size !== 10) errors.push("_headers: unexpected CSP directive");
@@ -111,9 +117,14 @@ for (const file of html) {
   const scripts = [...src.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   const searchAttrs = ` type="module" src="${searchPath}" integrity="sha256-${searchHash}"`;
   let searchCount = 0;
+  let statsCount = 0;
   for (const [, attrs, value] of scripts) {
     if (searchHash && attrs === searchAttrs && value === "") {
       searchCount++;
+      continue;
+    }
+    if (attrs === statsAttrs && value === "") {
+      statsCount++;
       continue;
     }
     try {
@@ -125,6 +136,11 @@ for (const file of html) {
   }
   if ((src.match(/<script\b/gi) ?? []).length !== scripts.length) errors.push(`${name}: malformed script`);
   if (searchCount !== 1) errors.push(`${name}: expected exactly one site script`);
+  const headHtml = src.slice(0, src.indexOf("</head>"));
+  if (statsCount !== 1 || !headHtml.includes(`<script${statsAttrs}></script>`)) {
+    errors.push(`${name}: expected exactly one visit statistics script, in <head>`);
+  }
+  for (const promise of brokenPromises(src)) errors.push(`${name}: promises no visit statistics: "${promise}"`);
   // Hash the exact published styles, and check CSS requests even if CSP would block them.
   const styles = [...src.matchAll(/<style>([\s\S]*?)<\/style>/gi)];
   if (styles.length !== 1 || (src.match(/<style\b/gi) ?? []).length !== 1 || !styles[0][1].trim()) {
@@ -155,6 +171,7 @@ for (const file of html) {
       errors.push(`${relative(dist, file)}: target="_blank" link without rel="noopener"`);
     }
     for (const key of ["src", "poster", "background", "data", "manifest", "xlink:href"]) {
+      if (tag === "script" && attrs === statsAttrs) continue; // the one off-origin resource, matched exactly
       if (attributes.has(key)) checkResource(file, attributes.get(key));
     }
     for (const key of ["srcset", "imagesrcset"]) {
@@ -176,7 +193,7 @@ for (const file of html) {
 
   for (const [, attr, url] of src.matchAll(/\s(href|src|content)="([^"]+)"/g)) {
     if (attr === "content" && !/^https?:\/\//.test(url)) continue;
-    if (url.startsWith("mailto:")) continue;
+    if (url.startsWith("mailto:") || url === `${statsOrigin}/s.js`) continue;
     const u = resolve(file, url);
     if (u.origin !== "https://plainphone.org") {
       if (attr === "src") errors.push(`${name}: loads ${url} from another origin`);

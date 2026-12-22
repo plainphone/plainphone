@@ -19,7 +19,7 @@ export default {
     languages: "Sprog",
     day: ["Den første dag med Plainphone", "Vælg stærk eller let tilstand i forældrepanelet.", "Vælg, hvem der skal bruge telefonen.", "Følg vejledningen, og forbind telefonen.", "Aftal reglerne sammen, og prøv et opkald og de apps, I har brug for."],
     childSees: "På telefonen kan barnet se, hvilke apps der er tilgængelige, og hvor meget tid der er tilbage til apps med en tidsgrænse. Telefonen siger til, når tiden er brugt, og viser en besked, når den sender sin placering.",
-    privacyNote: "Dette websted har ingen cookies, besøgsmåling, sporing eller forespørgsler til tredjeparter.",
+    privacyNote: "Hjemmesiden har ingen cookies og ingen reklamesporing. Vi tæller besøg anonymt på vores egen server i EU.",
     status: "Status",
     groups: {
       gettingStarted: "Kom godt i gang",
@@ -140,7 +140,7 @@ export default {
   },
   privacySummary: {
     title: "Privatliv",
-    body: "Hjemmesiden bruger ingen cookies og måler ingen besøg. Plainphone viser ingen reklamer og sælger aldrig dine oplysninger.",
+    body: "Hjemmesiden bruger ingen cookies og ingen reklamesporing. Vi tæller kun besøg, anonymt og på vores egen server i EU. Plainphone viser ingen reklamer og sælger aldrig dine oplysninger.",
     link: "Læs privatlivspolitikken",
   },
   phones: {
@@ -201,7 +201,7 @@ export default {
     description:
       "Hvad Plainphone gemmer om dig og de telefoner, du styrer, hvor længe, hvem der ellers er involveret, og hvordan du beder os rette eller slette det.",
     h1: "Privatlivspolitik",
-    updated: "Sidst opdateret 22. november 2026",
+    updated: "Sidst opdateret 22. december 2026",
     lead:
       "Plainphone gemmer så lidt som muligt, så kort tid som muligt. Her står det, hvad det betyder i praksis. Siden er skrevet for at blive læst, ikke for at skjule noget.",
     status:
@@ -210,7 +210,7 @@ export default {
     short: {
       title: "Kort fortalt",
       list: [
-        "Denne side sætter ingen cookies, bruger ingen statistik og henter ikke noget fra andre sider.",
+        "Hjemmesiden sætter ingen cookies og har ingen reklamesporing. Vi tæller besøg anonymt med Umami på vores egen server i EU uden at gemme IP-adresser.",
         "Forældreappen gemmer din e-mailadresse og de regler, du sætter for hver telefon. Når en telefon fjernes, bliver alt, der er gemt om den, slettet.",
         "Placering er, når den er slået til, kun telefonens seneste kendte position. Der er ingen historik.",
         "Webfilteret gemmer ikke en liste over de sider, en telefon besøger.",
@@ -340,7 +340,9 @@ export default {
         id: "cookies",
         title: "Denne side, cookies og lagring i din browser",
         body: [
-          "plainphone.org sætter ingen cookies, bruger ingen statistik og indlæser hverken scripts, skrifter eller billeder fra andre sider. Siden ligger hos Cloudflare Pages, så Cloudflare behandler, som enhver webhost, din IP-adresse og den adresse, du beder om, når en side leveres. Links til andre sider, fx GitHub, er almindelige links. Når du følger et, gælder den anden sides politik.",
+          "plainphone.org sætter ingen cookies og har ingen reklamesporing. Skrifter og billeder kommer fra siden selv. Det eneste, den henter fra en anden adresse, er et lille script, der tæller besøg. Det kommer fra vores egen server på stats.mahoje.dk.",
+          "Vi tæller besøg med Umami, et open source-program, som vi selv driver på en server i EU. Det registrerer, hvilken side der blev åbnet, hvilken side den besøgende kom fra, browser, styresystem, enhedstype, skærmstørrelse og sprog samt en omtrentlig placering. Serveren bruger IP-adressen til at finde placeringen og skelne besøg fra hinanden, men gemmer den ikke i statistikken. Vi kan ikke se, hvem du er, og vi deler ikke tallene med annoncører. Siden virker lige så godt, hvis du blokerer scriptet eller slår JavaScript fra.",
+          "Siden ligger hos Cloudflare Pages, så Cloudflare behandler, som enhver webhost, din IP-adresse og den adresse, du beder om, når en side leveres. Links til andre sider, fx GitHub, er almindelige links. Når du følger et, gælder den anden sides politik.",
           "Forældreappen på app.plainphone.org sætter én cookie, pp_session. Den holder dig logget ind, sendes kun til vores egen server, kan ikke læses af scripts på siden (HttpOnly), sendes kun ved forespørgsler fra samme side (SameSite=Strict) og varer højst 60 dage. Du har brug for den for at kunne logge ind, så der er intet cookiebanner.",
           "Appen husker desuden i din browser dit valg af sprog og, hvis du slår notifikationer til, id’et på denne enheds notifikationsadresse (lokal lagring) og, kun mens du logger ind, hvor du skal hen bagefter samt en invitations- eller parringskode (sessionslagring, som bliver ryddet, når fanen lukkes). En service worker gemmer en kopi af appens egne filer, så den kan åbnes uden net. Den gemmer aldrig dine oplysninger.",
           "Slår du notifikationer til, giver din browser os en adresse hos dens push-tjeneste (Google for Chrome, Apple for Safari, Mozilla for Firefox, Microsoft for Edge) og to nøgler. Vi gemmer dem med en kort betegnelse som “Chrome · Android”, indtil du slår notifikationer fra, logger ud på enheden, fjerner enheden under Indstillinger, push-tjenesten melder, at adressen ikke længere gælder, eller du sletter din konto. Hver notifikation krypteres til din enhed, før den forlader vores server, så push-tjenesten kan levere den, men ikke læse den. Den kan se, at der blev sendt en notifikation, hvornår, og til hvilken adresse.",
@@ -581,7 +583,7 @@ export default {
   footer: {
     maintained: "Plainphone vedligeholdes af <a href=\"https://mahoje.dk\">Mahoje</a> i Danmark.",
     setup: "Guide: <a href=\"/da/setup/\">Sæt en telefon op</a>.",
-    privacy: "Siden sætter ingen cookies og bruger ingen statistik. <a href=\"/da/privacy/\">Privatlivspolitik</a>.",
+    privacy: "Siden sætter ingen cookies og har ingen reklamesporing, kun anonym besøgsstatistik på vores egen server. <a href=\"/da/privacy/\">Privatlivspolitik</a>.",
     license: "Koden er under <a href=\"https://github.com/plainphone/plainphone/blob/main/LICENSE\">Apache-2.0</a>. Skrifter: Schibsted Grotesk og IBM Plex Mono, <a href=\"/fonts/OFL.txt\">SIL OFL</a>.",
   },
   notFound: {

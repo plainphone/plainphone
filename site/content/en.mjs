@@ -19,7 +19,7 @@ export default {
     languages: "Languages",
     day: ["Day one with Plainphone", "Pick Strong or Light mode in the parent dashboard.", "Choose who will use the phone.", "Follow the setup guide and connect the phone.", "Agree on the rules together and try a call and the apps you need."],
     childSees: "The phone shows which apps are available and how much time is left for apps with a limit. It tells your child when time is up and shows a notification when it sends its location.",
-    privacyNote: "No cookies, analytics, tracking or third-party requests on this website.",
+    privacyNote: "No cookies and no ad tracking on this website. We count visits anonymously on our own server in the EU.",
     status: "Status",
     groups: {
       gettingStarted: "Getting started",
@@ -140,7 +140,7 @@ export default {
   },
   privacySummary: {
     title: "Privacy",
-    body: "This website uses no cookies or analytics. Plainphone shows no ads and never sells your data.",
+    body: "This website uses no cookies and no ad tracking. We only count visits, anonymously and on our own server in the EU. Plainphone shows no ads and never sells your data.",
     link: "Read the privacy policy",
   },
   phones: {
@@ -201,7 +201,7 @@ export default {
     description:
       "What Plainphone stores about you and the phones you manage, for how long, who else is involved, and how to ask us to correct or delete it.",
     h1: "Privacy policy",
-    updated: "Last updated 22 November 2026",
+    updated: "Last updated 22 December 2026",
     lead:
       "Plainphone keeps as little as it can, for as short a time as it can. This page says what that means in practice. It is written to be read, not to hide things.",
     status:
@@ -210,7 +210,7 @@ export default {
     short: {
       title: "The short version",
       list: [
-        "This website sets no cookies, runs no analytics and loads nothing from other sites.",
+        "This website sets no cookies and has no ad tracking. We count visits anonymously with Umami on our own server in the EU, without storing IP addresses.",
         "The parent app stores your email address and the rules you set for each phone. When a phone is removed, everything stored about it is deleted.",
         "Location, when it is on, is only the phone’s last known position. There is no history.",
         "The web filter does not keep a list of the sites a phone visits.",
@@ -340,7 +340,9 @@ export default {
         id: "cookies",
         title: "This website, cookies and browser storage",
         body: [
-          "plainphone.org sets no cookies, runs no analytics and loads no scripts, fonts or images from other sites. It is hosted on Cloudflare Pages, so Cloudflare, like any web host, handles your IP address and the address you ask for when it delivers a page. Links to other sites, such as GitHub, are ordinary links. Once you follow one, that site’s policy applies.",
+          "plainphone.org sets no cookies and has no ad tracking. Its fonts and images come from the site itself. The only thing it loads from another address is a small script that counts visits, from our own server at stats.mahoje.dk.",
+          "We count visits with Umami, an open-source program we run ourselves on a server in the EU. It records which page was opened, which site the visitor came from, the browser, operating system, type of device, screen size and language, and an approximate location. The server uses the IP address to work out the location and to tell visits apart, but does not store it in the statistics. We cannot see who you are, and we do not share the numbers with advertisers. The site works just the same if you block the script or turn JavaScript off.",
+          "The site is hosted on Cloudflare Pages, so Cloudflare, like any web host, handles your IP address and the address you ask for when it delivers a page. Links to other sites, such as GitHub, are ordinary links. Once you follow one, that site’s policy applies.",
           "The parent app at app.plainphone.org sets one cookie, pp_session. It keeps you signed in, is only sent to our own server, cannot be read by scripts on the page (HttpOnly), is only sent on same-site requests (SameSite=Strict) and lasts 60 days at most. You need it to sign in, so there is no cookie banner.",
           "The app also remembers, in your browser, your language choice and, if you turn on notifications, the id of this device’s notification address (local storage) and, only while you sign in, where to go afterwards and an invitation or pairing code (session storage, cleared when the tab closes). A service worker keeps a copy of the app’s own files so it opens without a network. It never stores your data.",
           "If you turn on notifications, your browser gives us an address at its push service (Google for Chrome, Apple for Safari, Mozilla for Firefox, Microsoft for Edge) and two keys. We store them, with a short label such as “Chrome · Android”, until you turn notifications off, sign out on that device, remove the device under Settings, the push service says the address is no longer valid, or you delete your account. Each notification is encrypted for your device before it leaves our server, so the push service can deliver it but not read it. It does see that a notification was sent, when, and to which address.",
@@ -581,7 +583,7 @@ export default {
   footer: {
     maintained: "Plainphone is maintained by <a href=\"https://mahoje.dk\">Mahoje</a> in Denmark.",
     setup: "Guide: <a href=\"/setup/\">Set up a phone</a>.",
-    privacy: "This site sets no cookies and runs no analytics. <a href=\"/privacy/\">Privacy policy</a>.",
+    privacy: "This site sets no cookies and has no ad tracking, only anonymous visit statistics on our own server. <a href=\"/privacy/\">Privacy policy</a>.",
     license: "Code under <a href=\"https://github.com/plainphone/plainphone/blob/main/LICENSE\">Apache-2.0</a>. Fonts: Schibsted Grotesk and IBM Plex Mono, <a href=\"/fonts/OFL.txt\">SIL OFL</a>.",
   },
   notFound: {

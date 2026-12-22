@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // The privacy policy must describe what the Plainphone Parent app sends to OpenStreetMap's tile
 // servers (parent-app/src/components/MapTiles.tsx, parent-app/src/lib/tiles.ts) in every language
-// the site is published in, using the app's own button labels for the map switch.
+// the site is published in, using the app's own button labels for the map switch. It must also
+// describe the website's own visit statistics, and no text may promise that there are none.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import en from "../content/en.mjs";
 import da from "../content/da.mjs";
 import de from "../content/de.mjs";
 import nb from "../content/nb.mjs";
 import sv from "../content/sv.mjs";
+import { brokenPromises } from "./promises.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const LANGS = { en, da, de, nb, sv };
@@ -52,3 +54,67 @@ for (const [lang, t] of Object.entries(LANGS)) {
     assert.match(text, /\b5 km\b/, "does not give the largest area a tile reveals");
   });
 }
+
+const STATS_SCRIPT = '<script defer src="https://stats.mahoje.dk/s.js" data-website-id="a9b978a6-4985-4f84-8b81-99e2c6de917e" data-domains="plainphone.org,www.plainphone.org"></script>';
+
+// The website counts visits with our own Umami. Each promise below was on the site before that.
+const OLD_PROMISES = {
+  en: [
+    "No cookies, analytics, tracking or third-party requests on this website.",
+    "This website uses no cookies or analytics.",
+    "This website sets no cookies, runs no analytics and loads nothing from other sites.",
+  ],
+  da: [
+    "Dette websted har ingen cookies, besøgsmåling, sporing eller forespørgsler til tredjeparter.",
+    "Hjemmesiden bruger ingen cookies og måler ingen besøg.",
+    "Denne side sætter ingen cookies, bruger ingen statistik og henter ikke noget fra andre sider.",
+  ],
+  de: [
+    "Diese Website verwendet keine Cookies, keine Besuchsstatistik, kein Tracking und keine Anfragen an Drittanbieter.",
+    "Diese Website verwendet weder Cookies noch Besuchsanalysen.",
+    "Diese Website setzt keine Cookies, führt keine Analysen durch und lädt nichts von anderen Websites.",
+  ],
+  nb: [
+    "Dette nettstedet bruker ingen informasjonskapsler, besøksmåling, sporing eller forespørsler til tredjeparter.",
+    "Nettstedet bruker ingen informasjonskapsler eller besøksanalyse.",
+    "Dette nettstedet setter ingen informasjonskapsler, kjører ingen analyser og laster ingenting fra andre nettsteder.",
+  ],
+  sv: [
+    "Den här webbplatsen använder inga kakor, ingen besöksstatistik, ingen spårning och inga anrop till tredje part.",
+    "Webbplatsen använder inga kakor eller besöksanalyser.",
+    "Den här webbplatsen sätter inga cookies, kör inga analyser och laddar ingenting från andra webbplatser.",
+  ],
+};
+
+/** Every string in a content module. */
+const strings = (value) => typeof value === "string" ? [value]
+  : value && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
+
+for (const [lang, t] of Object.entries(LANGS)) {
+  test(`${lang}: the check recognises the old promises of no visit statistics`, () => {
+    for (const promise of OLD_PROMISES[lang]) assert.notDeepEqual(brokenPromises(promise), [], promise);
+  });
+
+  test(`${lang}: no text promises that there are no visit statistics`, () => {
+    for (const text of strings(t)) assert.deepEqual(brokenPromises(text), [], text);
+  });
+
+  test(`${lang}: the privacy policy explains the visit statistics`, () => {
+    const text = t.privacy.sections.find((s) => s.id === "cookies").body.join("\n");
+    for (const fact of ["Umami", "stats.mahoje.dk", "EU", "IP"]) assert.ok(text.includes(fact), `does not mention ${fact}`);
+    assert.ok(t.privacy.short.list[0].includes("Umami"), "the short version does not mention Umami");
+  });
+}
+
+// Reads dist/, so run `npm run build` first, as `npm run check` needs anyway.
+test("every built page loads the visit statistics script once, in <head>", () => {
+  const dist = `${root}site/dist/`;
+  assert.ok(existsSync(dist), "no dist/: run npm run build first");
+  const pages = readdirSync(dist, { recursive: true }).filter((f) => f.endsWith(".html"));
+  assert.ok(pages.length > 50, `only ${pages.length} pages`);
+  for (const page of pages) {
+    const html = readFileSync(`${dist}${page}`, "utf8");
+    assert.equal(html.split(STATS_SCRIPT).length, 2, `${page}: script missing or repeated`);
+    assert.ok(html.indexOf(STATS_SCRIPT) < html.indexOf("</head>"), `${page}: script is not in <head>`);
+  }
+});

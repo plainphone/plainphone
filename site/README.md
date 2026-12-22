@@ -15,7 +15,8 @@ FAQ group key when adding a question, independent of its position in the file.
 
 The dependency-free build produces plain HTML and CSS. A small, integrity-pinned
 module filters the app and website lookup locally. The full catalog stays readable
-with JavaScript disabled. No cookies, analytics, tracking or third-party requests.
+with JavaScript disabled. No cookies and no ad tracking. Visits are counted with our own
+cookieless Umami, see [Visit statistics](#visit-statistics).
 
 ## Build and check
 
@@ -137,14 +138,30 @@ the [Danish Health Authority](https://www.sst.dk/vidensbase/forebyggelse/anbefal
 the [FTC guide to kids and cell phones](https://consumer.ftc.gov/articles/kids-cell-phones)
 and [Intent Phone’s FAQ on keeping essential apps](https://intentphone.com/faq.html).
 
+## Visit statistics
+
+Every page, including the 404 page, loads `https://stats.mahoje.dk/s.js`: our own
+[Umami](https://docs.umami.is/docs/faq) on our own server in the EU. The website id is
+`a9b978a6-4985-4f84-8b81-99e2c6de917e`, and the tag is `statsScript` in `build.mjs`, added by `head()`.
+`data-domains` limits counting to plainphone.org and www.plainphone.org, so previews and local
+builds send nothing. The site works the same without JavaScript.
+
+Umami sets no cookies. It uses the IP address to find an approximate location and to tell visits
+apart, but its database has no field for it. It does store the page address with its query
+string, so never put codes or personal data in links to this site.
+
+Only this website is counted. The dashboard (`web/`), the parent app and the phone app have no
+analytics and must not get any. `npm run check` requires the script on every page and fails if a
+page promises that there are no statistics (`scripts/promises.mjs`).
+
 ## Security headers
 
 Cloudflare Pages serves the generated `_headers` file. The CSP allows a SHA-256
 hash for the inline stylesheet and a separate hash for the site script, whose
 script tag also carries a matching integrity attribute. The policy restricts
-fetches to the site's own origin and blocks framing. JSON-LD is inert metadata.
+fetches to the site's own origin and `stats.mahoje.dk` (scripts and connections only) and blocks framing. JSON-LD is inert metadata.
 The check script requires the stylesheet on every page, verifies both hashes
-and rejects off-origin resource URLs.
+and rejects off-origin resource URLs other than the exact visit statistics tag.
 The `/mail/` assets keep cross-origin embedding enabled for sign-in emails.
 After deployment, verify the response headers and the plain-text security contact
 on the production hostname. Renew the `security.txt` expiry in `build.mjs`
