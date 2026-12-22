@@ -154,8 +154,10 @@ in the EU. No other part of Plainphone is counted.
 
 | Data | Stored? |
 |---|---|
-| Page address and title, referring address, browser, operating system, device type, screen size, language, approximate location (country, region, city), time | Yes |
-| IP address | **No.** Used for the location and, hashed with the browser's user agent and a secret, for a session id. Umami's [database schema](https://github.com/umami-software/umami/blob/master/prisma/schema.prisma) has no field for it |
+| Page address with its query string (including campaign tags) and title, referring address, browser, operating system, device type, screen size, language, approximate location (country, region, city), time | Yes |
+| IP address | **Not in the statistics.** Used for the location and, hashed with the browser's user agent and a secret, for a session id. Umami's [database schema](https://github.com/umami-software/umami/blob/master/prisma/schema.prisma) has no field for it |
+
+Umami [keeps visits until someone deletes them](https://docs.umami.is/docs/faq), and no time limit has been set yet.
 
 See [Visit statistics](../site/README.md#visit-statistics) for where the script is.
 

@@ -210,7 +210,7 @@ export default {
     short: {
       title: "Kortversjonen",
       list: [
-        "Nettstedet setter ingen informasjonskapsler og har ingen reklamesporing. Vi teller besøk anonymt med Umami på vår egen server i EU, uten å lagre IP-adresser.",
+        "Nettstedet setter ingen informasjonskapsler og har ingen reklamesporing. Vi teller besøk anonymt med Umami på vår egen server i EU. Statistikken lagrer ikke IP-adresser.",
         "Foreldreappen lagrer e-postadressen din og reglene du angir for hver telefon. Når en telefon fjernes, slettes alt som er lagret om den.",
         "Plassering, når den er på, er bare telefonens siste kjente posisjon. Det er ingen historie.",
         "Nettfilteret fører ikke en liste over nettstedene en telefon besøker.",
@@ -340,7 +340,7 @@ export default {
         title: "Denne nettsiden, informasjonskapsler og nettleserlagring",
         body: [
           "plainphone.org setter ingen informasjonskapsler og har ingen reklamesporing. Fonter og bilder kommer fra nettstedet selv. Det eneste som hentes fra en annen adresse, er et lite skript som teller besøk. Det kommer fra vår egen server på stats.mahoje.dk.",
-          "Vi teller besøk med Umami, et program med åpen kildekode som vi selv drifter på en server i EU. Det registrerer hvilken side som ble åpnet, hvilket nettsted den besøkende kom fra, nettleser, operativsystem, enhetstype, skjermstørrelse og språk, og en omtrentlig plassering. Serveren bruker IP-adressen til å finne plasseringen og skille besøk fra hverandre, men lagrer den ikke i statistikken. Vi kan ikke se hvem du er, og vi deler ikke tallene med annonsører. Nettstedet fungerer like godt om du blokkerer skriptet eller slår av JavaScript.",
+          "Vi teller besøk med Umami, et program med åpen kildekode som vi selv drifter på en server i EU. Det registrerer adressen til siden som ble åpnet, også en eventuell kampanjekode i lenken, hvilket nettsted den besøkende kom fra, nettleser, operativsystem, enhetstype, skjermstørrelse og språk, og en omtrentlig plassering. Serveren bruker IP-adressen til å finne plasseringen og skille besøk fra hverandre, men lagrer den ikke i statistikken. Vi kan ikke se hvem du er, og vi deler ikke tallene med annonsører. Nettstedet fungerer like godt om du blokkerer skriptet eller slår av JavaScript.",
           "Nettstedet ligger hos Cloudflare Pages, så Cloudflare, som alle webverter, håndterer IP-adressen din og adressen du ber om når den leverer en side. Lenker til andre nettsteder, for eksempel GitHub, er vanlige lenker. Når du følger en, gjelder nettstedets retningslinjer.",
           "Foreldreappen på app.plainphone.org setter én informasjonskapsel, pp_session. Den holder deg pålogget, sendes kun til vår egen server, kan ikke leses av skript på siden (HttpOnly), sendes kun på forespørsler fra samme side (SameSite=Strict) og varer maksimalt 60 dager. Du trenger den for å logge på, så det er ingen informasjonskapselbanner.",
           "Appen husker også, i nettleseren din, språkvalget ditt og, hvis du slår på varsler, IDen til denne enhetens varslingsadresse (lokal lagring) og, bare mens du logger på, hvor du skal gå etterpå og en invitasjon eller sammenkoblingskode (øktlagring, tømmes når fanen lukkes). En servicearbeider beholder en kopi av appens egne filer slik at den åpnes uten nettverk. Den lagrer aldri dataene dine.",
@@ -413,6 +413,7 @@ export default {
                   "Kan ryddes opp 30 dager etter at koden utløper. De slettes når telefonen fjernes",
                 ],
                 ["Nettfiltertellere", "24 timer"],
+                ["Besøksstatistikk for nettstedet", "Vi har ikke satt en tidsgrense ennå, og den slettes ikke automatisk"],
                 [
                   "Sikkerhetskopier av databasen",
                   "Tas hver natt og oppbevares i opptil 30 dager. Slettede data kan forbli i en sikkerhetskopi til de roterer ut",

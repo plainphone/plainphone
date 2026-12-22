@@ -57,17 +57,22 @@ for (const [lang, t] of Object.entries(LANGS)) {
 
 const STATS_SCRIPT = '<script defer src="https://stats.mahoje.dk/s.js" data-website-id="a9b978a6-4985-4f84-8b81-99e2c6de917e" data-domains="plainphone.org,www.plainphone.org"></script>';
 
-// The website counts visits with our own Umami. Each promise below was on the site before that.
+// The website counts visits with our own Umami. The first three promises in each language were on
+// the site before that. Any others are close variants.
 const OLD_PROMISES = {
   en: [
     "No cookies, analytics, tracking or third-party requests on this website.",
     "This website uses no cookies or analytics.",
     "This website sets no cookies, runs no analytics and loads nothing from other sites.",
+    "We do not use analytics.",
+    "This site has no visitor statistics.",
   ],
   da: [
     "Dette websted har ingen cookies, besøgsmåling, sporing eller forespørgsler til tredjeparter.",
     "Hjemmesiden bruger ingen cookies og måler ingen besøg.",
     "Denne side sætter ingen cookies, bruger ingen statistik og henter ikke noget fra andre sider.",
+    "Vi bruger ikke statistik.",
+    "Siden har ingen sporing eller forespørgsler til tredjeparter.",
   ],
   de: [
     "Diese Website verwendet keine Cookies, keine Besuchsstatistik, kein Tracking und keine Anfragen an Drittanbieter.",
@@ -78,13 +83,28 @@ const OLD_PROMISES = {
     "Dette nettstedet bruker ingen informasjonskapsler, besøksmåling, sporing eller forespørsler til tredjeparter.",
     "Nettstedet bruker ingen informasjonskapsler eller besøksanalyse.",
     "Dette nettstedet setter ingen informasjonskapsler, kjører ingen analyser og laster ingenting fra andre nettsteder.",
+    "Vi bruker ikke statistikk.",
+    "Nettstedet har ingen sporing eller forespørsler til tredjeparter.",
   ],
   sv: [
     "Den här webbplatsen använder inga kakor, ingen besöksstatistik, ingen spårning och inga anrop till tredje part.",
     "Webbplatsen använder inga kakor eller besöksanalyser.",
     "Den här webbplatsen sätter inga cookies, kör inga analyser och laddar ingenting från andra webbplatser.",
+    "Webbplatsen har ingen besöksmätning.",
+    "Vi använder inte statistik.",
   ],
 };
+
+// Only the statistics are known not to store IP addresses, not every log on the server.
+const NO_IP_IN_STATISTICS = {
+  en: "The statistics do not store IP addresses.",
+  da: "Statistikken gemmer ikke IP-adresser.",
+  de: "Die Statistik speichert keine IP-Adressen.",
+  nb: "Statistikken lagrer ikke IP-adresser.",
+  sv: "Statistiken sparar inga IP-adresser.",
+};
+
+const VISIT_STATISTICS = { en: "Visit statistics", da: "Besøgsstatistik", de: "Besuchsstatistik", nb: "Besøksstatistikk", sv: "Besöksstatistik" };
 
 /** Every string in a content module. */
 const strings = (value) => typeof value === "string" ? [value]
@@ -103,6 +123,12 @@ for (const [lang, t] of Object.entries(LANGS)) {
     const text = t.privacy.sections.find((s) => s.id === "cookies").body.join("\n");
     for (const fact of ["Umami", "stats.mahoje.dk", "EU", "IP"]) assert.ok(text.includes(fact), `does not mention ${fact}`);
     assert.ok(t.privacy.short.list[0].includes("Umami"), "the short version does not mention Umami");
+    assert.ok(t.privacy.short.list[0].endsWith(NO_IP_IN_STATISTICS[lang]), "the short version must limit the IP address promise to the statistics");
+  });
+
+  test(`${lang}: the privacy policy says how long visit statistics are kept`, () => {
+    const rows = t.privacy.sections.flatMap((s) => s.body).flatMap((b) => b.table?.rows ?? []);
+    assert.equal(rows.filter(([what]) => what.startsWith(VISIT_STATISTICS[lang])).length, 1);
   });
 }
 

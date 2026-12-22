@@ -210,7 +210,7 @@ export default {
     short: {
       title: "Den korta versionen",
       list: [
-        "Webbplatsen sätter inga cookies och har ingen reklamspårning. Vi räknar besök anonymt med Umami på vår egen server i EU, utan att spara IP-adresser.",
+        "Webbplatsen sätter inga cookies och har ingen reklamspårning. Vi räknar besök anonymt med Umami på vår egen server i EU. Statistiken sparar inga IP-adresser.",
         "Föräldraappen lagrar din e-postadress och reglerna du anger för varje telefon. När en telefon tas bort raderas allt som lagrats om den.",
         "Plats, när den är på, är bara telefonens senast kända position. Det finns ingen historia.",
         "Webbfiltret för inte en lista över de webbplatser en telefon besöker.",
@@ -340,7 +340,7 @@ export default {
         title: "Denna webbplats, cookies och webbläsarlagring",
         body: [
           "plainphone.org sätter inga cookies och har ingen reklamspårning. Typsnitt och bilder kommer från webbplatsen själv. Det enda som hämtas från en annan adress är ett litet skript som räknar besök. Det kommer från vår egen server på stats.mahoje.dk.",
-          "Vi räknar besök med Umami, ett program med öppen källkod som vi själva driver på en server i EU. Det registrerar vilken sida som öppnades, vilken webbplats besökaren kom från, webbläsare, operativsystem, typ av enhet, skärmstorlek och språk samt en ungefärlig plats. Servern använder IP-adressen för att ta reda på platsen och skilja besök åt, men sparar den inte i statistiken. Vi kan inte se vem du är, och vi delar inte siffrorna med annonsörer. Webbplatsen fungerar lika bra om du blockerar skriptet eller stänger av JavaScript.",
+          "Vi räknar besök med Umami, ett program med öppen källkod som vi själva driver på en server i EU. Det registrerar adressen till sidan som öppnades, även en eventuell kampanjkod i länken, vilken webbplats besökaren kom från, webbläsare, operativsystem, typ av enhet, skärmstorlek och språk samt en ungefärlig plats. Servern använder IP-adressen för att ta reda på platsen och skilja besök åt, men sparar den inte i statistiken. Vi kan inte se vem du är, och vi delar inte siffrorna med annonsörer. Webbplatsen fungerar lika bra om du blockerar skriptet eller stänger av JavaScript.",
           "Webbplatsen finns på Cloudflare Pages, så Cloudflare, precis som alla webbhotell, hanterar din IP-adress och adressen du ber om när den levererar en sida. Länkar till andra sajter, som GitHub, är vanliga länkar. När du följer en så gäller webbplatsens policy.",
           "Föräldraappen på app.plainphone.org ställer in en cookie, pp_session. Den håller dig inloggad, skickas bara till vår egen server, kan inte läsas av skript på sidan (HttpOnly), skickas endast på samma plats-förfrågningar (SameSite=Strict) och varar högst 60 dagar. Du behöver den för att logga in, så det finns ingen cookie-banner.",
           "Appen kommer också ihåg, i din webbläsare, ditt språkval och, om du aktiverar aviseringar, id för den här enhetens aviseringsadress (lokal lagring) och, bara medan du loggar in, vart du ska gå efteråt och en inbjudan eller kopplingskod (sessionslagring, rensas när fliken stängs). En servicearbetare behåller en kopia av appens egna filer så att den öppnas utan nätverk. Den lagrar aldrig dina data.",
@@ -413,6 +413,7 @@ export default {
                   "Kan rensas bort 30 dagar efter att koden har gått ut. De raderas när telefonen tas bort",
                 ],
                 ["Webbfilterräknare", "24 timmar"],
+                ["Besöksstatistik för webbplatsen", "Vi har inte satt någon tidsgräns ännu, och den raderas inte automatiskt"],
                 [
                   "Säkerhetskopiering av databasen",
                   "Tas varje kväll och förvaras i upp till 30 dagar. Raderad data kan stanna i en säkerhetskopia tills den roterar ut",

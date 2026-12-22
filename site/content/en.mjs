@@ -210,7 +210,7 @@ export default {
     short: {
       title: "The short version",
       list: [
-        "This website sets no cookies and has no ad tracking. We count visits anonymously with Umami on our own server in the EU, without storing IP addresses.",
+        "This website sets no cookies and has no ad tracking. We count visits anonymously with Umami on our own server in the EU. The statistics do not store IP addresses.",
         "The parent app stores your email address and the rules you set for each phone. When a phone is removed, everything stored about it is deleted.",
         "Location, when it is on, is only the phone’s last known position. There is no history.",
         "The web filter does not keep a list of the sites a phone visits.",
@@ -341,7 +341,7 @@ export default {
         title: "This website, cookies and browser storage",
         body: [
           "plainphone.org sets no cookies and has no ad tracking. Its fonts and images come from the site itself. The only thing it loads from another address is a small script that counts visits, from our own server at stats.mahoje.dk.",
-          "We count visits with Umami, an open-source program we run ourselves on a server in the EU. It records which page was opened, which site the visitor came from, the browser, operating system, type of device, screen size and language, and an approximate location. The server uses the IP address to work out the location and to tell visits apart, but does not store it in the statistics. We cannot see who you are, and we do not share the numbers with advertisers. The site works just the same if you block the script or turn JavaScript off.",
+          "We count visits with Umami, an open-source program we run ourselves on a server in the EU. It records the address of the page that was opened, including any campaign tag in the link, which site the visitor came from, the browser, operating system, type of device, screen size and language, and an approximate location. The server uses the IP address to work out the location and to tell visits apart, but does not store it in the statistics. We cannot see who you are, and we do not share the numbers with advertisers. The site works just the same if you block the script or turn JavaScript off.",
           "The site is hosted on Cloudflare Pages, so Cloudflare, like any web host, handles your IP address and the address you ask for when it delivers a page. Links to other sites, such as GitHub, are ordinary links. Once you follow one, that site’s policy applies.",
           "The parent app at app.plainphone.org sets one cookie, pp_session. It keeps you signed in, is only sent to our own server, cannot be read by scripts on the page (HttpOnly), is only sent on same-site requests (SameSite=Strict) and lasts 60 days at most. You need it to sign in, so there is no cookie banner.",
           "The app also remembers, in your browser, your language choice and, if you turn on notifications, the id of this device’s notification address (local storage) and, only while you sign in, where to go afterwards and an invitation or pairing code (session storage, cleared when the tab closes). A service worker keeps a copy of the app’s own files so it opens without a network. It never stores your data.",
@@ -414,6 +414,7 @@ export default {
                   "Eligible for cleanup 30 days after the code expires. Removing the phone deletes them",
                 ],
                 ["Web filter counters", "24 hours"],
+                ["Visit statistics for this website", "We have not set a time limit yet, and they are not deleted automatically"],
                 [
                   "Backups of the database",
                   "Taken every night and kept for up to 30 days. Deleted data can stay in a backup until it rotates out",

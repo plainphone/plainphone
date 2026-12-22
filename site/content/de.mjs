@@ -210,7 +210,7 @@ export default {
     short: {
       title: "Die Kurzversion",
       list: [
-        "Diese Website setzt keine Cookies und verwendet kein Werbetracking. Besuche zählen wir anonym mit Umami auf unserem eigenen Server in der EU, ohne IP-Adressen zu speichern.",
+        "Diese Website setzt keine Cookies und verwendet kein Werbetracking. Besuche zählen wir anonym mit Umami auf unserem eigenen Server in der EU. Die Statistik speichert keine IP-Adressen.",
         "Die Eltern-App speichert Ihre E-Mail-Adresse und die Regeln, die Sie für jedes Telefon festlegen. Wenn ein Telefon entfernt wird, werden alle darauf gespeicherten Daten gelöscht.",
         "Wenn die Funktion „Standort“ aktiviert ist, wird nur die letzte bekannte Position des Telefons angezeigt. Wir speichern keinen Verlauf.",
         "Der Webfilter führt keine Liste der Websites, die ein Telefon besucht.",
@@ -340,7 +340,7 @@ export default {
         title: "Diese Website, Cookies und Browserspeicher",
         body: [
           "plainphone.org setzt keine Cookies und verwendet kein Werbetracking. Schriftarten und Bilder kommen von der Website selbst. Von einer anderen Adresse lädt sie nur ein kleines Skript, das Besuche zählt. Es kommt von unserem eigenen Server unter stats.mahoje.dk.",
-          "Besuche zählen wir mit Umami, einem Open-Source-Programm, das wir selbst auf einem Server in der EU betreiben. Es erfasst, welche Seite geöffnet wurde, von welcher Website der Besuch kam, Browser, Betriebssystem, Gerätetyp, Bildschirmgröße und Sprache sowie den ungefähren Standort. Der Server nutzt die IP-Adresse, um den Standort zu bestimmen und Besuche voneinander zu unterscheiden, speichert sie aber nicht in der Statistik. Wir können nicht sehen, wer Sie sind, und geben die Zahlen nicht an Werbetreibende weiter. Die Website funktioniert genauso gut, wenn Sie das Skript blockieren oder JavaScript ausschalten.",
+          "Besuche zählen wir mit Umami, einem Open-Source-Programm, das wir selbst auf einem Server in der EU betreiben. Es erfasst die Adresse der geöffneten Seite, auch eine Kampagnenkennung im Link, von welcher Website der Besuch kam, Browser, Betriebssystem, Gerätetyp, Bildschirmgröße und Sprache sowie den ungefähren Standort. Der Server nutzt die IP-Adresse, um den Standort zu bestimmen und Besuche voneinander zu unterscheiden, speichert sie aber nicht in der Statistik. Wir können nicht sehen, wer Sie sind, und geben die Zahlen nicht an Werbetreibende weiter. Die Website funktioniert genauso gut, wenn Sie das Skript blockieren oder JavaScript ausschalten.",
           "Die Website wird auf Cloudflare Pages gehostet, sodass Cloudflare wie jeder Webhost Ihre IP-Adresse und die Adresse, nach der Sie fragen, wenn eine Seite bereitgestellt wird, verwaltet. Bei Links zu anderen Websites wie GitHub handelt es sich um normale Links. Sobald Sie einem folgen, gelten die Richtlinien dieser Website.",
           "Die übergeordnete App unter app.plainphone.org setzt ein Cookie, pp_session. Es sorgt dafür, dass Sie angemeldet bleiben, wird nur an unseren eigenen Server gesendet, kann nicht von Skripten auf der Seite gelesen werden (HttpOnly), wird nur bei Anfragen auf derselben Website gesendet (SameSite=Strict) und dauert maximal 60 Tage. Sie benötigen es, um sich anzumelden, daher gibt es kein Cookie-Banner.",
           "Die App merkt sich außerdem in Ihrem Browser Ihre Sprachauswahl und, wenn Sie Benachrichtigungen aktivieren, die ID der Benachrichtigungsadresse dieses Geräts (lokaler Speicher) und, nur während Sie sich anmelden, den Ort, an den Sie anschließend gehen müssen, sowie einen Einladungs- oder Kopplungscode (Sitzungsspeicher, gelöscht, wenn der Tab geschlossen wird). Ein Servicemitarbeiter behält eine Kopie der eigenen Dateien der App, sodass sie ohne Netzwerk geöffnet werden kann. Es speichert niemals Ihre Daten.",
@@ -413,6 +413,7 @@ export default {
                   "Können 30 Tage nach Ablauf des Codes bereinigt werden. Beim Entfernen des Telefons werden sie gelöscht",
                 ],
                 ["Webfilterzähler", "24 Stunden"],
+                ["Besuchsstatistik dieser Website", "Wir haben noch keine Frist festgelegt, und sie wird nicht automatisch gelöscht"],
                 [
                   "Backups der Datenbank",
                   "Jede Nacht eingenommen und bis zu 30 Tage lang aufbewahrt. Gelöschte Daten können in einem Backup verbleiben, bis sie rotiert werden",
