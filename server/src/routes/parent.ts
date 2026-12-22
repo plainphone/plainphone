@@ -216,6 +216,30 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
     });
   });
 
+  /** The body of GET /me, also sent by GET /session when signed in. */
+  async function meJson(user: User) {
+    const memberships = await ctx.db
+      .select({ id: households.id, name: households.name, role: householdMembers.role })
+      .from(householdMembers)
+      .innerJoin(households, eq(households.id, householdMembers.householdId))
+      .where(eq(householdMembers.userId, user.id))
+      .orderBy(households.createdAt);
+    return { user: userJson(user), households: memberships, mailEnabled: ctx.mail.canSend, iosPairing: ctx.cfg.IOS_PAIRING_ENABLED };
+  }
+
+  // Whether this browser is signed in, answered 200 either way (#288). The dashboard asks on every
+  // start, and Chrome logs a 401 as a console error. Signed in, it carries the GET /me body, so one
+  // request is enough. GET /me keeps its 401: the parent app and older dashboards rely on it.
+  app.get("/session", async (c) => {
+    const auth = c.req.header("authorization") ?? "";
+    const bearer = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    const token = bearer.startsWith(DEVICE_PREFIX) ? "" : bearer || getCookie(c, SESSION_COOKIE) || "";
+    const session = token ? await resolveSession(ctx, token) : null;
+    c.header("cache-control", "no-store");
+    if (!session) return c.json({ signedIn: false });
+    return c.json({ signedIn: true, me: await meJson(session.user) });
+  });
+
   // --- Everything below needs a session ---------------------------------------
 
   app.use("/*", async (c, next) => {
@@ -250,16 +274,7 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
     return c.body(null, 204);
   });
 
-  app.get("/me", async (c) => {
-    const user = c.get("user");
-    const memberships = await ctx.db
-      .select({ id: households.id, name: households.name, role: householdMembers.role })
-      .from(householdMembers)
-      .innerJoin(households, eq(households.id, householdMembers.householdId))
-      .where(eq(householdMembers.userId, user.id))
-      .orderBy(households.createdAt);
-    return c.json({ user: userJson(user), households: memberships, mailEnabled: ctx.mail.canSend, iosPairing: ctx.cfg.IOS_PAIRING_ENABLED });
-  });
+  app.get("/me", async (c) => c.json(await meJson(c.get("user"))));
 
   app.patch("/me", async (c) => {
     const input = await body(c, z.object({ locale: v.locale }));

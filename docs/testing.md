@@ -382,8 +382,8 @@ fails on a broken step, a console error, a failed request (an error status or no
 request the page cancels itself is a note), a page wider than the window or a translation key
 shown as text. Steps slower than 2 seconds are marked `SLOW`; the first step of the
 first run includes the Vite dev server compiling the app. Before sign-in the dashboard asks
-`/api/me` whether there is a session, and the 401 answer appears as a console error in Chrome; the
-walk counts these as notes, not failures.
+`/api/session` whether there is a session. It answers 200 either way, so a 401 or console error
+anywhere in the walk is a failure.
 
 Screenshots of every step (`<lang>-<width>-<nn>-<step>.png`), `walk.json` with timings, health text
 and problems, and the server, Vite and site logs (`logs/`) go to the output directory. Keep them

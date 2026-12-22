@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { useHarness } from "./harness.js";
+import { signIn, useHarness } from "./harness.js";
 
 const h = useHarness();
 
@@ -35,5 +35,19 @@ describe("openapi.yaml", () => {
     );
     // Middleware registered with app.use shows up as method ALL and is filtered out above.
     expect([...routes].sort()).toEqual([...documented()].sort());
+  });
+
+  it("describes the GET /me body as it is sent", async () => {
+    const text = readFileSync(new URL("../openapi.yaml", import.meta.url), "utf8");
+    const me = text.slice(text.indexOf("\n    Me:\n"));
+    const required = (indent: number) => {
+      const m = new RegExp(`\\n {${indent}}required: \\[([^\\]]*)\\]`).exec(me)!;
+      return m[1]!.split(",").map((s) => s.trim()).sort();
+    };
+    const c = await signIn(h, "a@example.org");
+    const body = (await c.get("/api/me")).json;
+    expect(Object.keys(body).sort()).toEqual(required(6));
+    expect(Object.keys(body.user).sort()).toEqual(required(10));
+    expect(Object.keys(body.households[0]).sort()).toEqual(required(12));
   });
 });

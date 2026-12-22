@@ -59,23 +59,18 @@ async function walk(lang, width) {
     return route.abort();
   });
   const page = await ctx.newPage();
-  let signedIn = false;
-  // Before sign-in the dashboard asks /api/me whether a session exists; 401 is the answer "no", and
-  // Chrome logs every 4xx resource as a console error. Noted, not a failure.
-  const expected = (path, status) => !signedIn && path === "/api/me" && status === 401;
+  // Before sign-in the dashboard asks /api/session, which answers 200 either way (#288), so every
+  // console error and every error status is a problem.
   r.notes = [];
   page.on("console", (msg) => {
     if (msg.type() !== "error") return;
     const at = msg.location()?.url ?? "";
-    const line = `console error on ${new URL(page.url()).pathname}: ${msg.text()}${at ? ` (${at})` : ""}`;
-    if (at.startsWith(WEB_URL) && expected(new URL(at).pathname, 401) && msg.text().includes("401")) r.notes.push(line);
-    else r.problems.push(line);
+    r.problems.push(`console error on ${new URL(page.url()).pathname}: ${msg.text()}${at ? ` (${at})` : ""}`);
   });
   page.on("pageerror", (e) => r.problems.push(`page error on ${new URL(page.url()).pathname}: ${e.message}`));
   page.on("response", (res) => {
     if (res.status() >= 400 && res.url().startsWith(WEB_URL)) {
-      const path = new URL(res.url()).pathname;
-      (expected(path, res.status()) ? r.notes : r.problems).push(`${res.request().method()} ${path} → ${res.status()}`);
+      r.problems.push(`${res.request().method()} ${new URL(res.url()).pathname} → ${res.status()}`);
     }
   });
   // A request with no answer at all (refused, reset, empty). The page cancelling its own request
@@ -131,7 +126,6 @@ async function walk(lang, width) {
     await step("open the sign-in link", async () => {
       await page.goto(link);
       await page.getByRole("heading", { name: t("phones.emptyTitle") }).waitFor();
-      signedIn = true;
     });
     await snap("phones-empty");
 

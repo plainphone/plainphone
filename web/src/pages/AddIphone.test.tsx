@@ -14,7 +14,7 @@ const t = makeT("en");
 
 async function render(path: string, iosPairing: boolean | undefined) {
   const me = { user: { id: "u", email: "parent@example.org", locale: "en" }, households: [], mailEnabled: true, ...(iosPairing === undefined ? {} : { iosPairing }) };
-  vi.stubGlobal("fetch", vi.fn(async (url: string) => url === "/api/me" ? Response.json(me) : Response.json({})));
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => url === "/api/session" ? Response.json({ signedIn: true, me }) : Response.json({})));
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   localStorage.setItem("pp.locale", "en");
   const container = document.createElement("div");

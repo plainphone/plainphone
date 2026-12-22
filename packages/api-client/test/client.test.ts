@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, createClient, type ApiPath } from "../src/index";
+import { ApiError, createClient, type ApiPath, type operations } from "../src/index";
 
 function reply(status: number, body?: unknown) {
   return vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
@@ -97,3 +97,15 @@ export const typed: ApiPath<"get">[] = [`/phones/${pid}/settings`, `/phones/${pi
 export const unknownRoute: ApiPath<"get"> = "/no-such-route";
 // @ts-expect-error the spec has no GET for this route
 export const wrongMethod: ApiPath<"get"> = "/auth/verify";
+
+// A signed-in GET /session body type-checks against the generated schema (#288).
+type SessionBody = operations["getSession"]["responses"][200]["content"]["application/json"];
+export const session: SessionBody = {
+  signedIn: true,
+  me: {
+    user: { id: "u1", email: "a@example.org", locale: "en" },
+    households: [{ id: "h1", name: "Home", role: "owner" }],
+    mailEnabled: true,
+    iosPairing: false,
+  },
+};
