@@ -281,7 +281,9 @@ therefore opens an **app update window**
 - **Toggle:** "Update approved apps automatically" per phone, on by default (`appUpdatesEnabled`).
   Off stops the nightly window and closes one that is open; "Update apps now" still works.
 - **What the parents see:** the last window (opened, closed, number of apps updated, new apps kept
-  hidden, or why it could not open) under **App updates** on the phone page. While a window is
+  hidden, or why it could not open) under **App updates**: in the dashboard behind **More settings**
+  on the phone page, whose link says "App updates need a look" when the last window failed or kept
+  new apps hidden; in the parent app on the phone page. While a window is
   open, the rule receipt ("Current rules") adds until when apps may update, because for that while
   the phone shows Play, which the confirmed rules alone do not say.
 - **What the child sees:** "What can my parents see?" explains the window in strong mode, also

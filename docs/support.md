@@ -9,7 +9,7 @@ support@plainphone.org. See the launch setup below for mail delivery and Play
 listing verification.
 
 Support tools are on by default. A parent can turn them off for each phone
-in the dashboard or parent app. This controls the diagnostics in the parent
+in the dashboard (behind **More settings** on the phone's page) or parent app. This controls the diagnostics in the parent
 interfaces and the support actions in the phone’s PIN-protected Maintenance
 screen. Release warnings are a separate setting, also on by default.
 Turning them off hides the detailed warning, pauses the sync counter and

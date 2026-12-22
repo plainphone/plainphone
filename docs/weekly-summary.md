@@ -85,7 +85,8 @@ Per household (dashboard Settings, parent app Settings), all synced through the 
 | Day and time | Sunday 18:00 |
 | Time zone | Europe/Copenhagen |
 
-Per phone (phone overview, "What to show for this phone"): **Weekly summary**, on by default.
+Per phone ("What to show for this phone", under **More settings** on the phone's page in the
+dashboard and on the phone overview in the parent app): **Weekly summary**, on by default.
 Off means the server keeps no daily use and no rule-change news for the phone and leaves it out of
 the summary. The setting is in `GET /device/rules` as `weeklySummaryEnabled`. The phone does not
 change what it reports (it still sends `timeUsed` for the parent's live "used today" view), but it

@@ -35,6 +35,7 @@ writeFileSync(join(OUT, "walk.json"), JSON.stringify(results, null, 2));
 let failed = false;
 for (const r of results) {
   console.log(`\n== ${r.run}: ${r.error ? `FAILED at "${r.step}": ${r.error}` : "ok"}`);
+  if (r.phonePageHeight) console.log(`  phone page: ${r.phonePageHeight} px tall`);
   for (const s of r.steps) console.log(`  ${s.ms > SLOW_MS ? "SLOW" : "    "} ${String(s.ms).padStart(6)} ms  ${s.name}`);
   for (const p of r.problems) console.log(`  problem: ${p}`);
   const notes = Map.groupBy(r.notes ?? [], (x) => x);
@@ -246,6 +247,18 @@ async function walk(lang, width) {
     });
     r.health = health;
     await snap("phone");
+    // How long a new phone's page is (#289): the full page, not the window.
+    r.phonePageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+
+    await step("open More settings and go back", async () => {
+      await main.getByRole("link", { name: t("phone.more") }).click();
+      await page.getByRole("heading", { name: t("phone.more"), level: 1 }).waitFor();
+      await main.getByRole("heading", { name: t("support.help") }).waitFor();
+      await main.getByRole("heading", { name: t("health.preferences") }).waitFor();
+      await snap("phone-more");
+      await main.getByRole("link", { name: child }).first().click();
+      await page.getByRole("heading", { name: child, level: 1 }).waitFor();
+    });
 
     const before = minutesOf(rules1.json);
     await step("change the daily time limit", async () => {

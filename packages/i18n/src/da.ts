@@ -736,6 +736,12 @@ export const da: Messages = {
 
   "phone.settings": "Indstillinger på telefonen",
   "phone.settingsHint": "Bluetooth, skærm, lyd og mere",
+  "phone.more": "Flere indstillinger",
+  "phone.moreHint": "Opdatering af apps, visning, hjælp og serverflytning",
+  "phone.moreHintNoUpdates": "Visning, hjælp og serverflytning",
+  "phone.moreHintUnpaired": "Visning og hjælp",
+  "phone.moreIntro": "Indstillinger, du sjældent behøver at ændre. Reglerne bliver på telefonens hovedside.",
+  "phone.moreUpdatesWarn": "Opdateringen af apps skal ses efter",
   "phone.home": "Hjemmeskærm",
   "phone.homeHint": "Visning, farve og apps på forsiden",
   "op.settingFree": "Lås {setting} op",

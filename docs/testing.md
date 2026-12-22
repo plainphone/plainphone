@@ -371,7 +371,8 @@ Each run is a new parent with an `@example.invalid` address and a made-up child:
    with the token decoded from the QR code on the page, sent to the server the code names (which must
    be this stack), then `GET /device/rules` and `PUT /device/status`.
 6. The dashboard shows "connected", then the phone page, name first, with a healthy lock and the
-   rules shown as active on the phone.
+   rules shown as active on the phone. The walk notes how tall that page is (`phonePageHeight` in
+   `walk.json`), opens **More settings** (app updates, what to show, help, server move) and goes back.
 7. The daily time limit changes to 1 hour, and the phone's next `GET /device/rules` (with its last
    ETag) returns the new limit.
 
