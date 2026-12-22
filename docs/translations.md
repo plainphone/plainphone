@@ -41,6 +41,10 @@ security check, throwaway address and invitation cap texts (`packages/i18n/src/a
 and the new sentences about rate limits, the security check and throwaway addresses in the
 technical logs paragraph of the privacy policy (`site/content/{sv,nb,de}.mjs`).
 
+New with the visit statistics (22 December 2026), also without a native speaker: the sentences
+about visits, cookies and ad tracking in the footer, on the front page and in the privacy policy
+(`site/content/{sv,nb,de}.mjs`).
+
 Website copy lives in `site/content/`. See the [site README](../site/README.md)
 for build and check commands.
 
