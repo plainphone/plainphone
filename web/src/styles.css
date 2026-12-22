@@ -278,6 +278,7 @@ h1:focus {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
+    gap: 0;
     padding: 5px;
     margin: -5px;
   }
@@ -285,6 +286,10 @@ h1:focus {
   .main-nav a {
     padding: 0 0.5rem;
     white-space: nowrap;
+  }
+
+  .main-nav li:last-child a {
+    padding-right: 0;
   }
 }
 
@@ -2255,6 +2260,11 @@ main {
 .phone-list,
 .phone-rules {
   box-shadow: none;
+}
+
+/* .list resets the margin that .stack-sm gives its children. */
+.stack-sm > .phone-rules {
+  margin-top: 0.5rem;
 }
 
 .phone-list .row-link:hover,

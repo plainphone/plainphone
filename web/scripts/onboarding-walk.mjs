@@ -89,6 +89,12 @@ async function walk(lang, width) {
     // A layout break at this width: something wider than the window.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (overflow > 0) r.problems.push(`${name}: the page is ${overflow} px wider than the window`);
+    // The dashboard tabs scroll sideways on a phone; the four of a new household must fit without that.
+    const tabs = await page.evaluate(() => {
+      const ul = document.querySelector(".main-nav ul");
+      return ul ? ul.scrollWidth - ul.clientWidth : 0;
+    });
+    if (tabs > 0) r.problems.push(`${name}: the dashboard tabs are cut off by ${tabs} px`);
     // A key that leaked into the page instead of its text (a missing translation).
     const text = await page.locator("body").innerText();
     const keys = text.match(/\b[a-z]+(?:\.[a-z][A-Za-z]+)+\b/g)?.filter((k) => k in en);
