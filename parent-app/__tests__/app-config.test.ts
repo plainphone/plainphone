@@ -37,6 +37,16 @@ describe("native app identifiers", () => {
     expect(appConfig(context).ios?.bundleIdentifier).toBe("org.plainphone.app");
     expect(appConfig(context).android?.package).toBe("org.example.android.test");
   });
+
+  it("marks only a build with the store identifiers as the store build (Rate and Share the app)", () => {
+    // App Store id 6836060652 is org.plainphone.parent; the default org.plainphone.app is another record.
+    expect(appConfig(context).extra?.officialStore).toEqual({ ios: false, android: true });
+    process.env.PLAINPHONE_BUNDLE_ID = "org.plainphone.parent";
+    expect(appConfig(context).extra?.officialStore).toEqual({ ios: true, android: true });
+    process.env.PLAINPHONE_BUNDLE_ID = "org.example.ios-test";
+    process.env.PLAINPHONE_ANDROID_PACKAGE = "org.example.android.test";
+    expect(appConfig(context).extra?.officialStore).toEqual({ ios: false, android: false });
+  });
 });
 
 describe("iOS privacy manifest", () => {
