@@ -12,7 +12,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { da } from "../../packages/i18n/src/da.ts";
+import { de } from "../../packages/i18n/src/de.ts";
 import { en } from "../../packages/i18n/src/en.ts";
+import { nb } from "../../packages/i18n/src/nb.ts";
+import { sv } from "../../packages/i18n/src/sv.ts";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -21,6 +24,9 @@ const { SITE_URL, WEB_URL, SERVER_LOG, OUT } = process.env;
 const EXTRA = "android.app.extra.";
 const SLOW_MS = 2000;
 const LANGS = { en: { m: en, site: "/", locale: "en-GB" }, da: { m: da, site: "/da/", locale: "da-DK" } };
+// The walk itself runs in two languages, but the dashboard tabs are measured in all of them.
+const TAB_LANGS = { en, da, sv, nb, de };
+const TAB_KEYS = ["nav.phones", "nav.household", "nav.summary", "nav.settings"];
 const WIDTHS = (process.env.WIDTHS ?? "390,1280").split(",").map(Number);
 const only = process.env.LANGS?.split(",") ?? Object.keys(LANGS);
 
@@ -134,6 +140,18 @@ async function walk(lang, width) {
       await page.getByRole("heading", { name: t("phones.emptyTitle") }).waitFor();
     });
     await snap("phones-empty");
+    if (width < 640) {
+      await step("dashboard tabs fit in every language", async () => {
+        for (const w of [360, width]) {
+          await page.setViewportSize({ width: w, height: 900 });
+          for (const [code, texts] of Object.entries(TAB_LANGS)) {
+            const cut = await tabsCutOff(page, TAB_KEYS.map((key) => texts[key]));
+            if (cut > 0) r.problems.push(`the ${code} dashboard tabs are cut off by ${cut} px at ${w} px`);
+          }
+        }
+        await page.setViewportSize({ width, height: 900 });
+      });
+    }
 
     await step("household page", async () => {
       await page.getByRole("link", { name: t("nav.household") }).first().click();
@@ -287,6 +305,21 @@ async function walk(lang, width) {
     await ctx.close();
   }
   return r;
+}
+
+/** How many px of the dashboard tabs do not fit with these texts, measured on a copy next to the real ones. */
+async function tabsCutOff(page, texts) {
+  return page.evaluate((texts) => {
+    const real = document.querySelector(".main-nav ul");
+    const copy = real.cloneNode(true);
+    const links = copy.querySelectorAll("a");
+    if (links.length !== texts.length) throw new Error(`expected ${texts.length} dashboard tabs, found ${links.length}`);
+    links.forEach((a, i) => { a.textContent = texts[i]; });
+    real.after(copy);
+    const cut = copy.scrollWidth - copy.clientWidth;
+    copy.remove();
+    return cut;
+  }, texts);
 }
 
 /** The newest sign-in link the log mail provider printed for this address. */

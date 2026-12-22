@@ -1200,7 +1200,7 @@ export const sv: Messages = {
   "key.qrWaiting": "Väntar på att din hjälpare skannar inbjudan. Tills de accepterar väntar ändringar {hours} timmar.",
   "key.qrAccepted": "Din hjälpare har accepterat inbjudan och kan godkänna ändringar.",
   "key.qrExpiredHint": "Inbjudningskoder upphör efter 15 minuter. Visa en ny om den har gått ut. En inbjudan är inte ett godkännande.",
-  "nav.summary": "Sammanfattning",
+  "nav.summary": "Översikt",
   "summary.title": "Veckosammanfattning",
   "summary.intro": "Så gick veckan på familjens telefoner. En lugn översikt i stället för många aviseringar.",
   "summary.empty": "Din första sammanfattning kommer {day} kl. {time}.",

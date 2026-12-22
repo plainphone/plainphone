@@ -283,8 +283,10 @@ h1:focus {
     margin: -5px;
   }
 
+  /* Sized so the four tabs of a new household fit a 360 px window in every language. */
   .main-nav a {
-    padding: 0 0.5rem;
+    padding: 0 0.3125rem;
+    font-size: 0.9375rem;
     white-space: nowrap;
   }
 
