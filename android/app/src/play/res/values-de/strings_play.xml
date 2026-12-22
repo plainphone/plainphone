@@ -15,4 +15,15 @@
     <string name="monitoring_channel">Plainphone ist an</string>
     <string name="monitoring_title">Plainphone ist an</string>
     <string name="monitoring_body">Die Regeln deiner Eltern gelten auf diesem Handy. Tippe, um zu sehen, was sie sehen können.</string>
+    <string name="plus_monthly">Monatlich, %1$s</string>
+    <string name="plus_yearly">Jährlich, %1$s</string>
+    <string name="plus_renewal">Verlängert sich automatisch. Kündigung im App-Store möglich.</string>
+    <string name="plus_restore">Käufe wiederherstellen</string>
+    <string name="plus_busy">Verbindung zum Store…</string>
+    <string name="plus_waiting">Warte auf die Bestätigung von Plus durch den Server.</string>
+    <string name="plus_empty">Kein aktives Abo gefunden.</string>
+    <string name="plus_failed">Store nicht erreichbar. Bitte erneut versuchen.</string>
+    <string name="plus_refresh">Abo prüfen</string>
+    <string name="plus_active">Plus ist für diese Familie aktiv.</string>
+    <string name="plus_title">Plus bietet mehr Telefone, mehr Vertrauenspersonen und bevorzugten Support.</string>
 </resources>

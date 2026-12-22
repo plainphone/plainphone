@@ -5,6 +5,7 @@ import type { DnsProvider } from "../providers/dns.js";
 import type { MailProvider } from "../providers/mail.js";
 import type { ParentPushProvider } from "../providers/parent-push.js";
 import type { PushProvider } from "../providers/push.js";
+import type { RevenueCatApi } from "../providers/revenuecat.js";
 import type { PlayApi } from "../providers/play-billing.js";
 import type { StripeApi } from "../providers/stripe.js";
 import type { RevocationList } from "./attestation.js";
@@ -25,6 +26,8 @@ export interface Ctx {
   now: () => Date;
   /** Payment providers (docs/billing.md); absent while billing is off or not configured. */
   billing?: { stripe?: StripeApi; play?: PlayApi };
+  /** Deletes a deleted household's customer in RevenueCat (docs/account-deletion.md); absent without REVENUECAT_API_KEY. */
+  revenuecat?: RevenueCatApi;
   /** Tests only: a fixed attestation challenge and revocation list. */
   attestation?: { challenge?: () => Buffer; revocations?: RevocationList };
 }

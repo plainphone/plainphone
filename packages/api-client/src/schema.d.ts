@@ -1521,6 +1521,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Am I signed in?
+         * @description Answers 200 with or without a session, so a signed-out start produces no error status
+         *     (browsers log a 401 as a console error). Signed in, `me` is the body of `GET /me`.
+         *     An unknown, expired or device token counts as signed out. `GET /me` still answers 401
+         *     without a session.
+         */
+        get: operations["getSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -3395,6 +3418,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/revenuecat/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RevenueCat subscription events (Authorization Bearer REVENUECAT_WEBHOOK_SECRET) */
+        post: operations["postRevenueCatWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/stripe/webhook": {
         parameters: {
             query?: never;
@@ -3695,6 +3735,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description The body of `GET /me`, also sent as `me` by `GET /session`. */
+        Me: {
+            user: {
+                id: string;
+                email: string;
+                locale: string;
+            };
+            households: {
+                id: string;
+                name: string;
+                /** @enum {unknown} */
+                role: "owner" | "parent";
+            }[];
+            /** @description Whether this server can send mail. */
+            mailEnabled: boolean;
+            /** @description True when this server pairs iPhones: show "Add an iPhone". */
+            iosPairing: boolean;
+        };
         SummarySettings: {
             /** @description Send a weekly summary (default on). */
             enabled: boolean;
@@ -4546,12 +4604,13 @@ export interface components {
             canWithdraw: boolean;
         };
         Plan: {
-            /** @description False while BILLING_ENABLED is off; then plan is "unlimited". */
             billing: boolean;
+            /** @description Mobile store subscriptions enabled for this request. */
+            revenueCat?: boolean;
             /** @enum {unknown} */
             plan: "unlimited" | "grandfathered" | "free" | "plus";
             /** @enum {string|null} */
-            source: "play" | "stripe" | "manual" | null;
+            source: "play" | "stripe" | "manual" | "revenuecat" | null;
             /** Format: date-time */
             until: string | null;
             limits: {
@@ -9040,6 +9099,30 @@ export interface operations {
             };
         };
     };
+    getSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `{signedIn: false}`, or `{signedIn: true, me}` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        signedIn: boolean;
+                        /** @description Only when `signedIn` is true */
+                        me?: components["schemas"]["Me"];
+                    };
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -9049,12 +9132,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description User, households, `mailEnabled` and `iosPairing` (true when this server pairs iPhones: show "Add an iPhone") */
+            /** @description User, households, `mailEnabled` and `iosPairing` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
             };
         };
     };
@@ -12703,6 +12788,31 @@ export interface operations {
             };
             404: components["responses"]["Error"];
             409: components["responses"]["Error"];
+        };
+    };
+    postRevenueCatWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Received or ignored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
     postStripeWebhook: {

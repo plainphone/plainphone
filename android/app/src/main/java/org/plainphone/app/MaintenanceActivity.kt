@@ -42,6 +42,7 @@ import org.plainphone.app.update.UpdateReceiver
  * server-side key in later phases.
  */
 class MaintenanceActivity : Activity() {
+    private var planJob: kotlinx.coroutines.Job? = null
     private lateinit var column: LinearLayout
     private lateinit var output: TextView
     private val handler = Handler(Looper.getMainLooper())
@@ -74,6 +75,7 @@ class MaintenanceActivity : Activity() {
 
     override fun onDestroy() {
         cancelFallbackExpiry()
+        planJob?.cancel()
         super.onDestroy()
     }
 
@@ -276,6 +278,7 @@ class MaintenanceActivity : Activity() {
                 text = getString(if (rules.allowServerMove) R.string.server_move_allowed else R.string.server_move_blocked)
             }))
         }
+        if (!config.usesDefaultPin) planJob = org.plainphone.app.billing.Stores.showPlan(this, column)
         val minutes = config.relockMinutes
         column.addView(action {
             text = resources.getQuantityString(R.plurals.maintenance_lift, minutes, minutes)

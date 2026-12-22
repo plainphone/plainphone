@@ -147,6 +147,15 @@ const schema = z.object({
   PLAY_PRODUCT_PLUS: unsetIfEmpty(z.string().default("plus_household")),
   PLAY_PRODUCT_EARLY_UNLOCK: unsetIfEmpty(z.string().default("early_unlock")),
   /** Shared secret in the Pub/Sub push URL for real-time developer notifications (?token=...). */
+  REVENUECAT_WEBHOOK_SECRET: unsetIfEmpty(z.string().min(24).optional()),
+  /**
+   * A RevenueCat API v2 secret key with customer information read & write, and the project id
+   * (proj…). With both set, deleting a household also deletes its customer in RevenueCat
+   * (docs/account-deletion.md). Independent of BILLING_ENABLED: purchases made before billing
+   * was switched off are deleted too.
+   */
+  REVENUECAT_API_KEY: unsetIfEmpty(z.string().optional()),
+  REVENUECAT_PROJECT_ID: unsetIfEmpty(z.string().optional()),
   PLAY_RTDN_TOKEN: unsetIfEmpty(z.string().min(24).optional()),
   /**
    * Sign-in for app store review (docs/store-review.md): only this address can sign in with this
@@ -244,12 +253,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   // Billing settings must not stop a server, least of all one where billing is off. An invalid
   // value is dropped and reported; without a cutoff billing stays off (below).
   const softBilling: [string, z.ZodType][] = [
+    ["REVENUECAT_WEBHOOK_SECRET", z.string().min(24)],
     ["PLAY_RTDN_TOKEN", z.string().min(24)],
     ["BILLING_GRANDFATHER_BEFORE", z.iso.datetime({ offset: true })],
   ];
   for (const [key, check] of softBilling) {
     const raw = sane[key];
     if (raw === undefined || raw === "" || check.safeParse(raw).success) continue;
+    // A mistyped mobile secret must not accidentally enable legacy web limits.
+    if (key === "REVENUECAT_WEBHOOK_SECRET") sane.BILLING_ENABLED = "false";
     delete sane[key];
     warnings.other.push(`billing: invalid ${key}`);
   }

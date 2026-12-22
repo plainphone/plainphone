@@ -664,7 +664,7 @@ type EarlyUnlockRules = { enabled: true; price: number; currency: string };
 
 /** The phone shows the early unlock offer (Play builds) only when this is in its rules. */
 async function earlyUnlockRules(ctx: Ctx, phone: Phone): Promise<EarlyUnlockRules | null> {
-  if (!billingOn(ctx) || phone.profile !== "self") return null;
+  if (ctx.cfg.REVENUECAT_WEBHOOK_SECRET || !billingOn(ctx) || phone.profile !== "self") return null;
   const [key] = await ctx.db.select().from(selfKeys).where(eq(selfKeys.phoneId, phone.id));
   if (key?.keyType !== "delay" || !key.payUnlockEnabled) return null;
   return { enabled: true, price: ctx.cfg.BILLING_EARLY_UNLOCK_PRICE_MINOR, currency: ctx.cfg.BILLING_CURRENCY };

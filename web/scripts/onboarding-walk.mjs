@@ -35,6 +35,7 @@ writeFileSync(join(OUT, "walk.json"), JSON.stringify(results, null, 2));
 let failed = false;
 for (const r of results) {
   console.log(`\n== ${r.run}: ${r.error ? `FAILED at "${r.step}": ${r.error}` : "ok"}`);
+  if (r.phonePageHeight) console.log(`  phone page: ${r.phonePageHeight} px tall`);
   for (const s of r.steps) console.log(`  ${s.ms > SLOW_MS ? "SLOW" : "    "} ${String(s.ms).padStart(6)} ms  ${s.name}`);
   for (const p of r.problems) console.log(`  problem: ${p}`);
   const notes = Map.groupBy(r.notes ?? [], (x) => x);
@@ -58,23 +59,18 @@ async function walk(lang, width) {
     return route.abort();
   });
   const page = await ctx.newPage();
-  let signedIn = false;
-  // Before sign-in the dashboard asks /api/me whether a session exists; 401 is the answer "no", and
-  // Chrome logs every 4xx resource as a console error. Noted, not a failure.
-  const expected = (path, status) => !signedIn && path === "/api/me" && status === 401;
+  // Before sign-in the dashboard asks /api/session, which answers 200 either way (#288), so every
+  // console error and every error status is a problem.
   r.notes = [];
   page.on("console", (msg) => {
     if (msg.type() !== "error") return;
     const at = msg.location()?.url ?? "";
-    const line = `console error on ${new URL(page.url()).pathname}: ${msg.text()}${at ? ` (${at})` : ""}`;
-    if (at.startsWith(WEB_URL) && expected(new URL(at).pathname, 401) && msg.text().includes("401")) r.notes.push(line);
-    else r.problems.push(line);
+    r.problems.push(`console error on ${new URL(page.url()).pathname}: ${msg.text()}${at ? ` (${at})` : ""}`);
   });
   page.on("pageerror", (e) => r.problems.push(`page error on ${new URL(page.url()).pathname}: ${e.message}`));
   page.on("response", (res) => {
     if (res.status() >= 400 && res.url().startsWith(WEB_URL)) {
-      const path = new URL(res.url()).pathname;
-      (expected(path, res.status()) ? r.notes : r.problems).push(`${res.request().method()} ${path} → ${res.status()}`);
+      r.problems.push(`${res.request().method()} ${new URL(res.url()).pathname} → ${res.status()}`);
     }
   });
   // A request with no answer at all (refused, reset, empty). The page cancelling its own request
@@ -130,7 +126,6 @@ async function walk(lang, width) {
     await step("open the sign-in link", async () => {
       await page.goto(link);
       await page.getByRole("heading", { name: t("phones.emptyTitle") }).waitFor();
-      signedIn = true;
     });
     await snap("phones-empty");
 
@@ -246,6 +241,18 @@ async function walk(lang, width) {
     });
     r.health = health;
     await snap("phone");
+    // How long a new phone's page is (#289): the full page, not the window.
+    r.phonePageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+
+    await step("open More settings and go back", async () => {
+      await main.getByRole("link", { name: t("phone.more") }).click();
+      await page.getByRole("heading", { name: t("phone.more"), level: 1 }).waitFor();
+      await main.getByRole("heading", { name: t("support.help") }).waitFor();
+      await main.getByRole("heading", { name: t("health.preferences") }).waitFor();
+      await snap("phone-more");
+      await main.getByRole("link", { name: child }).first().click();
+      await page.getByRole("heading", { name: child, level: 1 }).waitFor();
+    });
 
     const before = minutesOf(rules1.json);
     await step("change the daily time limit", async () => {

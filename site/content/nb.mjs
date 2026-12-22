@@ -3,8 +3,8 @@
 export default {
   lang: "nb",
   path: "/nb/",
-  title: "Plainphone | Foreldrekontroll for barnets første Android-mobil",
-  description: "Gjør en Android til barnets første mobil eller en enkel telefon for deg selv. Behold samtaler og viktige apper, og velg hvilke apper og nettsteder du vil begrense.",
+  title: "Plainphone | Foreldrekontroll for barnets første mobil",
+  description: "Gjør en Android til barnets første mobil eller en enkel telefon for deg selv. Behold samtaler og viktige apper og begrens resten.",
   ogAlt: "Plainphone: Telefonen din uten all støyen. Samtaler, SMS og kamera er på, sosiale medier og appbutikken er av.",
   landing: {
     setup: "Oppsett",
@@ -170,6 +170,7 @@ export default {
   why: {
     path: "/nb/why/",
     h1: "Hvorfor Plainphone fungerer slik den gjør",
+    description: "Plainphone er for familier som vil gi barnet en mobil, men vente med en smarttelefon. Les hvordan forskning påvirker valgene våre.",
     lead: "Plainphone er for familier som vil at barnet deres skal ha en telefon mens de venter på å gi dem en full smarttelefon. Forskning hjelper oss å velge hva vi skal bygge.",
     sections: [
       ["Sengetid", "Å ha en telefon på soverommet er knyttet til dårligere søvn hos barn og tenåringer. Plainphones sengetidsplan begrenser hvilke apper som er tilgjengelige, og telefonen er stille: bare foreldre, 112 og hjelpelinjer ringer. Du kan slå det av. Den danske Sundhedsstyrelsen anbefaler å la telefonen ligge utenfor soverommet."],
@@ -323,13 +324,14 @@ export default {
           "For hver husholdning lagrer vi:",
           {
             list: [
-              "planen (gratis eller betalt) og hvilken leverandør som håndterer betalingen: Google Play eller Stripe",
-              "leverandørens id-er: hos Stripe en kunde-id og en abonnements-id, hos Google Play kjøpstokenet",
+              "abonnement, butikk og sluttdato for gjeldende periode",
+              "app-ID, opprinnelig transaksjons-ID, produkt og abonnementsstatus",
               "hvis du betaler for å avslutte en ventetid tidlig på en telefon med profilen For meg selv: beløp og valuta, tidspunktet for samtykket ditt, betalingen, opplåsingen, en angring og en refusjon samt avtalenummeret",
             ],
           },
-          "Kvitteringer sendes på e-post til adressen på kontoen din.",
-          "Vi ser eller lagrer aldri kortnumre eller andre kortopplysninger. Betalinger håndteres av Stripe (i nettdashbordet) eller av Google Play (i Plainphone-appen fra Google Play). Det de samler inn, dekkes av deres egne personvernerklæringer.",
+          "Apple eller Google sender kvitteringen. Sletting av kontoen stopper ikke fornyelsen. Si opp abonnementet i butikken der du kjøpte det.",
+          "Apple eller Google håndterer betaling for abonnementer i appen. RevenueCat er databehandleren vår i USA og bruker husstandens ID, kjøpshistorikk og tekniske enhetsopplysninger for å bekrefte og gjenopprette Plus på familiens telefoner. Overføringen følger EUs standardavtaleklausuler. Vi sender ikke e-postadressen din til RevenueCat og bruker ikke kjøpsdata til reklame. Når en husstand slettes, sletter vi også husstandens ID og kjøpshistorikk hos RevenueCat.",
+          "Vi mottar eller lagrer aldri kortopplysninger.",
           "Når en telefon eller en husholdning slettes, lagres kjøpsregistreringene for regnskapsformål, slik regnskapsloven krever. Når kontoen din er slettet, lagres de uten kobling til kontoen.",
         ],
       },
@@ -355,7 +357,7 @@ export default {
               "Cloudflare er vert for denne nettsiden (plainphone.org) og logoen i e-postene våre.",
               "Quad9 og Mullvad, med Cloudflare som reserve, tillot svar på nettfilteroppslag, som beskrevet ovenfor.",
               "Hvis du slår på varsler: push-tjenesten til nettleseren din (Google, Apple, Mozilla eller Microsoft) leverer dem. Innholdet er kryptert ende til ende.",
-              "Hvis betaling er slått på: Stripe eller Google Play håndterer betalingen, som beskrevet under Betaling.",
+              "Apple eller Google håndterer betalinger. RevenueCat bekrefter abonnementer i appen.",
             ],
           },
           "Konto- og telefondata oppbevares på servere i EU.",

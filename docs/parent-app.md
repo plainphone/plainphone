@@ -20,6 +20,8 @@ the pairing code. See [ios/architecture.md](ios/architecture.md).
 
 Login links for the app look like `https://app.plainphone.org/auth/app#token=…`. The app asks for them with `client: "native"` on `POST /api/auth/request`; the web app keeps getting `/auth/callback` links. The token sits in the URL fragment, so it never reaches a server log, and the app sends it with `POST /api/auth/verify` and `client: "native"` to get a session token. The session token is kept in the iOS Keychain or Android Keystore and sent as `Authorization: Bearer pp_s_…`. The app never uses cookies.
 
+At start-up the app sends `GET /api/me` with the saved token, and a 401 there means the session has ended, so the app signs out locally. The web dashboard instead asks `GET /api/session`, which answers 200 with or without a session (`{signedIn: false}`, or `{signedIn: true, me}` with the `/api/me` body), because Chrome logs every 401 as a console error. `/api/me` keeps its 401, so app versions already installed keep working.
+
 The store review address is the one exception to login links: on a server with
 `REVIEW_LOGIN_EMAIL` and `REVIEW_LOGIN_CODE`, `POST /api/auth/request` answers that address with
 `codeSignIn: true` and sends no mail, and the app shows a code field that signs in with
@@ -91,6 +93,24 @@ The last position is drawn on OpenStreetMap raster tiles, fetched straight from 
 The PWA uses OpenFreeMap (`tiles.openfreemap.org`). It serves vector tiles only, which need a map SDK to draw (MapLibre Native, a new native module), so the app keeps the OpenStreetMap raster tiles. They are used as the tile usage policy asks: the app sends its own `User-Agent`, nothing is prefetched or saved for offline use, and tiles are only requested while the parent looks at the map. If the app ever grows beyond light use, switch to a provider with a key or host your own tiles, and change `tileUrl` in `parent-app/src/lib/tiles.ts` and the text in `native.mapPrivacy`.
 
 "Copy position" opens the system share sheet, which has a Copy action on iOS and Android, because the app has no clipboard module. Adding `expo-clipboard` would make it a one-tap copy; it needs a new native build, so it is left out for now (`parent-app/src/lib/clipboard.ts` is the only place to change).
+
+## Store links
+
+Settings has **Rate the app** and **Share the app** (`src/lib/store.ts`, `src/components/StoreCard.tsx`).
+
+- **Rate the app** opens the store's own review page. On iOS that is `itms-apps://apps.apple.com/app/id6836060652?action=write-review`, with the same page on the web as a fallback. On Android it is `market://details?id=org.plainphone.parent`, falling back to `https://play.google.com/store/apps/details?id=org.plainphone.parent` when there is no Play Store.
+- **Share the app** opens the share sheet with the store page for the platform the parent is on. The App Store link has no country, so it opens in the reader's own storefront.
+
+If neither the store app nor the browser opens, or the share sheet fails, the card shows a short error under the buttons (the share error includes the link so the parent can send it by hand). Closing the share sheet is not an error.
+
+The app never asks for a review on its own: no pop-up and no prompt after an action. There is therefore no `expo-store-review` dependency and no count of prompts. Apple recommends the write-review link for a button the user taps.
+
+The card is shown only when both of these hold:
+
+- The store page is live. `STORE_PAGE_LIVE` in `src/lib/store.ts` has one switch per platform. Switch a platform on only when its page answers 200, so the app never links to a 404. Both pages answered 200 on 2026-12-20.
+- The build carries the store identifiers. `extra.officialStore` in `app.config.ts` is true for iOS only with `PLAINPHONE_BUNDLE_ID=org.plainphone.parent`, which is App Store id 6836060652. On Android it is true only with the package `org.plainphone.parent`. A self-built copy with its own identifiers, or an iPhone build with the default `org.plainphone.app`, shows no store links.
+
+The phone app (`android/`, `org.plainphone.app`) has no store links yet, and there is no switched-off version of them either. Its Play page is not live, and where the buttons belong on a locked child's phone (and whether they belong there at all) is still open. Issue #297 stays open until that is decided.
 
 ## Building
 

@@ -69,3 +69,22 @@ Formatting, phone state, approvals, change descriptions and the other logic the 
 Enable SOS notifications from Settings. Active alerts appear above the phone list and SOS history is on each Child phone's overview. [SOS setup](../docs/sos.md).
 
 Building for the stores, app links and push: [docs/parent-app.md](../docs/parent-app.md). Google Play listing texts are in [`fastlane/metadata/android/`](fastlane/metadata/android); policy review, Data safety answers and submission steps in [docs/play/](../docs/play/README.md).
+
+## Plus
+
+Store builds use RevenueCat on the hosted server. Set the platform's
+`EXPO_PUBLIC_REVENUECAT_IOS_KEY` or `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in CI
+during bundling and native release builds. Never commit keys. Debug and web
+work without a key. The household screen offers purchase and restore only
+when enabled by the [server](../docs/billing.md). A saved hosted session on
+first launch marks the installation as existing in SecureStore. The server
+also preserves all households created before launch across reinstalls.
+
+`react-native-purchases` 12 needs PurchasesHybridCommon 21.x and RevenueCat iOS
+5.1xx, which are not on the CocoaPods trunk (it takes no new releases). The
+config plugin [`plugins/with-revenuecat-pods.js`](plugins/with-revenuecat-pods.js)
+adds both pods to the Podfile from RevenueCat's podspecs, pinned to the commit
+of each release tag, and stops the prebuild on an unknown version: after an SDK
+update, add the new versions and commits to its `PODS` table. Swift Package
+Manager, RevenueCat's recommended route, cannot build expo-router in Expo SDK 58
+(fixed in expo-router 59.0.2); switch with Expo SDK 59 and drop the plugin.

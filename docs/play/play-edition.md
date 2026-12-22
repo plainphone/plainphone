@@ -26,7 +26,7 @@ Nothing has been uploaded to Play from here; see [README.md](README.md).
 | A separate disclosure with **Allow location** / **Not now** before Android's location dialog, saying location is used "even when the app is closed or not in use" | Prominent disclosure in the form Google prescribes for location in the background | [Location in the background](https://support.google.com/googleplay/android-developer/answer/9799150) |
 | No `SET_WALLPAPER` | The calm wallpaper is a strong-mode setting (`SettingsApplier` runs only as Device Owner); Play asks apps to request only the permissions they use | [Permissions policy](https://support.google.com/googleplay/android-developer/answer/9888170) |
 | `<queries>` instead of `QUERY_ALL_PACKAGES` | Broad package visibility is for "device search, antivirus apps, file managers, and browsers" | [QUERY_ALL_PACKAGES](https://support.google.com/googleplay/android-developer/answer/10158779) |
-| Google Play Billing (already in `src/play` before the split, formerly `-PplainphonePlay=true`) | Digital goods sold in a Play app go through Play Billing | [docs/billing.md](../billing.md) |
+| RevenueCat (Play Billing in `src/play` only) | Digital goods sold in a Play app go through Play Billing | [docs/billing.md](../billing.md) |
 
 The `isMonitoringTool` page shows the element inside `<manifest>`; Android's PackageManager only reads
 `<meta-data>` inside `<application>` (and components), so the Play edition declares it

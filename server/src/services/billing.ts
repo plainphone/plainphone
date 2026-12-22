@@ -38,7 +38,7 @@ export interface Entitlements {
   /** True when billing is switched on for this server. */
   billing: boolean;
   plan: PlanName;
-  source: "play" | "stripe" | "manual" | null;
+  source: "play" | "stripe" | "manual" | "revenuecat" | null;
   until: string | null;
   limits: { phones: number | null; trusted: number | null };
   usage: { phones: number; trusted: number };
@@ -47,6 +47,16 @@ export interface Entitlements {
 
 export function billingOn(ctx: Ctx): boolean {
   return ctx.cfg.BILLING_ENABLED && Boolean(ctx.cfg.BILLING_GRANDFATHER_BEFORE);
+}
+
+export function revenueCatOn(ctx: Ctx): boolean {
+  return billingOn(ctx) && Boolean(ctx.cfg.REVENUECAT_WEBHOOK_SECRET);
+}
+
+// Only store builds opt into mobile limits. The header never grants a paid plan.
+export function planContext(ctx: Ctx, store: string | undefined): Ctx {
+  if (!revenueCatOn(ctx)) return ctx;
+  return { ...ctx, cfg: { ...ctx.cfg, BILLING_ENABLED: store === "revenuecat" } };
 }
 
 type Household = Pick<typeof households.$inferSelect, "id" | "plan" | "planSource" | "planUntil" | "createdAt">;
@@ -149,7 +159,7 @@ export async function recordSubscription(
   db: DbLike,
   s: {
     householdId: string;
-    provider: "stripe" | "play";
+    provider: "stripe" | "play" | "revenuecat";
     subscriptionRef: string;
     customerRef?: string | null;
     productRef?: string | null;

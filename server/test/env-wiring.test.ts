@@ -26,7 +26,7 @@ const NOT_PASSED: Record<string, { files: File[]; reason: string }> = {
   },
   PAYMENTS_ENABLED: { files: ["compose", "dokploy"], reason: "unused, replaced by billing (docs/billing.md)" },
   ...Object.fromEntries(
-    CONFIG_KEYS.filter((k) => /^(BILLING|STRIPE|PLAY)_/.test(k)).map((k) => [
+    CONFIG_KEYS.filter((k) => /^(BILLING|STRIPE|PLAY|REVENUECAT)_/.test(k)).map((k) => [
       k,
       { files: ["compose"] as File[], reason: "billing is for the hosted service; self-hosted servers keep it off (docs/billing.md)" },
     ]),

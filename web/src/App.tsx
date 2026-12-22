@@ -25,6 +25,7 @@ import { AddPhonePage, SetupPhonePage } from "./pages/AddPhone";
 import { AddIphonePage } from "./pages/AddIphone";
 import { PhoneLayout, PhoneOverview } from "./pages/Phone";
 import { PhoneSettingsPage } from "./pages/PhoneSettings";
+import { PhoneMorePage } from "./pages/PhoneMore";
 import { GrowingUpPage } from "./pages/GrowingUp";
 import { AgreementPage } from "./pages/Agreement";
 import { PhonesPage } from "./pages/Phones";
@@ -81,6 +82,7 @@ function AppRoutes() {
           <Route path="modes" element={<ModesPage />} />
           <Route path="location" element={<LocationPage />} />
           <Route path="settings" element={<PhoneSettingsPage />} />
+          <Route path="more" element={<PhoneMorePage />} />
           <Route path="home" element={<HomeScreenPage />} />
           <Route path="key" element={<KeyPage />} />
           <Route path="growing" element={<GrowingUpPage />} />

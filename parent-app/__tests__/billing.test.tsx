@@ -2,7 +2,7 @@
 //
 // Billing in the store app (docs/billing.md): nothing at all while billing is off; with billing on
 // a read-only plan, the "Offer early unlock" switch on the delay key, and a bought early unlock's
-// state with the withdrawal control. Never anything to buy.
+// state with the withdrawal control. Only configured store builds sell Plus.
 import * as SecureStore from "expo-secure-store";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { makeT } from "@plainphone/i18n/translate";
@@ -149,4 +149,71 @@ describe("early unlock on a waiting change", () => {
     await waitFor(() => expect(fake.calls.find((c) => c.path.endsWith("/withdraw"))?.body).toEqual({ confirm: true }));
     expect(await screen.findByText(t("early.withdrawDone"))).toBeTruthy();
   });
+});
+
+it("uses the household and localized store prices, then waits for the server", async () => {
+  const sdk = jest.requireMock("react-native-purchases").default;
+  const monthly = { identifier: "$rc_monthly", product: { identifier: "plainphone_plus_monthly", priceString: "store price" } };
+  sdk.getOfferings.mockResolvedValue({ all: { default: { availablePackages: [monthly] } } });
+  sdk.restorePurchases.mockResolvedValue({ entitlements: { active: {} } });
+  sdk.purchasePackage.mockResolvedValue({ customerInfo: { entitlements: { active: { plus: {} } } } });
+  const old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+  process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";
+  try {
+    await SecureStore.setItemAsync("pp.beforePlus", "no");
+    api({ ...free, revenueCat: true });
+    await renderRouter(routes, { initialUrl: "/household" });
+    await screen.findByText(t("plan.restore"));
+    expect(await screen.findByText(/store price/)).toBeTruthy();
+    expect(sdk.logIn).toHaveBeenCalledWith(HID);
+    await fireEvent.press(screen.getByText(t("plan.restore")));
+    expect(await screen.findByText(t("plan.empty"))).toBeTruthy();
+    await fireEvent.press(screen.getByText(/store price/));
+    expect(sdk.purchasePackage).toHaveBeenCalledWith(monthly);
+    expect(await screen.findByText(t("plan.waiting"))).toBeTruthy();
+    expect(screen.getByText(t("plan.now.free"))).toBeTruthy();
+  } finally {
+    if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
+  }
+});
+
+it("remembers a pre-existing installation before the first plan request", async () => {
+  const old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+  process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";
+  try {
+    api({ ...free, revenueCat: true });
+    await renderRouter(routes, { initialUrl: "/household" });
+    expect(await screen.findByTestId("plan-card")).toBeTruthy();
+    expect(await SecureStore.getItemAsync("pp.beforePlus")).toBe("yes");
+    expect(screen.queryByText(t("plan.restore"))).toBeNull();
+  } finally {
+    if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
+  }
+});
+
+it.each(["plus", "offline"])("rechecks the plan before opening checkout (%s)", async (state) => {
+  const sdk = jest.requireMock("react-native-purchases").default;
+  sdk.purchasePackage.mockClear();
+  sdk.getOfferings.mockResolvedValue({ all: { default: { availablePackages: [
+    { identifier: "$rc_monthly", product: { identifier: "plainphone_plus_monthly", priceString: "store price" } },
+  ] } } });
+  const old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+  process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";
+  try {
+    await SecureStore.setItemAsync("pp.beforePlus", "no");
+    let stale = false;
+    api(free, { [`GET /households/${HID}/plan`]: () => stale && state === "offline"
+      ? { status: 503 } : { body: { ...free, revenueCat: true, plan: stale ? "plus" : "free" } } });
+    await renderRouter(routes, { initialUrl: "/household" });
+    const button = await screen.findByText(/store price/);
+    stale = true;
+    await fireEvent.press(button);
+    expect(sdk.purchasePackage).not.toHaveBeenCalled();
+    expect(await screen.findByText(t(state === "offline" ? "plan.failed" : "plan.now.plus"))).toBeTruthy();
+  } finally {
+    if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
+  }
 });

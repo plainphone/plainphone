@@ -86,7 +86,8 @@ without signal, which says nothing about how fast push is.
 
 **Faster rule updates** (push wake-ups) is now on by default for a new Android phone when the server
 can wake phones (`PUSH_PROVIDER` is `fcm` or `unifiedpush` with a usable provider). Phones paired
-earlier keep their setting. Parents can switch it off per phone in the dashboard and the parent app;
+earlier keep their setting. Parents can switch it off per phone in the dashboard (behind **More settings** on the phone's page)
+and the parent app;
 the phone then relies on polling only, and still gets everything, just later.
 
 ## What is stored

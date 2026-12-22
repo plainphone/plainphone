@@ -152,6 +152,69 @@ class TagRulesTest(unittest.TestCase):
                     self.assertTrue(os.path.exists(lists.local_path(tmp, source)))
             self.assertEqual(set(lists.build(tmp, opener=broken).values()), {"kept"})
 
+    def test_a_list_without_a_usable_copy_is_retried_soon(self):
+        def broken(*_args, **_kwargs):
+            raise OSError("offline")
+
+        day = 24 * 3600
+        with tempfile.TemporaryDirectory() as tmp:
+            retry_at: dict[str, float] = {}
+            lists.build(tmp, opener=broken, max_age=day, retry_at=retry_at)
+            tagged = [s.key for s in lists.SOURCES if s.tag]
+            self.assertEqual(sorted(retry_at), sorted(tagged))
+            for key in tagged:
+                self.assertLessEqual(retry_at[key] - time.time(), lists.PLACEHOLDER_RETRY_SECONDS)
+            self.assertLessEqual(lists.refresh_delay(tmp, day, retry_at), lists.PLACEHOLDER_RETRY_SECONDS)
+            # Still only a placeholder after the next failure: still retried soon.
+            retry_at = {key: 0 for key in tagged}
+            lists.build(tmp, opener=broken, max_age=day, retry_at=retry_at)
+            for key in tagged:
+                self.assertLessEqual(retry_at[key] - time.time(), lists.PLACEHOLDER_RETRY_SECONDS)
+
+    def test_a_list_with_a_good_copy_waits_the_full_interval_after_a_failure(self):
+        def opener(*_args, **_kwargs):
+            return io.BytesIO(b"example.org\n")
+
+        def broken(*_args, **_kwargs):
+            raise OSError("offline")
+
+        day = 24 * 3600
+        with tempfile.TemporaryDirectory() as tmp:
+            lists.build(tmp, opener=opener)
+            # Make the good copies due, so the next build really tries to download.
+            old = time.time() - 2 * day
+            tagged = [s for s in lists.SOURCES if s.tag]
+            for source in tagged:
+                os.utime(lists.local_path(tmp, source), (old, old))
+            retry_at: dict[str, float] = {}
+            result = lists.build(tmp, opener=broken, retry_at=retry_at, max_age=day)
+            self.assertEqual(set(result.values()), {"kept"})
+            self.assertEqual(sorted(retry_at), sorted(s.key for s in tagged))
+            for key in retry_at:
+                self.assertGreater(retry_at[key] - time.time(), day - 60)
+
+    def test_an_old_copy_under_another_tag_waits_the_full_interval_after_a_failure(self):
+        def opener(*_args, **_kwargs):
+            return io.BytesIO(b"example.org\n")
+
+        def broken(*_args, **_kwargs):
+            raise OSError("offline")
+
+        day = 24 * 3600
+        with tempfile.TemporaryDirectory() as tmp:
+            lists.build(tmp, opener=opener)
+            old = time.time() - 2 * day
+            tagged = [s for s in lists.SOURCES if s.tag]
+            for source in tagged:
+                path = lists.local_path(tmp, source)
+                self.assertTrue(lists.retag_file(path, "some_old_tag"))
+                os.utime(path, (old, old))
+            retry_at: dict[str, float] = {}
+            lists.build(tmp, opener=broken, retry_at=retry_at, max_age=day)
+            self.assertEqual(sorted(retry_at), sorted(s.key for s in tagged))
+            for key in retry_at:
+                self.assertGreater(retry_at[key] - time.time(), day - 60)
+
     def test_download_is_rewritten(self):
         class Response(io.BytesIO):
             def __enter__(self):
@@ -512,6 +575,20 @@ class ServiceTest(unittest.TestCase):
         a = self.svc.create("self")["client_id"]
         self.svc.delete(a)
         self.assertEqual(self.ag.access_state["allowed_clients"], [service_mod.ACCESS_SENTINEL])
+
+    def test_retry_after_a_half_finished_create_allows_the_client(self):
+        # AdGuard stores the client, then fails on the domain rules: the server retries with PATCH.
+        set_user_rules = self.ag.set_user_rules
+
+        def fail_once(rules):
+            self.ag.set_user_rules = set_user_rules
+            raise service_mod.AdGuardError(502, "temporary")
+
+        self.ag.set_user_rules = fail_once
+        with self.assertRaises(service_mod.AdGuardError):
+            self.svc.create("child", client_id="halfmade1", block_domains=["bad.example"])
+        self.svc.update("halfmade1", profile="child", block_domains=["bad.example"])
+        self.assertIn("halfmade1", self.ag.access_state["allowed_clients"])
 
     def test_bad_domain_writes_nothing(self):
         with self.assertRaises(ValueError):

@@ -209,7 +209,7 @@ function Household() {
         }
       </LoadGate>
 
-      <PlanCard />
+      <PlanCard key={`plan-${hid}`} />
 
       <ResetProtection hid={hid} />
 

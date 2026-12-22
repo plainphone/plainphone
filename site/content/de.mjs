@@ -4,7 +4,7 @@ export default {
   lang: "de",
   path: "/de/",
   title: "Plainphone | Kindersicherung für das erste Android-Handy",
-  description: "Richten Sie ein Android-Handy für Ihr Kind oder als einfaches Handy für sich selbst ein. Behalten Sie Anrufe und wichtige Apps und wählen Sie, welche Apps und Webseiten Sie begrenzen.",
+  description: "Machen Sie ein Android-Handy zum ersten Handy für Ihr Kind oder zum einfachen Telefon für sich selbst. Wählen Sie, welche Apps und Websites erlaubt sind.",
   ogAlt: "Plainphone: Ihr Telefon ohne Ablenkung. Anrufe, SMS und Kamera sind an, soziale Medien und der App-Store sind aus.",
   landing: {
     setup: "Einrichtung",
@@ -170,6 +170,7 @@ export default {
   why: {
     path: "/de/why/",
     h1: "Warum Plainphone so funktioniert, wie es funktioniert",
+    description: "Plainphone ist für Familien, die ihrem Kind ein Telefon geben möchten, bevor es ein vollwertiges Smartphone bekommt.",
     lead: "Plainphone ist für Familien gedacht, die möchten, dass ihr Kind ein Telefon hat, während es darauf wartet, ihm ein vollwertiges Smartphone zu geben. Forschung hilft uns bei der Entscheidung, was wir bauen wollen.",
     sections: [
       ["Schlafenszeit", "Ein Telefon im Schlafzimmer führt bei Kindern und Jugendlichen zu schlechterem Schlaf. Der Schlafenszeitplan von Plainphone schränkt die verfügbaren Apps ein, und das Telefon bleibt still: Nur Eltern, 112 und Hilfetelefone klingeln. Das lässt sich ausschalten. Die dänische Gesundheitsbehörde empfiehlt, das Telefon außerhalb des Schlafzimmers zu lassen."],
@@ -198,7 +199,7 @@ export default {
     path: "/de/privacy/",
     title: "Datenschutzerklärung: Plainphone",
     description:
-      "Was Plainphone über Sie und die von Ihnen verwalteten Telefone speichert, wie lange, wer sonst noch beteiligt ist und wie Sie uns bitten können, die Daten zu korrigieren oder zu löschen.",
+      "Erfahren Sie, welche Daten Plainphone wie lange speichert, wer Zugriff hat und wie Sie Ihre Daten berichtigen oder löschen lassen können.",
     h1: "Datenschutzerklärung",
     updated: "Zuletzt aktualisiert am 22. November 2026",
     lead:
@@ -323,13 +324,14 @@ export default {
           "Für jeden Haushalt speichern wir:",
           {
             list: [
-              "seinen Tarif (kostenlos oder bezahlt) und welcher Anbieter die Zahlung abwickelt: Google Play oder Stripe",
-              "die Kennungen beim Anbieter: bei Stripe eine Kundennummer und eine Abonnementnummer, bei Google Play das Kauf-Token",
+              "Tarif, App-Store und Ende des aktuellen Abozeitraums",
+              "App-ID, ursprüngliche Transaktions-ID, Produkt und Abostatus",
               "wenn Sie dafür zahlen, eine Wartezeit auf einem Handy mit dem Profil Für mich selbst vorzeitig zu beenden: Betrag und Währung, den Zeitpunkt Ihrer Einwilligung, der Zahlung, der Freischaltung, eines Widerrufs und einer Erstattung sowie die Vertragsnummer",
             ],
           },
-          "Belege werden per E-Mail an die Adresse Ihres Kontos gesendet.",
-          "Wir sehen oder speichern niemals Kartennummern oder andere Kartendaten. Zahlungen werden von Stripe (im Web-Dashboard) oder von Google Play (in der Plainphone-App aus Google Play) abgewickelt. Was dort erhoben wird, regeln deren eigene Datenschutzerklärungen.",
+          "Apple oder Google sendet den Beleg. Das Löschen des Kontos kündigt das Abo nicht. Kündigen Sie es in dem Store, in dem Sie es gekauft haben.",
+          "Apple oder Google wickelt Zahlungen für In-App-Abos ab. RevenueCat, unser Auftragsverarbeiter in den USA, nutzt die Haushalts-ID, den Kaufverlauf und technische Gerätedaten, um Plus auf den Telefonen der Familie zu bestätigen und wiederherzustellen. Die Übermittlung erfolgt auf Grundlage der EU-Standardvertragsklauseln. Wir senden keine E-Mail-Adresse an RevenueCat und verwenden Kaufdaten nicht für Werbung. Wird ein Haushalt gelöscht, löschen wir auch seine Haushalts-ID und seinen Kaufverlauf bei RevenueCat.",
+          "Wir erhalten oder speichern keine Kartendaten.",
           "Wenn ein Handy oder ein Haushalt gelöscht wird, bleiben die Kaufdaten für die Buchhaltung gespeichert, wie es das Buchführungsrecht verlangt. Sobald Ihr Konto gelöscht ist, bleiben sie ohne Verbindung zum Konto erhalten.",
         ],
       },
@@ -355,7 +357,7 @@ export default {
               "Cloudflare hostet diese Website (plainphone.org) und das Logo in unseren E-Mails.",
               "Quad9 und Mullvad, mit Cloudflare als Fallback, beantworten zulässige Webfilter-Suchen, wie oben beschrieben.",
               "Wenn Sie Benachrichtigungen aktivieren: Der Push-Dienst Ihres Browsers (Google, Apple, Mozilla oder Microsoft) stellt sie zu. Der Inhalt ist Ende-zu-Ende verschlüsselt.",
-              "Wenn die Zahlung eingeschaltet ist: Stripe oder Google Play wickelt die Zahlung ab, wie unter Zahlung beschrieben.",
+              "Apple oder Google verarbeitet Zahlungen. RevenueCat bestätigt In-App-Abos.",
             ],
           },
           "Konto- und Telefondaten werden auf Servern in der EU gespeichert.",

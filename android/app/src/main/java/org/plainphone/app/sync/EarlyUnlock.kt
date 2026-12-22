@@ -100,7 +100,7 @@ data class EarlyUnlockOffer(
 data class EarlyUnlockStart(val purchase: EarlyUnlockPurchase, val productId: String, val accountId: String)
 
 /** `GET /device/billing`: the Play product ids; [play] is null when the server has no Play set up. */
-data class DeviceBilling(val plan: String, val play: Play?) {
+data class DeviceBilling(val plan: String, val play: Play?, val accountId: String? = null) {
     data class Play(val earlyUnlockProductId: String, val plusProductId: String, val accountId: String)
 
     companion object {
@@ -109,7 +109,8 @@ data class DeviceBilling(val plan: String, val play: Play?) {
             val play = j.optJSONObject("play")?.let {
                 Play(it.getString("earlyUnlockProductId"), it.getString("plusProductId"), it.getString("accountId"))
             }
-            return DeviceBilling(j.optString("plan", "free"), play)
+            return DeviceBilling(j.optString("plan", ""), play,
+                j.optString("accountId").takeIf { it.isNotBlank() && it != "null" })
         }
     }
 }

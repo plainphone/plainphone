@@ -92,6 +92,7 @@ function AccountSection() {
               <li>{t("settings.deleteAccount")}</li>
               <li>{t("settings.deleteShared")}</li>
               <li>{t("settings.deletePhones")}</li>
+              <li>{t("settings.deleteSubscription")}</li>
             </ul>
             <Field label={t("settings.deleteConfirmLabel")}>
               {(p) => (
