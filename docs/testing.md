@@ -104,7 +104,11 @@ Before each flow, it checks that the test server process is alive and answers
 `/api/health` through `10.0.2.2`. Every wait has a deadline and its error names the
 last thing it saw. Every command on the serial console has one deadline for the
 whole command, not one per read: kernel messages share the console and would
-otherwise keep a stuck command alive. A command that overruns gets a Ctrl-C, so
+otherwise keep a stuck command alive. The kernel also cuts into a line at any
+byte, most often when Android kills the app after its flow, which is just when
+the shell prints the marker that ends the command. The harness therefore takes
+kernel messages (`[  108.987655] …`) out of what it reads and joins the lines
+they cut, so they are not in `<Flow>.txt` either. A command that overruns gets a Ctrl-C, so
 the diagnostics after it still get a shell. Its error names the command by what
 it does, not by the `su 0 nsenter` prefix it runs behind (`DeviceOwnerFlow (am
 instrument) did not finish`, not `su did not finish`). A command that runs
@@ -114,7 +118,7 @@ secrets. The error also says which of three things it saw: the start marker was
 not recognised; the marker and no output; or the marker and the command's last
 output, including a last line it had not finished. An unrecognised marker does
 not prove that no shell took the command line: a missing or busy console is one
-cause, but kernel messages on the marker's own line hide it as well. The
+cause, but other output on the marker's own line hides it as well. The
 console's own shell prints the marker before `su` and `nsenter` run, so the
 marker alone does not show that `am instrument` started, and a block in `su` or
 `nsenter` also looks like "the marker and no output". Output with

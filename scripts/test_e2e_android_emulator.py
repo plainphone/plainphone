@@ -23,6 +23,10 @@ spec.loader.exec_module(harness)
 # What adb's server writes when it mistakes a socket for an emulator (run 45001557220).
 ADB_CNXN = b"CNXN\x00\x00\x00\x01\x00\x10\x00\x00host::features=shell_v2,cmd,fixed_push_mkdir,apex,abb\n"
 
+# What the kernel wrote to the console when Android killed the app after its flow (run 45008421127).
+KERNEL_BURST = (b"[  108.987655] binder_debug: 1 callbacks suppressed\r\n"
+                b"[  108.987659] binder: undelivered TRANSACTION_COMPLETE\r\n")
+
 # `am instrument -r` as AndroidJUnitRunner prints it.
 TEST_STARTED = """INSTRUMENTATION_STATUS: class=org.plainphone.app.e2e.DeviceOwnerFlow
 INSTRUMENTATION_STATUS: current=1
@@ -227,6 +231,42 @@ class SerialShellTest(unittest.TestCase):
         self.overrun_output = raised.exception.output
         return str(raised.exception)
 
+    def test_a_kernel_message_inside_a_marker_does_not_hide_it(self):
+        # Issue 237: the kernel writes to the same UART and cuts into a line at any byte. Android kills
+        # the app when its instrumentation finishes, and the kernel reports that just as the shell prints
+        # the end marker. With the marker cut, a flow that was done waited out its limit as an overrun.
+        for kind in (b"-start", b"-end 0"):
+            for cut in (0, 1, 20, -1):
+                def reply(marker, kind=kind, cut=cut):
+                    whole = answer(PASSED_RUN.encode().replace(b"\n", b"\r\n"))(marker)
+                    at = whole.index(marker + kind) + cut % len(marker + kind)
+                    return whole[:at] + KERNEL_BURST + whole[at:]
+
+                with self.subTest(kind=kind, cut=cut):
+                    output = self.run_command(FakeConsole(reply), "am", "instrument", timeout=1)
+                    self.assertIsNone(harness.instrumentation_failure(output))
+                    self.assertNotIn("binder", output)
+
+    def test_kernel_messages_do_not_cut_the_commands_output(self):
+        # Verbatim from the console of runs 45008421127 and 45004290764 (API 34).
+        captured = (b"INSTRUMENTATION_[  108.987655] binder_debug: 1 callbacks suppressed\r\n"
+                    b"[  108.987659] binder: undelivered TRANSACTION_COMPLETE\r\n"
+                    b"CODE: -1[  108.991077] binder: undelivered transaction 196574, process died.\r\n\r\n"
+                    b"Tests run: 1,  F[   89.885514] binder: undelivered transaction 136611, process died.\r\n"
+                    b"ailures: 1[   89.887112] binder: undelivered transaction 136633, process died.\r\n")
+        self.assertEqual(self.run_command(FakeConsole(answer(captured)), "am", "instrument"),
+                         "INSTRUMENTATION_CODE: -1\nTests run: 1,  Failures: 1\n")
+
+    def test_brackets_that_are_not_a_kernel_timestamp_stay_in_the_output(self):
+        output = b"CAM_Profiler: [ 19.883ms][ui] took [ 0.224ms]\r\nlist [1.5] [12]"
+        self.assertEqual(self.run_command(FakeConsole(answer(output)), "logcat", "-d"),
+                         output.decode().replace("\r\n", "\n") + "\n")
+
+    def test_an_overrun_leaves_out_an_unfinished_kernel_message(self):
+        message = self.overrun(lambda marker: b"\r\n" + marker + b"-start\r\n"
+                               b"INSTRUMENTATION_[  108.987655] binder_debug: 1 call", "am", "instrument")
+        self.assertTrue(message.endswith("its last output:\nINSTRUMENTATION_"), message)
+
     def test_an_overrun_names_the_command_behind_a_root_prefix(self):
         # Issue 237: "su did not finish" was DeviceOwnerFlow's am instrument run as root in Android's namespace.
         message = self.overrun(lambda marker: b"", "su", "0", "nsenter", "--", "am", "instrument",
@@ -266,8 +306,8 @@ class SerialShellTest(unittest.TestCase):
         self.assertNotIn("started", message)
 
     def test_an_overrun_before_the_start_marker_says_only_that_it_was_not_recognised(self):
-        # Noise on the marker's own line hides it as well, so the command may still have run.
-        message = self.overrun(lambda marker: b"[  42.0] binder: " + marker + b"-start\r\n"
+        # Other noise on the marker's own line hides it as well, so the command may still have run.
+        message = self.overrun(lambda marker: b"noise " + marker + b"-start\r\n"
                                b"INSTRUMENTATION_STATUS: test=x\r\n", "true")
         self.assertIn("the command's start marker was not recognised", message)
         self.assertNotIn("never ran", message)
