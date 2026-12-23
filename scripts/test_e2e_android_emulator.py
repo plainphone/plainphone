@@ -197,7 +197,7 @@ class SerialShellTest(unittest.TestCase):
                 marker = re.search(rb"'(plainphone-[0-9a-f]+)-start'", line)[1]
                 guest.sendall(b"\r\n" + marker + b"-start\r\n")
                 while not stop.wait(0.05):
-                    guest.sendall(b"[  42.0] binder: still waiting\r\n")
+                    guest.sendall(b"[  142.012345] binder: still waiting\r\n")
                 guest.settimeout(1)
                 self.received = guest.recv(64)
 
@@ -264,8 +264,9 @@ class SerialShellTest(unittest.TestCase):
 
     def test_an_overrun_leaves_out_an_unfinished_kernel_message(self):
         message = self.overrun(lambda marker: b"\r\n" + marker + b"-start\r\n"
-                               b"INSTRUMENTATION_[  108.987655] binder_debug: 1 call", "am", "instrument")
-        self.assertTrue(message.endswith("its last output:\nINSTRUMENTATION_"), message)
+                               b"INSTRUMENTATION_" + KERNEL_BURST + b"COD[  108.991077] binder: undel",
+                               "am", "instrument")
+        self.assertTrue(message.endswith("its last output:\nINSTRUMENTATION_COD"), message)
 
     def test_an_overrun_names_the_command_behind_a_root_prefix(self):
         # Issue 237: "su did not finish" was DeviceOwnerFlow's am instrument run as root in Android's namespace.

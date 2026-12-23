@@ -105,10 +105,11 @@ Before each flow, it checks that the test server process is alive and answers
 last thing it saw. Every command on the serial console has one deadline for the
 whole command, not one per read: kernel messages share the console and would
 otherwise keep a stuck command alive. The kernel also cuts into a line at any
-byte, most often when Android kills the app after its flow, which is just when
-the shell prints the marker that ends the command. The harness therefore takes
-kernel messages (`[  108.987655] …`) out of what it reads and joins the lines
-they cut, so they are not in `<Flow>.txt` either. A command that overruns gets a Ctrl-C, so
+byte, for example when Android kills the app after its flow, which can be just
+when the shell prints the marker that ends the command. The harness therefore
+takes kernel messages (`[  108.987655] …`) out of any output read from the
+console and joins the lines they cut, so they are missing from `<Flow>.txt` and
+from `logcat.txt` and the other diagnostics when those were read there. A command that overruns gets a Ctrl-C, so
 the diagnostics after it still get a shell. Its error names the command by what
 it does, not by the `su 0 nsenter` prefix it runs behind (`DeviceOwnerFlow (am
 instrument) did not finish`, not `su did not finish`). A command that runs

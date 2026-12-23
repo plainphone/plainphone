@@ -187,8 +187,9 @@ KERNEL_MESSAGE = re.compile(rb"\[ *\d+\.\d{6}\] .*", re.DOTALL)
 def console_lines(console, deadline, overrun):
     # The kernel logs to the same UART and cuts into a line at any byte; the rest of the line follows
     # after the message. Take the messages out and join what they cut. Android kills the app when its
-    # instrumentation finishes, and the kernel reports that just as the shell prints the end marker: with
-    # the marker cut in two, a finished flow waited out its limit (issue 237).
+    # instrumentation finishes, and the kernel can report that just as the shell prints the end marker:
+    # with the marker cut in two, a finished flow waits out its limit. That is the likely cause of the
+    # overruns in issue 237, whose marker bytes were not saved; a new overrun can be a real hang.
     # Each read waits only for what is left of the deadline.
     pending = cut = b""
     while True:
