@@ -113,7 +113,8 @@ Risk is our own estimate of a rejection on first review if the app is submitted 
 - **Needed:** a separate disclosure screen before the guard step, with **Agree** and **Not now**
   (draft text in [permission-declarations.md](permission-declarations.md#accessibility-service)),
   and the declaration (purpose "App functionality"; personal data collected through the
-  API: "App activity, Installed apps": the guard reports minutes for apps with a time limit),
+  API: "App activity, Installed apps" and "App activity, Other actions": the list of apps comes
+  from Android's package manager and the minutes from usage access, and the guard acts on them),
   a video of the disclosure, the consent, the decline path and the guard closing an app. Text
   in [permission-declarations.md](permission-declarations.md#accessibility-service).
 - **Risk:** **high** without the separate disclosure; **medium** with it. Accessibility for
