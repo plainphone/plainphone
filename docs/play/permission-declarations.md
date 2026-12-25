@@ -31,7 +31,7 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 | Is your app an accessibility tool (`isAccessibilityTool`)? | No |
 | Why does your app need the Accessibility Services API? | App functionality |
 | Do you collect and/or share personal or sensitive data using the accessibility capabilities? | Yes |
-| What user data? | App activity: Installed apps; App activity: Other actions (minutes used in apps that have a time limit) |
+| What user data? | App activity: Installed apps; App activity: Other actions (minutes of app use per day, in total and in each app with its own time limit) |
 
 **Description for the form:**
 
@@ -39,25 +39,44 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 > which apps the child can use and for how long. The Plainphone guard (an AccessibilityService)
 > sees which app comes to the front. When the app is not allowed, or its time is used up, the
 > guard sends the phone to the home screen and shows a screen that explains why and how to ask a
-> parent. The guard also reads text on Android Settings pages to recognise the pages where
-> Plainphone itself would be switched off or uninstalled, and closes those pages, as the
-> policy allows for apps authorised by a parent through a parental control app. Screen text is
-> only used on the phone and is never sent anywhere. The only data that leaves the phone is the
-> list of installed apps (so the parent can allow them) and the minutes used in apps that have
-> a time limit. The guard does not act on its own: it follows fixed rules the parent set.
+> parent. The guard also reads text on Android's settings and uninstall pages to recognise the
+> pages where Plainphone itself would be switched off or uninstalled, and closes those pages, as
+> the policy allows for apps authorised by a parent through a parental control app. Which app is
+> open and the screen text are only used on the phone and are not sent. Two kinds of data for
+> these features leave the phone, and the parent can see them. Installed apps: the list of apps
+> on the phone, so the parent can allow them. Other actions: the minutes of app use per day, in
+> total and in each app with its own time limit, only when the parent has set a time limit. The
+> list comes from Android's package manager and the minutes from usage access; the guard checks
+> the minutes for the app that is open and closes it when time is up. The guard does not act on
+> its own: it follows fixed rules the parent set.
 
-**In-app disclosure (separate screen, before "Switch on the guard"):**
+**In-app disclosure (separate screen, before "Switch on the guard").** This is
+`disclosure_guard_body` word for word; `PlayEditionTest` fails when the two differ:
 
 > **Plainphone guard**
 >
-> The guard sees which app is open. If it is an app your parent has not allowed, or its time is
-> up, the guard closes it and shows why.
+> Plainphone uses Android’s AccessibilityService API for the Plainphone guard. The guard
+> needs it to:
 >
-> To keep Plainphone switched on, the guard also reads the text on some Android settings pages.
-> That text stays on this phone.
+> - close apps your parent has not allowed
+> - close apps when their time is up
+> - protect Plainphone itself: close the settings pages where it can be switched off or
+>   uninstalled
 >
-> Your parent can see which apps are on the phone and how many minutes you used apps that have
-> a time limit.
+> Plainphone collects this data for the guard and your parent’s rules. It is sent to the
+> Plainphone server, and your parent can see it:
+>
+> - Installed apps: which apps are on this phone, so your parent can choose which ones
+>   to allow. The list comes from Android.
+> - Other actions: how many minutes you use apps each day, in total and in each app with
+>   its own time limit. The guard checks the minutes for the app that is open, so it can
+>   close it when time is up. Android’s usage access counts them, and they are only sent
+>   if your parent sets a time limit.
+>
+> The guard also reads this, but it stays on this phone:
+>
+> - Which app is open, to know when to close it.
+> - Text on Android’s settings and uninstall pages, to find the pages to close.
 >
 > [Agree and continue] [Not now]
 

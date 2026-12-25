@@ -18,4 +18,11 @@ data class PermissionDisclosure(
      */
     val declined: Int?,
     val readAgain: Int,
+    /**
+     * Raise it when the text says something new about what is read, collected or shared: a yes to an
+     * earlier version then no longer counts.
+     */
+    val version: Int = 1,
+    /** Today's line on a phone where the step is done without a yes to this version. Null when it is not asked again. */
+    val updated: Int? = null,
 )

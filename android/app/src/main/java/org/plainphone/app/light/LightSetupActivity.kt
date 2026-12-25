@@ -456,8 +456,10 @@ class LightSetupActivity : ComponentActivity() {
             onPrimary = {
                 declinedDisclosure = null
                 if (declined == null) {
+                    val done = LightSetup.isDone(this, step)
                     LightSetup.agreeToDisclosure(this, step)
-                    act(step)
+                    // Already on (a new text for a phone in use): there is nothing to open in Android.
+                    if (!done) act(step)
                 }
                 refresh++
             },

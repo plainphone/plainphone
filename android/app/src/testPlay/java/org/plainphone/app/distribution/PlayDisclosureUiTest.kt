@@ -5,17 +5,25 @@ package org.plainphone.app.distribution
 import android.Manifest
 import android.app.role.RoleManager
 import android.content.ComponentName
+import android.content.Context
 import android.app.AppOpsManager
 import android.graphics.Bitmap
 import android.os.Process
 import android.provider.Settings
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.test.core.app.ActivityScenario
 import com.google.common.truth.Truth.assertThat
 import java.io.File
 import org.junit.Rule
@@ -23,8 +31,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.plainphone.app.R
 import org.plainphone.app.light.GuardService
+import org.plainphone.app.light.HomeActivity
 import org.plainphone.app.light.LightSetup
 import org.plainphone.app.light.LightSetupActivity
+import org.plainphone.app.light.SetupAudience
 import org.plainphone.app.sync.PlainphoneApiReleaseTest.PairedStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -98,6 +108,100 @@ class PlayDisclosureUiTest {
         }
     }
 
+    @Test @Config(qualifiers = "en-w320dp-h480dp-xhdpi", fontScale = 2f)
+    fun guardDisclosureCanBeReadToTheEndOnASmallScreen() = readToTheEnd("en")
+
+    /** The longest translation. */
+    @Test @Config(qualifiers = "de-w320dp-h480dp-xhdpi", fontScale = 2f)
+    fun guardDisclosureCanBeReadToTheEndOnASmallScreenGerman() = readToTheEnd("de")
+
+    private fun readToTheEnd(language: String) {
+        assertThat(activity.resources.configuration.fontScale).isEqualTo(2f)
+        compose.runOnIdle { readyUpTo(LightSetup.Step.GUARD) }
+        startChildSetup()
+        val body = compose.onNodeWithText(text(R.string.disclosure_guard_body))
+        val screen = compose.onNode(hasScrollAction())
+        capture("play-disclosure-guard-small-$language-top")
+        val range = { screen.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange] }
+        assertThat(range().maxValue()).isGreaterThan(0f)
+        repeat(40) { if (range().value() < range().maxValue()) screen.performTouchInput { swipeUp() } }
+        compose.waitForIdle()
+        capture("play-disclosure-guard-small-$language-end")
+        // Unclipped, the last line ends inside the part that scrolls, above the buttons.
+        val end = body.fetchSemanticsNode().let { it.positionInRoot.y + it.size.height }
+        assertThat(end).isAtMost(screen.fetchSemanticsNode().boundsInRoot.bottom)
+        compose.onNodeWithText(text(R.string.disclosure_not_now)).assertIsFullyShown()
+        compose.onNodeWithText(text(R.string.disclosure_guard_agree)).assertIsFullyShown().performClick()
+        compose.runOnIdle {
+            assertThat(shadowOf(activity).nextStartedActivityForResult.intent.action).isEqualTo(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        }
+    }
+
+    private fun SemanticsNodeInteraction.assertIsFullyShown() = apply {
+        assertIsDisplayed()
+        val node = fetchSemanticsNode()
+        assertThat(node.boundsInRoot.height).isEqualTo(node.size.height.toFloat())
+    }
+
+    @Test fun aYesToTheOldGuardTextIsAskedAgainBeforeSettingsOpen() {
+        compose.runOnIdle {
+            readyUpTo(LightSetup.Step.GUARD)
+            agreedToFirstText()
+            assertThat(LightSetup.disclosureAgreed(activity, LightSetup.Step.GUARD)).isFalse()
+        }
+        startChildSetup()
+        compose.onNodeWithText(text(R.string.disclosure_guard_body)).assertIsDisplayed()
+        compose.runOnIdle { assertThat(shadowOf(activity).nextStartedActivityForResult).isNull() }
+    }
+
+    @Test fun aPhoneWithTheGuardOnIsAskedAboutTheNewTextWithoutOpeningSettings() {
+        compose.runOnIdle {
+            readyUpTo(LightSetup.Step.GUARD)
+            guardOn()
+            agreedToFirstText()
+            assertThat(LightSetup.next(activity)).isEqualTo(LightSetup.Step.GUARD)
+        }
+        startChildSetup()
+        compose.onNodeWithText(text(R.string.disclosure_not_now)).performClick()
+        compose.runOnIdle { assertThat(LightSetup.next(activity)).isEqualTo(LightSetup.Step.GUARD) }
+        compose.onNodeWithText(text(R.string.disclosure_read_again)).performClick()
+        compose.onNodeWithText(text(R.string.disclosure_guard_agree)).performClick()
+        compose.runOnIdle {
+            assertThat(shadowOf(activity).nextStartedActivityForResult).isNull()
+            assertThat(LightSetup.disclosureAgreed(activity, LightSetup.Step.GUARD)).isTrue()
+            assertThat(LightSetup.next(activity)).isNotEqualTo(LightSetup.Step.GUARD)
+        }
+    }
+
+    @Test fun todayPointsToTheNewTextUntilItIsAnswered() {
+        compose.runOnIdle {
+            readyUpTo(LightSetup.Step.GUARD)
+            guardOn()
+            agreedToFirstText()
+            LightSetup.saveProfile(activity, "child")
+            LightSetup.markComplete(activity)
+        }
+        ActivityScenario.launch(HomeActivity::class.java).use { today ->
+            compose.onNodeWithText(text(R.string.disclosure_guard_updated)).assertExists()
+            capture("play-today-new-disclosure")
+            compose.onNodeWithText(text(R.string.disclosure_read_again)).performScrollTo().performClick()
+            today.onActivity {
+                assertThat(shadowOf(it).nextStartedActivity.component?.className).isEqualTo(LightSetupActivity::class.java.name)
+            }
+        }
+        compose.runOnIdle { LightSetup.agreeToDisclosure(activity, LightSetup.Step.GUARD) }
+        ActivityScenario.launch(HomeActivity::class.java).use {
+            compose.onNodeWithText(text(R.string.today_title)).assertExists()
+            compose.onNodeWithText(text(R.string.disclosure_guard_updated)).assertDoesNotExist()
+        }
+    }
+
+    /** What 0.1.22 stored for a yes to the first guard text. */
+    private fun agreedToFirstText() {
+        activity.getSharedPreferences("plainphone_light_setup", Context.MODE_PRIVATE)
+            .edit().putBoolean("disclosure_GUARD", true).commit()
+    }
+
     @Test fun locationDisclosureComesBeforeThePermissionDialog() = location("light")
 
     @Test @Config(qualifiers = "+night") fun locationDisclosureComesBeforeThePermissionDialogDark() = location("dark")
@@ -137,17 +241,22 @@ class PlayDisclosureUiTest {
         shadowOf(activity.getSystemService(AppOpsManager::class.java))
             .setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), activity.packageName, AppOpsManager.MODE_ALLOWED)
         if (step == LightSetup.Step.LOCATION) {
-            Settings.Secure.putString(
-                activity.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-                ComponentName(activity, GuardService::class.java).flattenToString(),
-            )
+            guardOn()
+            LightSetup.agreeToDisclosure(activity, LightSetup.Step.GUARD)
             LightSetup.skip(activity, LightSetup.Step.RUNNING)
         }
     }
 
+    private fun guardOn() {
+        Settings.Secure.putString(
+            activity.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            ComponentName(activity, GuardService::class.java).flattenToString(),
+        )
+    }
+
     private fun startChildSetup() {
-        compose.onNodeWithText("Child").performClick()
-        compose.onNodeWithText("Continue").performClick()
+        compose.onNodeWithText(text(SetupAudience.CHILD.label)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.setup_continue)).performClick()
     }
 
     private fun capture(name: String) {

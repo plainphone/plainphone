@@ -9,6 +9,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ListenableWorker
@@ -18,11 +19,15 @@ import androidx.work.WorkManager
 import androidx.work.testing.TestWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import java.io.File
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.plainphone.app.R
 import org.plainphone.app.light.LightRelease
 import org.plainphone.app.light.LightSetup
 import org.plainphone.app.light.Protections
@@ -144,6 +149,58 @@ class PlayEditionTest {
         Distribution.onStateChanged(context)
         assertThat(shadowOf(context.getSystemService(NotificationManager::class.java)).getNotification(MonitoringNotice.ID)).isNull()
     }
+
+    /** Google Play rejected 0.1.22 for a guard disclosure that named neither the API nor "Other actions". */
+    @Test fun `the guard disclosure names the API, each feature and both data types`() {
+        val parts = context.getString(R.string.disclosure_guard_body).split("\n\n")
+        assertThat(parts).hasSize(3)
+        val (why, collected, local) = parts
+        assertThat(why).contains("AccessibilityService API")
+        assertThat(why).contains("close apps your parent has not allowed")
+        assertThat(why).contains("close apps when their time is up")
+        assertThat(why).contains("switched off or uninstalled")
+        assertThat(collected).contains("Plainphone collects")
+        assertThat(collected).contains("your parent can see")
+        assertThat(collected).contains("• Installed apps:")
+        assertThat(collected).contains("• Other actions: how many minutes you use apps")
+        assertThat(local).contains("stays on this phone")
+        assertThat(local).contains("• Which app is open")
+        assertThat(local).contains("• Text on Android’s settings")
+    }
+
+    @Test fun `the guard disclosure is complete in every language`() {
+        val dataTypes = mapOf(
+            "en" to listOf("Installed apps", "Other actions"),
+            "da" to listOf("Installerede apps", "Andre handlinger"),
+            "sv" to listOf("Installerade appar", "Andra åtgärder"),
+            "nb" to listOf("Installerte apper", "Andre handlinger"),
+            "de" to listOf("Installierte Apps", "Andere Aktionen"),
+        )
+        for ((language, names) in dataTypes) {
+            val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
+            val body = context.createConfigurationContext(config).getString(R.string.disclosure_guard_body)
+            assertWithMessage(language).that(body).contains("AccessibilityService API")
+            for (name in names) assertWithMessage(language).that(body).contains("• $name:")
+            // Three features, two data types, two things that stay on the phone.
+            assertWithMessage(language).that(body.split("\n\n").map { part -> part.count { it == '•' } })
+                .containsExactly(3, 2, 2).inOrder()
+        }
+    }
+
+    /** The text sent to Google with the declaration is the text on the screen. */
+    @Test fun `the declaration quotes the guard disclosure word for word`() {
+        val quote = File("../../docs/play/permission-declarations.md").readText()
+            .substringAfter("## Accessibility service").substringAfter("**In-app disclosure").substringBefore("**Video:**")
+            .lines().filter { it.startsWith(">") }.map { it.removePrefix(">").trim() }
+        val shown = listOf(
+            "**${context.getString(R.string.disclosure_guard_title)}**",
+            context.getString(R.string.disclosure_guard_body).replace("• ", "- "),
+            "[${context.getString(R.string.disclosure_guard_agree)}] [${context.getString(R.string.disclosure_not_now)}]",
+        )
+        assertThat(words(quote.joinToString(" "))).isEqualTo(words(shown.joinToString(" ")))
+    }
+
+    private fun words(text: String) = text.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
 
     private fun requested(): List<String> =
         pm.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().toList()
