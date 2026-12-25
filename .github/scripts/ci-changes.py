@@ -23,7 +23,11 @@ ANDROID = (
     "scripts/smoke-release-apk.sh",
 )
 FILTERS = {
-    "android": ANDROID + CRYPTO_VECTORS + ("packages/crypto*", "web/test-fixtures/*"),
+    "android": ANDROID + CRYPTO_VECTORS + (
+        "packages/crypto*", "web/test-fixtures/*",
+        # PlayEditionTest checks the disclosure quoted there against the string resource.
+        "docs/play/permission-declarations.md",
+    ),
     "e2e": ANDROID + WORKSPACE + ("server/*", "scripts/e2e-phone-sync.sh"),
     "emulator": WORKSPACE + (
         "android/*", "server/*", "scripts/e2e-android-emulator.py", "scripts/test_e2e_android_emulator.py",

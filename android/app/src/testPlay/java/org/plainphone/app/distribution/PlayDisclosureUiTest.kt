@@ -173,6 +173,29 @@ class PlayDisclosureUiTest {
         }
     }
 
+    @Test fun notNowOnAPhoneInUseSaysTheGuardStaysOnAndLeadsBackToToday() {
+        compose.runOnIdle {
+            readyUpTo(LightSetup.Step.GUARD)
+            guardOn()
+            agreedToFirstText()
+            LightSetup.saveProfile(activity, "child")
+            LightSetup.markComplete(activity)
+        }
+        ActivityScenario.launch(LightSetupActivity::class.java).use { setup ->
+            compose.onNodeWithText(text(R.string.disclosure_not_now)).performClick()
+            compose.onNodeWithText(text(R.string.disclosure_guard_declined_on)).assertIsDisplayed()
+            compose.onNodeWithText(text(R.string.disclosure_guard_declined)).assertDoesNotExist()
+            compose.onNodeWithText(text(R.string.disclosure_read_again)).assertIsDisplayed()
+            capture("play-disclosure-guard-declined-on")
+            compose.onNodeWithText(text(R.string.disclosure_guard_back)).performClick()
+            setup.onActivity {
+                assertThat(shadowOf(it).nextStartedActivity.component?.className).isEqualTo(HomeActivity::class.java.name)
+                assertThat(it.isFinishing).isTrue()
+                assertThat(LightSetup.disclosureAgreed(it, LightSetup.Step.GUARD)).isFalse()
+            }
+        }
+    }
+
     @Test fun todayPointsToTheNewTextUntilItIsAnswered() {
         compose.runOnIdle {
             readyUpTo(LightSetup.Step.GUARD)
@@ -184,7 +207,7 @@ class PlayDisclosureUiTest {
         ActivityScenario.launch(HomeActivity::class.java).use { today ->
             compose.onNodeWithText(text(R.string.disclosure_guard_updated)).assertExists()
             capture("play-today-new-disclosure")
-            compose.onNodeWithText(text(R.string.disclosure_read_again)).performScrollTo().performClick()
+            compose.onNodeWithText(text(R.string.disclosure_guard_updated_read)).performScrollTo().performClick()
             today.onActivity {
                 assertThat(shadowOf(it).nextStartedActivity.component?.className).isEqualTo(LightSetupActivity::class.java.name)
             }

@@ -91,6 +91,7 @@ The texts are drafted from [permission-declarations.md](permission-declarations.
   older guard text, or with the guard on and no yes, sees the new text: in setup before Android's
   settings open, and on a phone in use through a line on Today. The guard stays on until it is
   answered, also after **Not now**, because switching a protection off is the parent's decision.
+  The screen then says so, and **Back to Today** leaves it; the line on Today stays.
 - The yes is stored per step on the phone and cleared when Plainphone is switched off or setup is
   undone. Nothing is enforced during setup, so the phone's own dialer, 112 and the help lines stay
   reachable on every path through these screens.

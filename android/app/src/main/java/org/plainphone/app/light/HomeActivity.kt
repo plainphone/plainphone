@@ -206,9 +206,9 @@ class HomeActivity : ComponentActivity() {
         val disclosure = org.plainphone.app.distribution.Distribution.disclosure(LightSetup.Step.GUARD) ?: return
         val updated = disclosure.updated ?: return
         if (!LightSetup.disclosureOutdated(this, LightSetup.Step.GUARD)) return
-        Text(stringResource(updated))
+        Text(stringResource(updated.notice))
         FilledTonalButton(onClick = { startActivity(LightSetupActivity.intent(this)) }) {
-            Text(stringResource(disclosure.readAgain))
+            Text(stringResource(updated.read))
         }
     }
 

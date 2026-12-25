@@ -163,6 +163,8 @@ class PlayEditionTest {
         assertThat(collected).contains("your parent can see")
         assertThat(collected).contains("• Installed apps:")
         assertThat(collected).contains("• Other actions: how many minutes you use apps")
+        assertThat(collected).contains("so it can close it when time is up")
+        assertThat(collected).contains("follow your screen time, for example in a weekly summary")
         assertThat(local).contains("stays on this phone")
         assertThat(local).contains("• Which app is open")
         assertThat(local).contains("• Text on Android’s settings")

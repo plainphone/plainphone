@@ -47,7 +47,8 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 > on the phone, so the parent can allow them. Other actions: the minutes of app use per day, in
 > total and in each app with its own time limit, only when the parent has set a time limit. The
 > list comes from Android's package manager and the minutes from usage access; the guard checks
-> the minutes for the app that is open and closes it when time is up. The guard does not act on
+> the minutes for the app that is open and closes it when time is up. The parent can also use the
+> minutes to follow the child's screen time, for example in a weekly summary. The guard does not act on
 > its own: it follows fixed rules the parent set.
 
 **In-app disclosure (separate screen, before "Switch on the guard").** This is
@@ -70,7 +71,8 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 >   to allow. The list comes from Android.
 > - Other actions: how many minutes you use apps each day, in total and in each app with
 >   its own time limit. The guard checks the minutes for the app that is open, so it can
->   close it when time is up. Android’s usage access counts them, and they are only sent
+>   close it when time is up. Your parent can also use them to follow your screen time, for
+>   example in a weekly summary. Android’s usage access counts them, and they are only sent
 >   if your parent sets a time limit.
 >
 > The guard also reads this, but it stays on this phone:
