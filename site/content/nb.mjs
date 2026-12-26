@@ -19,7 +19,7 @@ export default {
     languages: "Språk",
     day: ["Den første dagen med Plainphone", "Velg sterk eller lett modus i foreldrepanelet.", "Velg hvem som skal bruke telefonen.", "Følg veiledningen og koble til telefonen.", "Bli enige om reglene og prøv en samtale og appene dere trenger."],
     childSees: "På telefonen kan barnet se hvilke apper som er tilgjengelige, og hvor mye tid som er igjen for apper med en tidsgrense. Telefonen sier fra når tiden er ute og viser et varsel når den sender posisjonen sin.",
-    privacyNote: "Dette nettstedet bruker ingen informasjonskapsler, besøksmåling, sporing eller forespørsler til tredjeparter.",
+    privacyNote: "Nettstedet har ingen informasjonskapsler og ingen reklamesporing. Vi teller besøk anonymt på vår egen server i EU.",
     status: "Status",
     groups: {
       gettingStarted: "Kom i gang",
@@ -139,7 +139,7 @@ export default {
   },
   privacySummary: {
     title: "Personvern",
-    body: "Nettstedet bruker ingen informasjonskapsler eller besøksanalyse. Plainphone viser ingen reklame og selger aldri opplysningene dine.",
+    body: "Nettstedet bruker ingen informasjonskapsler og ingen reklamesporing. Vi teller bare besøk, anonymt og på vår egen server i EU. Plainphone viser ingen reklame og selger aldri opplysningene dine.",
     link: "Les personvernerklæringen",
   },
   phones: {
@@ -201,7 +201,7 @@ export default {
     description:
       "Hva Plainphone lagrer om deg og telefonene du administrerer, hvor lenge, hvem andre er involvert, og hvordan du kan be oss om å rette eller slette det.",
     h1: "Personvernerklæring",
-    updated: "Sist oppdatert 22. november 2026",
+    updated: "Sist oppdatert 22. desember 2026",
     lead:
       "Plainphone holder så lite den kan, så kort tid den kan. Denne siden sier hva det betyr i praksis. Den er skrevet for å leses, ikke for å skjule ting.",
     status:
@@ -210,7 +210,7 @@ export default {
     short: {
       title: "Kortversjonen",
       list: [
-        "Dette nettstedet setter ingen informasjonskapsler, kjører ingen analyser og laster ingenting fra andre nettsteder.",
+        "Nettstedet setter ingen informasjonskapsler og har ingen reklamesporing. Vi teller besøk anonymt med Umami på vår egen server i EU. Statistikken lagrer ikke IP-adresser.",
         "Foreldreappen lagrer e-postadressen din og reglene du angir for hver telefon. Når en telefon fjernes, slettes alt som er lagret om den.",
         "Plassering, når den er på, er bare telefonens siste kjente posisjon. Det er ingen historie.",
         "Nettfilteret fører ikke en liste over nettstedene en telefon besøker.",
@@ -339,7 +339,9 @@ export default {
         id: "cookies",
         title: "Denne nettsiden, informasjonskapsler og nettleserlagring",
         body: [
-          "plainphone.org setter ingen informasjonskapsler, kjører ingen analyser og laster ingen skript, fonter eller bilder fra andre nettsteder. Det er vert på Cloudflare-sider, så Cloudflare, som alle webverter, håndterer IP-adressen din og adressen du ber om når den leverer en side. Lenker til andre nettsteder, for eksempel GitHub, er vanlige lenker. Når du følger en, gjelder nettstedets retningslinjer.",
+          "plainphone.org setter ingen informasjonskapsler og har ingen reklamesporing. Fonter og bilder kommer fra nettstedet selv. Det eneste som hentes fra en annen adresse, er et lite skript som teller besøk. Det kommer fra vår egen server på stats.mahoje.dk.",
+          "Vi teller besøk med Umami, et program med åpen kildekode som vi selv drifter på en server i EU. Det registrerer adressen til siden som ble åpnet, også en eventuell kampanjekode i lenken, hvilket nettsted den besøkende kom fra, nettleser, operativsystem, enhetstype, skjermstørrelse og språk, og en omtrentlig plassering. Serveren bruker IP-adressen til å finne plasseringen og skille besøk fra hverandre, men lagrer den ikke i statistikken. Vi kan ikke se hvem du er, og vi deler ikke tallene med annonsører. Nettstedet fungerer like godt om du blokkerer skriptet eller slår av JavaScript.",
+          "Nettstedet ligger hos Cloudflare Pages, så Cloudflare, som alle webverter, håndterer IP-adressen din og adressen du ber om når den leverer en side. Lenker til andre nettsteder, for eksempel GitHub, er vanlige lenker. Når du følger en, gjelder nettstedets retningslinjer.",
           "Foreldreappen på app.plainphone.org setter én informasjonskapsel, pp_session. Den holder deg pålogget, sendes kun til vår egen server, kan ikke leses av skript på siden (HttpOnly), sendes kun på forespørsler fra samme side (SameSite=Strict) og varer maksimalt 60 dager. Du trenger den for å logge på, så det er ingen informasjonskapselbanner.",
           "Appen husker også, i nettleseren din, språkvalget ditt og, hvis du slår på varsler, IDen til denne enhetens varslingsadresse (lokal lagring) og, bare mens du logger på, hvor du skal gå etterpå og en invitasjon eller sammenkoblingskode (øktlagring, tømmes når fanen lukkes). En servicearbeider beholder en kopi av appens egne filer slik at den åpnes uten nettverk. Den lagrer aldri dataene dine.",
           "Hvis du slår på varsler, gir nettleseren din oss en adresse på push-tjenesten (Google for Chrome, Apple for Safari, Mozilla for Firefox, Microsoft for Edge) og to taster. Vi lagrer dem, med en kort etikett som \"Chrome · Android\", til du slår av varsler, logger av på den enheten, fjerner enheten under Innstillinger, push-tjenesten sier at adressen ikke lenger er gyldig, eller du sletter kontoen din. Hver melding er kryptert for enheten din før den forlater serveren vår, slik at push-tjenesten kan levere den, men ikke lese den. Den ser at et varsel ble sendt, når og til hvilken adresse.",
@@ -411,6 +413,7 @@ export default {
                   "Kan ryddes opp 30 dager etter at koden utløper. De slettes når telefonen fjernes",
                 ],
                 ["Nettfiltertellere", "24 timer"],
+                ["Besøksstatistikk for nettstedet", "24 måneder, deretter slettes den automatisk. Den kan ligge i sikkerhetskopiene våre i opptil 90 dager til"],
                 [
                   "Sikkerhetskopier av databasen",
                   "Tas hver natt og oppbevares i opptil 30 dager. Slettede data kan forbli i en sikkerhetskopi til de roterer ut",
@@ -579,7 +582,7 @@ export default {
   footer: {
     maintained: "Plainphone vedlikeholdes av <a href=\"https://mahoje.dk\">Mahoje</a> i Danmark.",
     setup: "Veiledning: <a href=\"/nb/setup/\">Konfigurer en telefon</a>.",
-    privacy: "Dette nettstedet setter ingen informasjonskapsler og kjører ingen analyser. <a href=\"/nb/privacy/\">Personvernerklæring</a>.",
+    privacy: "Nettstedet setter ingen informasjonskapsler og har ingen reklamesporing, bare anonym besøksstatistikk på vår egen server. <a href=\"/nb/privacy/\">Personvernerklæring</a>.",
     license: "Kode under <a href=\"https://github.com/plainphone/plainphone/blob/main/LICENSE\">Apache-2.0</a>. Skrifttyper: Schibsted Grotesk og IBM Plex Mono, <a href=\"/fonts/OFL.txt\">SIL OFL</a>.",
   },
   notFound: {

@@ -19,7 +19,7 @@ export default {
     languages: "Språk",
     day: ["Första dagen med Plainphone", "Välj starkt eller lätt läge i föräldrapanelen.", "Välj vem som ska använda telefonen.", "Följ guiden och anslut telefonen.", "Kom överens om reglerna och testa samtal och de appar ni behöver."],
     childSees: "På telefonen kan barnet se vilka appar som är tillgängliga och hur mycket tid som finns kvar för appar med en tidsgräns. Telefonen säger till när tiden är slut och visar ett meddelande när den skickar sin plats.",
-    privacyNote: "Den här webbplatsen använder inga kakor, ingen besöksstatistik, ingen spårning och inga anrop till tredje part.",
+    privacyNote: "Webbplatsen har inga kakor och ingen reklamspårning. Vi räknar besök anonymt på vår egen server i EU.",
     status: "Status",
     groups: {
       gettingStarted: "Kom igång",
@@ -139,7 +139,7 @@ export default {
   },
   privacySummary: {
     title: "Integritet",
-    body: "Webbplatsen använder inga kakor eller besöksanalyser. Plainphone visar ingen reklam och säljer aldrig dina uppgifter.",
+    body: "Webbplatsen använder inga kakor och ingen reklamspårning. Vi räknar bara besök, anonymt och på vår egen server i EU. Plainphone visar ingen reklam och säljer aldrig dina uppgifter.",
     link: "Läs integritetspolicyn",
   },
   phones: {
@@ -201,7 +201,7 @@ export default {
     description:
       "Vad Plainphone lagrar om dig och de telefoner du hanterar, hur länge, vilka mer som är inblandade och hur man ber oss korrigera eller radera det.",
     h1: "Integritetspolicy",
-    updated: "Senast uppdaterad 22 november 2026",
+    updated: "Senast uppdaterad 22 december 2026",
     lead:
       "Plainphone håller så lite den kan, under så kort tid som den kan. Den här sidan säger vad det betyder i praktiken. Den är skriven för att läsas, inte för att dölja saker.",
     status:
@@ -210,7 +210,7 @@ export default {
     short: {
       title: "Den korta versionen",
       list: [
-        "Den här webbplatsen sätter inga cookies, kör inga analyser och laddar ingenting från andra webbplatser.",
+        "Webbplatsen sätter inga cookies och har ingen reklamspårning. Vi räknar besök anonymt med Umami på vår egen server i EU. Statistiken sparar inga IP-adresser.",
         "Föräldraappen lagrar din e-postadress och reglerna du anger för varje telefon. När en telefon tas bort raderas allt som lagrats om den.",
         "Plats, när den är på, är bara telefonens senast kända position. Det finns ingen historia.",
         "Webbfiltret för inte en lista över de webbplatser en telefon besöker.",
@@ -339,7 +339,9 @@ export default {
         id: "cookies",
         title: "Denna webbplats, cookies och webbläsarlagring",
         body: [
-          "plainphone.org sätter inga cookies, kör inga analyser och laddar inga skript, typsnitt eller bilder från andra webbplatser. Det finns på Cloudflare Pages, så Cloudflare, precis som alla webbhotell, hanterar din IP-adress och adressen du ber om när den levererar en sida. Länkar till andra sajter, som GitHub, är vanliga länkar. När du följer en så gäller webbplatsens policy.",
+          "plainphone.org sätter inga cookies och har ingen reklamspårning. Typsnitt och bilder kommer från webbplatsen själv. Det enda som hämtas från en annan adress är ett litet skript som räknar besök. Det kommer från vår egen server på stats.mahoje.dk.",
+          "Vi räknar besök med Umami, ett program med öppen källkod som vi själva driver på en server i EU. Det registrerar adressen till sidan som öppnades, även en eventuell kampanjkod i länken, vilken webbplats besökaren kom från, webbläsare, operativsystem, typ av enhet, skärmstorlek och språk samt en ungefärlig plats. Servern använder IP-adressen för att ta reda på platsen och skilja besök åt, men sparar den inte i statistiken. Vi kan inte se vem du är, och vi delar inte siffrorna med annonsörer. Webbplatsen fungerar lika bra om du blockerar skriptet eller stänger av JavaScript.",
+          "Webbplatsen finns på Cloudflare Pages, så Cloudflare, precis som alla webbhotell, hanterar din IP-adress och adressen du ber om när den levererar en sida. Länkar till andra sajter, som GitHub, är vanliga länkar. När du följer en så gäller webbplatsens policy.",
           "Föräldraappen på app.plainphone.org ställer in en cookie, pp_session. Den håller dig inloggad, skickas bara till vår egen server, kan inte läsas av skript på sidan (HttpOnly), skickas endast på samma plats-förfrågningar (SameSite=Strict) och varar högst 60 dagar. Du behöver den för att logga in, så det finns ingen cookie-banner.",
           "Appen kommer också ihåg, i din webbläsare, ditt språkval och, om du aktiverar aviseringar, id för den här enhetens aviseringsadress (lokal lagring) och, bara medan du loggar in, vart du ska gå efteråt och en inbjudan eller kopplingskod (sessionslagring, rensas när fliken stängs). En servicearbetare behåller en kopia av appens egna filer så att den öppnas utan nätverk. Den lagrar aldrig dina data.",
           "Om du aktiverar aviseringar ger din webbläsare oss en adress till dess push-tjänst (Google för Chrome, Apple för Safari, Mozilla för Firefox, Microsoft för Edge) och två nycklar. Vi lagrar dem, med en kort etikett som \"Chrome · Android\", tills du stänger av aviseringar, loggar ut på den enheten, tar bort enheten under Inställningar, push-tjänsten säger att adressen inte längre är giltig eller du raderar ditt konto. Varje avisering krypteras för din enhet innan den lämnar vår server, så push-tjänsten kan leverera den men inte läsa den. Den ser att ett meddelande har skickats, när och till vilken adress.",
@@ -411,6 +413,7 @@ export default {
                   "Kan rensas bort 30 dagar efter att koden har gått ut. De raderas när telefonen tas bort",
                 ],
                 ["Webbfilterräknare", "24 timmar"],
+                ["Besöksstatistik för webbplatsen", "24 månader, därefter raderas den automatiskt. Den kan finnas kvar i våra säkerhetskopior i upp till 90 dagar till"],
                 [
                   "Säkerhetskopiering av databasen",
                   "Tas varje kväll och förvaras i upp till 30 dagar. Raderad data kan stanna i en säkerhetskopia tills den roterar ut",
@@ -579,7 +582,7 @@ export default {
   footer: {
     maintained: "Plainphone underhålls av <a href=\"https://mahoje.dk\">Mahoje</a> i Danmark.",
     setup: "Guide: <a href=\"/sv/setup/\">Konfigurera en telefon</a>.",
-    privacy: "Den här webbplatsen lägger inga cookies och kör inga analyser. <a href=\"/sv/privacy/\">Integritetspolicy</a>.",
+    privacy: "Webbplatsen sätter inga cookies och har ingen reklamspårning, bara anonym besöksstatistik på vår egen server. <a href=\"/sv/privacy/\">Integritetspolicy</a>.",
     license: "Kod under <a href=\"https://github.com/plainphone/plainphone/blob/main/LICENSE\">Apache-2.0</a>. Teckensnitt: Schibsted Grotesk och IBM Plex Mono, <a href=\"/fonts/OFL.txt\">SIL OFL</a>.",
   },
   notFound: {
