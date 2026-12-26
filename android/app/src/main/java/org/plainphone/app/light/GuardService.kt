@@ -210,7 +210,7 @@ class GuardService : AccessibilityService() {
             if (!isOverlay(pkg)) {
                 foreground = pkg
                 if (e.windowId >= 0) windowOwners[e.windowId] = pkg
-                if (pkg in homePackages()) lastHomeAt = SystemClock.elapsedRealtime()
+                if (pkg == CHOOSER || pkg in homePackages()) lastHomeAt = SystemClock.elapsedRealtime()
                 // Back in front after it was started for this: an ordinary app again.
                 if ((pipUnlisted[pkg]?.starts ?: 0) > 0) pipUnlisted -= pkg
             }
@@ -407,10 +407,12 @@ class GuardService : AccessibilityService() {
         pipExpanded.retainAll(pipPackages.toSet())
         pipRechecks.keys.retainAll(pipPackages.toSet())
         // A window that refused the dismiss and is no longer listed can still float (see [expandUnlisted]).
-        // Not one that was just expanded: that is why it left.
         val now = SystemClock.elapsedRealtime()
-        (pipRefused - pipPackages.toSet()).filterNot { PipGuard.expandedRecently(pipExpandedAt[it], now) }
-            .forEach { pipUnlisted[it] = Unlisted(now) }
+        for (pkg in pipRefused - pipPackages.toSet()) {
+            // Just expanded: that is likely why it left. Only usage events can tell that it floats again.
+            val expanded = pipExpandedAt[pkg]?.takeIf { PipGuard.expandedRecently(it, now) }
+            if (expanded == null || TimeGuard.hasUsageAccess(this)) pipUnlisted[pkg] = Unlisted(expanded ?: now)
+        }
         pipRefused.retainAll(pipPackages.toSet())
         pipUnlisted.keys.removeAll(pipPackages.toSet())
         checkUnlistedLater()
@@ -509,12 +511,15 @@ class GuardService : AccessibilityService() {
         if (pkg !in pipExpanded && !PipGuard.expandedRecently(pipExpandedAt[pkg], SystemClock.elapsedRealtime())) expandPip(pkg)
     }
 
-    /** A window gone from the list since [since] (elapsed time), and how often its app was started for it. */
+    /**
+     * A window gone from the list, how often its app was started for it, and from when (elapsed time) its usage
+     * events count: when it left the list, or when it was expanded just before.
+     */
     private class Unlisted(val since: Long, var starts: Int = 0, var startedAt: Long = 0)
 
     /**
      * When to start [pkg] (elapsed time): once its usage events had time to arrive, past the 5 s in which
-     * Android drops app starts after Home without an error, and not right after the last start.
+     * Android holds back app starts after Home without an error, and not right after the last start.
      */
     private fun unlistedDue(pkg: String, u: Unlisted): Long = maxOf(
         u.since + UNLISTED_MS,
@@ -565,8 +570,9 @@ class GuardService : AccessibilityService() {
     }
 
     /**
-     * True when an activity of [pkg] stopped or came to the front around or after [since] (elapsed time): its
-     * window closed or went full screen. Null when that cannot be known, as without usage access.
+     * True when the last thing an activity of [pkg] did around or after [since] (elapsed time) was to stop or
+     * come to the front: its window closed or went full screen. A floating activity is paused. Null when that
+     * cannot be known, as without usage access.
      */
     private fun leftPip(pkg: String, since: Long): Boolean? {
         if (!TimeGuard.hasUsageAccess(this)) return null
@@ -574,10 +580,13 @@ class GuardService : AccessibilityService() {
         val from = now - (SystemClock.elapsedRealtime() - since) - LEFT_MARGIN_MS
         val events = runCatching { getSystemService(UsageStatsManager::class.java)?.queryEvents(from, now) }.getOrNull() ?: return null
         val event = UsageEvents.Event()
+        var left = false
         while (events.getNextEvent(event)) {
-            if (event.packageName == pkg && event.eventType in LEFT_PIP_EVENTS) return true
+            if (event.packageName != pkg) continue
+            if (event.eventType in LEFT_PIP_EVENTS) left = true
+            if (event.eventType == UsageEvents.Event.ACTIVITY_PAUSED) left = false
         }
-        return false
+        return left
     }
 
     /**
@@ -867,7 +876,7 @@ class GuardService : AccessibilityService() {
         private const val SETTLE_MS = 1_500L
         /** Long enough for a closed window's activity to stop and for its usage event to arrive. */
         private const val UNLISTED_MS = 2_000L
-        /** Android 10 drops app starts for 5 s after Home, without an error; with a margin for a slow phone. */
+        /** Android 10 holds back app starts for 5 s after Home, without an error; with a margin for a slow phone. */
         private const val HOME_HOLD_MS = 6_000L
         /** Starts for one unlisted window: a Home press by the child can swallow one. */
         private const val UNLISTED_STARTS = 3
@@ -887,7 +896,8 @@ class GuardService : AccessibilityService() {
         /** What the guard believes now, for a failing end-to-end check's message. Main thread state, read loosely. */
         fun describe(): String = instance?.get()?.let {
             runCatching {
-                "guard: in front ${it.foreground}, pinned ${it.pinnedApp}, floating ${it.pipPackages}, stopped ${it.pipStopped.toList()}, re-checks ${it.pipRechecks}"
+                "guard: in front ${it.foreground}, pinned ${it.pinnedApp}, floating ${it.pipPackages}, stopped ${it.pipStopped.toList()}, re-checks ${it.pipRechecks}, refused ${it.pipRefused.toList()}, " +
+                    "unlisted ${it.pipUnlisted.mapValues { (_, u) -> "${u.starts} starts" }}"
             }.getOrElse { e -> "guard: unreadable (${e.javaClass.simpleName})" }
         } ?: "guard: not running"
 

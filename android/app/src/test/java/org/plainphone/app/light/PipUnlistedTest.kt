@@ -107,6 +107,7 @@ class PipUnlistedTest {
         .count { it.component?.packageName == player }
 
     private fun usageEvent(type: Int) {
+        looper.idleFor(Duration.ofMillis(10)) // Events come back in time order.
         shadowOf(service.getSystemService(AppOpsManager::class.java)).setMode(
             AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), service.packageName, AppOpsManager.MODE_ALLOWED,
         )
@@ -179,6 +180,31 @@ class PipUnlistedTest {
         block(player)
         looper.idleFor(Duration.ofSeconds(17)) // The last re-check starts the floating app, 15.5 s after the first dismiss.
         assertEquals(1, playerStarts())
+    }
+
+    @Test fun `a player that floats again after it was expanded, and is lost again, is brought back again`() {
+        blockFloatingPlayer()
+        looper.idleFor(Duration.ofSeconds(14)) // The last re-check starts the player.
+        assertEquals(1, playerStarts())
+        usageEvent(UsageEvents.Event.ACTIVITY_RESUMED)
+        usageEvent(UsageEvents.Event.ACTIVITY_PAUSED)
+        show()
+        looper.idleFor(Duration.ofSeconds(20))
+        assertEquals("not at once", 0, playerStarts())
+        looper.idleFor(Duration.ofSeconds(12))
+        assertEquals(1, playerStarts())
+    }
+
+    @Test fun `a player that was expanded and covered is not started again with usage access`() {
+        blockFloatingPlayer()
+        looper.idleFor(Duration.ofSeconds(14))
+        assertEquals(1, playerStarts())
+        usageEvent(UsageEvents.Event.ACTIVITY_RESUMED)
+        usageEvent(UsageEvents.Event.ACTIVITY_PAUSED)
+        usageEvent(UsageEvents.Event.ACTIVITY_STOPPED)
+        show()
+        looper.idleFor(Duration.ofSeconds(70))
+        assertEquals(0, playerStarts())
     }
 
     @Test @Config(sdk = [30])
