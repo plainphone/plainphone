@@ -3,6 +3,8 @@
 package org.plainphone.app.light
 
 import android.accessibilityservice.AccessibilityService
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -56,6 +58,10 @@ class GuardService : AccessibilityService() {
     private val pipExpanded = mutableSetOf<String>()
     /** Re-checks done after dismissing each floating blocked app, for its current window (see [PipGuard.RECHECK_DELAYS_MS]). */
     private val pipRechecks = mutableMapOf<String, Int>()
+    /** Blocked apps whose floating window refused the last dismiss (Android 10 only, see [expandUnlisted]). */
+    private val pipRefused = mutableSetOf<String>()
+    /** Those whose window then left the window list, with when that was (elapsed time). */
+    private val pipUnlisted = mutableMapOf<String, Long>()
     private var lastPipSeen = ""
     /** Window id to the app it showed, recent windows only: Android 10 pins a window before its root is readable. */
     private val windowOwners = object : LinkedHashMap<Int, String>(16, 0.75f, true) {
@@ -97,6 +103,8 @@ class GuardService : AccessibilityService() {
         pipRechecks.replaceAll { _, done -> done + 1 }
         if (canGuardApps()) guardPip()
     }
+
+    private val unlistedCheck = Runnable { if (canGuardApps()) expandUnlisted() }
 
     /** A block dropped by the rate limit: look at the app in front again once the gap is over. */
     private val reguard = Runnable {
@@ -393,6 +401,11 @@ class GuardService : AccessibilityService() {
         pipStopped.retainAll(pipPackages.toSet())
         pipExpanded.retainAll(pipPackages.toSet())
         pipRechecks.keys.retainAll(pipPackages.toSet())
+        // A window that refused the dismiss and is no longer listed can still float (see [expandUnlisted]).
+        (pipRefused - pipPackages.toSet()).forEach { pipUnlisted[it] = SystemClock.elapsedRealtime() }
+        pipRefused.retainAll(pipPackages.toSet())
+        pipUnlisted.keys.removeAll(pipPackages.toSet())
+        if (pipUnlisted.isNotEmpty() && !main.hasCallbacks(unlistedCheck)) main.postDelayed(unlistedCheck, UNLISTED_MS)
         // A floating app is not the app in front: blocking it as one would press Home, which on Android 10
         // holds back every app start for 5 s, the expand below included, and leaves the window floating.
         if (foreground in pipPackages) foreground = null
@@ -428,6 +441,12 @@ class GuardService : AccessibilityService() {
     private enum class PipDismiss { ACCEPTED, REFUSED_BY_SYSTEM_UI, REFUSED }
 
     private fun dismissPip(pkg: String, root: AccessibilityNodeInfo?, windowIds: List<Int>): PipDismiss {
+        val result = sendPipDismiss(pkg, root, windowIds)
+        if (result == PipDismiss.ACCEPTED) pipRefused -= pkg else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) pipRefused += pkg
+        return result
+    }
+
+    private fun sendPipDismiss(pkg: String, root: AccessibilityNodeInfo?, windowIds: List<Int>): PipDismiss {
         val dismissed = root?.performAction(AccessibilityNodeInfo.ACTION_DISMISS) == true
         Log.i(TAG, "pip $pkg: dismiss ${if (root == null) "without a root" else if (dismissed) "accepted" else "refused"}")
         if (dismissed) return PipDismiss.ACCEPTED
@@ -480,6 +499,46 @@ class GuardService : AccessibilityService() {
         pipRechecks[pkg] = done + 1
         Log.w(TAG, "pip $pkg: still floating after $done re-checks")
         if (pkg !in pipExpanded && !PipGuard.expandedRecently(pipExpandedAt[pkg], SystemClock.elapsedRealtime())) expandPip(pkg)
+    }
+
+    /**
+     * Android 10 can stop listing a floating window when System UI's close menu goes away, 3.5 s after it
+     * floated in, while the app plays on in it (emulator run 51953685423: pinned and visible 37 s later).
+     * No dismiss reaches a window that is not listed, so the app is started under its stop screen, as after
+     * the last re-check in [recheckPip]. At most once per tick, and not when it closed or went full screen.
+     */
+    private fun expandUnlisted() {
+        // Kept, like an app opened for now: the tick comes back to it.
+        if (inCall()) return
+        val plan = LightLock.plan(this)
+        val now = SystemClock.elapsedRealtime()
+        for ((pkg, since) in pipUnlisted.toMap()) {
+            if (openedForNow(pkg)) continue
+            if (plan.why(pkg) == null || leftPip(pkg, since)) {
+                pipUnlisted -= pkg
+                continue
+            }
+            if (pipExpandedAt[pkg]?.let { now - it < TICK_MS } == true) continue
+            pipUnlisted -= pkg
+            Log.w(TAG, "pip $pkg: no longer listed after a refused dismiss, and not known to be closed")
+            expandPip(pkg)
+        }
+    }
+
+    /**
+     * True when an activity of [pkg] stopped or came to the front around or after [since] (elapsed time): its
+     * window closed or went full screen. False without usage access, where that cannot be known.
+     */
+    private fun leftPip(pkg: String, since: Long): Boolean {
+        if (!TimeGuard.hasUsageAccess(this)) return false
+        val now = System.currentTimeMillis()
+        val from = now - (SystemClock.elapsedRealtime() - since) - LEFT_MARGIN_MS
+        val events = runCatching { getSystemService(UsageStatsManager::class.java)?.queryEvents(from, now) }.getOrNull() ?: return false
+        val event = UsageEvents.Event()
+        while (events.getNextEvent(event)) {
+            if (event.packageName == pkg && event.eventType in LEFT_PIP_EVENTS) return true
+        }
+        return false
     }
 
     /**
@@ -733,6 +792,7 @@ class GuardService : AccessibilityService() {
         main.removeCallbacks(reguard)
         main.removeCallbacks(settle)
         main.removeCallbacks(pipRecheck)
+        main.removeCallbacks(unlistedCheck)
         cancelSettingsChecks()
         screenReceiver?.let { runCatching { unregisterReceiver(it) } }
         screenReceiver = null
@@ -761,6 +821,12 @@ class GuardService : AccessibilityService() {
         private const val BLOCK_GAP_MS = 700L
         /** Long enough for a stop screen to be in front; short enough that a blocked app is not used meanwhile. */
         private const val SETTLE_MS = 1_500L
+        /** Long enough for a closed window's activity to stop and for its usage event to arrive. */
+        private const val UNLISTED_MS = 2_000L
+        /** An activity can stop just before its window leaves the list. */
+        private const val LEFT_MARGIN_MS = 1_000L
+        /** 24 is ACTIVITY_DESTROYED, which the SDK hides. */
+        private val LEFT_PIP_EVENTS = setOf(UsageEvents.Event.ACTIVITY_RESUMED, UsageEvents.Event.ACTIVITY_STOPPED, 24)
         private const val WINDOW_OWNERS_KEPT = 32
         private const val KEYBOARD_CACHE_MS = 60_000L
 

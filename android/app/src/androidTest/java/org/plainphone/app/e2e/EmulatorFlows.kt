@@ -692,6 +692,8 @@ class LightModeFlow : EmulatorFlow() {
         device.executeShellCommand("settings put secure enabled_accessibility_services ${context.packageName}/.light.GuardService")
         device.executeShellCommand("settings put secure accessibility_enabled 1")
         await("Plainphone accessibility guard") { GuardService.isConnected }
+        // As a parent grants it in Settings, before anything is blocked: the guard reads usage events too.
+        device.executeShellCommand("appops set ${context.packageName} GET_USAGE_STATS allow")
         step("stop the player and its picture-in-picture")
         launchPlayer()
         assertPlayerStopped()
@@ -714,7 +716,6 @@ class LightModeFlow : EmulatorFlow() {
 
         step("use up a one-minute limit")
         // L-T3: use up a one-minute limit; the date jump below must not give the minute back.
-        device.executeShellCommand("appops set ${context.packageName} GET_USAGE_STATS allow")
         assertTrue("Plainphone needs usage access to count minutes", TimeGuard.hasUsageAccess(context))
         parent("PUT", "$phone/time-limits/apps/$PLAYER", 200, JSONObject().put("minutes", 1))
         sync()
