@@ -114,7 +114,8 @@ export function AddPhonePage() {
       </p>
       {template && <p className="notice notice-info">{t("template.importHelp")}</p>}
       {!mode && <ModeStep onChoose={setMode} />}
-      {mode && step !== "qr" && <Progress step={at + 1} total={flow.length - 1} />}
+      {/* The setup code is the last step. A template opens the phone page instead and shows no code. */}
+      {mode && step !== "qr" && <Progress step={at + 1} total={template ? flow.length - 1 : flow.length} />}
       {mode && step === "who" && (
         <WhoStep
           name={name}

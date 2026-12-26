@@ -129,3 +129,17 @@ it("will not go on while a line is too long", async () => {
     expect(button(c, "Create setup link").disabled).toBe(true);
   });
 });
+
+it("counts the setup code as a step from the start, so the total never changes on the way", async () => {
+  const seen: (string | null)[] = [];
+  const note = (c: HTMLElement) => seen.push(c.querySelector(".steps")!.getAttribute("aria-label"));
+  await run(async (c) => {
+    note(c);
+    await act(async () => button(c, "Continue").click());
+    note(c);
+    await act(async () => button(c, "Create setup link").click());
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    note(c);
+  });
+  expect(seen).toEqual(["Step 2 of 4", "Step 3 of 4", "Step 4 of 4"]);
+});
