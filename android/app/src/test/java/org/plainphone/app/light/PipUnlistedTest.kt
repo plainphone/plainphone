@@ -165,6 +165,22 @@ class PipUnlistedTest {
         assertEquals(0, playerStarts())
     }
 
+    /**
+     * With two launchers and no default, Home opens Android's chooser (package "android"). It lies beneath the
+     * player, so its window event can come before the pinned window does. In emulator run 51958900304 the guard
+     * took it for the floating app ("com.android.systemui#13@1 as android") and left the player floating.
+     */
+    @Test fun `Android's launcher chooser is not taken for the floating app`() {
+        shadow.root = sealedNode(service.packageName, 4)
+        ReflectionHelpers.callInstanceMethod<Unit>(service, "onServiceConnected") // watches the plan
+        playerInFront()
+        service.onAccessibilityEvent(AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply { packageName = "android" })
+        show(window(PipGuard.SYSTEM_UI, 12))
+        block(player)
+        looper.idleFor(Duration.ofSeconds(17)) // The last re-check starts the floating app, 15.5 s after the first dismiss.
+        assertEquals(1, playerStarts())
+    }
+
     @Test @Config(sdk = [30])
     fun `only Android 10 loses a floating window like this`() {
         blockFloatingPlayer()
