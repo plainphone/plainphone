@@ -81,9 +81,17 @@ The texts are drafted from [permission-declarations.md](permission-declarations.
 - **Guard:** the disclosure replaces the guard step until the child agrees. **Agree and continue**
   opens Android's accessibility list at once. **Not now** opens nothing; the step says that without
   the guard Plainphone cannot close apps the parent has not allowed, and offers **Read it again**.
-  The guard step is required, so setup waits there.
+  The guard step is required, so setup waits there. The text names the AccessibilityService API, the
+  features that need it, the data collected and what stays on the phone; Google rejected 0.1.22 on
+  8 December 2026 because the first text did not.
 - **Location:** **Allow location** shows Android's permission dialog. **Not now** skips the
   optional step, exactly like its own skip button.
+- The yes is stored with the version of the text (`PermissionDisclosure.version`). Raise the version
+  when the text says something new about what is read, collected or shared. A phone with a yes to an
+  older guard text, or with the guard on and no yes, sees the new text: in setup before Android's
+  settings open, and on a phone in use through a line on Today. The guard stays on until it is
+  answered, also after **Not now**, because switching a protection off is the parent's decision.
+  The screen then says so, and **Back to Today** leaves it; the line on Today stays.
 - The yes is stored per step on the phone and cleared when Plainphone is switched off or setup is
   undone. Nothing is enforced during setup, so the phone's own dialer, 112 and the help lines stay
   reachable on every path through these screens.
@@ -159,7 +167,9 @@ upload key.
   `REQUEST_INSTALL_PACKAGES`, `QUERY_ALL_PACKAGES`, `SET_WALLPAPER` or install watchdog permission, no provisioning
   activities, no device admin receiver and no device admin step, a light lock without device
   admin and `distribution` = `play`, `isMonitoringTool` = `child_monitoring`, Child-only
-  audiences, the notice shown when paired, back after a swipe and gone after release.
+  audiences, the notice shown when paired, back after a swipe and gone after release. The guard
+  disclosure names the API, the features and both data types, is complete in all five languages, and
+  is quoted word for word in [permission-declarations.md](permission-declarations.md#accessibility-service).
 - `android/app/src/testGithub/…/GithubEditionTest.kt`: both admin receivers, the device admin step
   and `distribution` = `github`.
 - `server/test/light-mode.test.ts`: a `play` report is intact without `deviceAdmin`, a `github`
@@ -170,7 +180,8 @@ upload key.
   **Update now** and no device admin row for a Play phone.
 - `PlayDisclosureUiTest.kt` (Robolectric with Compose): setup without Myself, the guard disclosure
   before Android's accessibility list (with **Not now** and **Read it again**), the location
-  disclosure before the permission request, **Not now** skipping location. Screenshots in light and
+  disclosure before the permission request, **Not now** skipping location, the guard text readable to
+  the end on a 320 × 480 dp screen with 200% text, and a yes to the old text asked again. Screenshots in light and
   dark: `android/app/build/screenshots/play-*.png`.
 - `scripts/smoke-play-apk.sh` on the minified release APK in CI.
 

@@ -45,6 +45,12 @@ New with the visit statistics (22 December 2026), also without a native speaker:
 about visits, cookies and ad tracking in the footer, on the front page and in the privacy policy
 (`site/content/{sv,nb,de}.mjs`).
 
+New with the Play guard disclosure (25 December 2026), also without a native speaker:
+`disclosure_guard_body`, `disclosure_guard_declined_on`, `disclosure_guard_back`,
+`disclosure_guard_updated` and `disclosure_guard_updated_read` in
+`android/app/src/play/res/values-{sv,nb,de}/strings_play.xml`. Google reviews this text, so read it
+for meaning as well as tone.
+
 Website copy lives in `site/content/`. See the [site README](../site/README.md)
 for build and check commands.
 

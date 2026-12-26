@@ -155,6 +155,7 @@ class HomeActivity : ComponentActivity() {
                 }
             },
         ) {
+            if (light && LightSetup.isComplete(context)) NewDisclosure()
             SelfApprovalAction()
             org.plainphone.app.billing.EarlyUnlockSection()
             EmergencyStatusLine()
@@ -196,6 +197,18 @@ class HomeActivity : ComponentActivity() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clickable { onVersionTapped() }.padding(vertical = 12.dp),
             )
+        }
+    }
+
+    /** Play edition: the guard is on, but its disclosure has changed since the yes. */
+    @Composable
+    private fun NewDisclosure() {
+        val disclosure = org.plainphone.app.distribution.Distribution.disclosure(LightSetup.Step.GUARD) ?: return
+        val updated = disclosure.updated ?: return
+        if (!LightSetup.disclosureOutdated(this, LightSetup.Step.GUARD)) return
+        Text(stringResource(updated.notice))
+        FilledTonalButton(onClick = { startActivity(LightSetupActivity.intent(this)) }) {
+            Text(stringResource(updated.read))
         }
     }
 

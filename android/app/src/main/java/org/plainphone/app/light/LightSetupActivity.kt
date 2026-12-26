@@ -444,10 +444,13 @@ class LightSetupActivity : ComponentActivity() {
     /**
      * Play edition: what the step uses and why, with an explicit yes, before Android's own screen.
      * Agree opens it at once; Not now skips an optional step and otherwise waits on this screen.
+     * With the step already on in Android, Not now says that it stays on and leads back to Today.
      */
     @Composable
     private fun DisclosureScreen(step: LightSetup.Step, disclosure: PermissionDisclosure) {
-        val declined = disclosure.declined?.takeIf { declinedDisclosure == step }
+        val stillOn = disclosure.updated?.takeIf { LightSetup.isDone(this, step) }
+        val declined = (stillOn?.declined ?: disclosure.declined)?.takeIf { declinedDisclosure == step }
+        val back = stillOn?.back?.takeIf { LightSetup.isComplete(this) }
         CalmScreen(
             eyebrow = null,
             title = stringResource(disclosure.title),
@@ -456,14 +459,23 @@ class LightSetupActivity : ComponentActivity() {
             onPrimary = {
                 declinedDisclosure = null
                 if (declined == null) {
+                    val done = LightSetup.isDone(this, step)
                     LightSetup.agreeToDisclosure(this, step)
-                    act(step)
+                    // Already on (a new text for a phone in use): there is nothing to open in Android.
+                    if (!done) act(step)
                 }
                 refresh++
             },
-            secondary = if (declined != null) null else stringResource(disclosure.decline),
+            secondary = (if (declined != null) back else disclosure.decline)?.let { stringResource(it) },
             onSecondary = {
-                if (disclosure.declined == null) LightSetup.skip(this, step) else declinedDisclosure = step
+                when {
+                    declined != null -> {
+                        startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+                        finish()
+                    }
+                    disclosure.declined == null -> LightSetup.skip(this, step)
+                    else -> declinedDisclosure = step
+                }
                 refresh++
             },
         )

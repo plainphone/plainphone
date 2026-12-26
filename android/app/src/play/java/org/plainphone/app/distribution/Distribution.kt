@@ -37,6 +37,14 @@ object Distribution {
             decline = R.string.disclosure_not_now,
             declined = R.string.disclosure_guard_declined,
             readAgain = R.string.disclosure_read_again,
+            // 2: names the AccessibilityService API and the data collected (Google Play, 8 December 2026).
+            version = 2,
+            updated = PermissionDisclosure.Updated(
+                notice = R.string.disclosure_guard_updated,
+                read = R.string.disclosure_guard_updated_read,
+                declined = R.string.disclosure_guard_declined_on,
+                back = R.string.disclosure_guard_back,
+            ),
         )
         LightSetup.Step.LOCATION -> PermissionDisclosure(
             title = R.string.disclosure_location_title,

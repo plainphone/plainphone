@@ -150,12 +150,29 @@ object LightSetup {
         edit.apply()
     }
 
-    /** The user said yes on the step's disclosure screen (Play edition, Distribution.disclosure). Cleared on release. */
-    fun disclosureAgreed(context: Context, step: Step) = prefs(context).getBoolean("disclosure_${step.name}", false)
+    /**
+     * The user said yes to the current text on the step's disclosure screen (Play edition,
+     * Distribution.disclosure). Cleared on release.
+     */
+    fun disclosureAgreed(context: Context, step: Step): Boolean {
+        val disclosure = Distribution.disclosure(step) ?: return true
+        val saved = prefs(context)
+        // Up to 0.1.22 the yes was stored without a version: it was to version 1.
+        val first = if (saved.getBoolean("disclosure_${step.name}", false)) 1 else 0
+        return saved.getInt("disclosureVersion_${step.name}", first) >= disclosure.version
+    }
 
     fun agreeToDisclosure(context: Context, step: Step) {
-        prefs(context).edit().putBoolean("disclosure_${step.name}", true).apply()
+        val disclosure = Distribution.disclosure(step) ?: return
+        prefs(context).edit().putInt("disclosureVersion_${step.name}", disclosure.version).apply()
     }
+
+    /**
+     * The step is done in Android, but nobody said yes to the disclosure as it reads now, so it is
+     * shown again. The protection stays on meanwhile: switching it off is the parent's decision.
+     */
+    fun disclosureOutdated(context: Context, step: Step): Boolean =
+        Distribution.disclosure(step)?.updated != null && isDone(context, step) && !disclosureAgreed(context, step)
 
     fun batteryMaker(): Int? = when (Build.MANUFACTURER.lowercase(java.util.Locale.ROOT)) {
         "oneplus" -> R.string.light_battery_oneplus
@@ -178,7 +195,7 @@ object LightSetup {
 
     /** The first step that still needs doing, or null when everything is set up. */
     fun next(context: Context): Step? = steps().firstOrNull { step ->
-        !isSkipped(context, step) && (!isDone(context, step) ||
+        !isSkipped(context, step) && (!isDone(context, step) || disclosureOutdated(context, step) ||
             (step == Step.RUNNING && !isComplete(context) && batteryMaker() != null &&
                 !prefs(context).getBoolean("batteryMakerHelpSeen", false)))
     }

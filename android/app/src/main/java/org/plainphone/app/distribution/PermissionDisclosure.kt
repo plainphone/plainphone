@@ -18,4 +18,21 @@ data class PermissionDisclosure(
      */
     val declined: Int?,
     val readAgain: Int,
-)
+    /**
+     * Raise it when the text says something new about what is read, collected or shared: a yes to an
+     * earlier version then no longer counts.
+     */
+    val version: Int = 1,
+    /** For a phone where the step is done without a yes to this version. Null when it is not asked again. */
+    val updated: Updated? = null,
+) {
+    /** The texts for a phone in use, where Not now changes nothing: the protection stays on. */
+    data class Updated(
+        /** Today's line, and its button that opens the disclosure. */
+        val notice: Int,
+        val read: Int,
+        /** Shown after Not now, with the way back to Today. */
+        val declined: Int,
+        val back: Int,
+    )
+}

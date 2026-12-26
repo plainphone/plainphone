@@ -64,6 +64,7 @@ class ChangeDetectionTests(unittest.TestCase):
             "parent-app/src/app/index.tsx": {"parent"},
             "README.md": {"markdown"},
             "docs/limitations.md": {"markdown"},
+            "docs/play/permission-declarations.md": {"android", "markdown"},
             "packages/shared/README.md": {"server", "parent", "markdown"},
             "scripts/check-markdown-links.mjs": {"markdown"},
             ".github/scripts/ci-changes.py": CHECKS,
