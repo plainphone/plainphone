@@ -126,8 +126,8 @@ jobs:
       - uses: actions/setup-java@v6
         if: needs.changes.outputs.android == 'true'
         with:
-          distribution: temurin
-          java-version: "21"
+          distribution: zulu
+          java-version: "21.0.13+1.2"
 
       - name: Check preinstalled Android SDK packages
         id: sdk
@@ -324,8 +324,8 @@ jobs:
       - uses: actions/setup-java@v6
         if: needs.changes.outputs.e2e == 'true'
         with:
-          distribution: temurin
-          java-version: "21"
+          distribution: zulu
+          java-version: "21.0.13+1.2"
       - name: Check preinstalled Android SDK packages
         id: sdk
         if: needs.changes.outputs.e2e == 'true'
@@ -446,8 +446,8 @@ jobs:
       - uses: actions/setup-java@v6
         if: needs.changes.outputs.e2ee == 'true'
         with:
-          distribution: temurin
-          java-version: "21"
+          distribution: zulu
+          java-version: "21.0.13+1.2"
       - name: Check preinstalled Android SDK packages
         id: sdk
         if: needs.changes.outputs.e2ee == 'true'
@@ -537,8 +537,8 @@ jobs:
       - run: pnpm --filter @plainphone/server install --frozen-lockfile
       - uses: actions/setup-java@v6
         with:
-          distribution: temurin
-          java-version: "21"
+          distribution: zulu
+          java-version: "21.0.13+1.2"
       - uses: android-actions/setup-android@v4
         with:
           packages: "platforms;android-37.0 build-tools;36.1.0"
