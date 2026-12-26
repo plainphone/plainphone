@@ -307,6 +307,19 @@ describe("adding a phone to a full free household", () => {
     await waitFor(() => expect(screen.queryByTestId("phone-limit")).toBeNull());
   });
 
+  it.each([PAIR, "/strong-setup"])("says nothing with billing off, however many phones there are (%s)", async (initialUrl) => {
+    let loads = 0;
+    api(off, {
+      "GET /age-presets": { body: { presets: [] } },
+      [`GET /households/${HID}/plan`]: () => { loads++; return { body: { ...off, usage: { phones: 5, trusted: 0 } } }; },
+    });
+    await renderRouter(routes, { initialUrl });
+    expect(await screen.findByLabelText(t("pair.name"))).toBeTruthy();
+    await waitFor(() => expect(loads).toBeGreaterThan(0));
+    expect(screen.queryByTestId("phone-limit")).toBeNull();
+    expect(screen.queryByText(/store price|plan/i)).toBeNull();
+  });
+
   it("says nothing about a plan while there is room", async () => {
     api(room);
     await renderRouter(routes, { initialUrl: PAIR });

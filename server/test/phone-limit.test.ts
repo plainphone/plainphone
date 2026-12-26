@@ -35,6 +35,15 @@ it("refuses a second phone to a free store household on claim and enroll, and te
   expect(await enroll(store)).toMatchObject({ status: 402, json: limit });
 });
 
+it("stops telling the waiting phone, and lets it in, once billing is switched off again", async () => {
+  const { claim, poll } = await familyWithOnePhone();
+  expect((await claim(store)).status).toBe(402);
+  expect((await poll()).json.reason).toBe("plan_limit");
+  enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN, BILLING_ENABLED: "false" });
+  expect((await poll()).json).toEqual({ status: "waiting" });
+  expect((await claim(store)).status).toBe(201);
+});
+
 it("lets the same claim and enroll through without the store header", async () => {
   const { claim, enroll, poll } = await familyWithOnePhone();
   expect((await claim()).status).toBe(201);
