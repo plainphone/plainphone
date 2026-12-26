@@ -3158,6 +3158,7 @@ paths:
                 type: object
                 properties:
                   status: { enum: [waiting, confirm] }
+                  reason: { type: string, enum: [plan_limit], description: "With `waiting`: a parent tried to add this phone, and the household's free plan has no room for it (docs/billing.md)." }
                   maskedEmail: { type: string }
                   householdName: { type: [string, "null"] }
         "404": { description: "Unknown pairing or wrong secret" }

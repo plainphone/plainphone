@@ -26,4 +26,6 @@
     <string name="plus_refresh">Tjek abonnement</string>
     <string name="plus_active">Familien har Plus.</string>
     <string name="plus_title">Med Plus får I flere telefoner, flere betroede personer og hurtigere support.</string>
+    <string name="plan_pairing_limit">Husstanden har ikke plads til flere telefoner på gratisplanen. En forælder kan se abonnementet i forældreappen.</string>
+    <string name="plan_over_limit">%1$d telefoner, gratisplanen dækker %2$d. Jeres telefoner virker som før.</string>
 </resources>

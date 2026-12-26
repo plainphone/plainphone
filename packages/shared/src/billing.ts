@@ -85,6 +85,17 @@ export function formatPrice(minor: number, currency: string, locale: Locale): st
   }).format(minor / 100);
 }
 
+/** The free plan has no room for another phone. */
+export function phonesFull(plan: Plan): boolean {
+  return plan.plan === "free" && plan.limits.phones !== null && plan.usage.phones >= plan.limits.phones;
+}
+
+/** The line for a household with more phones than the free plan covers (a paid plan ended), or null. */
+export function overPhoneLimit(plan: Plan): { used: number; max: number } | null {
+  const max = plan.limits.phones;
+  return plan.plan === "free" && max !== null && plan.usage.phones > max ? { used: plan.usage.phones, max } : null;
+}
+
 /** One line about the current plan. Null while billing is off. */
 export function planNowKey(plan: Plan): MessageKey | null {
   if (!plan.billing) return null;

@@ -26,4 +26,6 @@
     <string name="plus_refresh">Kontrollera abonnemang</string>
     <string name="plus_active">Familjen har Plus.</string>
     <string name="plus_title">Plus ger fler telefoner, fler betrodda personer och snabbare support.</string>
+    <string name="plan_pairing_limit">Hushållet har inte plats för fler telefoner i gratisplanen. En förälder kan se planen i föräldraappen.</string>
+    <string name="plan_over_limit">%1$d telefoner, gratisplanen täcker %2$d. Era telefoner fungerar som förut.</string>
 </resources>

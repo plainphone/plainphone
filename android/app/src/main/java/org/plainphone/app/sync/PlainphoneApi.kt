@@ -110,6 +110,8 @@ data class Pairing(
 sealed interface PairPoll {
     data class Confirm(val maskedEmail: String, val householdName: String?) : PairPoll
     data object Waiting : PairPoll
+    /** Still waiting: a parent tried to add this phone, and the household's plan has no room. */
+    data object PlanLimit : PairPoll
     data object InvalidKey : PairPoll
     data object Expired : PairPoll
     data class Paired(
@@ -462,7 +464,7 @@ class PlainphoneApi private constructor(
             202 -> JSONObject(r.body).let {
                 if (it.optString("status") == "confirm") {
                     PairPoll.Confirm(it.getString("maskedEmail"), it.optString("householdName").takeUnless { _ -> it.isNull("householdName") })
-                } else PairPoll.Waiting
+                } else if (it.optString("reason") == "plan_limit") PairPoll.PlanLimit else PairPoll.Waiting
             }
             204, 404, 410 -> PairPoll.Expired
             else -> throw HttpError(r.status, r.body)

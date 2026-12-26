@@ -7711,6 +7711,11 @@ export interface operations {
                     "application/json": {
                         /** @enum {unknown} */
                         status?: "waiting" | "confirm";
+                        /**
+                         * @description With `waiting`: a parent tried to add this phone, and the household's free plan has no room for it (docs/billing.md).
+                         * @enum {string}
+                         */
+                        reason?: "plan_limit";
                         maskedEmail?: string;
                         householdName?: string | null;
                     };

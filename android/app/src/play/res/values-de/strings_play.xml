@@ -26,4 +26,6 @@
     <string name="plus_refresh">Abo prüfen</string>
     <string name="plus_active">Plus ist für diese Familie aktiv.</string>
     <string name="plus_title">Plus bietet mehr Telefone, mehr Vertrauenspersonen und bevorzugten Support.</string>
+    <string name="plan_pairing_limit">Der Haushalt hat im kostenlosen Tarif keinen Platz für weitere Handys. Ein Elternteil kann den Tarif in der Eltern-App ansehen.</string>
+    <string name="plan_over_limit">%1$d Handys, der kostenlose Tarif deckt %2$d ab. Ihre Handys funktionieren wie bisher.</string>
 </resources>

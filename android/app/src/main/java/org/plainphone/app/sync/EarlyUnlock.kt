@@ -100,7 +100,13 @@ data class EarlyUnlockOffer(
 data class EarlyUnlockStart(val purchase: EarlyUnlockPurchase, val productId: String, val accountId: String)
 
 /** `GET /device/billing`: the Play product ids; [play] is null when the server has no Play set up. */
-data class DeviceBilling(val plan: String, val play: Play?, val accountId: String? = null) {
+data class DeviceBilling(
+    val plan: String, val play: Play?, val accountId: String? = null,
+    val phones: Int = 0, val phoneLimit: Int? = null,
+) {
+    /** Phones and limit when the household has more phones than its plan covers, else null. */
+    val overPhoneLimit: Pair<Int, Int>? get() = phoneLimit?.takeIf { plan == "free" && phones > it }?.let { phones to it }
+
     data class Play(val earlyUnlockProductId: String, val plusProductId: String, val accountId: String)
 
     companion object {
@@ -110,7 +116,9 @@ data class DeviceBilling(val plan: String, val play: Play?, val accountId: Strin
                 Play(it.getString("earlyUnlockProductId"), it.getString("plusProductId"), it.getString("accountId"))
             }
             return DeviceBilling(j.optString("plan", ""), play,
-                j.optString("accountId").takeIf { it.isNotBlank() && it != "null" })
+                j.optString("accountId").takeIf { it.isNotBlank() && it != "null" },
+                j.optJSONObject("usage")?.optInt("phones") ?: 0,
+                j.optJSONObject("limits")?.takeUnless { it.isNull("phones") }?.optInt("phones"))
         }
     }
 }
