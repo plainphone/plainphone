@@ -52,6 +52,7 @@ class PipUnlistedTest {
         PipRootDismissTest.NodeShadow.performed.clear()
         PipRootDismissTest.NodeShadow.onRootAction = { false }
         service = Robolectric.buildService(GuardService::class.java).create().get()
+        usageAccess(AppOpsManager.MODE_IGNORED) // Robolectric allows it when it was never set.
         service.getSharedPreferences("plainphone_light_setup", Context.MODE_PRIVATE).edit().putBoolean("complete", true).apply()
         shadow = Shadow.extract(service)
         val launcher = ComponentName(player, "$player.PlayerActivity")
@@ -106,11 +107,12 @@ class PipUnlistedTest {
     private fun playerStarts() = generateSequence { shadowOf(service.application).nextStartedActivity }
         .count { it.component?.packageName == player }
 
+    private fun usageAccess(mode: Int) = shadowOf(service.getSystemService(AppOpsManager::class.java))
+        .setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), service.packageName, mode)
+
     private fun usageEvent(type: Int) {
         looper.idleFor(Duration.ofMillis(10)) // Events come back in time order.
-        shadowOf(service.getSystemService(AppOpsManager::class.java)).setMode(
-            AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), service.packageName, AppOpsManager.MODE_ALLOWED,
-        )
+        usageAccess(AppOpsManager.MODE_ALLOWED)
         shadowOf(service.getSystemService(UsageStatsManager::class.java)).addEvent(
             EventBuilder.buildEvent().setPackage(player).setClass("PlayerActivity")
                 .setTimeStamp(System.currentTimeMillis() - 100).setEventType(type).build(),
@@ -207,6 +209,17 @@ class PipUnlistedTest {
         assertEquals(0, playerStarts())
     }
 
+    @Test fun `without usage access the guard gives up after a minute`() {
+        blockFloatingPlayer()
+        show()
+        repeat(13) { // Home every 5 s holds the start back; with no default launcher it opens the chooser.
+            service.onAccessibilityEvent(AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply { packageName = "android" })
+            looper.idleFor(Duration.ofSeconds(5))
+        }
+        looper.idleFor(Duration.ofSeconds(70))
+        assertEquals("the child can have closed it long ago", 0, playerStarts())
+    }
+
     @Test @Config(sdk = [30])
     fun `only Android 10 loses a floating window like this`() {
         blockFloatingPlayer()
@@ -244,8 +257,9 @@ class PipUnlistedTest {
         show()
         looper.idleFor(Duration.ofSeconds(1))
         show(window(PipGuard.SYSTEM_UI, 12))
-        looper.idleFor(Duration.ofSeconds(3))
-        // The last re-check of a listed window starts it, but only after 15.5 s.
+        // Its stop screen pressed Home again, so a lost window would be started 6 s from now. The last
+        // re-check of a listed window starts it too, but only after 15.5 s.
+        looper.idleFor(Duration.ofSeconds(9))
         assertEquals(0, playerStarts())
     }
 }
