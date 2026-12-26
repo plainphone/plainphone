@@ -147,7 +147,7 @@ class PipUnlistedTest {
         blockFloatingPlayer()
         show()
         looper.idleFor(Duration.ofSeconds(1))
-        show(window(null, 12))
+        show(window(PipGuard.SYSTEM_UI, 12))
         looper.idleFor(Duration.ofSeconds(3))
         // The last re-check of a listed window starts it, but only after 15.5 s.
         assertEquals(0, playerStarts())
