@@ -37,11 +37,11 @@ class GuardService : AccessibilityService() {
     private var foreground: String? = null
         set(value) {
             field = value
-            if (value != null && value != packageName && !isOverlay(value) && value !in homePackages()) lastApp = value
+            if (value != null && value != packageName && value != CHOOSER && !isOverlay(value) && value !in homePackages()) lastApp = value
         }
     /**
-     * The last app in front that was not Home, an overlay or Plainphone: the only app that can have
-     * entered picture-in-picture, even when Home's window event came before the pinned window.
+     * The last app in front that was not Home, Android's chooser, an overlay or Plainphone: the only app that
+     * can have entered picture-in-picture, even when Home's window event came before the pinned window.
      */
     private var lastApp: String? = null
     private var watchingContent = false
@@ -859,6 +859,8 @@ class GuardService : AccessibilityService() {
         private const val WINDOW_INVENTORY_CHANGES = AccessibilityEvent.WINDOWS_CHANGE_ADDED or
             AccessibilityEvent.WINDOWS_CHANGE_REMOVED or AccessibilityEvent.WINDOWS_CHANGE_FOCUSED or
             AccessibilityEvent.WINDOWS_CHANGE_ACTIVE
+        /** Package of Android's own chooser, which Home opens when no launcher is the default. It never floats. */
+        private const val CHOOSER = "android"
         private const val TICK_MS = 30_000L
         private const val BLOCK_GAP_MS = 700L
         /** Long enough for a stop screen to be in front; short enough that a blocked app is not used meanwhile. */
