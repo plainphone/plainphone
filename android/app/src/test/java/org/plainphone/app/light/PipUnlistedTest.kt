@@ -2,6 +2,7 @@
 // Copyright 2026 The Plainphone authors
 package org.plainphone.app.light
 
+import android.accessibilityservice.AccessibilityService
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
@@ -16,6 +17,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import java.time.Duration
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,6 +99,10 @@ class PipUnlistedTest {
         assertEquals("not started while the window is listed", 0, playerStarts())
     }
 
+    /** The player in front, as Android reports it after an expand. */
+    private fun playerInFront() =
+        service.onAccessibilityEvent(AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply { packageName = player })
+
     private fun playerStarts() = generateSequence { shadowOf(service.application).nextStartedActivity }
         .count { it.component?.packageName == player }
 
@@ -113,10 +119,58 @@ class PipUnlistedTest {
     @Test fun `a blocked player that Android stops listing is brought back under its stop screen`() {
         blockFloatingPlayer()
         show() // System UI's menu closes, and no pinned window is listed any more.
-        looper.idleFor(Duration.ofSeconds(5))
+        looper.idleFor(Duration.ofSeconds(7))
         assertEquals("started once, which closes the floating window", 1, playerStarts())
+        playerInFront()
         looper.idleFor(Duration.ofSeconds(70))
         assertEquals("not again", 0, playerStarts())
+    }
+
+    @Test fun `the start waits until Android no longer holds back starts after Home`() {
+        blockFloatingPlayer() // The stop screen pressed Home 3 s ago.
+        assertTrue(AccessibilityService.GLOBAL_ACTION_HOME in shadow.globalActions)
+        show()
+        looper.idleFor(Duration.ofMillis(2_100)) // 5.1 s after Home, at the edge of the 5 s hold.
+        assertEquals("Android would drop it without an error", 0, playerStarts())
+        looper.idleFor(Duration.ofSeconds(2))
+        assertEquals(1, playerStarts())
+    }
+
+    @Test fun `a start that Android held back is repeated, but not forever`() {
+        blockFloatingPlayer()
+        show()
+        looper.idleFor(Duration.ofSeconds(7))
+        assertEquals(1, playerStarts())
+        looper.idleFor(Duration.ofSeconds(120))
+        assertEquals("two more, and then given up", 2, playerStarts())
+    }
+
+    @Test fun `a player that came to the front by its usage events is not started again`() {
+        blockFloatingPlayer()
+        usageEvent(UsageEvents.Event.ACTIVITY_PAUSED)
+        show()
+        looper.idleFor(Duration.ofSeconds(5))
+        assertEquals(1, playerStarts())
+        usageEvent(UsageEvents.Event.ACTIVITY_RESUMED)
+        looper.idleFor(Duration.ofSeconds(70))
+        assertEquals(0, playerStarts())
+    }
+
+    @Test fun `a window that leaves the list because it was expanded is not a lost one`() {
+        blockFloatingPlayer()
+        looper.idleFor(Duration.ofSeconds(14)) // The last re-check starts the player; the dismisses were all refused.
+        assertEquals(1, playerStarts())
+        show()
+        looper.idleFor(Duration.ofSeconds(70))
+        assertEquals(0, playerStarts())
+    }
+
+    @Test @Config(sdk = [30])
+    fun `only Android 10 loses a floating window like this`() {
+        blockFloatingPlayer()
+        show()
+        looper.idleFor(Duration.ofSeconds(70))
+        assertEquals(0, playerStarts())
     }
 
     @Test fun `a player that floats unlisted with usage access is brought back too`() {
