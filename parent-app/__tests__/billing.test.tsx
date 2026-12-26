@@ -4,6 +4,7 @@
 // a read-only plan, the "Offer early unlock" switch on the delay key, and a bought early unlock's
 // state with the withdrawal control. Only configured store builds sell Plus.
 import * as SecureStore from "expo-secure-store";
+import { AccessibilityInfo } from "react-native";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { makeT } from "@plainphone/i18n/translate";
 import { formatDateTime } from "@plainphone/shared/format";
@@ -216,4 +217,114 @@ it.each(["plus", "offline"])("rechecks the plan before opening checkout (%s)", a
     if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
     else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
   }
+});
+
+describe("adding a phone to a full free household", () => {
+  const full = { ...free, revenueCat: true };
+  const room = { ...full, usage: { phones: 0, trusted: 0 } };
+  const refused = { status: 402, body: { error: "plan_limit", limit: "phones", max: 1 } };
+  const PAIR = "/pair?profile=self&code=K7MP-4QXR";
+  const sdk = jest.requireMock("react-native-purchases").default;
+  let old: string | undefined;
+
+  beforeEach(async () => {
+    old = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = "test";
+    await SecureStore.setItemAsync("pp.beforePlus", "no");
+    sdk.getOfferings.mockResolvedValue({ all: { default: { availablePackages: [
+      { identifier: "$rc_monthly", product: { identifier: "plainphone_plus_monthly", priceString: "store price" } },
+    ] } } });
+  });
+  afterEach(() => {
+    if (old === undefined) delete process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+    else process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY = old;
+  });
+
+  /** There was room when the screen loaded; another parent filled it before this attempt. */
+  function filledMeanwhile(extra: Parameters<typeof api>[1]) {
+    let loads = 0;
+    return api(room, { ...extra, [`GET /households/${HID}/plan`]: () => ({ body: loads++ ? full : room }) });
+  }
+
+  async function submit() {
+    await fireEvent.changeText(await screen.findByTestId("pair-name"), "Two");
+    await waitFor(() => expect(screen.getByTestId("pair-submit")).toBeEnabled());
+    await fireEvent.press(screen.getByTestId("pair-submit"));
+  }
+
+  it("offers Plus before anything is submitted", async () => {
+    const fake = api(full);
+    await renderRouter(routes, { initialUrl: PAIR });
+    expect(await screen.findByText(t("plan.limitPhones", { max: 1 }))).toBeTruthy();
+    expect(await screen.findByText(/store price/)).toBeTruthy();
+    expect(fake.calls.some((c) => c.path === "/phones/claim")).toBe(false);
+  });
+
+  it("answers a 402 from claim with the offer, not an error", async () => {
+    filledMeanwhile({ "POST /phones/pairing-profile": { body: {} }, "POST /phones/claim": refused });
+    await renderRouter(routes, { initialUrl: PAIR });
+    await screen.findByTestId("pair-name");
+    expect(screen.queryByTestId("phone-limit")).toBeNull();
+    await submit();
+    expect(await screen.findByTestId("phone-limit")).toBeTruthy();
+    expect(await screen.findByText(/store price/)).toBeTruthy();
+    // In the card and again by the button, which is at the bottom of a long screen.
+    expect(screen.getAllByText(t("plan.limitPhones", { max: 1 }))).toHaveLength(2);
+    expect(screen.queryByText(t("error.generic"))).toBeNull();
+  });
+
+  it("does the same on the strong setup screen", async () => {
+    filledMeanwhile({ "POST /phones/enroll": refused, "GET /age-presets": { body: { presets: [] } } });
+    await renderRouter(routes, { initialUrl: "/strong-setup" });
+    await fireEvent.changeText(await screen.findByLabelText(t("pair.name")), "Mine");
+    await fireEvent.press(screen.getByText(t("profile.self")));
+    await fireEvent.press(screen.getByText(t("phoneLanguage.browser")));
+    expect(await screen.findByTestId("phone-limit")).toBeTruthy();
+    expect(screen.getAllByText(t("plan.limitPhones", { max: 1 }))).toHaveLength(2);
+  });
+
+  it("answers a press by the button even when the card was already there", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    api(full, { "POST /phones/pairing-profile": { body: {} }, "POST /phones/claim": refused });
+    await renderRouter(routes, { initialUrl: PAIR });
+    await screen.findByTestId("phone-limit");
+    await submit();
+    await waitFor(() => expect(screen.getAllByText(t("plan.limitPhones", { max: 1 }))).toHaveLength(2));
+    expect(announce).toHaveBeenCalledWith(t("plan.limitPhones", { max: 1 }));
+    announce.mockRestore();
+  });
+
+  it("drops an earlier refusal once a newer plan has room", async () => {
+    let loads = 0;
+    api(room, {
+      "POST /phones/pairing-profile": { body: {} }, "POST /phones/claim": refused,
+      [`GET /households/${HID}/plan`]: () => { loads++; return { body: room }; },
+    });
+    await renderRouter(routes, { initialUrl: PAIR });
+    await screen.findByTestId("pair-name");
+    await submit();
+    await waitFor(() => expect(loads).toBe(2));
+    await waitFor(() => expect(screen.queryByTestId("phone-limit")).toBeNull());
+  });
+
+  it("says nothing about a plan while there is room", async () => {
+    api(room);
+    await renderRouter(routes, { initialUrl: PAIR });
+    expect(await screen.findByTestId("pair-name")).toBeTruthy();
+    expect(screen.queryByTestId("phone-limit")).toBeNull();
+  });
+
+  it("says that the phones work as before when Plus has ended", async () => {
+    api({ ...full, usage: { phones: 3, trusted: 0 } });
+    await renderRouter(routes, { initialUrl: "/household" });
+    expect(await screen.findByText(t("plan.over", { used: 3, max: 1 }))).toBeTruthy();
+    expect(await screen.findByText(/store price/)).toBeTruthy();
+  });
+
+  it("says the same on the add-phone screen when over the limit", async () => {
+    api({ ...full, usage: { phones: 3, trusted: 0 } });
+    await renderRouter(routes, { initialUrl: PAIR });
+    expect(await screen.findByText(t("plan.over", { used: 3, max: 1 }))).toBeTruthy();
+    expect(screen.queryByText(t("plan.limitPhones", { max: 1 }))).toBeNull();
+  });
 });

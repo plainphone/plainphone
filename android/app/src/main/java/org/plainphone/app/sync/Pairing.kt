@@ -77,7 +77,7 @@ class PairingController(
         when (result) {
             is PairPoll.Paired -> store.savePaired(result.phoneId, result.deviceToken, result.account.takeIf { mode == "strong" }, result.setupUndoMinutes)
             PairPoll.Expired -> store.savePairing(null)
-            is PairPoll.Confirm, PairPoll.InvalidKey, PairPoll.Waiting -> Unit
+            is PairPoll.Confirm, PairPoll.InvalidKey, PairPoll.Waiting, PairPoll.PlanLimit -> Unit
         }
         return result
     }

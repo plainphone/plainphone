@@ -27,4 +27,6 @@
     <string name="plus_refresh">Check plan</string>
     <string name="plus_active">Plus is active for this household.</string>
     <string name="plus_title">Plus adds more phones, more trusted people and priority support.</string>
+    <string name="plan_pairing_limit">This household has no room for more phones on the free plan. A parent can see the plan in the parent app.</string>
+    <string name="plan_over_limit">%1$d phones, the free plan covers %2$d. Your phones work as before.</string>
 </resources>
