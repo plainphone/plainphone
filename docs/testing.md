@@ -104,11 +104,27 @@ Before each flow, it checks that the test server process is alive and answers
 `/api/health` through `10.0.2.2`. Every wait has a deadline and its error names the
 last thing it saw. Every command on the serial console has one deadline for the
 whole command, not one per read: kernel messages share the console and would
-otherwise keep a stuck command alive. A command that overruns gets a Ctrl-C, so
+otherwise keep a stuck command alive. The kernel also cuts into a line at any
+byte, for example when Android kills the app after its flow, which can be just
+when the shell prints the marker that ends the command. The harness therefore
+takes kernel messages (`[  108.987655] …`) out of any output read from the
+console and joins the lines they cut, so they are missing from `<Flow>.txt` and
+from `logcat.txt` and the other diagnostics when those were read there. A command that overruns gets a Ctrl-C, so
 the diagnostics after it still get a shell. Its error names the command by what
 it does, not by the `su 0 nsenter` prefix it runs behind (`DeviceOwnerFlow (am
-instrument) did not finish`, not `su did not finish`). It also says either that
-no shell ever started the command or what the command printed last. Each flow also has a watchdog
+instrument) did not finish`, not `su did not finish`). A command that runs
+behind `su` without its own name, or with an empty one, is refused before it is
+sent; its name is not guessed from the arguments, which for a `sh -c` script may be
+secrets. The error also says which of three things it saw: the start marker was
+not recognised; the marker and no output; or the marker and the command's last
+output, including a last line it had not finished. An unrecognised marker does
+not prove that no shell took the command line: a missing or busy console is one
+cause, but other output on the marker's own line hides it as well. The
+console's own shell prints the marker before `su` and `nsenter` run, so the
+marker alone does not show that `am instrument` started, and a block in `su` or
+`nsenter` also looks like "the marker and no output". Output with
+`INSTRUMENTATION_STATUS` lines shows that `am instrument` ran and which test it
+was in. Each flow also has a watchdog
 (`FlowWatchdog`) that fails it 60 seconds before the harness's limit for that
 flow (16 minutes for light mode, so its watchdog still allows the 11-minute
 midnight wait plus the flow; 7 for Device Owner). A call that never returns
