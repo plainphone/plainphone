@@ -34,7 +34,7 @@ it("states the week's numbers", () => {
 
 it("keeps a quiet week short, and says why there is no screen time", () => {
   expect(phoneWeekLines(quiet, makeT("en"))).toEqual([
-    "No screen time reported. It is reported for phones that have a time limit.",
+    "No screen time reported. It is reported for phones that have a time limit and share their screen time.",
     "No requests",
     "No rule changes",
     "Protection stayed on",
