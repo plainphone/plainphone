@@ -1137,6 +1137,9 @@ class ApiTest(unittest.TestCase):
                 status, body = last()
                 self.assertEqual((status, body["selftest"]), (200, result[0]))
                 self.assertNotIn(result[1], json.dumps(body))
+            # An old result says nothing about an AdGuard Home that is down.
+            with patch.object(Api, "selftest_passed", True), patch.object(self.ag, "status", side_effect=OSError("down")):
+                self.assertEqual((last()[0], last()[1]["selftest"]), (503, None))
 
     def test_crud(self):
         status, created = self.call("POST", "/v1/clients", {"profile": "child", "block_domains": ["bad.example"]})

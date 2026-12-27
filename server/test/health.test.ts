@@ -70,4 +70,13 @@ describe("/api/health", () => {
       expect((await health("http")).json).toMatchObject({ dns: "ok", dnsState: unknown });
     }
   });
+
+  it("leaves the state out when the DNS service does not answer", async () => {
+    const used = url;
+    url = "http://127.0.0.1:1/";
+    const { json } = await health("http");
+    url = used;
+    expect(json.dns).toBe("down");
+    expect(json).not.toHaveProperty("dnsState");
+  });
 });

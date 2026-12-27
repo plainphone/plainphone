@@ -153,7 +153,7 @@ class Api(BaseHTTPRequestHandler):
             "adguard": running,
             "config_version": version,
             "upstreams_expected": expected,
-            "selftest": self.selftest_passed,
+            "selftest": self.selftest_passed if running else None,
         })
 
     def do_GET(self):

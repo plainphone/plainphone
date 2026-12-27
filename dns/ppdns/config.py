@@ -25,7 +25,8 @@ RETIRED_UPSTREAMS = ("dns.mullvad.net",)
 UPSTREAM_TIMEOUT = 2
 OLD_UPSTREAM_TIMEOUT = 10
 # What /healthz reports for an install that upgrade_upstreams() has brought up to date. 1 is an install
-# from before December 2026. Raise it when a later version changes the settings of existing installs.
+# from before December 2026. When a later version changes the settings of existing installs, raise it and
+# teach config_version() to recognise version 2, or an install that was not upgraded reports the new one.
 CONFIG_VERSION = 2
 
 
@@ -307,7 +308,8 @@ def config_version(dns: dict) -> int:
 
 
 def upstreams_expected(dns: dict) -> bool:
-    """True when lookups go to the servers named in docs/privacy.md and nowhere else."""
+    """True when the general upstreams are the servers named in docs/privacy.md and no others. Upstreams set
+    by hand on one client in AdGuard Home are not looked at; ppdns never sets any."""
     def servers(key: str) -> list[str]:
         return [u.strip() for u in dns.get(key) or [] if u.strip() and not u.lstrip().startswith("#")]
 

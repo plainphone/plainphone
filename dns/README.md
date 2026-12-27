@@ -131,10 +131,12 @@ between `200` and `503`; the others are `null` when they are not known:
 
 - `config_version`: read from the running AdGuard Home. `1` is an install that
   still has the settings from before December 2026, `2` one that is up to date.
-- `upstreams_expected`: lookups go to Quad9 with Cloudflare as the fallback and
-  nowhere else. `false` is fine if you chose other upstreams yourself.
+- `upstreams_expected`: the general upstreams are Quad9 with Cloudflare as the
+  fallback and no others. `false` is fine if you chose other upstreams yourself.
+  Upstreams you set on a single client in AdGuard Home are not looked at.
 - `selftest`: whether the last periodic self-test passed. `null` until the first
-  one, or with `PPDNS_SELFTEST_MINUTES=0`.
+  one, or with `PPDNS_SELFTEST_MINUTES=0`. AdGuard Home may answer it from its
+  cache, so it can pass for hours after the upstreams went silent.
 
 The Plainphone server repeats these three in its own `/api/health` as `dnsState`.
 
