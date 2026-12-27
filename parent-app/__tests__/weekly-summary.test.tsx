@@ -56,7 +56,7 @@ describe("weekly summary screen", () => {
     expect(screen.getAllByText("Rule changes: 3 (time limits 2, apps 1)")).toHaveLength(2);
     expect(screen.getAllByText("Requests: 3 asked, 3 answered")).toHaveLength(2);
     expect(screen.getAllByText("Out of contact: 2")).toHaveLength(2);
-    expect(screen.getByText("No screen time reported. It is reported for phones that have a time limit.")).toBeTruthy();
+    expect(screen.getByText("No screen time reported. It is reported for phones that have a time limit and share their screen time.")).toBeTruthy();
   });
 
   it("says when the first summary arrives", async () => {

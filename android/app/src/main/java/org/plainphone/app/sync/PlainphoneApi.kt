@@ -264,7 +264,7 @@ internal fun neverReachedServer(e: IOException): Boolean =
 class HttpError(val status: Int, message: String) : IOException("HTTP $status: ${message.take(200)}")
 
 /** Not sent: there is no yes to sharing the list of apps (light/AppDataConsent.kt). Tried again after one. */
-internal class AppDataNotShared : IOException("the list of apps is not shared")
+internal class AppDataNotShared : IOException("the answer about app data is no, or it just changed")
 
 /**
  * Plain [HttpURLConnection] client, no dependencies. Blocking: call it from a worker thread.
@@ -411,7 +411,11 @@ class PlainphoneApi private constructor(
                 conn.setRequestProperty("Content-Type", "application/json")
                 // Keep replays of these request bodies under the caller's control.
                 if (streamBody) conn.setFixedLengthStreamingMode(body.size)
-                conn.outputStream.use { it.write(body) }
+                conn.outputStream.use {
+                    // Connecting can take a while, and the answer about app data may have changed meanwhile.
+                    if (!body.contentEquals(payload())) throw AppDataNotShared()
+                    it.write(body)
+                }
             }
             cancellation?.setOnCancelListener { disconnects.execute { conn.disconnect() } }
             cancellation?.throwIfCanceled()

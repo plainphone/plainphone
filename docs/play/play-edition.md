@@ -114,9 +114,10 @@ pairing, and a yes to either does not count here.
   phone already in use, a line on Today leads to it. The answer can be changed at any time under
   **What can my parents see?**.
 - **What counts:** only a yes to the text as it reads now. No answer, **Not now**, a yes to an older
-  text and a yes that was taken back all mean no. The answer is cleared when Plainphone is switched off.
-- **Where it is enforced:** in one place, `PlainphoneApi`, right before a request is written and again
-  before a second attempt. Queued and background work goes through it too, with the answer as it is at
+  text and a yes that was taken back all mean no. The answer is cleared when Plainphone is
+  switched off, and when the phone is removed or paired with another household.
+- **Where it is enforced:** in one place, `PlainphoneApi`, right before a request is written, once more when the
+  connection is open, and again before a second attempt. Queued and background work goes through it too, with the answer as it is at
   that moment. Without a phone to ask, it sends nothing. `SyncRunner` does not collect the list either.
 - **What still works without it:** pairing, rules, contacts, the filter and location. Time limits are
   counted on the phone from Android's usage access; the minutes stay there.

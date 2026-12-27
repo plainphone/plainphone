@@ -1210,7 +1210,7 @@ export const nb: Messages = {
   "summary.range": "{from} til {to}",
   "summary.noPhones": "Det er ingen telefoner å lage oversikt over ennå.",
   "summary.screen": "Skjermtid per dag: {time} i gjennomsnitt",
-  "summary.screenNone": "Ingen skjermtid rapportert. Den rapporteres for telefoner med en tidsgrense.",
+  "summary.screenNone": "Ingen skjermtid rapportert. Den rapporteres for telefoner med en tidsgrense når de deler skjermtiden.",
   "summary.topApps": "Mest brukt: {apps}",
   "summary.requests": "Forespørsler: {asked} stilt, {answered} besvart",
   "summary.requestsNone": "Ingen forespørsler",

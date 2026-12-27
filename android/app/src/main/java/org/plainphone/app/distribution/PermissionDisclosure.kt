@@ -58,6 +58,8 @@ class AppDataDisclosure(
     val on: Int,
     val stop: Int,
     val off: Int,
+    /** The weekly summary's line there, without a yes. */
+    val weeklySummaryOff: Int,
     /** Raise it when the text says something new about what is collected or shared. */
     val version: Int = 1,
 )

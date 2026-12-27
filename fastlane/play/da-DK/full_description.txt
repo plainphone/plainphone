@@ -10,7 +10,7 @@ Sådan virker det
 • Alt andet kan slås til og fra for hver telefon.
 
 Det kan forældrene se
-Plainphone er lavet til forældre og deres børn. Forældrene kan se, hvilke apps der er installeret, minutter brugt i apps med en tidsgrænse (og en ugeoversigt, hvis de slår den til), barnets anmodninger, om Plainphones beskyttelse er slået til, batteriet og, hvis placering er slået til, hvor telefonen er, når de spørger. Barnet får en besked hver gang. Opkald, sms'er og opkaldslisten bliver på telefonen.
+Plainphone er lavet til forældre og deres børn. Forældrene kan se, hvilke apps der er installeret, minutter brugt i apps med en tidsgrænse (og en ugeoversigt, hvis de slår den til), barnets anmodninger, om Plainphones beskyttelse er slået til, batteriet og, hvis placering er slået til, hvor telefonen er, når de spørger. Listen over installerede apps og minutterne deles kun efter et ja på telefonen, og det kan trækkes tilbage. Barnet får en besked, hver gang placeringen hentes. Opkald, sms'er og opkaldslisten bliver på telefonen.
 
 Det bruger Plainphone på telefonen
 • Standardapp til opkald og sms: Plainphone bliver telefonens opkalds- og beskedapp, så opkald og sms'er fra folk, forældrene ikke har godkendt, bliver blokeret.

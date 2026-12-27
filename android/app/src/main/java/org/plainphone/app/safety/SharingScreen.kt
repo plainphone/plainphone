@@ -164,7 +164,8 @@ fun SharingScreen(
             }
         }
         if (weeklySummary) {
-            Text(stringResource(R.string.sharing_weekly_summary), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val text = appData?.weeklySummaryOff?.takeIf { !appDataShared } ?: R.string.sharing_weekly_summary
+            Text(stringResource(text), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (appUpdates) {
             val text = if (appUpdatesNightly) R.string.sharing_app_updates else R.string.sharing_app_updates_manual

@@ -10,7 +10,7 @@ Slik virker det
 • Alt annet kan slås av og på for hver telefon.
 
 Dette kan foreldrene se
-Plainphone er laget for foreldre og barna deres. Foreldrene kan se hvilke apper som er installert, minutter brukt i apper med tidsgrense (og en ukeoppsummering hvis de slår den på), barnets forespørsler, om Plainphones beskyttelse er på, batteriet og, hvis posisjon er slått på, hvor telefonen er når de spør. Barnet ser en melding hver gang. Samtaler, SMS og anropsloggen blir på telefonen.
+Plainphone er laget for foreldre og barna deres. Foreldrene kan se hvilke apper som er installert, minutter brukt i apper med tidsgrense (og en ukeoppsummering hvis de slår den på), barnets forespørsler, om Plainphones beskyttelse er på, batteriet og, hvis posisjon er slått på, hvor telefonen er når de spør. Listen over installerte apper og minuttene deles bare etter et ja på telefonen, og det kan trekkes tilbake. Barnet ser en melding hver gang posisjonen hentes. Samtaler, SMS og anropsloggen blir på telefonen.
 
 Dette bruker Plainphone på telefonen
 • Standardapp for telefon og SMS: Plainphone blir telefonens telefon- og meldingsapp, så anrop og SMS fra folk foreldrene ikke har godkjent, blir blokkert.

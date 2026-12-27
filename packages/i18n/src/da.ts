@@ -1215,7 +1215,7 @@ export const da: Messages = {
   "summary.range": "{from} til {to}",
   "summary.noPhones": "Der er endnu ingen telefoner at lave en oversigt over.",
   "summary.screen": "Skærmtid pr. dag: {time} i gennemsnit",
-  "summary.screenNone": "Ingen skærmtid meldt. Den meldes for telefoner med en tidsgrænse.",
+  "summary.screenNone": "Ingen skærmtid meldt. Den meldes for telefoner med en tidsgrænse, når de deler skærmtiden.",
   "summary.topApps": "Mest brugt: {apps}",
   "summary.requests": "Anmodninger: {asked} stillet, {answered} besvaret",
   "summary.requestsNone": "Ingen anmodninger",

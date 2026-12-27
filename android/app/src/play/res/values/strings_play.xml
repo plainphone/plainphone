@@ -22,6 +22,7 @@
     <string name="app_data_on">Your parent can see which apps are on this phone, and how many minutes you use apps each day if they have set a time limit.</string>
     <string name="app_data_stop">Stop sharing apps and screen time</string>
     <string name="app_data_off">Your apps and screen time are not shared. Your parent can see that they are not. What the phone sent earlier is not deleted by this.</string>
+    <string name="app_data_weekly_summary_off">Once a week your parents get a summary: your requests, changes to the rules and times the phone was out of contact. Screen time and most used apps are only in it for days when you shared them. It never shows messages, calls or what you do inside apps.</string>
 
     <string name="disclosure_location_title">Location for Find</string>
     <string name="disclosure_location_body">Plainphone collects location data to enable Find, “Are you okay?” and the SOS button even when the app is closed or not in use.\n\nEach time your parent asks where the phone is, you see a notice. Your parent can also share it every 5 minutes for a set time, at most a week; then a notice stays on the whole time. Only the latest position is kept.</string>

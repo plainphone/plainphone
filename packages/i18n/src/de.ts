@@ -1210,7 +1210,7 @@ export const de: Messages = {
   "summary.range": "{from} bis {to}",
   "summary.noPhones": "Es gibt noch keine Telefone, die zusammengefasst werden können.",
   "summary.screen": "Bildschirmzeit pro Tag: durchschnittlich {time}",
-  "summary.screenNone": "Keine Bildschirmzeit gemeldet. Sie wird für Telefone mit einem Zeitlimit gemeldet.",
+  "summary.screenNone": "Keine Bildschirmzeit gemeldet. Sie wird für Telefone mit einem Zeitlimit gemeldet, wenn sie die Bildschirmzeit teilen.",
   "summary.topApps": "Am meisten genutzt: {apps}",
   "summary.requests": "Anfragen: {asked} gestellt, {answered} beantwortet",
   "summary.requestsNone": "Keine Anfragen",

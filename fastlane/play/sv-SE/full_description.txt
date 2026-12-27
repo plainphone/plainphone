@@ -10,7 +10,7 @@ Så fungerar det
 • Allt annat kan slås på och av för varje telefon.
 
 Det här kan föräldrarna se
-Plainphone är gjord för föräldrar och deras barn. Föräldrarna kan se vilka appar som är installerade, minuter i appar med en tidsgräns (och en veckosammanfattning om de slår på den), barnets förfrågningar, om Plainphones skydd är på, batteriet och, om plats är påslagen, var telefonen är när de frågar. Barnet ser ett meddelande varje gång. Samtal, sms och samtalslistan stannar på telefonen.
+Plainphone är gjord för föräldrar och deras barn. Föräldrarna kan se vilka appar som är installerade, minuter i appar med en tidsgräns (och en veckosammanfattning om de slår på den), barnets förfrågningar, om Plainphones skydd är på, batteriet och, om plats är påslagen, var telefonen är när de frågar. Listan över installerade appar och minuterna delas bara efter ett ja på telefonen, och det går att ta tillbaka. Barnet ser ett meddelande varje gång platsen hämtas. Samtal, sms och samtalslistan stannar på telefonen.
 
 Det här använder Plainphone på telefonen
 • Standardapp för samtal och sms: Plainphone blir telefonens samtals- och meddelandeapp, så samtal och sms från personer som föräldrarna inte har godkänt blockeras.

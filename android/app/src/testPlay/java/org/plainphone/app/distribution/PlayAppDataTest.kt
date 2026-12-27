@@ -144,6 +144,42 @@ class PlayAppDataTest {
         assertNothingShared("released")
     }
 
+    @Test fun `a phone that was removed does not take its yes along to the next pairing`() {
+        AppDataConsent.answer(context, share = true)
+        store.markRemoved()
+        store.savePaired("another-made-up-phone", "not-a-real-token")
+        assertThat(AppDataConsent.unanswered(context)).isTrue()
+        assertNothingShared("paired again")
+    }
+
+    @Test fun `a new pairing over the old one asks again, the same one does not`() {
+        AppDataConsent.answer(context, share = true)
+        store.savePaired("made-up-phone", "not-a-real-token")
+        assertShared()
+        store.savePaired("another-made-up-phone", "not-a-real-token")
+        assertNothingShared("paired over")
+    }
+
+    @Test fun `an answer given before the next pairing counts for it`() {
+        store.markRemoved()
+        AppDataConsent.answer(context, share = true)
+        store.savePaired("another-made-up-phone", "not-a-real-token")
+        assertShared()
+        // Released and set up again: setup asks before it pairs.
+        store.markReleased()
+        LightSetup.clearAfterRelease(context, undoPending = false)
+        AppDataConsent.answer(context, share = true)
+        store.savePaired("a-third-made-up-phone", "not-a-real-token")
+        assertShared()
+    }
+
+    @Test fun `a yes taken back while the connection opens stops the request`() {
+        val answers = ArrayDeque(listOf(true, false))
+        val api = PlainphoneApi({ answers.removeFirstOrNull() ?: false }, "http://127.0.0.1:${server.address.port}")
+        assertThat(runCatching { api.reportApps("not-a-real-token", fake.apps) }.isFailure).isTrue()
+        assertThat(received.map { it.second }.filter { "com.example.madeup" in it }).isEmpty()
+    }
+
     @Test fun `without a phone to ask nothing is sent`() {
         val api = PlainphoneApi("http://127.0.0.1:${server.address.port}")
         runCatching { api.reportApps("not-a-real-token", fake.apps) }

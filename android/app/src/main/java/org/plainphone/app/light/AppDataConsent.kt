@@ -11,9 +11,10 @@ import org.plainphone.app.sync.SyncStore
 /**
  * The child's own answer to whether the list of apps and the minutes of use may leave the phone
  * (Play edition, docs/play/play-edition.md#apps-and-screen-time). It is separate from the guard and
- * from pairing. Only a yes to the current text counts: no answer, Not now, an older text and a yes
+ * from pairing. Only a yes to the current text, for this pairing, counts: no answer, Not now, an older text and a yes
  * that was taken back all mean that nothing is collected for the sync or sent.
- * Enforced in one place, [org.plainphone.app.sync.PlainphoneApi]. Cleared on release.
+ * Enforced in one place, [org.plainphone.app.sync.PlainphoneApi]. Cleared on release and
+ * when the phone leaves its pairing, since the next one can be with somebody else.
  */
 object AppDataConsent {
     private const val PREFS = "plainphone_light_setup" // Released with the rest of the setup answers.
@@ -42,6 +43,12 @@ object AppDataConsent {
         // The server's list may be old by now, so a later yes sends it again.
         store.forgetReportedApps()
         SyncScheduler.appDataAnswered(context)
+    }
+
+    /** The next pairing asks again. */
+    @SuppressLint("ApplySharedPref") // Before the new pairing can send anything.
+    internal fun forget(context: Context) {
+        prefs(context).edit().remove(VERSION).remove(SHARED).commit()
     }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

@@ -21,6 +21,7 @@
     <string name="app_data_on">Din förälder kan se vilka appar som finns på telefonen, och hur många minuter du använder appar varje dag om en tidsgräns är satt.</string>
     <string name="app_data_stop">Sluta dela appar och skärmtid</string>
     <string name="app_data_off">Dina appar och din skärmtid delas inte. Din förälder kan se att de inte delas. Det som telefonen har skickat tidigare raderas inte av detta.</string>
+    <string name="app_data_weekly_summary_off">En gång i veckan får dina föräldrar en sammanfattning: dina förfrågningar, ändringar i reglerna och tillfällen då telefonen inte hade kontakt. Skärmtid och mest använda appar är bara med för dagar då du delade dem. Den visar aldrig meddelanden, samtal eller vad du gör i appar.</string>
 
     <string name="disclosure_location_title">Plats för Hitta</string>
     <string name="disclosure_location_body">Plainphone samlar in platsdata så att Hitta, ”Är du okej?” och SOS-knappen fungerar även när appen är stängd eller inte används.\n\nVarje gång din förälder frågar var telefonen är får du ett meddelande. Din förälder kan också dela den var 5:e minut under en vald tid, högst en vecka; då syns ett meddelande hela tiden. Bara den senaste positionen sparas.</string>

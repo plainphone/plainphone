@@ -21,6 +21,7 @@
     <string name="app_data_on">Forelderen din kan se hvilke apper som er på telefonen, og hvor mange minutter du bruker apper hver dag hvis det er satt en tidsgrense.</string>
     <string name="app_data_stop">Slutt å dele apper og skjermtid</string>
     <string name="app_data_off">Appene og skjermtiden din deles ikke. Forelderen din kan se at de ikke deles. Det telefonen har sendt tidligere, slettes ikke av dette.</string>
+    <string name="app_data_weekly_summary_off">En gang i uken får foreldrene dine en oversikt: forespørslene dine, endringer i reglene og tidspunkter da telefonen ikke hadde kontakt. Skjermtid og mest brukte apper er bare med for dager da du delte dem. Den viser aldri meldinger, samtaler eller hva du gjør i apper.</string>
 
     <string name="disclosure_location_title">Plassering for Finn</string>
     <string name="disclosure_location_body">Plainphone samler inn posisjonsdata slik at Finn, «Har du det bra?» og SOS-knappen virker, også når appen er lukket eller ikke er i bruk.\n\nHver gang forelderen din spør hvor telefonen er, får du beskjed. Forelderen din kan også dele den hvert 5. minutt i en valgt periode, høyst en uke; da vises en beskjed hele tiden. Bare den siste posisjonen lagres.</string>

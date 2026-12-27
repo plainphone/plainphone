@@ -1210,7 +1210,7 @@ export const sv: Messages = {
   "summary.range": "{from} till {to}",
   "summary.noPhones": "Det finns inga telefoner att sammanfatta ännu.",
   "summary.screen": "Skärmtid per dag: {time} i genomsnitt",
-  "summary.screenNone": "Ingen skärmtid rapporterad. Den rapporteras för telefoner med en tidsgräns.",
+  "summary.screenNone": "Ingen skärmtid rapporterad. Den rapporteras för telefoner med en tidsgräns när de delar skärmtiden.",
   "summary.topApps": "Mest använda: {apps}",
   "summary.requests": "Förfrågningar: {asked} ställda, {answered} besvarade",
   "summary.requestsNone": "Inga förfrågningar",

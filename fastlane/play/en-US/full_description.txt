@@ -10,7 +10,7 @@ How it works
 • Every other feature can be switched on or off for each phone.
 
 What the parents can see
-Plainphone is made for parents and their children. The parents can see which apps are installed, minutes used in apps with a time limit (and a weekly summary if they switch it on), the child's requests, whether Plainphone's protections are on, the battery and, if location is switched on, where the phone is when they ask. The child sees a notice each time. Calls, text messages and the call log stay on the phone.
+Plainphone is made for parents and their children. The parents can see which apps are installed, minutes used in apps with a time limit (and a weekly summary if they switch it on), the child's requests, whether Plainphone's protections are on, the battery and, if location is switched on, where the phone is when they ask. The list of installed apps and the minutes are only shared after a yes on the phone, and that can be taken back. The child sees a notice each time the location is requested. Calls, text messages and the call log stay on the phone.
 
 What Plainphone uses on the phone
 • Default phone and SMS app: Plainphone becomes the phone and messages app, so calls and texts from people the parents have not approved are blocked.

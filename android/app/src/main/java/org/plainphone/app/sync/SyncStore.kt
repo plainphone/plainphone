@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import org.json.JSONObject
+import org.plainphone.app.light.AppDataConsent
 
 /**
  * Everything the sync remembers between runs: the device token (sealed with the keystore),
@@ -134,6 +135,9 @@ class SyncStore(context: Context, private val box: SecretBox = DEVICE_BOX) {
         setupUndoMinutes: Int? = null,
     ) {
         synchronized(tokenLock) {
+            // Straight from one pairing to another. After a removal or a release the answer is already gone,
+            // and what is there now was given for this pairing.
+            if (hasStoredPairing && !released && this.phoneId != phoneId) AppDataConsent.forget(app)
             val pairing = prefs.edit()
                 .putString(KEY_TOKEN, box.seal(token))
                 .putString(KEY_PHONE_ID, phoneId)
@@ -246,6 +250,7 @@ class SyncStore(context: Context, private val box: SecretBox = DEVICE_BOX) {
 
     fun markRemoved() {
         synchronized(tokenLock) {
+            if (!removed) AppDataConsent.forget(app)
             prefs.edit().putBoolean(KEY_REMOVED, true).remove(KEY_PENDING_LOCATION).remove(KEY_PENDING_CHECKIN_LOCATION).apply()
             tokenCache = null
         }

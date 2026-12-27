@@ -10,7 +10,7 @@ So funktioniert es
 • Alles andere lässt sich für jedes Handy ein- und ausschalten.
 
 Das sehen die Eltern
-Plainphone ist für Eltern und ihre Kinder gemacht. Die Eltern sehen, welche Apps installiert sind, die Minuten in Apps mit Zeitlimit (und eine Wochenübersicht, wenn sie sie einschalten), die Anfragen des Kindes, ob der Schutz von Plainphone eingeschaltet ist, den Akku und, wenn der Standort eingeschaltet ist, wo das Handy ist, wenn sie danach fragen. Das Kind sieht jedes Mal einen Hinweis. Anrufe, SMS und die Anrufliste bleiben auf dem Handy.
+Plainphone ist für Eltern und ihre Kinder gemacht. Die Eltern sehen, welche Apps installiert sind, die Minuten in Apps mit Zeitlimit (und eine Wochenübersicht, wenn sie sie einschalten), die Anfragen des Kindes, ob der Schutz von Plainphone eingeschaltet ist, den Akku und, wenn der Standort eingeschaltet ist, wo das Handy ist, wenn sie danach fragen. Die Liste der installierten Apps und die Minuten werden nur nach einem Ja auf dem Handy geteilt, und es lässt sich zurücknehmen. Das Kind sieht jedes Mal einen Hinweis, wenn der Standort abgefragt wird. Anrufe, SMS und die Anrufliste bleiben auf dem Handy.
 
 Das nutzt Plainphone auf dem Handy
 • Standard-App für Telefon und SMS: Plainphone wird zur Telefon- und Nachrichten-App, damit Anrufe und SMS von Personen, die die Eltern nicht freigegeben haben, blockiert werden.
