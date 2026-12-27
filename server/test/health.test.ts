@@ -12,8 +12,9 @@ const h = useHarness();
 /** A stand-in for ppdns' /healthz that can be switched off. */
 let up = true;
 let url = "";
+let body = "";
 const ppdns = createServer((req, res) => {
-  res.writeHead(req.url === "/healthz" && up ? 200 : 503).end();
+  res.writeHead(req.url === "/healthz" && up ? 200 : 503).end(body);
 });
 beforeAll(async () => {
   await new Promise<void>((r) => ppdns.listen(0, "127.0.0.1", r));
@@ -49,5 +50,24 @@ describe("/api/health", () => {
     // A DNS outage is visible, but the server itself stays healthy.
     expect(down).toMatchObject({ status: 200, json: { ok: true, dns: "down" } });
     up = true;
+  });
+
+  it("shows whether the DNS service runs with the settings it should", async () => {
+    // An install from before December 2026, then an upgraded one.
+    body = JSON.stringify({ adguard: true, config_version: 1, upstreams_expected: false, selftest: null });
+    expect((await health("http")).json.dnsState).toEqual({ configVersion: 1, upstreamsExpected: false, selftest: null });
+    body = JSON.stringify({ adguard: true, config_version: 2, upstreams_expected: true, selftest: true });
+    expect((await health("http")).json.dnsState).toEqual({ configVersion: 2, upstreamsExpected: true, selftest: true });
+  });
+
+  it("passes nothing else on from the DNS service", async () => {
+    const unknown = { configVersion: null, upstreamsExpected: null, selftest: null };
+    body = JSON.stringify({ config_version: "phone-1.example", upstreams_expected: "https://192.0.2.1/", selftest: { asked: "example.com" }, clients: ["phone-1"] });
+    expect((await health("http")).json).toMatchObject({ dns: "ok", dnsState: unknown });
+    expect(JSON.stringify(await health("http"))).not.toMatch(/phone-1|192\.0\.2\.1|example\.com/);
+    // A DNS service from before these fields, and an answer that is not JSON.
+    for (body of ['{"adguard": true}', "", "null"]) {
+      expect((await health("http")).json).toMatchObject({ dns: "ok", dnsState: unknown });
+    }
   });
 });

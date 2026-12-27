@@ -77,7 +77,7 @@ class FakeAdGuard:
         self.access_state = {"allowed_clients": [], "disallowed_clients": ["1.2.3.4"], "blocked_hosts": ["version.bind"]}
         self.refreshed = 0
         self.filter_list = [{"url": "https://big.oisd.nl/", "name": "OISD big"}]
-        self.dns = {"upstream_dns": [config.UPSTREAM], "fallback_dns": ["https://cloudflare-dns.com/dns-query"],
+        self.dns = {"upstream_dns": [config.UPSTREAM], "fallback_dns": [config.FALLBACK],
                     "upstream_timeout": config.UPSTREAM_TIMEOUT}
         self.dns_changes = []
 
@@ -1089,7 +1089,54 @@ class ApiTest(unittest.TestCase):
     def test_auth_required(self):
         self.assertEqual(self.call("GET", "/v1/clients", token=None)[0], 401)
         self.assertEqual(self.call("GET", "/v1/clients", token="wrong")[0], 401)
-        self.assertEqual(self.call("GET", "/healthz", token=None), (200, {"adguard": True}))
+        self.assertEqual(self.call("GET", "/healthz", token=None)[0], 200)
+
+    def health(self):
+        status, body = self.call("GET", "/healthz", token=None)
+        self.assertEqual(sorted(body), ["adguard", "config_version", "selftest", "upstreams_expected"])
+        return status, body["adguard"], body["config_version"], body["upstreams_expected"]
+
+    def test_health_tells_an_old_install_from_an_upgraded_one(self):
+        from ppdns.server import Jobs
+
+        mullvad = "https://dns.mullvad.net/dns-query"
+        # what 0.1.x wrote on the first start
+        self.ag.dns = {"upstream_dns": [config.UPSTREAM, mullvad], "upstream_dns_file": "",
+                       "fallback_dns": [config.FALLBACK], "upstream_timeout": 10}
+        self.assertEqual(self.health(), (200, True, 1, False))
+        Jobs(ConfigTest().settings(self.tmp.name), Api.service).upgrade_upstreams()
+        self.assertEqual(self.health(), (200, True, 2, True))
+        for changed, version, expected in (
+            ({"upstream_timeout": 10}, 1, True),
+            ({"fallback_dns": [mullvad]}, 1, False),
+            ({"fallback_dns": []}, 2, False),
+            ({"upstream_dns": ["tls://resolver.example.org"]}, 2, False),
+            ({"upstream_dns": [config.UPSTREAM, "[/home.arpa/]192.0.2.1"]}, 2, False),
+            ({"upstream_dns": ["# was dns.mullvad.net", config.UPSTREAM]}, 2, True),
+            ({"upstream_dns_file": "/opt/upstreams.txt"}, 2, False),
+        ):
+            with self.subTest(changed), patch.dict(self.ag.dns, changed):
+                self.assertEqual(self.health(), (200, True, version, expected))
+
+    def test_health_says_unknown_instead_of_guessing(self):
+        with patch.object(self.ag, "dns_config", side_effect=OSError("down")), self.assertLogs("ppdns.server", "WARNING"):
+            self.assertEqual(self.health(), (200, True, None, None))
+        with patch.object(self.ag, "status", side_effect=OSError("down")):
+            self.assertEqual(self.health(), (503, False, None, None))
+
+    def test_health_repeats_the_last_selftest_without_its_message(self):
+        from ppdns.server import Jobs
+
+        jobs = Jobs(ConfigTest().settings(self.tmp.name), Api.service)
+        last = lambda: self.call("GET", "/healthz", token=None)  # noqa: E731
+        with patch.object(Api, "selftest_passed", None):
+            self.assertIsNone(last()[1]["selftest"])
+            for result in ((True, "OK, certificate 30 days"), (False, "example.com did not resolve (SERVFAIL)")):
+                with patch.object(jobs, "selftest", return_value=result):
+                    jobs.push()
+                status, body = last()
+                self.assertEqual((status, body["selftest"]), (200, result[0]))
+                self.assertNotIn(result[1], json.dumps(body))
 
     def test_crud(self):
         status, created = self.call("POST", "/v1/clients", {"profile": "child", "block_domains": ["bad.example"]})

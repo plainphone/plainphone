@@ -17,12 +17,16 @@ import re
 from . import lists
 
 UPSTREAM = "https://dns10.quad9.net/dns-query"
+FALLBACK = "https://cloudflare-dns.com/dns-query"
 # Closed on 2 November 2026: https://mullvad.net/en/help/dns-over-https-and-dns-over-tls
 RETIRED_UPSTREAMS = ("dns.mullvad.net",)
 # Seconds. AdGuard Home tries a silent server three times before it asks the fallback, so a phone
 # waits three times this. Installs from before December 2026 have 10.
 UPSTREAM_TIMEOUT = 2
 OLD_UPSTREAM_TIMEOUT = 10
+# What /healthz reports for an install that upgrade_upstreams() has brought up to date. 1 is an install
+# from before December 2026. Raise it when a later version changes the settings of existing installs.
+CONFIG_VERSION = 2
 
 
 @dataclasses.dataclass(frozen=True)
@@ -128,7 +132,7 @@ dns:
     - 2620:fe::10
     - 2620:fe::fe:10
   fallback_dns:
-    - https://cloudflare-dns.com/dns-query
+    - {FALLBACK}
   upstream_mode: load_balance
   fastest_timeout: 1s
   allowed_clients:
@@ -293,6 +297,22 @@ def without_retired(upstreams: list[str]) -> list[str]:
             line = (domains or "") + servers
         kept.append(line)
     return kept
+
+
+def config_version(dns: dict) -> int:
+    """The version of the settings AdGuard Home runs with now, not of this code."""
+    lines = [*(dns.get("upstream_dns") or []), *(dns.get("fallback_dns") or [])]
+    old = without_retired(lines) != lines or dns.get("upstream_timeout") == OLD_UPSTREAM_TIMEOUT
+    return 1 if old else CONFIG_VERSION
+
+
+def upstreams_expected(dns: dict) -> bool:
+    """True when lookups go to the servers named in docs/privacy.md and nowhere else."""
+    def servers(key: str) -> list[str]:
+        return [u.strip() for u in dns.get(key) or [] if u.strip() and not u.lstrip().startswith("#")]
+
+    # AdGuard Home ignores upstream_dns when it has a file with upstreams.
+    return not dns.get("upstream_dns_file") and servers("upstream_dns") == [UPSTREAM] and servers("fallback_dns") == [FALLBACK]
 
 
 def write_first_config(s: Settings) -> bool:

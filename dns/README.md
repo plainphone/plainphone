@@ -121,10 +121,22 @@ A phone (a "client") looks like this:
 | `DELETE /v1/clients/{client_id}` | | `204`, `404` |
 | `GET /v1/clients` | | `200` + `{"clients": [...]}` |
 | `GET /v1/profiles` | | `200` + `{"profiles": ["child", "self"]}` |
-| `GET /healthz` (no token) | | `200 {"adguard": true}` or `503` |
+| `GET /healthz` (no token) | | `200 {"adguard": true, "config_version": 2, "upstreams_expected": true, "selftest": true}` or `503` |
 
 Errors are `{"error": "..."}` with `400` (bad input), `401` (token),
 `404`, `409` or `502` (AdGuard Home refused the change).
+
+`/healthz` never names a phone, a lookup or an address. Only `adguard` decides
+between `200` and `503`; the others are `null` when they are not known:
+
+- `config_version`: read from the running AdGuard Home. `1` is an install that
+  still has the settings from before December 2026, `2` one that is up to date.
+- `upstreams_expected`: lookups go to Quad9 with Cloudflare as the fallback and
+  nowhere else. `false` is fine if you chose other upstreams yourself.
+- `selftest`: whether the last periodic self-test passed. `null` until the first
+  one, or with `PPDNS_SELFTEST_MINUTES=0`.
+
+The Plainphone server repeats these three in its own `/api/health` as `dnsState`.
 
 Rules for the fields:
 

@@ -103,6 +103,11 @@ class UpstreamTest(unittest.TestCase):
             self.assertLess(time.monotonic() - started, 5)
         self.assertEqual([q for q in state()["queries"] if q["host"] in RETIRED], [])
 
+    def test_health_says_that_an_old_install_is_up_to_date(self):
+        """What someone without access to AdGuard Home sees. run-stack.sh switches the periodic self-test off."""
+        self.assertEqual(api("GET", "/healthz"), (200, {
+            "adguard": True, "config_version": config.CONFIG_VERSION, "upstreams_expected": True, "selftest": None}))
+
     def test_the_fallback_answers_when_the_main_upstream_is_silent(self):
         modes(main="stall")
         name = fresh()
