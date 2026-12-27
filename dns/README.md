@@ -76,7 +76,8 @@ on 2 November 2026. When ppdns starts, and after every list refresh, it removes 
 AdGuard Home's upstreams (the log says `updated the upstream DNS settings`). Upstreams you added
 yourself stay. Quad9 is added only if no general upstream is left. ppdns also lowers the upstream
 timeout from the old 10 seconds to 2. AdGuard Home tries a silent server three times before it asks the
-fallback, so phones used to wait half a minute. Any other timeout you chose stays.
+fallback, so phones used to wait half a minute. Any other timeout you chose stays; a slow upstream
+of your own may need one, but not exactly 10, which is taken for the old default.
 
 **Upgrading from the first release.** The gambling list used to be tied to `user_child`. A phone
 created back then has the gambling services and `user_child`, so it reads as "all six blocked"

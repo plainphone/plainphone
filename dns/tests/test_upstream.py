@@ -111,7 +111,7 @@ class UpstreamTest(unittest.TestCase):
         waited = time.monotonic() - started
         print(f"answered after {waited:.1f} s ... ", end="", file=sys.stderr, flush=True)
         self.assertTrue(answer is not None and resolves(answer), answer)
-        self.assertLess(waited, 10, "a phone gives up before the fallback answers")
+        self.assertLess(waited, 10, "the fallback came too late")
         self.assertIn(FALLBACK[0], asked(name))
 
     def test_without_any_upstream_there_is_no_made_up_answer(self):
