@@ -70,6 +70,13 @@ The rewritten lists live in `/opt/adguardhome/work/userfilters/` and are refresh
 hours. The phone's categories are read back from its tags and services, so AdGuard Home's config
 stays the only state.
 
+**Upgrading an install with Mullvad.** Installs from before this change ask Quad9 and Mullvad.
+Mullvad [closed its public DNS service](https://mullvad.net/en/help/dns-over-https-and-dns-over-tls)
+on 2 November 2026, and a lookup sent there waits up to 10 seconds. When ppdns starts, and after
+every list refresh, it removes `dns.mullvad.net` from AdGuard Home's upstreams (the log says
+`removed closed upstream DNS servers`). Upstreams you added yourself stay. Quad9 is added only if no
+general upstream is left.
+
 **Upgrading from the first release.** The gambling list used to be tied to `user_child`. A phone
 created back then has the gambling services and `user_child`, so it reads as "all six blocked"
 (nothing changes for it). ppdns adds the new `os_other` tag to such phones when it starts and
@@ -184,7 +191,7 @@ PPDNS_TEST_API=http://<private-ip>:8053 PPDNS_API_TOKEN=... PPDNS_TEST_VERIFY=1 
 python3 -m unittest discover -s dns/tests -p 'test_e2e.py' -v
 ```
 
-In the Docker stack a local server (`tests/fake_upstream.py`) stands in for Quad9, Mullvad and
+In the Docker stack a local server (`tests/fake_upstream.py`) stands in for Quad9 and
 Cloudflare, so their outages do not turn a pull request red. AdGuard still uses the upstreams,
 timeouts and certificate checks that ppdns writes for a real server. The tests also let the
 upstreams go silent or present a wrong certificate. The blocklists are still downloaded. The stand-in

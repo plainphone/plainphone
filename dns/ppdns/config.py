@@ -15,6 +15,10 @@ import os
 
 from . import lists
 
+UPSTREAM = "https://dns10.quad9.net/dns-query"
+# Closed on 2 November 2026: https://mullvad.net/en/help/dns-over-https-and-dns-over-tls
+RETIRED_UPSTREAMS = ("dns.mullvad.net",)
+
 
 @dataclasses.dataclass(frozen=True)
 class Settings:
@@ -111,8 +115,7 @@ dns:
   ratelimit_whitelist: []
   refuse_any: true
   upstream_dns:
-    - https://dns10.quad9.net/dns-query
-    - https://dns.mullvad.net/dns-query
+    - {UPSTREAM}
   upstream_dns_file: ""
   bootstrap_dns:
     - 9.9.9.10
@@ -270,6 +273,11 @@ os:
   rlimit_nofile: 0
 schema_version: 34
 """
+
+
+def without_retired(upstreams: list[str]) -> list[str]:
+    """The upstreams of an existing install without those that no longer exist. Comments stay."""
+    return [u for u in upstreams if u.lstrip().startswith("#") or not any(host in u for host in RETIRED_UPSTREAMS)]
 
 
 def write_first_config(s: Settings) -> bool:

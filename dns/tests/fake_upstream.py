@@ -28,8 +28,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from ppdns import dot, lists
 
-MAIN = ["dns10.quad9.net", "dns.mullvad.net"]
+MAIN = ["dns10.quad9.net"]
 FALLBACK = ["cloudflare-dns.com"]
+RETIRED = ["dns.mullvad.net"]  # closed: takes a query and never answers
 HOSTS = MAIN + FALLBACK
 MODES = ("ok", "stall", "badcert")
 
@@ -75,7 +76,7 @@ def respond(query: bytes) -> bytes:
 class State:
     def __init__(self, good: tuple[str, str], bad: tuple[str, str], hosts: list[str]):
         self.lock = threading.Lock()
-        self.modes = {host: "ok" for host in hosts}
+        self.modes = {host: "stall" if host in RETIRED else "ok" for host in hosts}
         self.queries: list[dict] = []  # {"host", "name"} for each query that got through TLS
         self.refused: list[str] = []  # hosts whose certificate the other side turned down
         self.changed = threading.Event()  # replaced on every change of mode
@@ -234,8 +235,9 @@ class Control(BaseHTTPRequestHandler):
 def use_local_bootstrap(path: str) -> None:
     """Point AdGuard's bootstrap at Docker's DNS, which knows this container by the upstreams' names.
 
-    Nothing else in the first AdGuardHome.yaml is changed: the upstreams, the fallback and the timeouts
-    under test are the ones ppdns writes for a real server.
+    The retired upstreams are put back in, so the stack starts as an install from before they closed and
+    ppdns has to take them out. Everything else in the first AdGuardHome.yaml is what ppdns writes for a
+    real server.
     """
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
@@ -243,6 +245,7 @@ def use_local_bootstrap(path: str) -> None:
         return
     head, rest = text.split("  bootstrap_dns:\n", 1)
     block, tail = rest.split("  fallback_dns:\n", 1)
+    head = head.replace("  upstream_dns:\n", "  upstream_dns:\n" + "".join(f"    - https://{h}/dns-query\n" for h in RETIRED), 1)
     if not all(line.startswith("    - ") for line in block.splitlines()):
         raise SystemExit(f"unexpected bootstrap_dns in {path}: {block!r}")
     with open(path, "w", encoding="utf-8") as fh:
@@ -253,13 +256,13 @@ def main() -> None:
     if sys.argv[1] == "certs":
         os.makedirs(sys.argv[2], exist_ok=True)
         for name in ("good", "bad"):
-            make_cert(sys.argv[2], name, HOSTS)
+            make_cert(sys.argv[2], name, HOSTS + RETIRED)
     elif sys.argv[1] == "bootstrap":
         use_local_bootstrap(sys.argv[2])
     else:
         certs = sys.argv[2]
         good, bad = ((f"{certs}/{name}.crt", f"{certs}/{name}.key") for name in ("good", "bad"))
-        state = State(good, bad, HOSTS)
+        state = State(good, bad, HOSTS + RETIRED)
         doh = TlsServer(("0.0.0.0", 443), Doh, state)
         threading.Thread(target=doh.serve_forever, daemon=True).start()
         control = ThreadingHTTPServer(("0.0.0.0", 8080), Control)

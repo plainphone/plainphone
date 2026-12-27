@@ -27,7 +27,7 @@ services:
       - "127.0.0.1::8080"
     networks:
       default:
-        # Same names as HOSTS in tests/fake_upstream.py.
+        # Same names as HOSTS and RETIRED in tests/fake_upstream.py.
         aliases: [dns10.quad9.net, dns.mullvad.net, cloudflare-dns.com]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=5)"]

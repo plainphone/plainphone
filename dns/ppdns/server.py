@@ -21,7 +21,7 @@ import urllib.request
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import backup, dot, lists, profiles
+from . import backup, config, dot, lists, profiles
 from .adguard import AdGuard, AdGuardError
 from .config import Settings
 from .service import Conflict, NotFound, Service
@@ -215,6 +215,28 @@ class Jobs:
             log.info("added filter lists: %s", ", ".join(added))
         return added
 
+    def retire_upstreams(self) -> dict:
+        """Take upstreams that no longer exist out of an install from before they closed. AdGuard owns
+        its config after the first start, so a new ppdns/config.py alone does not reach it. The owner's
+        other choices stay. A failure must not stop the API; the next list refresh tries again."""
+        try:
+            current = self.service.adguard.dns_config()
+            changes = {}
+            for key in ("upstream_dns", "fallback_dns"):
+                before = current.get(key) or []
+                after = config.without_retired(before)
+                if after != before:
+                    changes[key] = after
+            if "upstream_dns" in changes and not any(u.strip() and not u.lstrip().startswith(("#", "[/")) for u in changes["upstream_dns"]):
+                changes["upstream_dns"] = [*changes["upstream_dns"], config.UPSTREAM]
+            if changes:
+                self.service.adguard.set_dns_config(changes)
+                log.info("removed closed upstream DNS servers: %s", ", ".join(changes))
+            return changes
+        except Exception:  # noqa: BLE001
+            log.exception("removing closed upstream DNS servers failed; the next list refresh tries again")
+            return {}
+
     def reload_lists(self) -> bool:
         """Make AdGuard read the lists again. Called at start, because `init` may just have
         rewritten them (for example with new client tags after an upgrade) and AdGuard keeps the
@@ -242,6 +264,7 @@ class Jobs:
 
     def refresh_lists(self) -> None:
         lists.build(self.s.lists_dir, max_age=self.s.lists_refresh_hours * 3600, retry_at=self._list_retry_at)
+        self.retire_upstreams()  # a restored backup can bring them back
         try:
             self.service.install_helpline_rules()  # restore the exceptions after loading an older backup
         except Exception:  # noqa: BLE001
@@ -255,13 +278,13 @@ class Jobs:
         if mtime is None or (mtime == self._cert_mtime and not force):
             return
         current = self.service.adguard.tls_status()
-        config = {k: current[k] for k in (
+        tls = {k: current[k] for k in (
             "enabled", "server_name", "force_https", "port_https", "port_dns_over_tls",
             "port_dns_over_quic", "port_dnscrypt", "dnscrypt_config_file",
             "certificate_path", "private_key_path", "serve_plain_dns",
         ) if k in current}
-        config.update(certificate_chain="", private_key="", private_key_saved=False)
-        self.service.adguard.tls_configure(config)
+        tls.update(certificate_chain="", private_key="", private_key_saved=False)
+        self.service.adguard.tls_configure(tls)
         self._cert_mtime = mtime
         log.info("TLS certificate reloaded")
 
@@ -369,6 +392,7 @@ def serve(settings: Settings) -> None:
     log.info("API listening on %s", settings.listen)
 
     jobs = Jobs(settings, service)
+    jobs.retire_upstreams()  # first: AdGuard downloads its lists through them
     jobs.ensure_filters()
     jobs.reload_lists()
     jobs.monitor_id = service.ensure_monitor_client()
