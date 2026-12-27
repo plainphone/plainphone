@@ -61,6 +61,10 @@ internal class PlayCheckout(
 object Stores {
     // The old one-time early unlock has no store in the subscription edition.
     const val available = false
+
+    /** Shown under the pairing code when the plan refused this phone. It points to the parent app and sells nothing. */
+    val pairingLimitText: Int? = R.string.plan_pairing_limit
+
     @Suppress("UNUSED_PARAMETER")
     fun billing(context: Context): StoreBilling? = null
 
@@ -181,6 +185,11 @@ object Stores {
                     store { it.awaitOfferings().all["default"]?.availablePackages.orEmpty() }
                 } catch (_: com.revenuecat.purchases.PurchasesException) {
                     emptyList()
+                }
+                current.overPhoneLimit?.let { (phones, max) ->
+                    box.addView(style.body(TextView(activity)).apply {
+                        text = activity.getString(R.string.plan_over_limit, phones, max)
+                    })
                 }
                 line(R.string.plus_title)
                 line(R.string.plus_renewal)

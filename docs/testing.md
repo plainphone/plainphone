@@ -110,11 +110,27 @@ Before each flow, it checks that the test server process is alive and answers
 `/api/health` through `10.0.2.2`. Every wait has a deadline and its error names the
 last thing it saw. Every command on the serial console has one deadline for the
 whole command, not one per read: kernel messages share the console and would
-otherwise keep a stuck command alive. A command that overruns gets a Ctrl-C, so
+otherwise keep a stuck command alive. The kernel also cuts into a line at any
+byte, for example when Android kills the app after its flow, which can be just
+when the shell prints the marker that ends the command. The harness therefore
+takes kernel messages (`[  108.987655] …`) out of any output read from the
+console and joins the lines they cut, so they are missing from `<Flow>.txt` and
+from `logcat.txt` and the other diagnostics when those were read there. A command that overruns gets a Ctrl-C, so
 the diagnostics after it still get a shell. Its error names the command by what
 it does, not by the `su 0 nsenter` prefix it runs behind (`DeviceOwnerFlow (am
-instrument) did not finish`, not `su did not finish`). It also says either that
-no shell ever started the command or what the command printed last. Each flow also has a watchdog
+instrument) did not finish`, not `su did not finish`). A command that runs
+behind `su` without its own name, or with an empty one, is refused before it is
+sent; its name is not guessed from the arguments, which for a `sh -c` script may be
+secrets. The error also says which of three things it saw: the start marker was
+not recognised; the marker and no output; or the marker and the command's last
+output, including a last line it had not finished. An unrecognised marker does
+not prove that no shell took the command line: a missing or busy console is one
+cause, but other output on the marker's own line hides it as well. The
+console's own shell prints the marker before `su` and `nsenter` run, so the
+marker alone does not show that `am instrument` started, and a block in `su` or
+`nsenter` also looks like "the marker and no output". Output with
+`INSTRUMENTATION_STATUS` lines shows that `am instrument` ran and which test it
+was in. Each flow also has a watchdog
 (`FlowWatchdog`) that fails it 60 seconds before the harness's limit for that
 flow (16 minutes for light mode, so its watchdog still allows the 11-minute
 midnight wait plus the flow; 7 for Device Owner). A call that never returns
@@ -385,11 +401,12 @@ Each run is a new parent with an `@example.invalid` address and a made-up child:
 It runs in English and Danish at 390 and 1280 px (`LANGS=en` and `WIDTHS=390` narrow it down). The
 button and heading texts come from `packages/i18n`, so a changed text does not break the walk. A run
 fails on a broken step, a console error, a failed request (an error status or no answer at all; a
-request the page cancels itself is a note), a page wider than the window or a translation key
-shown as text. Steps slower than 2 seconds are marked `SLOW`; the first step of the
-first run includes the Vite dev server compiling the app. Before sign-in the dashboard asks
-`/api/session` whether there is a session. It answers 200 either way, so a 401 or console error
-anywhere in the walk is a failure.
+request the page cancels itself is a note), a page wider than the window, dashboard tabs cut off at
+the window's edge or a translation key shown as text. The phone-width runs also measure the tabs in
+all five languages, at 360 px and at the run's own width. Steps slower than 2 seconds are marked
+`SLOW`; the first step of the first run includes the Vite dev server compiling the app. Before
+sign-in the dashboard asks `/api/session` whether there is a session. It answers 200 either way, so
+a 401 or console error anywhere in the walk is a failure.
 
 Screenshots of every step (`<lang>-<width>-<nn>-<step>.png`), `walk.json` with timings, health text
 and problems, and the server, Vite and site logs (`logs/`) go to the output directory. Keep them

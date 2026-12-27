@@ -37,6 +37,7 @@ phone                                      server                         parent
   |   X-Poll-Secret: ...                     |                                  |
   |----------------------------------------->|                                  |
   |  202 waiting ... 202 {status: confirm, maskedEmail, householdName}
+  |  (202 {status: waiting, reason: plan_limit} after a refused claim, billing.md)
   | POST /device/pairings/{id} {action: confirm} with X-Poll-Secret
   |  200 {deviceToken}
   |                                          |                                  |

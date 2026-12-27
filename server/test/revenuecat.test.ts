@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { selfKeys } from "../src/db/schema.js";
+import { eq } from "drizzle-orm";
+import { households, selfKeys } from "../src/db/schema.js";
 import { expect, it } from "vitest";
 import { enableBilling, RTDN_TOKEN } from "./billing-helpers.js";
-import { pairPhone, signIn, useHarness } from "./harness.js";
+import { Client, pairPhone, signIn, useHarness } from "./harness.js";
 
 const h = useHarness();
 const native = { "X-Plainphone-Store": "revenuecat" };
@@ -100,4 +101,49 @@ it("limits device helper invitations only for participating store installations"
   expect((await device.post(path)).status).toBe(201);
   enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN, BILLING_FREE_TRUSTED: "0", BILLING_GRANDFATHER_BEFORE: "2099-01-01T00:00:00Z" });
   expect((await invite()).status).toBe(201);
+});
+
+it("stops telling a waiting phone about the limit once the household has a paid plan", async () => {
+  enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN });
+  const parent = await signIn(h, "waiting@example.org");
+  const hid = (await parent.get("/api/me")).json.households[0].id;
+  await pairPhone(h, parent, { name: "One" });
+  const device = new Client(h);
+  const { pairingId, pollSecret, code } = (await device.post("/api/device/pairings", { mode: "light" })).json;
+  const poll = async () => (await device.get(`/api/device/pairings/${pairingId}`, { "x-poll-secret": pollSecret })).json;
+  expect((await parent.call("POST", "/api/phones/claim", { code, name: "Two", profile: "child" }, native)).status).toBe(402);
+  expect(await poll()).toMatchObject({ reason: "plan_limit" });
+  await h.ctx.db.update(households).set({ plan: "plus", planSource: "manual" }).where(eq(households.id, hid));
+  expect(await poll()).toEqual({ status: "waiting" });
+});
+
+it("gives the same plan for the planned Familie products, each only with its own entitlement", async () => {
+  enableBilling(h, { REVENUECAT_WEBHOOK_SECRET: RTDN_TOKEN });
+  const parent = await signIn(h, "names@example.org");
+  const hid = (await parent.get("/api/me")).json.households[0].id;
+  const plan = async () => (await parent.get(`/api/households/${hid}/plan`, native)).json.plan;
+  let clock = h.clock.now.getTime();
+  const send = (type: string, entitlement: string, product: string) => h.app.request("/api/billing/revenuecat/webhook", {
+    method: "POST", headers: { authorization: `Bearer ${RTDN_TOKEN}`, "content-type": "application/json" },
+    body: JSON.stringify({ event: {
+      id: `${++clock}`, type, environment: "PRODUCTION", app_user_id: hid, app_id: "app1",
+      original_transaction_id: "order", entitlement_ids: [entitlement], product_id: product,
+      event_timestamp_ms: clock, expiration_at_ms: clock + 86_400_000,
+    } }),
+  });
+  for (const [entitlement, product] of [["plus", "familie:monthly"], ["familie", "plus_household:monthly"], ["plus", "toString"]] as const) {
+    expect((await send("INITIAL_PURCHASE", entitlement, product)).status).toBe(200);
+    expect(await plan(), `${entitlement} ${product}`).toBe("free");
+  }
+  for (const [entitlement, product] of [
+    ["plus", "plus_household:monthly"], ["plus", "plus_household:yearly"],
+    ["plus", "plainphone_plus_monthly"], ["plus", "plainphone_plus_yearly"],
+    ["familie", "familie:monthly"], ["familie", "familie:yearly"],
+    ["familie", "plainphone_familie_monthly"], ["familie", "plainphone_familie_yearly"],
+  ] as const) {
+    await send("RENEWAL", entitlement, product);
+    expect(await plan(), product).toBe("plus");
+    await send("EXPIRATION", entitlement, product);
+    expect(await plan(), product).toBe("free");
+  }
 });

@@ -10,3 +10,5 @@ allowBuilds:
   '@embedded-postgres/linux-x64': true
   '@parcel/watcher': false
   esbuild: true
+overrides:
+  cross-spawn: ">=7.1.1 <8"

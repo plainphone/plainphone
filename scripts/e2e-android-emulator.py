@@ -104,9 +104,15 @@ class SerialTimeoutError(TimeoutError):
 def serial_shell(console, *args, timeout=30, name=None):
     # The Device Owner disables adb as part of the real lock. The disposable
     # emulator's separate root console remains available to the test harness.
-    # `name` is what errors call the command; a command behind the root prefix would
-    # otherwise be reported as `su` (issue 237: it was DeviceOwnerFlow's am instrument).
-    name = name or args[0]
+    # `name` is what errors call the command. A command behind the root prefix must have one:
+    # named after args[0], DeviceOwnerFlow's am instrument overran as "su" (issue 237). The name is
+    # not guessed from the arguments either, since a `sh -c` script's arguments may be secrets.
+    if name is None:
+        if args[:1] == ("su",):
+            raise ValueError("Name a serial command that runs behind su; its errors would call it su")
+        name = args[0]
+    elif not name.strip():
+        raise ValueError("Name a serial command with more than whitespace")
     marker = f"plainphone-{uuid4().hex}"
     command = shlex.join(args)
     # One deadline for the whole command: kernel messages share the console, so a timeout per
@@ -141,18 +147,26 @@ def serial_shell(console, *args, timeout=30, name=None):
             elif started:
                 output.extend(line)
     except TimeoutError as error:
+        if started:
+            # A last line the command had not finished yet (no newline before the deadline).
+            output.extend(getattr(error, "unfinished_line", b""))
         raise SerialTimeoutError(f"{error}; {overrun_detail(started, output)}",
                                  output.decode(errors="replace").replace("\r\n", "\n")) from None
     raise RuntimeError("Emulator serial console disconnected")
 
 
 def overrun_detail(started, output, lines=15):
-    # Tells a console that never ran the command (no shell, or a busy one) from a command that ran
-    # and stalled, and in the second case where it was: am instrument prints each test's status.
+    # Tells a console whose start marker was not seen from one whose shell took the command line.
+    # A missing marker does not prove that no shell took it: anything but a kernel message on the
+    # marker's own line hides it as well. The console's shell prints the start marker before it runs
+    # the command line, so a command that blocks in su or nsenter is past the marker too: only its
+    # output shows how far it got (am instrument prints each test's status).
     if not started:
-        return "no shell answered with the command's start marker, so it never ran"
+        return "the command's start marker was not recognised on the console"
     tail = output.decode(errors="replace").replace("\r\n", "\n").splitlines()[-lines:]
-    return "the command started; its last output:\n" + "\n".join(tail) if tail else "the command started and printed nothing"
+    if not tail:
+        return "the console's shell took the command line, which printed nothing"
+    return "the console's shell took the command line; its last output:\n" + "\n".join(tail)
 
 
 # Each flow takes two to four minutes. The light flow can first wait up to eleven minutes so that
@@ -166,9 +180,18 @@ WATCHDOG_MARGIN = 60
 LIGHT_FLOW_WORST_CASE = 11 * 60 + 4 * 60
 
 
+# A kernel message as printk writes it to the console, from its timestamp to the end of the line.
+KERNEL_MESSAGE = re.compile(rb"\[ *\d+\.\d{6}\] .*", re.DOTALL)
+
+
 def console_lines(console, deadline, overrun):
+    # The kernel logs to the same UART and cuts into a line at any byte; the rest of the line follows
+    # after the message. Take the messages out and join what they cut. Android kills the app when its
+    # instrumentation finishes, and the kernel can report that just as the shell prints the end marker:
+    # with the marker cut in two, a finished flow waits out its limit. That is the likely cause of the
+    # overruns in issue 237, whose marker bytes were not saved; a new overrun can be a real hang.
     # Each read waits only for what is left of the deadline.
-    pending = b""
+    pending = cut = b""
     while True:
         while b"\n" not in pending:
             remaining = deadline - time.monotonic()
@@ -183,12 +206,20 @@ def console_lines(console, deadline, overrun):
                     console.sendall(b"\x03")
                 except OSError:
                     pass
-                raise TimeoutError(f"Emulator serial command {overrun}") from None
+                error = TimeoutError(f"Emulator serial command {overrun}")
+                error.unfinished_line = KERNEL_MESSAGE.sub(b"", cut + pending)
+                raise error from None
             if not chunk:
                 return
             pending += chunk
         line, pending = pending.split(b"\n", 1)
-        yield line + b"\n"
+        line = cut + line + b"\n"
+        message = KERNEL_MESSAGE.search(line)
+        if message:
+            cut = line[:message.start()]
+            continue
+        cut = b""
+        yield line
 
 
 def instrument(flow, port, token, console=None, command_prefix=(), *, parent_number=None):
@@ -317,7 +348,7 @@ def capture(console, label):
                 out.truncate()
             if label.endswith(".png"):
                 result = serial_shell(console, "sh", "-c", "screencap -p | base64", timeout=20)
-                # A kernel message can appear on the serial console between encoded lines.
+                # Keep only the encoded lines: screencap can print a warning of its own.
                 encoded = "".join(line for line in result.splitlines()
                                   if re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", line))
                 out.write(base64.b64decode(encoded, validate=True))

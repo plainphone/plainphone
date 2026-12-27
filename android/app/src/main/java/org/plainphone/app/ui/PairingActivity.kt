@@ -62,6 +62,7 @@ import org.plainphone.app.sync.EnrollResult
 import org.plainphone.app.sync.HttpError
 import org.plainphone.app.light.Mode
 import org.plainphone.app.light.LightSetup
+import org.plainphone.app.billing.Stores
 import org.plainphone.app.sync.PairPoll
 import org.plainphone.app.sync.Pairing
 import org.plainphone.app.sync.PairingController
@@ -164,7 +165,7 @@ private sealed interface PairingUi {
     data object Connecting : PairingUi
     data object OutdatedQr : PairingUi
     data object Loading : PairingUi
-    data class Showing(val pairing: Pairing) : PairingUi
+    data class Showing(val pairing: Pairing, val planLimit: Boolean = false) : PairingUi
     data class Confirm(val details: PairPoll.Confirm, val enrollmentToken: String? = null, val matchesProfile: Boolean = true) : PairingUi
     data object Paired : PairingUi
     data class Failed(val message: String) : PairingUi
@@ -324,7 +325,10 @@ private fun PairingScreen(onDone: () -> Unit) {
                     ui = again.fold({ PairingUi.Showing(it) }, { PairingUi.Failed(it.message ?: "") })
                 }
                 is PairPoll.Confirm -> ui = PairingUi.Confirm(r)
-                PairPoll.InvalidKey, PairPoll.Waiting, null -> Unit // a network hiccup: keep showing the code and try again
+                PairPoll.PlanLimit, PairPoll.Waiting -> {
+                    (ui as? PairingUi.Showing)?.let { ui = it.copy(planLimit = r == PairPoll.PlanLimit) }
+                }
+                PairPoll.InvalidKey, null -> Unit // a network hiccup: keep showing the code and try again
             }
         }
         if (ui is PairingUi.Paired) {
@@ -363,6 +367,9 @@ private fun PairingScreen(onDone: () -> Unit) {
                         modifier = Modifier.semantics { contentDescription = state.pairing.code.toCharArray().joinToString(" ") },
                     )
                     Text(stringResource(R.string.pairing_waiting), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Stores.pairingLimitText?.takeIf { state.planLimit }?.let {
+                        Text(stringResource(it), textAlign = TextAlign.Center)
+                    }
                 }
                 is PairingUi.Confirm -> {
                     Text(stringResource(R.string.setup_pair_account, state.details.maskedEmail))

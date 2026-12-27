@@ -49,6 +49,12 @@ called when a phone is claimed or enrolled, when a trusted person is set on a ke
 invitation is made; it answers `402 {error: "plan_limit", limit, max}` when the free plan is full.
 Someone who already helps on one phone of the household can help on another at no extra cost.
 
+A store app that is refused shows a short explanation where the phone is added. A phone that waits
+to be added gets `{"status": "waiting", "reason": "plan_limit"}` from its pairing poll while the
+household has no room; the server keeps this in memory for the life of the code. When a paid plan
+ends, no phone is unpaired: the apps say how many phones there are, how many the free plan covers
+and that they work as before.
+
 **Longer history is not built.** Histories are 30 days for every household today
 ([account-deletion.md](account-deletion.md)); the paid plan does not change that yet.
 
@@ -182,6 +188,9 @@ In the Plainphone RevenueCat project, attach both periods in each app to
 Apple IDs are `plainphone_plus_monthly` and `plainphone_plus_yearly`. Both
 Play listings use the existing subscription ID `plus_household` with base
 plans `monthly` and `yearly`. Only show the store's localized price.
+The webhook also accepts the products of a planned rename, `familie:monthly`, `familie:yearly`,
+`plainphone_familie_monthly` and `plainphone_familie_yearly`, with the entitlement `familie`. They
+give the same `plus` plan. No app offers them, and Plus purchases stay valid.
 The parent app uses the selected household UUID for login, purchase and restore.
 See [parent build settings](../parent-app/README.md#plus).
 

@@ -166,6 +166,13 @@ function sameSecret(a: string, b: string) {
 }
 
 const timestamp = z.number().int().positive().max(8640000000000000);
+// Plus and its planned successor Familie (docs/billing.md) both give the `plus` plan.
+const storeProducts: Record<string, string> = {
+  "plus_household:monthly": "plus", "plus_household:yearly": "plus",
+  plainphone_plus_monthly: "plus", plainphone_plus_yearly: "plus",
+  "familie:monthly": "familie", "familie:yearly": "familie",
+  plainphone_familie_monthly: "familie", plainphone_familie_yearly: "familie",
+};
 const revenueCatSubscription = z.object({
   id: z.string().min(1).max(255),
   type: z.enum(["INITIAL_PURCHASE", "RENEWAL", "UNCANCELLATION", "CANCELLATION", "EXPIRATION",
@@ -174,13 +181,13 @@ const revenueCatSubscription = z.object({
   app_id: z.string().min(1),
   app_user_id: z.uuid(),
   original_transaction_id: z.string().min(1),
-  entitlement_ids: z.array(z.string()).refine((ids) => ids.includes("plus")),
-  product_id: z.enum(["plus_household:monthly", "plus_household:yearly", "plainphone_plus_monthly", "plainphone_plus_yearly"]),
+  entitlement_ids: z.array(z.string()),
+  product_id: z.string(),
   event_timestamp_ms: timestamp,
   expiration_at_ms: timestamp,
   cancel_reason: z.string().nullish(),
   grace_period_expiration_at_ms: timestamp.nullish(),
-});
+}).refine((e) => Object.hasOwn(storeProducts, e.product_id) && e.entitlement_ids.includes(storeProducts[e.product_id]!));
 
 /** Public: the signed provider webhooks, mounted at /api/billing. */
 export function billingWebhookRoutes(ctx: Ctx) {

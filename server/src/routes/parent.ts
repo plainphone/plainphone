@@ -79,7 +79,7 @@ import { locationRoutes, setLocationMode } from "./location.js";
 import { parentSosRoutes } from "./sos.js";
 import { parentAgeRoutes } from "./age-agreement.js";
 import { parentBillingRoutes } from "./billing.js";
-import { cancelSubscriptions, isAllowed, planContext, planLimitBody, subscriptionsOfSoleHouseholds } from "../services/billing.js";
+import { cancelSubscriptions, isAllowed, notePlanRefusal, planContext, planLimitBody, subscriptionsOfSoleHouseholds } from "../services/billing.js";
 import { offerFor } from "../services/early-unlock.js";
 import { recentLinks, SIGNUP_CAP_CODE, SignupCapError } from "../services/signup-cap.js";
 import { addressKey, DbRateLimiter } from "../services/rate-limits.js";
@@ -700,7 +700,12 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
     // A soft limit: checked outside the transaction, so two enrolments at the same instant can
     // both pass. That only ever errs towards the family, which is the safe side.
     const allowed = await isAllowed(planContext(ctx, c.req.header("X-Plainphone-Store")), householdId, "phone.add");
-    if (!allowed.ok) return c.json(planLimitBody(allowed), 402);
+    if (!allowed.ok) {
+      const [open] = await ctx.db.select({ id: pairings.id, expiresAt: pairings.expiresAt }).from(pairings)
+        .where(and(eq(pairings.codeHash, sha256(input.code)), isNull(pairings.claimedAt), gt(pairings.expiresAt, ctx.now())));
+      if (open) notePlanRefusal(ctx, open, householdId);
+      return c.json(planLimitBody(allowed), 402);
+    }
 
     const deviceToken = randomToken(DEVICE_PREFIX);
     // One transaction: a phone polling meanwhile sees either "waiting" or its token.
