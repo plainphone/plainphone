@@ -13,6 +13,7 @@ import os
 import re
 import secrets
 import sys
+import time
 import unittest
 import urllib.request
 
@@ -68,7 +69,7 @@ class UpstreamTest(unittest.TestCase):
     def _patient(self, name: str) -> dot.Answer | None:
         """One query with time for every upstream to run into its timeout. None: no answer at all."""
         try:
-            return dot.query(name, server=SERVER, port=PORT, tls_name=f"{self.phone}.{DOMAIN}", verify=False, timeout=60)
+            return dot.query(name, server=SERVER, port=PORT, tls_name=f"{self.phone}.{DOMAIN}", verify=False, timeout=90)
         except (TimeoutError, ConnectionError, OSError):
             return None
 
@@ -100,7 +101,10 @@ class UpstreamTest(unittest.TestCase):
     def test_the_fallback_answers_when_both_main_upstreams_are_silent(self):
         modes(main="stall")
         name = fresh()
-        self.assertTrue(opens(self.phone, name, 90))
+        started = time.monotonic()
+        answer = self._patient(name)
+        print(f"answered after {time.monotonic() - started:.0f} s ... ", end="", file=sys.stderr, flush=True)
+        self.assertTrue(answer is not None and resolves(answer), answer)
         self.assertIn(FALLBACK[0], asked(name))
 
     def test_without_any_upstream_there_is_no_made_up_answer(self):

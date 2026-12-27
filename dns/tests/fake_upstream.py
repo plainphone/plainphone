@@ -88,6 +88,9 @@ class State:
     def _context(pair: tuple[str, str]) -> ssl.SSLContext:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(*pair)
+        # A resumed session would go on without looking at the certificate again.
+        context.options |= ssl.OP_NO_TICKET
+        context.num_tickets = 0
         return context
 
     def _choose_certificate(self, conn, host, _context):
