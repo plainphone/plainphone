@@ -37,6 +37,7 @@ import { MoreTimeSection } from "../components/MoreTimeSection";
 import { PhoneStateHint, PhoneStateTitle } from "../components/PhoneState";
 import { PhoneAppVersion } from "./PhoneAppVersion";
 import { appUpdateLines, appUpdateReceiptLine } from "@plainphone/shared/app-updates";
+import { AppDataNotice } from "../components/AppDataNotice";
 import { healthRows, receiptText } from "@plainphone/shared/phone-health";
 import { AlertSpeed } from "../components/AlertSpeed";
 import { isIphone, platformLine, ruleRowUnavailable } from "@plainphone/shared/platform";
@@ -428,6 +429,7 @@ export function PhoneStatusBlock({ phone, now }: { phone: Phone; now: number }) 
       {s?.parallelAppsRemoved && <p className="notice notice-info" role="status">{t("phone.parallelAppsRemoved")}</p>}
       {s?.lateGoogleAccount && <p className="notice notice-warn" role="status">{t("phone.lateGoogleAccount")}</p>}
       {s?.clockMoved && <p className="notice notice-info" role="status">{t("phone.clockMoved")}</p>}
+      <AppDataNotice phone={phone} page="phone" />
       {lifted && (
         <p className={lifted.overdue ? "notice notice-warn" : "notice notice-info"} role="status">
           {t(lifted.overdue ? "phone.liftedOverdue" : "phone.liftedOpen", { time: formatTimeOfDay(lifted.until, locale) })}

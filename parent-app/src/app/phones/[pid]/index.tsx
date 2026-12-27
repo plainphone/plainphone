@@ -30,6 +30,7 @@ import { lockStepLabel } from "@plainphone/shared/lock-steps";
 import { HOME_PALETTES } from "@plainphone/shared/settings";
 import { describeOp } from "@plainphone/shared/ops";
 import { appUpdateReceiptLine } from "@plainphone/shared/app-updates";
+import { AppDataNotice } from "../../../components/AppDataNotice";
 import { healthRows, receiptText } from "@plainphone/shared/phone-health";
 import { isIphone, platformLine, ruleRowUnavailable } from "@plainphone/shared/platform";
 import { fetchLatestPhoneVersion, hasPhoneSigningKeyChange, updatedByPlay, usesProductionKey, type LatestVersion } from "@plainphone/shared/phoneUpdate";
@@ -583,6 +584,7 @@ function Overview() {
       {phone.mode === "light" && !isIphone(phone) ? <Notice tone="info" text={t("mode.lightNote")} /> : null}
       {phone.status?.lateGoogleAccount ? <Notice tone="warn" text={t("phone.lateGoogleAccount")} /> : null}
       {phone.status?.clockMoved ? <Notice tone="info" text={t("phone.clockMoved")} /> : null}
+      <AppDataNotice phone={phone} page="phone" />
       {lifted ? <Notice tone={lifted.overdue ? "warn" : "info"} text={t(lifted.overdue ? "phone.liftedOverdue" : "phone.liftedOpen", { time: formatTimeOfDay(lifted.until, locale) })} /> : null}
       {!showHealth && phone.status?.callRoleActionNeeded ? <Notice tone="warn" text={t("phone.callRoleActionNeeded")} /> : null}
       {phone.status?.parallelAppsRemoved ? <Notice tone="info" text={t("phone.parallelAppsRemoved")} /> : null}

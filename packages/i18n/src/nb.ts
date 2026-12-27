@@ -11,9 +11,11 @@ import { extendedNb } from "./extended";
 import { signupCapNb } from "./signup-cap";
 import { antiAbuseNb } from "./anti-abuse";
 import { statusEn } from "./status";
+import { appDataNb } from "./app-data";
 
 export const nb: Messages = {
   ...statusEn, // English until translated
+  ...appDataNb,
   ...appUpdatesNb,
   ...ageNb,
   ...billingNb,

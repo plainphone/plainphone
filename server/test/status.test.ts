@@ -731,3 +731,27 @@ it("keeps acknowledged notices for seven days without extending expiry on retry"
   expect((await parent.get(path)).json.status).not.toHaveProperty("lateGoogleAccount");
   expect((await parent.get(path)).json.status).not.toHaveProperty("clockMoved");
 });
+
+describe("apps and screen time that the child does not share (Play edition)", () => {
+  it("tells the parent, drops the minutes and keeps the rules", async () => {
+    const parent = await signIn(h, "parent@example.org");
+    const { phoneId, device } = await pairPhone(h, parent);
+    const path = `/api/phones/${phoneId}`;
+    await parent.put(`${path}/time-limits/total`, { minutes: 60 });
+    const play = { distribution: "play", mode: "light", deviceOwner: false };
+
+    await device.put("/api/device/status", report({ ...play, appDataShared: true, timeUsed: { "*": 34 } }));
+    expect((await parent.get(path)).json.status.appDataShared).toBe(true);
+    expect((await parent.get(`${path}/time-limits`)).json.used).toEqual({ "*": 34 });
+
+    await device.put("/api/device/status", report({ ...play, appDataShared: false }));
+    expect((await parent.get(path)).json.status.appDataShared).toBe(false);
+    const limits = (await parent.get(`${path}/time-limits`)).json;
+    expect(limits.used).toBeNull();
+    expect(limits.total.minutes).toBe(60);
+
+    // A phone that does not ask says nothing about it.
+    await device.put("/api/device/status", report());
+    expect((await parent.get(path)).json.status.appDataShared).toBeUndefined();
+  });
+});

@@ -155,7 +155,10 @@ class HomeActivity : ComponentActivity() {
                 }
             },
         ) {
-            if (light && LightSetup.isComplete(context)) NewDisclosure()
+            if (light && LightSetup.isComplete(context)) {
+                NewDisclosure()
+                AppDataQuestion()
+            }
             SelfApprovalAction()
             org.plainphone.app.billing.EarlyUnlockSection()
             EmergencyStatusLine()
@@ -200,16 +203,27 @@ class HomeActivity : ComponentActivity() {
         }
     }
 
-    /** Play edition: the guard's disclosure has changed since the yes, or the answer was Not now. */
+    /** Play edition: nobody has said yes to the guard's disclosure as it reads now. */
     @Composable
     private fun NewDisclosure() {
         val disclosure = org.plainphone.app.distribution.Distribution.disclosure(LightSetup.Step.GUARD) ?: return
         val updated = disclosure.updated ?: return
+        if (LightSetup.disclosureAgreed(this, LightSetup.Step.GUARD)) return
         val declined = LightSetup.disclosureDeclined(this, LightSetup.Step.GUARD)
-        if (!declined && !LightSetup.disclosureOutdated(this, LightSetup.Step.GUARD)) return
         Text(stringResource(if (declined) updated.off else updated.notice))
-        FilledTonalButton(onClick = { startActivity(LightSetupActivity.intent(this)) }) {
+        FilledTonalButton(onClick = { startActivity(LightSetupActivity.guardDisclosure(this)) }) {
             Text(stringResource(updated.read))
+        }
+    }
+
+    /** Play edition: the list of apps and the minutes stay on the phone until this is answered with a yes. */
+    @Composable
+    private fun AppDataQuestion() {
+        val disclosure = org.plainphone.app.distribution.Distribution.APP_DATA ?: return
+        if (!AppDataConsent.unanswered(this)) return
+        Text(stringResource(disclosure.notice))
+        FilledTonalButton(onClick = { startActivity(org.plainphone.app.safety.SharingActivity.appData(this)) }) {
+            Text(stringResource(disclosure.read))
         }
     }
 

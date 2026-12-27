@@ -24,6 +24,8 @@ class PlayGuardAnswerSeed {
             LightSetup.skip(context, step)
         }
         LightSetup.markComplete(context)
+        // Not the question here (PlayAppDataSeed).
+        org.plainphone.app.light.AppDataConsent.answer(context, share = false)
         // Instrumentation ends the process right after this.
         context.getSharedPreferences("plainphone_light_setup", Context.MODE_PRIVATE).edit()
             .putBoolean("disclosure_GUARD", true).commit()

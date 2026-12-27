@@ -1114,3 +1114,17 @@ describe("invitations", () => {
     expect(await screen.findByText("This invitation is expired or already used. Ask for a new one.")).toBeTruthy();
   });
 });
+
+it.each([["", "It does not change your rules"], ["apps", "The list below can be out of date"], ["time", "Your limits still count on the phone"]])(
+  "says that apps and screen time are not shared, and what still works (/%s)", async (section, still) => {
+    const limits = { body: { total: { minutes: 60, days: {} }, apps: [], bonuses: [], used: null } };
+    phoneApi({ ...PHONE, status: { lockIntact: true, failedPolicies: [], distribution: "play", appDataShared: false } }, {
+      [`GET /phones/${PHONE.id}/time-limits`]: limits,
+    });
+    await renderRouter(routes, { initialUrl: at(PHONE, section) });
+    expect(await screen.findByText(/The apps and screen time on this phone are not shared\..*What can my parents see\?/)).toBeTruthy();
+    expect(screen.getByText(new RegExp(still))).toBeTruthy();
+    // Not "has not reported yet": there is nothing to wait for.
+    expect(screen.queryByText("The phone has not reported today's use yet.")).toBeNull();
+  },
+);

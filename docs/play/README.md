@@ -1,7 +1,8 @@
 # Google Play preparation
 
-Everything needed to put Plainphone on Google Play that can live in the repository. Nothing has
-been submitted, and no Play Console account or app entry has been created from here.
+Everything needed to put Plainphone on Google Play that can live in the repository. The phone app's
+Play edition 0.1.22 (versionCode 23) was sent to Google on 3 December 2026 and rejected on
+8 December 2026 ([play-edition.md](play-edition.md#the-disclosures)).
 
 | File | What it is |
 |---|---|

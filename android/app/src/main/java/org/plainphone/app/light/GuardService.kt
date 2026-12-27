@@ -305,10 +305,10 @@ class GuardService : AccessibilityService() {
     }
 
     private fun canGuardSettings() =
-        !Mode.isStrong(this) && !LightRelease.isReleased(this) && !Lock.isInMaintenanceWindow(this) && LightSetup.isComplete(this)
+        !Mode.isStrong(this) && !switchedOff() && !Lock.isInMaintenanceWindow(this) && LightSetup.isComplete(this)
 
     private fun canGuardApps() =
-        !Mode.isStrong(this) && !LightRelease.isReleased(this) && !Lock.isInMaintenanceWindow(this)
+        !Mode.isStrong(this) && !switchedOff() && !Lock.isInMaintenanceWindow(this)
 
     private fun isInteractive(): Boolean =
         getSystemService(PowerManager::class.java)?.isInteractive == true

@@ -38,7 +38,9 @@ and the stop screen has an **Ask for more time** button. Both can be switched of
 
 The rules document sends every limit and only the bonuses for today and tomorrow (phone time
 zone, server clock), so the list stays short. Use is counted on the phone (usage access) and
-reported as `timeUsed` in `PUT /device/status`; the server keeps only the latest report, and
+reported as `timeUsed` in `PUT /device/status` (the Play edition: only after a yes on the phone, see
+[play-edition.md](play/play-edition.md#apps-and-screen-time); without it the limits still count on the
+phone); the server keeps only the latest report, and
 the parent API shows it only when that report is from today in the phone's time zone.
 In light mode the phone decides which day it is with the trusted time
 ([light-mode.md](light-mode.md#the-phones-clock)), so setting the date forward does not start a

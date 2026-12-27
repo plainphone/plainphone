@@ -189,6 +189,8 @@ export interface DeviceStatus {
   protections?: Partial<Record<Protection, boolean>>;
   /** Minutes used today per limited package; "*" is the total. */
   timeUsed?: Record<string, number>;
+  /** Play edition: the child's answer to sharing the list of apps and timeUsed. Missing where nobody is asked. */
+  appDataShared?: boolean;
   /** The last app update window in strong mode (docs/policies.md, "App updates"). */
   appUpdates?: AppUpdateWindowReport;
 }

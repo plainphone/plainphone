@@ -48,7 +48,8 @@ class LightRuleReceiptTest {
             AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName, AppOpsManager.MODE_IGNORED,
         )
         // The Play edition's guard needs a yes.
-        context.getSharedPreferences("plainphone_light_setup", 0).edit().putBoolean("disclosure_GUARD", true).apply()
+        // The Play edition's guard needs a yes.
+        org.plainphone.app.light.LightSetup.agreeToDisclosure(context, org.plainphone.app.light.LightSetup.Step.GUARD)
         Settings.Secure.putString(
             context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
             ComponentName(context, GuardService::class.java).flattenToString(),

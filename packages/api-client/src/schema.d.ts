@@ -5342,6 +5342,8 @@ export interface components {
             rulesReceiptConfirmed?: boolean;
             /** @description Whether the phone observed the configured filter in use. Null if it could not tell. */
             webFilterActive?: boolean | null;
+            /** @description Play edition only: whether the child has said yes on the phone to sharing the list of apps and `timeUsed`. `false` means neither is sent, also when the child has not answered; missing means the phone does not ask. */
+            appDataShared?: boolean;
             /**
              * Format: date-time
              * @description When the phone applied those rules. Must carry a time zone. Clock skew does not invalidate the report.

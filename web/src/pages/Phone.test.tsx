@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { renderToStaticMarkup } from "react-dom/server";
+import { appDataNotice } from "@plainphone/shared/app-data";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, it, vi } from "vitest";
 import { I18nProvider } from "../i18n/I18n";
@@ -241,6 +242,18 @@ it.each(["en", "da"] as const)("says a Play phone is updated through Google Play
     expect(html).toContain(t("phone.updateNow"));
     expect(html).not.toContain(t("phone.updatedByPlay"));
   }
+});
+
+it.each(["en", "da", "sv", "nb", "de"] as const)("says that apps and screen time are not shared, and what still works, in %s", (locale) => {
+  const t = makeT(locale);
+  const withheld = appDataNotice({ status: { appDataShared: false } }, "phone", t)!;
+  expect(withheld).toContain(t("appData.how"));
+  const text = (appDataShared?: boolean) => renderPhone({ ...phone, status: { ...phone.status, distribution: "play", appDataShared } }, "", locale)
+    .replaceAll("&#x27;", "'");
+  expect(text(false)).toContain(withheld);
+  // Shared, or a phone that does not ask.
+  expect(text(true)).not.toContain(t("appData.off"));
+  expect(text()).not.toContain(t("appData.off"));
 });
 
 it("does not ask a light Play phone for a device admin", () => {

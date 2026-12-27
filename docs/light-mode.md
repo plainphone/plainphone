@@ -225,7 +225,8 @@ See [dashboard setup](dashboard-setup.md) for the handoff and hardware checks.
 
 ## Google Play policies per part
 
-Not submitted (needs the organisation verification and Mads' go). The full review, with the policy
+The Play edition 0.1.22 was sent to Google on 3 December 2026 and rejected on 8 December 2026
+([play/play-edition.md](play/play-edition.md#the-disclosures)). The full review, with the policy
 pages, risks and the recommendation (light mode on Play only as a reduced edition, later), is in
 [play/policy-review.md](play/policy-review.md). In short, what each part would need:
 

@@ -4,7 +4,9 @@ import { client, unwrap } from "../../../api/client";
 import type { App, ChangeResult } from "../../../api/models";
 import { PhoneGate, usePhone } from "../../../components/PhoneContext";
 import { Card, errorMessage, Field, LoadGate, PageTitle, Screen, Stack as VStack, Switch, Text, useLoad } from "../../../components/ui";
+import { AppDataNotice } from "../../../components/AppDataNotice";
 import { OpenModePanel } from "../../../components/OpenMode";
+import { appDataWithheld } from "@plainphone/shared/app-data";
 import { useI18n } from "../../../i18n/I18n";
 import type { MessageKey } from "@plainphone/i18n/translate";
 import { space } from "../../../lib/theme";
@@ -58,10 +60,11 @@ function AppsList() {
   return (
     <Screen testID="phone-apps" onRefresh={() => void res.reload()} refreshing={res.loading && res.data !== undefined}>
       <PageTitle sub={t(open ? "apps.introOpen" : "apps.intro")}>{t("apps.title")}</PageTitle>
+      <AppDataNotice phone={phone} page="apps" />
       {phone.openMode !== undefined ? <OpenModePanel onChanged={() => void res.reload()} /> : null}
       <LoadGate res={res}>
         {(apps) => {
-          if (apps.length === 0) return <Text variant="muted">{t("apps.empty")}</Text>;
+          if (apps.length === 0) return appDataWithheld(phone) ? null : <Text variant="muted">{t("apps.empty")}</Text>;
           const needle = q.trim().toLocaleLowerCase(locale);
           const shown = needle ? apps.filter((a) => a.label.toLocaleLowerCase(locale).includes(needle)) : apps;
           const sorted = [...shown].sort((a, b) => Number(b.core) - Number(a.core) || a.label.localeCompare(b.label, locale));

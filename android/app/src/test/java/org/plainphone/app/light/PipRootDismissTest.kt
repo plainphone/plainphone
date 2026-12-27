@@ -45,8 +45,9 @@ class PipRootDismissTest {
         NodeShadow.performed.clear()
         NodeShadow.onRootAction = null
         service = Robolectric.buildService(GuardService::class.java).create().get()
-        service.getSharedPreferences("plainphone_light_setup", Context.MODE_PRIVATE).edit().putBoolean("complete", true)
-            .putBoolean("disclosure_GUARD", true).apply() // The Play edition's guard needs a yes.
+        service.getSharedPreferences("plainphone_light_setup", Context.MODE_PRIVATE).edit().putBoolean("complete", true).apply()
+        // The Play edition's guard needs a yes; the GitHub edition's runs without one, so nothing is stored there.
+        LightSetup.agreeToDisclosure(service, LightSetup.Step.GUARD)
         shadow = Shadow.extract(service)
         shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
     }

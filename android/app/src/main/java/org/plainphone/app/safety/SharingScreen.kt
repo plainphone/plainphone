@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
@@ -16,8 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -26,6 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.plainphone.app.R
+import org.plainphone.app.distribution.AppDataDisclosure
+import org.plainphone.app.distribution.Distribution
+import org.plainphone.app.light.AppDataConsent
+import org.plainphone.app.light.AppDataScreen
 import org.plainphone.app.light.CalmScreen
 import org.plainphone.app.sync.ServerRules
 import org.plainphone.app.sync.SyncStore
@@ -41,6 +52,17 @@ class SharingActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PlainphoneTheme {
+                val appData = Distribution.APP_DATA
+                var asking by rememberSaveable { mutableStateOf(intent.getBooleanExtra(APP_DATA, false)) }
+                var shared by remember { mutableStateOf(AppDataConsent.shared(this)) }
+                if (asking && appData != null) {
+                    BackHandler { asking = false }
+                    AppDataScreen(appData) {
+                        shared = AppDataConsent.shared(this)
+                        asking = false
+                    }
+                    return@PlainphoneTheme
+                }
                 val store = SafetyStore(this)
                 val rules = SyncStore(this).rules()
                 SharingScreen(
@@ -64,6 +86,12 @@ class SharingActivity : ComponentActivity() {
                     alwaysUntilMs = store.alwaysUntilMs,
                     log = store.sharingLog(),
                     format = { Safety.dateTime(this, it) },
+                    appData = appData,
+                    appDataShared = shared == true,
+                    onAppData = {
+                        if (shared == true) AppDataConsent.answer(this, share = false) else asking = true
+                        shared = AppDataConsent.shared(this)
+                    },
                     onClose = { finish() },
                 )
             }
@@ -71,7 +99,12 @@ class SharingActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val APP_DATA = "appData"
+
         fun intent(context: Context) = Intent(context, SharingActivity::class.java)
+
+        /** Opens on the question about the list of apps and the minutes (Play edition). */
+        fun appData(context: Context): Intent = intent(context).putExtra(APP_DATA, true)
     }
 }
 
@@ -94,6 +127,10 @@ fun SharingScreen(
     snapshotMinutes: Int? = null,
     /** Snapshots this phone shared, newest first; shown in the same list as the positions it sent. */
     snapshotLog: List<org.plainphone.app.extended.SnapshotLogEntry> = emptyList(),
+    /** The list of apps and the minutes: the answer, and the way to change it. Null: this edition does not ask. */
+    appData: AppDataDisclosure? = null,
+    appDataShared: Boolean = false,
+    onAppData: () -> Unit = {},
     onClose: () -> Unit,
 ) {
     val modeText = when (mode) {
@@ -117,6 +154,15 @@ fun SharingScreen(
             Text(stringResource(R.string.sharing_only_latest), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // Principle 1: the child is told what else the parents see, in plain words.
+        if (appData != null) {
+            Text(
+                stringResource(if (appDataShared) appData.on else appData.off),
+                fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = onAppData, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(if (appDataShared) appData.stop else appData.read))
+            }
+        }
         if (weeklySummary) {
             Text(stringResource(R.string.sharing_weekly_summary), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

@@ -23,6 +23,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import org.plainphone.app.contacts.ApprovedContact
 import org.plainphone.app.contacts.DeviceContact
+import org.plainphone.app.distribution.Distribution
 import org.plainphone.app.requests.PhoneRequest
 
 /** The phone's side of the sync API (server/openapi.yaml, tag "device"). Faked in unit tests. */
@@ -176,6 +177,8 @@ data class DeviceStatus(
     val mode: String = "strong",
     val protections: Map<String, Boolean>? = null,
     val timeUsed: Map<String, Int>? = null,
+    /** The answer about the list of apps and [timeUsed] (light/AppDataConsent.kt); null in the edition that does not ask. */
+    val appDataShared: Boolean? = null,
     val installOverrunSequence: Long? = null,
     val callRoleActionNeeded: Boolean = false,
     val parallelAppsRemovedId: String? = null,
@@ -217,6 +220,7 @@ data class DeviceStatus(
             }
             protections?.let { put("protections", JSONObject(it)) }
             timeUsed?.let { used -> put("timeUsed", JSONObject(used.entries.take(200).associate { it.key to it.value.coerceIn(0, 1440) })) }
+            appDataShared?.let { put("appDataShared", it) }
             if (callRoleActionNeeded) put("callRoleActionNeeded", true)
             parallelAppsRemovedId?.let {
                 put("parallelAppsRemoved", true)
@@ -257,6 +261,9 @@ internal fun neverReachedServer(e: IOException): Boolean =
 /** HTTP error that is not a network failure: the server answered, but not as expected. */
 class HttpError(val status: Int, message: String) : IOException("HTTP $status: ${message.take(200)}")
 
+/** Not sent: there is no yes to sharing the list of apps (light/AppDataConsent.kt). Tried again after one. */
+internal class AppDataNotShared : IOException("the list of apps is not shared")
+
 /**
  * Plain [HttpURLConnection] client, no dependencies. Blocking: call it from a worker thread.
  * Network failures surface as [IOException]; nothing here ever changes the lock.
@@ -268,7 +275,12 @@ class PlainphoneApi private constructor(
     private val storeParticipant: Boolean = false,
     private val setupKey: () -> JSONObject? = { null },
     private val initialFilterMethod: () -> String? = { null },
+    /** Without a phone to ask, the Play edition sends no app data. */
+    private val appDataShared: () -> Boolean? = { if (Distribution.APP_DATA == null) null else false },
 ) : SyncApi, MoveApi {
+    internal constructor(appDataShared: () -> Boolean?, baseUrl: String) :
+        this(baseUrl, OPEN, OPEN, appDataShared = appDataShared)
+
     internal constructor(baseUrl: String, storeParticipant: Boolean, openConnection: (URL) -> HttpURLConnection) :
         this(baseUrl, openConnection, openConnection, storeParticipant)
 
@@ -291,9 +303,14 @@ class PlainphoneApi private constructor(
         org.plainphone.app.billing.Stores.participates(context, baseUrl),
         { org.plainphone.app.light.LightSetup.selfKey(context) },
         { org.plainphone.app.light.LightSetup.initialFilterMethod(context) },
+        { org.plainphone.app.light.AppDataConsent.shared(context) },
     )
 
     private companion object {
+        val OPEN: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }
+        const val APPS = "/device/apps"
+        const val STATUS = "/device/status"
+
         // Disconnect can block on I/O. Keep it off the screen broadcast thread.
         val disconnects = Executors.newSingleThreadExecutor()
         const val SERVER_TIME_HEADER = "X-Server-Time"
@@ -331,7 +348,8 @@ class PlainphoneApi private constructor(
         replayable: Boolean = method == "GET",
     ): Response {
         val url = URL(base + path)
-        val payload = body?.toString()?.toByteArray(Charsets.UTF_8)
+        // Asked again for a second attempt: the answer may have changed since the first.
+        val payload = { withoutUnsharedAppData(path, body)?.toString()?.toByteArray(Charsets.UTF_8) }
         val closeOnFirstAttempt = !replayable && (method == "GET" || method == "POST")
         cancellation?.throwIfCanceled()
         val conn = if (closeOnFirstAttempt) openFreshConnection(url) else openConnection(url)
@@ -348,11 +366,26 @@ class PlainphoneApi private constructor(
         }
     }
 
+    /**
+     * The one place that keeps the list of apps and the minutes on the phone without a yes (Play
+     * edition, light/AppDataConsent.kt). Every request passes here right before it is sent, so work that
+     * was queued or collected before Not now follows the answer as it is at that moment.
+     */
+    private fun withoutUnsharedAppData(path: String, body: JSONObject?): JSONObject? {
+        val shared = appDataShared() ?: return body
+        if (path == APPS && !shared) throw AppDataNotShared()
+        if (path != STATUS || body == null) return body
+        return JSONObject(body.toString()).apply {
+            if (!shared) remove("timeUsed")
+            put("appDataShared", shared)
+        }
+    }
+
     private fun exchange(
         conn: HttpURLConnection,
         method: String,
         token: String?,
-        body: ByteArray?,
+        payload: () -> ByteArray?,
         headers: Map<String, String>,
         readTimeoutMs: Int,
         cancellation: CancellationSignal?,
@@ -361,6 +394,7 @@ class PlainphoneApi private constructor(
     ): Response {
         try {
             cancellation?.throwIfCanceled()
+            val body = payload()
             conn.requestMethod = method
             conn.connectTimeout = minOf(15_000, readTimeoutMs)
             conn.readTimeout = readTimeoutMs
@@ -637,7 +671,7 @@ class PlainphoneApi private constructor(
         apps.take(1000).forEach {
             arr.put(JSONObject().put("packageName", it.packageName).put("label", it.label.take(100)).put("core", it.core))
         }
-        val r = call("PUT", "/device/apps", token, JSONObject().put("apps", arr))
+        val r = call("PUT", APPS, token, JSONObject().put("apps", arr))
         if (r.status != 204) throw HttpError(r.status, r.body)
     }
 
@@ -667,7 +701,7 @@ class PlainphoneApi private constructor(
     }
 
     override fun reportStatus(token: String, status: DeviceStatus) {
-        val r = call("PUT", "/device/status", token, status.toJson())
+        val r = call("PUT", STATUS, token, status.toJson())
         if (r.status != 204) throw HttpError(r.status, r.body)
     }
 

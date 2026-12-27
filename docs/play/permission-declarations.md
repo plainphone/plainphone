@@ -43,7 +43,8 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 > pages where Plainphone itself would be switched off or uninstalled, and closes those pages, as
 > the policy allows for apps authorised by a parent through a parental control app. Which app is
 > open and the screen text are only used on the phone and are not sent. Two kinds of data for
-> these features leave the phone, and the parent can see them. Installed apps: the list of apps
+> these features leave the phone, and the parent can see them, but only after a separate yes on a
+> screen of its own that is shown before the phone is paired. Installed apps: the list of apps
 > on the phone, so the parent can allow them. Other actions: the minutes of app use per day, in
 > total and in each app with its own time limit, only when the parent has set a time limit. The
 > list comes from Android's package manager and the minutes from usage access; the guard checks
@@ -64,8 +65,8 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 > - protect Plainphone itself: close the settings pages where it can be switched off or
 >   uninstalled
 >
-> Plainphone collects this data for the guard and your parent’s rules. It is sent to the
-> Plainphone server, and your parent can see it:
+> Plainphone collects this data for the guard and your parent’s rules. It is only sent to the
+> Plainphone server, where your parent can see it, if you say yes to that on a screen of its own:
 >
 > - Installed apps: which apps are on this phone, so your parent can choose which ones
 >   to allow. The list comes from Android.
@@ -73,7 +74,7 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 >   its own time limit. The guard checks the minutes for the app that is open, so it can
 >   close it when time is up. Your parent can also use them to follow your screen time, for
 >   example in a weekly summary. Android’s usage access counts them, and they are only sent
->   if your parent sets a time limit.
+>   if you say yes and your parent sets a time limit.
 >
 > The guard also reads this, but it stays on this phone:
 >
@@ -85,7 +86,8 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 **Video:** open Plainphone → setup → the disclosure → **Agree** → Android's accessibility
 settings → switch on Plainphone guard → back in Plainphone → open an app that is not allowed → the
 stop screen. Then a second take with **Not now**: the guard is off, and the Today screen leads back to
-the disclosure.
+the disclosure. Show the separate question about apps and screen time too, where setup asks it
+([play-edition.md](play-edition.md#apps-and-screen-time)).
 
 ## SMS and Call Log
 

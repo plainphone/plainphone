@@ -619,8 +619,9 @@ jobs:
           path: android/build/emulator-e2e/
           retention-days: 14
 
-  # Play edition: Not now switches the guard off, also after a real restart, until a later yes
-  # (scripts/e2e-play-guard-answer.py). No server: the emulator is offline.
+  # Play edition: the guard is off without a yes to its text, also after a real restart
+  # (scripts/e2e-play-guard-answer.py), and the list of apps and the minutes stay on the phone without
+  # a yes of their own, measured by a local server (scripts/e2e-play-app-data.py).
   play-guard-answer:
     needs: changes
     if: github.event_name != 'pull_request' || needs.changes.outputs.emulator == 'true'
@@ -650,8 +651,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sudo udevadm settle
           test -w /dev/kvm
-      - name: Answer the guard's disclosure and restart
-        timeout-minutes: 25
+      - name: Answer the disclosures, restart and measure what is sent
+        timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL: "10"
@@ -662,7 +663,9 @@ jobs:
           profile: pixel
           emulator-boot-timeout: 240
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 scripts/e2e-play-guard-answer.py
+          script: |
+            python3 scripts/e2e-play-guard-answer.py
+            python3 scripts/e2e-play-app-data.py
       - name: Stop any emulator left running
         if: always()
         run: |

@@ -26,6 +26,9 @@ object Distribution {
     @Suppress("UNUSED_PARAMETER")
     fun disclosure(step: LightSetup.Step): PermissionDisclosure? = null
 
+    /** The list of apps and the minutes are part of pairing with a parent here; there is no separate question. */
+    val APP_DATA: AppDataDisclosure? = null
+
     /** Something that decides whether Plainphone looks after the phone has changed. Nothing to do here. */
     @Suppress("UNUSED_PARAMETER")
     fun onStateChanged(context: Context) {}

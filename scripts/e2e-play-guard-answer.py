@@ -4,9 +4,10 @@
 
 On a new installation it stays off without a yes, also when it is switched on in Android.
 
-Runs on a disposable AOSP emulator with a root-capable image (docs/testing.md). A phone set up with
-the first text says Not now to the new one: the guard goes off in Android, stays off after a restart
-and when it is switched on without a yes. After a yes it can be switched on again and stays on.
+Runs on a disposable AOSP emulator with a root-capable image (docs/testing.md). On a phone set up with
+the first text the guard goes off by itself, because that yes does not count for the new text. After
+Not now it stays off, also after a restart and when it is switched on without a yes. After a yes it can
+be switched on again and stays on.
 """
 import pathlib
 import re
@@ -173,22 +174,20 @@ def main():
         raise SystemExit(seeded)
 
     enable_guard()
-    wait_until("the guard starts", running)
+    wait_until("a yes to the first text does not start the guard", lambda: not enabled() and not running())
+    assert_stays("the guard is off until the new text is answered", lambda: not enabled() and not running(), 5)
     open_screen("HomeActivity")
     find("disclosure_guard_updated")
     capture("1-today-new-text")
-    step("a phone in use is asked about the new text, and the guard is on until the answer")
+    step("a phone in use is asked about the new text, and the guard is off until there is a yes to it")
 
-    open_screen("LightSetupActivity")
-    x, y = find("disclosure_not_now")
-    # Reading the screen suppresses accessibility services for a moment.
-    wait_until("the guard is running again", running)
-    assert_stays("the guard is on until the answer", lambda: enabled() and running(), 5)
-    shell(f"input tap {x} {y}")
-    wait_until("Not now switches the guard off", lambda: not enabled() and not running())
+    tap("disclosure_guard_updated_read")
+    time.sleep(2)
+    tap("disclosure_not_now")
     find("disclosure_guard_declined_off", scroll=False)
     capture("2-not-now")
-    step("Not now switches the guard off in Android")
+    assert_stays("the guard is off after Not now", lambda: not enabled() and not running(), 5)
+    step("after Not now the guard is off")
 
     restart()
     assert_stays("the guard is off after a restart", lambda: not enabled() and not running())

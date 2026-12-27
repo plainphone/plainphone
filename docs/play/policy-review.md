@@ -10,7 +10,9 @@ Plainphone has two Android apps:
 
 This page asks, for each Play policy that touches them: does Plainphone qualify, what does
 Google ask for (declaration form, video, listing text), and how likely is a rejection. It ends
-with a recommendation per app. Nothing has been submitted. The listings, Data safety answers and
+with a recommendation per app. The phone app's Play edition 0.1.22 was sent to Google on
+3 December 2026 and rejected on 8 December 2026
+([play-edition.md](play-edition.md#the-disclosures)). The listings, Data safety answers and
 declaration texts are in this folder ([README](README.md)).
 
 All policy pages below were read on **22 November 2026**. Google changes them often, so read

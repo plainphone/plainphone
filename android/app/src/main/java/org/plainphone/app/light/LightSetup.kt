@@ -156,7 +156,7 @@ object LightSetup {
      */
     fun disclosureAgreed(context: Context, step: Step): Boolean {
         val disclosure = Distribution.disclosure(step) ?: return true
-        return agreedVersion(context, step) >= disclosure.version
+        return agreedVersion(context, step) >= disclosure.version && !disclosureDeclined(context, step)
     }
 
     /** The version of the text the user said yes to, or 0. Up to 0.1.22 a yes was stored without one: it was to version 1. */
@@ -165,11 +165,12 @@ object LightSetup {
     }
 
     /**
-     * Whether the guard may do anything. In the Play edition only after a yes on this phone, also when
-     * someone switches it on in Android's settings without seeing the disclosure.
+     * Whether the guard may do anything. In the Play edition only after a yes on this phone to the text
+     * as it reads now, also after an update that brought a new text, and when someone switches the guard
+     * on in Android's settings without seeing the disclosure.
      */
-    fun guardAllowed(context: Context): Boolean = Distribution.disclosure(Step.GUARD)?.updated == null ||
-        (agreedVersion(context, Step.GUARD) > 0 && !disclosureDeclined(context, Step.GUARD))
+    fun guardAllowed(context: Context): Boolean =
+        Distribution.disclosure(Step.GUARD)?.updated == null || disclosureAgreed(context, Step.GUARD)
 
     fun agreeToDisclosure(context: Context, step: Step) {
         val disclosure = Distribution.disclosure(step) ?: return
@@ -192,13 +193,6 @@ object LightSetup {
     fun disclosureDeclined(context: Context, step: Step): Boolean =
         Distribution.disclosure(step)?.updated != null && prefs(context).getBoolean("disclosureDeclined_${step.name}", false)
 
-    /**
-     * The step is done in Android, but nobody said yes to the disclosure as it reads now, so it is
-     * shown again. The protection stays on until the answer: Not now switches it off.
-     */
-    fun disclosureOutdated(context: Context, step: Step): Boolean =
-        Distribution.disclosure(step)?.updated != null && isDone(context, step) && !disclosureAgreed(context, step)
-
     fun batteryMaker(): Int? = when (Build.MANUFACTURER.lowercase(java.util.Locale.ROOT)) {
         "oneplus" -> R.string.light_battery_oneplus
         "xiaomi", "redmi", "poco" -> R.string.light_battery_xiaomi
@@ -220,7 +214,7 @@ object LightSetup {
 
     /** The first step that still needs doing, or null when everything is set up. */
     fun next(context: Context): Step? = steps().firstOrNull { step ->
-        !isSkipped(context, step) && (!isDone(context, step) || disclosureOutdated(context, step) ||
+        !isSkipped(context, step) && (!isDone(context, step) ||
             (step == Step.RUNNING && !isComplete(context) && batteryMaker() != null &&
                 !prefs(context).getBoolean("batteryMakerHelpSeen", false)))
     }

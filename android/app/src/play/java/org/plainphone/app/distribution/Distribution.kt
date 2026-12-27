@@ -58,6 +58,19 @@ object Distribution {
         else -> null
     }
 
+    /** Play counts the list of apps and app use as sensitive: a yes of its own before either is collected or sent. */
+    val APP_DATA: AppDataDisclosure? = AppDataDisclosure(
+        title = R.string.app_data_title,
+        body = R.string.app_data_body,
+        agree = R.string.app_data_agree,
+        decline = R.string.disclosure_not_now,
+        notice = R.string.app_data_notice,
+        read = R.string.app_data_read,
+        on = R.string.app_data_on,
+        stop = R.string.app_data_stop,
+        off = R.string.app_data_off,
+    )
+
     /** Shows or removes the notice that Plainphone looks after this phone. */
     fun onStateChanged(context: Context) = MonitoringNotice.update(context)
 }

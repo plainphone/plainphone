@@ -359,6 +359,13 @@ class SyncStore(context: Context, private val box: SecretBox = DEVICE_BOX) {
         }
     }
 
+    internal fun forgetReportedApps() {
+        synchronized(appReportLock) {
+            // A scan that is running now belongs to the answer before this one.
+            prefs.edit().remove(KEY_APPS_HASH).putLong(KEY_APPS_GENERATION, nextAppGeneration()).apply()
+        }
+    }
+
     var statusHash: String?
         get() = prefs.getString(KEY_STATUS_HASH, null)
         set(v) { prefs.edit().putString(KEY_STATUS_HASH, v).apply() }

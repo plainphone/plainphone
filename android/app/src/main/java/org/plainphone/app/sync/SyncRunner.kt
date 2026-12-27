@@ -66,6 +66,8 @@ interface SyncDevice {
     fun appUpdatesReported(report: org.plainphone.app.update.AppUpdateLog.Report) = Unit
     /** Minutes used today per limited app ("*" = total), or null without time limits. */
     fun timeUsed(): Map<String, Int>? = null
+    /** Whether the child has said yes to sending the list of apps and [timeUsed]; null where nobody is asked. */
+    fun appDataShared(): Boolean? = null
 
     // "Ring the phone", "Are you okay?" and the location notices (docs/location.md).
     // Defaults do nothing, so a device without a screen (tests) needs none of it.
@@ -392,6 +394,8 @@ class SyncRunner(
     }
 
     private fun reportApps(token: String) {
+        // Not collected either. PlainphoneApi is what keeps it from being sent.
+        if (device.appDataShared() == false) return
         val at = device.nowMs()
         val dynamicCore = device.dynamicCorePackages()
         val generation = store.appScanGeneration(at, dynamicCore) ?: return
@@ -656,7 +660,8 @@ class SyncRunner(
             },
             filter = lock.filter,
             liftedPolicies = lock.liftedPolicies,
-            timeUsed = device.timeUsed(),
+            timeUsed = if (device.appDataShared() == false) null else device.timeUsed(),
+            appDataShared = device.appDataShared(),
             installOverrunSequence = overrun?.sequence,
             pushProvider = runCatching { device.registerWakeup(api, token, reason) }.getOrNull(),
         )

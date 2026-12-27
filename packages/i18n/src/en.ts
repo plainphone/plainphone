@@ -13,6 +13,7 @@ import { extendedEn } from "./extended";
 import { signupCapEn } from "./signup-cap";
 import { antiAbuseEn } from "./anti-abuse";
 import { statusEn } from "./status";
+import { appDataEn } from "./app-data";
 
 const filterSummary = "The web filter makes it less likely that the phone shows websites in the categories you choose, but some can still get through.";
 const filterLimits = "Useful sites can also be blocked. Helplines and selected health information sites are always available.";
@@ -21,6 +22,7 @@ const changeTiming = `Takes effect ${nextOnline}`;
 
 export const en = {
   ...statusEn,
+  ...appDataEn,
   ...appUpdatesEn,
   ...ageEn,
   ...billingEn,

@@ -7,6 +7,7 @@ import android.accessibilityservice.AccessibilityService
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.app.AppOpsManager
 import android.graphics.Bitmap
 import android.os.Process
@@ -32,12 +33,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.plainphone.app.R
+import org.plainphone.app.light.AppDataConsent
 import org.plainphone.app.light.GuardService
 import org.plainphone.app.light.HomeActivity
 import org.plainphone.app.light.LightSetup
 import org.plainphone.app.light.LightSetupActivity
 import org.plainphone.app.light.Protections
 import org.plainphone.app.light.SetupAudience
+import org.plainphone.app.safety.SharingActivity
 import org.plainphone.app.sync.PlainphoneApiReleaseTest.PairedStore
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -183,7 +186,6 @@ class PlayDisclosureUiTest {
         compose.runOnIdle {
             phoneInUse()
             runningGuard(guard)
-            assertThat(accessibilityReported()).isTrue()
         }
         try {
             ActivityScenario.launch(LightSetupActivity::class.java).use { setup ->
@@ -207,6 +209,18 @@ class PlayDisclosureUiTest {
         } finally {
             runningGuard(null)
         }
+    }
+
+    @Test fun aYesToTheFirstTextDoesNotKeepTheGuardRunningAfterAnUpdate() {
+        compose.runOnIdle {
+            phoneInUse()
+            assertThat(LightSetup.guardAllowed(activity)).isFalse()
+            assertThat(accessibilityReported()).isFalse()
+        }
+        val afterUpdate = Robolectric.buildService(GuardService::class.java).create().get()
+        ReflectionHelpers.callInstanceMethod<Any?>(afterUpdate, "onServiceConnected")
+        assertThat(disabled(afterUpdate)).isEqualTo(1)
+        assertThat(GuardService.isConnected).isFalse()
     }
 
     @Test fun aDeclinedGuardSwitchesItselfOffWhenAndroidStartsItAgain() {
@@ -243,6 +257,36 @@ class PlayDisclosureUiTest {
         compose.runOnIdle {
             assertThat(LightSetup.guardAllowed(activity)).isTrue()
             assertThat(accessibilityReported()).isTrue()
+        }
+    }
+
+    @Test fun aPhoneInUseWithoutAnyYesIsAskedOnToday() {
+        compose.runOnIdle {
+            phoneInUse()
+            // As after moving from the GitHub edition, which never asked.
+            activity.getSharedPreferences("plainphone_light_setup", Context.MODE_PRIVATE).edit().remove("disclosure_GUARD").commit()
+            assertThat(LightSetup.guardAllowed(activity)).isFalse()
+            assertThat(accessibilityReported()).isFalse()
+        }
+        ActivityScenario.launch(HomeActivity::class.java).use {
+            compose.onNodeWithText(text(R.string.disclosure_guard_updated)).assertExists()
+            compose.onNodeWithText(text(R.string.disclosure_guard_off)).assertDoesNotExist()
+        }
+    }
+
+    @Test fun readItOnTodayOpensTheTextAlsoWhenAnEarlierStepNeedsRepairing() {
+        compose.runOnIdle {
+            phoneInUse()
+            Shadow.extract<ShadowRoleManager>(activity.getSystemService(RoleManager::class.java)).removeHeldRole(RoleManager.ROLE_DIALER)
+            assertThat(LightSetup.next(activity)).isEqualTo(LightSetup.Step.PHONE)
+        }
+        var opened: Intent? = null
+        ActivityScenario.launch(HomeActivity::class.java).use { today ->
+            compose.onNodeWithText(text(R.string.disclosure_guard_updated_read)).performScrollTo().performClick()
+            today.onActivity { opened = shadowOf(it).nextStartedActivity }
+        }
+        ActivityScenario.launch<LightSetupActivity>(opened!!).use {
+            compose.onNodeWithText(text(R.string.disclosure_guard_body)).assertExists()
         }
     }
 
@@ -346,6 +390,68 @@ class PlayDisclosureUiTest {
             .edit().putBoolean("disclosure_GUARD", true).commit()
     }
 
+    @Test fun appDataIsAskedBeforePairing() = appDataBeforePairing("light")
+
+    @Test @Config(qualifiers = "+night") fun appDataIsAskedBeforePairingDark() = appDataBeforePairing("dark")
+
+    private fun appDataBeforePairing(theme: String) {
+        compose.runOnIdle { LightSetup.savePin(activity, "123456") }
+        startChildSetup()
+        compose.onNodeWithText(text(R.string.app_data_title)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.app_data_body)).assertExists()
+        capture("play-app-data-$theme")
+        compose.onNodeWithText(text(R.string.disclosure_not_now)).performClick()
+        // Setup goes on, and the answer stands.
+        compose.onNodeWithText(text(R.string.app_data_title)).assertDoesNotExist()
+        compose.runOnIdle {
+            assertThat(AppDataConsent.shared(activity)).isFalse()
+            assertThat(AppDataConsent.unanswered(activity)).isFalse()
+        }
+    }
+
+    /** Large text on a small screen: the longest translation, with both answers in full. */
+    @Test @Config(qualifiers = "de-w320dp-h480dp-xhdpi", fontScale = 2f)
+    fun bothAppDataAnswersFitOnASmallScreenGerman() {
+        compose.runOnIdle { LightSetup.savePin(activity, "123456") }
+        startChildSetup()
+        compose.onNodeWithText(text(R.string.disclosure_not_now)).assertIsFullyShown()
+        compose.onNodeWithText(text(R.string.app_data_agree)).assertIsFullyShown()
+        capture("play-app-data-small-de")
+    }
+
+    @Test fun aPhoneInUseIsAskedAboutAppDataOnTodayAndCanChangeTheAnswer() {
+        compose.runOnIdle {
+            phoneInUse()
+            // Set up with 0.1.22, which never asked.
+            activity.getSharedPreferences("plainphone_light_setup", Context.MODE_PRIVATE).edit()
+                .remove("appDataVersion").remove("appDataShared").commit()
+        }
+        var opened: Intent? = null
+        ActivityScenario.launch(HomeActivity::class.java).use { today ->
+            compose.onNodeWithText(text(R.string.app_data_notice)).assertExists()
+            capture("play-today-app-data")
+            compose.onNodeWithText(text(R.string.app_data_read)).performScrollTo().performClick()
+            today.onActivity { opened = shadowOf(it).nextStartedActivity }
+        }
+        ActivityScenario.launch<SharingActivity>(opened!!).use {
+            compose.onNodeWithText(text(R.string.app_data_body)).assertExists()
+            compose.onNodeWithText(text(R.string.app_data_agree)).performClick()
+            compose.onNodeWithText(text(R.string.app_data_on)).assertExists()
+            assertThat(AppDataConsent.shared(activity)).isTrue()
+            capture("play-sharing-app-data-on")
+            compose.onNodeWithText(text(R.string.app_data_stop)).performScrollTo().performClick()
+            compose.onNodeWithText(text(R.string.app_data_off)).assertExists()
+            assertThat(AppDataConsent.shared(activity)).isFalse()
+            capture("play-sharing-app-data-off")
+            compose.onNodeWithText(text(R.string.app_data_read)).performScrollTo().performClick()
+            compose.onNodeWithText(text(R.string.app_data_agree)).performClick()
+            assertThat(AppDataConsent.shared(activity)).isTrue()
+        }
+        ActivityScenario.launch(HomeActivity::class.java).use {
+            compose.onNodeWithText(text(R.string.app_data_notice)).assertDoesNotExist()
+        }
+    }
+
     @Test fun locationDisclosureComesBeforeThePermissionDialog() = location("light")
 
     @Test @Config(qualifiers = "+night") fun locationDisclosureComesBeforeThePermissionDialogDark() = location("dark")
@@ -378,6 +484,7 @@ class PlayDisclosureUiTest {
     @Suppress("DEPRECATION") // Robolectric exposes role availability separately from role ownership.
     private fun readyUpTo(step: LightSetup.Step) {
         LightSetup.savePin(activity, "123456")
+        AppDataConsent.answer(activity, share = true)
         ShadowVpnService.setPrepareResult(null)
         val roles = Shadow.extract<ShadowRoleManager>(activity.getSystemService(RoleManager::class.java))
         roles.addHeldRole(RoleManager.ROLE_DIALER)

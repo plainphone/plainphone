@@ -36,4 +36,10 @@ class GithubEditionTest {
         assertThat(Protections.read(context, null, needsUsageAccess = false).toMap()).containsEntry("deviceAdmin", false)
         assertThat(AndroidSyncDevice(context).distribution()).isEqualTo("github")
     }
+
+    @Test fun `neither the guard nor the list of apps waits for a disclosure this edition does not show`() {
+        assertThat(LightSetup.guardAllowed(context)).isTrue()
+        assertThat(org.plainphone.app.light.AppDataConsent.shared(context)).isNull()
+        assertThat(org.plainphone.app.light.AppDataConsent.unanswered(context)).isFalse()
+    }
 }

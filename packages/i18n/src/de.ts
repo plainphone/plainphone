@@ -11,9 +11,11 @@ import { extendedDe } from "./extended";
 import { signupCapDe } from "./signup-cap";
 import { antiAbuseDe } from "./anti-abuse";
 import { statusEn } from "./status";
+import { appDataDe } from "./app-data";
 
 export const de: Messages = {
   ...statusEn, // English until translated
+  ...appDataDe,
   ...appUpdatesDe,
   ...ageDe,
   ...billingDe,

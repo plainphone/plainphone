@@ -7,6 +7,8 @@ import type { T } from "@plainphone/i18n/translate";
 import { api, type App, type ChangeResult, type Limit, type Locale, type TimeLimits } from "../lib/api";
 import { formatMinutes, limitOn, todayIn, weekdayName } from "@plainphone/shared/format";
 import { minuteWords } from "@plainphone/shared/ops";
+import { AppDataNotice } from "../components/AppDataNotice";
+import { appDataWithheld } from "@plainphone/shared/app-data";
 import { usePhone } from "./Phone";
 
 /** The durations offered in the pickers. Few, round choices. */
@@ -101,6 +103,7 @@ export function TimePage() {
   return (
     <>
       <PageTitle sub={t("time.intro")}>{t("time.title")}</PageTitle>
+      <AppDataNotice phone={phone} page="time" />
       <LoadGate res={res}>
         {(d) => (
           <>
@@ -187,7 +190,7 @@ function TotalSection({ limits, reload }: { limits: TimeLimits; reload: () => Pr
         <h2 id="total-h">{t("time.totalTitle")}</h2>
         {waiting.has(TOTAL) && <WaitingTag />}
       </div>
-      {current && <UsedToday used={limits.used?.[TOTAL]} allowed={allowedToday} t={t} />}
+      {current && !appDataWithheld(phone) && <UsedToday used={limits.used?.[TOTAL]} allowed={allowedToday} t={t} />}
       <form className="form-card stack time-total-form" onSubmit={(e) => void save(e)}>
         <Switch
           label={t("time.totalSwitch")}

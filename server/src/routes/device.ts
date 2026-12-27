@@ -806,6 +806,7 @@ export function deviceRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
           .record(limitTarget, z.number().int().min(0).max(1440))
           .refine((r) => Object.keys(r).length <= 200, "at most 200 entries")
           .optional(),
+        appDataShared: z.boolean().optional(),
         // iPhones only (docs/ios/architecture.md, "Receipts and status").
         ios: iosStatusInput.optional(),
         appUpdates: z.object({

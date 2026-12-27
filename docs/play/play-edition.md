@@ -10,7 +10,8 @@ dimension:
 
 The `github` flavor behaves exactly as the app did before the split: its merged manifests (debug
 and release) and its runtime dependencies are identical to those of the previous single build.
-Nothing has been uploaded to Play from here; see [README.md](README.md).
+0.1.22 (versionCode 23) was sent to Google Play on 3 December 2026, and Google rejected it on
+8 December 2026 ([The disclosures](#the-disclosures)).
 
 ## What the Play edition leaves out and adds
 
@@ -23,6 +24,7 @@ Nothing has been uploaded to Play from here; see [README.md](README.md).
 | `<meta-data android:name="isMonitoringTool" android:value="child_monitoring" />` | Required in every version code on every track of a monitoring app | [Use of the isMonitoringTool flag](https://support.google.com/googleplay/android-developer/answer/12955211) |
 | "Plainphone is on": a quiet, ongoing notification from pairing until Plainphone is switched off. A tap opens **What can my parents see?** | Monitoring apps "must present users with a persistent notification at all times when the app is running" | [Malware, Stalkerware](https://support.google.com/googleplay/android-developer/answer/9888380) |
 | A separate disclosure with **Agree and continue** / **Not now** before the guard step opens Android's accessibility list | Prominent disclosure and affirmative consent before an AccessibilityService that is not an accessibility tool | [Use of the AccessibilityService API](https://support.google.com/googleplay/android-developer/answer/10964491) |
+| A separate question with **Agree and share** / **Not now** before pairing, and before the list of apps or the minutes of use are collected for the server or sent | Installed apps and app use are personal and sensitive data: prominent disclosure and affirmative consent before collection. Consent to one thing is not consent to another | [User Data](https://support.google.com/googleplay/android-developer/answer/10144311) |
 | A separate disclosure with **Allow location** / **Not now** before Android's location dialog, saying location is used "even when the app is closed or not in use" | Prominent disclosure in the form Google prescribes for location in the background | [Location in the background](https://support.google.com/googleplay/android-developer/answer/9799150) |
 | No `SET_WALLPAPER` | The calm wallpaper is a strong-mode setting (`SettingsApplier` runs only as Device Owner); Play asks apps to request only the permissions they use | [Permissions policy](https://support.google.com/googleplay/android-developer/answer/9888170) |
 | `<queries>` instead of `QUERY_ALL_PACKAGES` | Broad package visibility is for "device search, antivirus apps, file managers, and browsers" | [QUERY_ALL_PACKAGES](https://support.google.com/googleplay/android-developer/answer/10158779) |
@@ -89,19 +91,41 @@ The texts are drafted from [permission-declarations.md](permission-declarations.
 - The yes is stored with the version of the text (`PermissionDisclosure.version`). Raise the version
   when the text says something new about what is read, collected or shared. A phone with a yes to an
   older guard text, or with the guard on and no yes, sees the new text: in setup before Android's
-  settings open, and on a phone in use through a line on Today. The guard stays on until it is
-  answered.
-- Without a yes on the phone the guard does nothing: on a new installation it switches itself off
-  again if someone switches it on in Android's settings without having seen the disclosure.
-- **Not now** switches the guard off, also on a phone with a yes to an older text. It goes off in
-  Android's own settings and stays off after a restart; if Android or the user starts it before
-  there is a yes, it switches itself off again. The screen says that it is off and what Plainphone
-  still sends, the parent sees the missing protection with the next sync, and the line on Today
-  leads back to the text without the parent's PIN. After a yes, the guard has to be switched on in
-  Android's accessibility settings.
+  settings open, and on a phone in use through a line on Today.
+- Without a yes on the phone to the text as it reads now the guard does nothing. It switches itself
+  off in Android's settings, also right after an update that brought a new text, after a restart,
+  and when someone switches it on in Android's settings without having seen the disclosure. The
+  parent sees the missing protection with the next sync, so an update with a new guard text leaves
+  apps open that the parent has not allowed until the child has answered.
+- **Not now** has the same effect. The line on Today leads back to the text without the parent's
+  PIN. After a yes, the guard has to be switched on in Android's accessibility settings.
 - The yes is stored per step on the phone and cleared when Plainphone is switched off or setup is
   undone. Nothing is enforced during setup, so the phone's own dialer, 112 and the help lines stay
   reachable on every path through these screens.
+
+### Apps and screen time
+
+The list of installed apps (`PUT /device/apps`) and the minutes of use (`timeUsed` in
+`PUT /device/status`) leave the phone only after a yes to a question of their own
+(`Distribution.APP_DATA`, `light/AppDataConsent.kt`). It is not part of the guard's disclosure or of
+pairing, and a yes to either does not count here.
+
+- **When it is asked:** in setup before the phone is paired, so before anything could be sent. On a
+  phone already in use, a line on Today leads to it. The answer can be changed at any time under
+  **What can my parents see?**.
+- **What counts:** only a yes to the text as it reads now. No answer, **Not now**, a yes to an older
+  text and a yes that was taken back all mean no. The answer is cleared when Plainphone is switched off.
+- **Where it is enforced:** in one place, `PlainphoneApi`, right before a request is written and again
+  before a second attempt. Queued and background work goes through it too, with the answer as it is at
+  that moment. Without a phone to ask, it sends nothing. `SyncRunner` does not collect the list either.
+- **What still works without it:** pairing, rules, contacts, the filter and location. Time limits are
+  counted on the phone from Android's usage access; the minutes stay there.
+- **What the parent sees:** the phone reports `appDataShared: false`, and the dashboard and the parent
+  app say that apps and screen time are not shared, what is missing, and where it can be changed. Apps
+  reported earlier stay in the list with the parent's choices, and earlier minutes are deleted on the
+  usual schedule ([privacy.md](../privacy.md)). A no does not delete them at once.
+- **What this does not cover:** something the child does to ask for help with one app (more time, an
+  emergency opening, a request for an app) still names that app to the parent.
 
 ### Package visibility
 
@@ -125,6 +149,7 @@ flavor (`android/app/src/github/java/…` and `android/app/src/play/java/…`):
 | `DEVICE_ADMIN` | `true` | `false` (`LightSetup.steps()`, `Protections`, `LightLock`, `LightRelease`) |
 | `MYSELF_PROFILE` | `true` | `false` (`SetupAudience.offered()`) |
 | `disclosure(step)` | `null` | guard and location disclosures (`LightSetupActivity`) |
+| `APP_DATA` | `null`: not asked, `appDataShared` is left out | the question about the list of apps and the minutes (`AppDataConsent`) |
 | `onStateChanged(context)` | nothing | shows or removes the notice (`MonitoringNotice`) |
 
 The manifest differences are in `android/app/src/play/AndroidManifest.xml`, merged over the main

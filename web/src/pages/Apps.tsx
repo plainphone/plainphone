@@ -5,6 +5,8 @@ import { LoadGate, PageTitle, Switch, useLoad } from "../components/ui";
 import { useI18n } from "../i18n/I18n";
 import type { MessageKey } from "@plainphone/i18n/translate";
 import { api, type App, type ChangeResult } from "../lib/api";
+import { AppDataNotice } from "../components/AppDataNotice";
+import { appDataWithheld } from "@plainphone/shared/app-data";
 import { usePhone } from "./Phone";
 import { Chevron } from "./Phones";
 import { OpenModePanel } from "./OpenMode";
@@ -58,10 +60,11 @@ function AndroidApps() {
           <Chevron />
         </Link>
       </div>
+      <AppDataNotice phone={phone} page="apps" />
       {phone.openMode !== undefined && <OpenModePanel onChanged={() => void res.reload()} />}
       <LoadGate res={res}>
         {(apps) => {
-          if (apps.length === 0) return <p className="empty-inline">{t("apps.empty")}</p>;
+          if (apps.length === 0) return appDataWithheld(phone) ? null : <p className="empty-inline">{t("apps.empty")}</p>;
           const needle = q.trim().toLocaleLowerCase(locale);
           const shown = needle ? apps.filter((a) => a.label.toLocaleLowerCase(locale).includes(needle)) : apps;
           const sorted = [...shown].sort((a, b) => Number(b.core) - Number(a.core) || a.label.localeCompare(b.label, locale));

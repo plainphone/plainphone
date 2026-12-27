@@ -105,6 +105,7 @@ async function checkIn(ctx: Ctx, device: Api, parent: Api, phoneId: string) {
     rulesEtag: null,
     rulesAppliedAt: now.toISOString(),
     dnsHost: null,
+    appDataShared: true,
     timeUsed: { [TOTAL]: 47, "com.duolingo": 18, "com.spotify.music": 29 },
   });
   // Answered with 409 once the reviewer has allowed the app: then there is nothing to ask for.

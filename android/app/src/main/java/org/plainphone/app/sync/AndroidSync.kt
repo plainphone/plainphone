@@ -186,6 +186,8 @@ class AndroidSyncDevice(private val context: Context) : SyncDevice {
     override fun timeUsed(): Map<String, Int>? = org.plainphone.app.time.TimeGuard.snapshot(context)?.let { s ->
         s.evaluation.usedMinutes(s.limits.apps.keys)
     }
+
+    override fun appDataShared() = org.plainphone.app.light.AppDataConsent.shared(context)
 }
 
 internal const val PRECISE_ACCURACY_METERS = 100f
@@ -569,6 +571,10 @@ object SyncScheduler {
      */
     fun lockStateChanged(context: Context, reason: String) =
         enqueueNow(context, reason, "plainphone-sync-lock-state", ExistingWorkPolicy.APPEND_OR_REPLACE)
+
+    /** The child answered about the list of apps and the minutes. Appended: a sync already running read the old answer. */
+    fun appDataAnswered(context: Context) =
+        enqueueNow(context, "app data answer", "plainphone-sync-app-data", ExistingWorkPolicy.APPEND_OR_REPLACE)
 
     fun pushRegistrationChanged(context: Context) =
         enqueueNow(context, PhoneWake.REGISTRATION_CHANGED, "plainphone-push-registration", ExistingWorkPolicy.APPEND_OR_REPLACE)

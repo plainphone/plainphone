@@ -41,3 +41,23 @@ data class PermissionDisclosure(
         val back: Int,
     )
 }
+
+/**
+ * The separate question about the list of apps and the minutes of use ([Distribution.APP_DATA]). Not a
+ * setup step's permission: it decides what the phone sends. String resources.
+ */
+class AppDataDisclosure(
+    val title: Int,
+    val body: Int,
+    val agree: Int,
+    val decline: Int,
+    /** Today's line and its button until there is an answer to the current text. */
+    val notice: Int,
+    val read: Int,
+    /** What "What can my parents see?" says after a yes, with the way to take it back, and without one. */
+    val on: Int,
+    val stop: Int,
+    val off: Int,
+    /** Raise it when the text says something new about what is collected or shared. */
+    val version: Int = 1,
+)

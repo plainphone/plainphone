@@ -47,9 +47,10 @@ about visits, cookies and ad tracking in the footer, on the front page and in th
 
 New with the Play guard disclosure (25 December 2026), also without a native speaker:
 `disclosure_guard_body`, `disclosure_guard_declined_off`, `disclosure_guard_back`,
-`disclosure_guard_updated`, `disclosure_guard_off` and `disclosure_guard_updated_read` in
+`disclosure_guard_updated`, `disclosure_guard_off`, `disclosure_guard_updated_read` and `app_data_*` in
 `android/app/src/play/res/values-{sv,nb,de}/strings_play.xml`. Google reviews this text, so read it
-for meaning as well as tone.
+for meaning as well as tone. The same goes for what the parent sees, `appData.*` in
+`packages/i18n/src/app-data.ts`.
 
 Website copy lives in `site/content/`. See the [site README](../site/README.md)
 for build and check commands.

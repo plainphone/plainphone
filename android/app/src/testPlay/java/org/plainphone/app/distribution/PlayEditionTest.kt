@@ -161,6 +161,8 @@ class PlayEditionTest {
         assertThat(why).contains("switched off or uninstalled")
         assertThat(collected).contains("Plainphone collects")
         assertThat(collected).contains("your parent can see")
+        // Sent only after the separate yes (disclosure below), never because of this one.
+        assertThat(collected).contains("if you say yes to that on a screen of its own")
         assertThat(collected).contains("• Installed apps:")
         assertThat(collected).contains("• Other actions: how many minutes you use apps")
         assertThat(collected).contains("so it can close it when time is up")
@@ -187,6 +189,30 @@ class PlayEditionTest {
             assertWithMessage(language).that(body.split("\n\n").map { part -> part.count { it == '•' } })
                 .containsExactly(3, 2, 2).inOrder()
         }
+    }
+
+    @Test fun `the question about app data names both data types and the way to change the answer in every language`() {
+        val dataTypes = mapOf(
+            "en" to listOf("Installed apps", "Other actions"),
+            "da" to listOf("Installerede apps", "Andre handlinger"),
+            "sv" to listOf("Installerade appar", "Andra åtgärder"),
+            "nb" to listOf("Installerte apper", "Andre handlinger"),
+            "de" to listOf("Installierte Apps", "Andere Aktionen"),
+        )
+        val question = checkNotNull(Distribution.APP_DATA)
+        val texts = mutableSetOf<String>()
+        for ((language, names) in dataTypes) {
+            val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
+            val localized = context.createConfigurationContext(config)
+            val body = localized.getString(question.body)
+            for (name in names) assertWithMessage(language).that(body).contains("• $name:")
+            assertWithMessage(language).that(body).contains(localized.getString(R.string.sharing_title))
+            assertWithMessage(language).that(body).contains(localized.getString(question.decline))
+            // Two data types, three things that follow from Not now.
+            assertWithMessage(language).that(body.split("\n\n").map { part -> part.count { it == '•' } }).containsExactly(2, 3, 0).inOrder()
+            texts += listOf(question.title, question.agree, question.notice, question.on, question.stop, question.off).map(localized::getString)
+        }
+        assertThat(texts).hasSize(5 * 6)
     }
 
     /** The text sent to Google with the declaration is the text on the screen. */

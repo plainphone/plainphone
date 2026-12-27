@@ -6,6 +6,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { client, unwrap } from "../../../api/client";
 import type { App, ChangeResult, Limit, Locale } from "../../../api/models";
+import { AppDataNotice } from "../../../components/AppDataNotice";
 import { MoreTimeSettings } from "../../../components/MoreTimeRequests";
 import { PhoneGate, usePhone } from "../../../components/PhoneContext";
 import { Button, Card, Choice, errorMessage, LoadGate, PageTitle, Row, Screen, Stack as VStack, Switch, Text, useLoad } from "../../../components/ui";
@@ -13,6 +14,7 @@ import { useI18n, type TFn } from "../../../i18n/I18n";
 import { space } from "../../../lib/theme";
 import { formatMinutes, limitOn, todayIn, weekdayName } from "@plainphone/shared/format";
 import { minuteWords } from "@plainphone/shared/ops";
+import { appDataWithheld } from "@plainphone/shared/app-data";
 
 /** Few, round choices, like the web dashboard. */
 const DURATIONS = [15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360];
@@ -112,7 +114,7 @@ function TotalSection({ data, reload }: { data: TimeData; reload: () => Promise<
   return (
     <VStack>
       <Text variant="heading">{t("time.totalTitle")}</Text>
-      {current ? <Used used={data.used?.[TOTAL]} allowed={allowedToday} /> : null}
+      {current && !appDataWithheld(phone) ? <Used used={data.used?.[TOTAL]} allowed={allowedToday} /> : null}
       {daysSummary(current, locale, t) ? <Text variant="small">{daysSummary(current, locale, t)}</Text> : null}
       <Card>
         <Switch label={t("time.totalSwitch")} help={on ? undefined : t("time.totalOff")} value={on} onValueChange={setOn} testID="time-total-switch" />
@@ -252,6 +254,7 @@ function TimeScreen() {
   return (
     <Screen testID="phone-time" onRefresh={() => void res.reload()} refreshing={res.loading && res.data !== undefined}>
       <PageTitle sub={t("time.intro")}>{t("time.title")}</PageTitle>
+      <AppDataNotice phone={phone} page="time" />
       <LoadGate res={res}>
         {({ limits, apps }) => {
           const limited = new Set(limits.apps.map((a) => a.packageName));
