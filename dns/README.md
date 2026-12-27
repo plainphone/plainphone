@@ -175,11 +175,21 @@ python3 -m unittest discover -s dns/tests -p 'test_ppdns.py' -v
 # the whole stack in Docker with a self-signed certificate, tested over DoT
 dns/tests/run-stack.sh
 
+# the real upstreams, over the internet
+python3 dns/tests/check_upstreams.py
+
 # against a live server (verifies the real certificate)
 PPDNS_TEST_SERVER=dns.plainphone.org PPDNS_TEST_DOMAIN=dns.plainphone.org \
 PPDNS_TEST_API=http://<private-ip>:8053 PPDNS_API_TOKEN=... PPDNS_TEST_VERIFY=1 \
 python3 -m unittest discover -s dns/tests -p 'test_e2e.py' -v
 ```
+
+In the Docker stack a local server (`tests/fake_upstream.py`) stands in for Quad9, Mullvad and
+Cloudflare, so their outages do not turn a pull request red. AdGuard still uses the upstreams,
+timeouts and certificate checks that ppdns writes for a real server. The tests also let the
+upstreams go silent or present a wrong certificate. The blocklists are still downloaded. The stand-in
+speaks HTTP/1.1, not HTTP/2; the real servers are checked once a day by the
+`dns-upstreams` workflow, which blocks nothing.
 
 The end-to-end tests create a few dozen phones through the API, one per case, and delete them
 again at the end. They check every category switch with real domains over DoT, so run them

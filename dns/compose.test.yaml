@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# Test override: a self-signed certificate instead of Let's Encrypt, and the API
-# published on localhost. Used by dns/tests/run-stack.sh (locally and in CI).
+# Test override: a self-signed certificate instead of Let's Encrypt, the API published on
+# localhost, and tests/fake_upstream.py under the names of the real upstream DNS servers.
+# Used by dns/tests/run-stack.sh (locally and in CI).
 services:
   certs:
     image: alpine:3.24
@@ -13,7 +14,37 @@ services:
       start_period: 0s
     volumes: !override
       - ./tests/.certs:/certs:ro
+  upstream:
+    image: python:3.15-alpine
+    working_dir: /app
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: ["python", "-m", "tests.fake_upstream", "serve", "/app/tests/.certs/upstream"]
+    volumes:
+      - ./ppdns:/app/ppdns:ro
+      - ./tests:/app/tests:ro
+    ports:
+      - "127.0.0.1::8080"
+    networks:
+      default:
+        # Same names as HOSTS in tests/fake_upstream.py.
+        aliases: [dns10.quad9.net, dns.mullvad.net, cloudflare-dns.com]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=5)"]
+      interval: 2s
+      retries: 30
+  init:
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["python -m ppdns init && python -m tests.fake_upstream bootstrap /opt/adguardhome/conf/AdGuardHome.yaml"]
+    volumes:
+      - ./tests:/app/tests:ro
   adguard:
+    depends_on:
+      upstream:
+        condition: service_healthy
+    environment:
+      # The usual authorities plus the stand-in's certificate.
+      SSL_CERT_FILE: /certs/ca-bundle.crt
     ports: !override
       - "127.0.0.1::853"
       - "127.0.0.1::3000"

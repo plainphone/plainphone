@@ -10,6 +10,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import ssl
 import sys
 import tarfile
 import tempfile
@@ -29,6 +30,7 @@ from ppdns.server import Api  # noqa: E402
 from ppdns import service as service_mod  # noqa: E402
 from ppdns.adguard import AdGuardError  # noqa: E402
 from ppdns.service import NotFound, Service  # noqa: E402
+from tests import fake_upstream  # noqa: E402
 
 # A cut-down copy of AdGuard Home's /control/blocked_services/all. Like the real one, it puts
 # OnlyFans in `social_network` and Twitch, Vimeo, YouTube and the rest in `streaming`.
@@ -1176,6 +1178,61 @@ class DotWireTest(unittest.TestCase):
         self.assertTrue(dot.Answer("NOERROR", ["0.0.0.0"], [], []).blocked)
         self.assertFalse(dot.Answer("NOERROR", ["93.184.215.14"], [], []).blocked)
         self.assertFalse(dot.Answer("NOERROR", [], [], []).blocked)
+
+
+class DotClientTest(unittest.TestCase):
+    """dot.py against a DNS-over-TLS server on this machine."""
+
+    HOST = "phone.dns.test"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.dir.cleanup)
+        good, bad = (fake_upstream.make_cert(cls.dir.name, name, [cls.HOST]) for name in ("good", "bad"))
+        cls.ca = good[0]
+        cls.state = fake_upstream.State(good, bad, [cls.HOST])
+        server = fake_upstream.TlsServer(("127.0.0.1", 0), fake_upstream.Dot, cls.state)
+        cls.port = server.server_address[1]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+
+    def setUp(self):
+        self.state.set_modes({self.HOST: "ok"})
+        self.state.queries.clear()
+
+    def ask(self, name="example.com", **options):
+        options = {"tls_name": self.HOST, "ca_file": self.ca, "timeout": 5, **options}
+        return dot.query(name, server="127.0.0.1", port=self.port, **options)
+
+    def test_a_normal_answer(self):
+        answer = self.ask()
+        self.assertEqual((answer.rcode, answer.a), ("NOERROR", [fake_upstream.address_for("example.com")]))
+        self.assertFalse(answer.blocked)
+
+    def test_a_blocked_name(self):
+        self.assertTrue(self.ask("zero.example.com").blocked)
+        self.assertTrue(self.ask("nxdomain.example.com").blocked)
+
+    def test_a_silent_server_ends_in_a_timeout(self):
+        self.state.set_modes({self.HOST: "stall"})
+        started = time.monotonic()
+        with self.assertRaises(TimeoutError):
+            self.ask(timeout=1)
+        self.assertLess(time.monotonic() - started, 4)
+        self.assertEqual(len(self.state.queries), 1)
+
+    def test_a_wrong_certificate_gets_no_query(self):
+        self.state.set_modes({self.HOST: "badcert"})
+        with self.assertRaises(ssl.SSLCertVerificationError):
+            self.ask()
+        self.state.set_modes({self.HOST: "ok"})
+        with self.assertRaises(ssl.SSLCertVerificationError):  # right issuer, wrong name
+            self.ask(tls_name="other.dns.test")
+        with self.assertRaises(ssl.SSLCertVerificationError):  # not in the system's trust store
+            self.ask(ca_file=None)
+        self.assertEqual(self.state.queries, [])
 
 
 if __name__ == "__main__":
