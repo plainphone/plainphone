@@ -91,6 +91,8 @@ The texts are drafted from [permission-declarations.md](permission-declarations.
   older guard text, or with the guard on and no yes, sees the new text: in setup before Android's
   settings open, and on a phone in use through a line on Today. The guard stays on until it is
   answered.
+- Without a yes on the phone the guard does nothing: on a new installation it switches itself off
+  again if someone switches it on in Android's settings without having seen the disclosure.
 - **Not now** switches the guard off, also on a phone with a yes to an older text. It goes off in
   Android's own settings and stays off after a restart; if Android or the user starts it before
   there is a yes, it switches itself off again. The screen says that it is off and what Plainphone

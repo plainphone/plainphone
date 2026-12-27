@@ -225,6 +225,27 @@ class PlayDisclosureUiTest {
         }
     }
 
+    @Test fun onANewPhoneTheGuardStaysOffUntilTheYes() {
+        compose.runOnIdle {
+            readyUpTo(LightSetup.Step.GUARD)
+            assertThat(LightSetup.guardAllowed(activity)).isFalse()
+            // Switched on in Android's settings, without having seen the disclosure.
+            guardOn()
+            assertThat(accessibilityReported()).isFalse()
+            assertThat(LightSetup.next(activity)).isEqualTo(LightSetup.Step.GUARD)
+        }
+        val withoutYes = Robolectric.buildService(GuardService::class.java).create().get()
+        ReflectionHelpers.callInstanceMethod<Any?>(withoutYes, "onServiceConnected")
+        assertThat(disabled(withoutYes)).isEqualTo(1)
+        assertThat(GuardService.isConnected).isFalse()
+        startChildSetup()
+        compose.onNodeWithText(text(R.string.disclosure_guard_agree)).performClick()
+        compose.runOnIdle {
+            assertThat(LightSetup.guardAllowed(activity)).isTrue()
+            assertThat(accessibilityReported()).isTrue()
+        }
+    }
+
     @Test fun aLaterYesOpensAndroidsSettingsAndLetsTheGuardRun() {
         compose.runOnIdle {
             phoneInUse()

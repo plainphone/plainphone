@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The Play edition's guard follows the answer to its disclosure, also across real restarts.
 
+On a new installation it stays off without a yes, also when it is switched on in Android.
+
 Runs on a disposable AOSP emulator with a root-capable image (docs/testing.md). A phone set up with
 the first text says Not now to the new one: the guard goes off in Android, stays off after a restart
 and when it is switched on without a yes. After a yes it can be switched on again and stays on.
@@ -132,7 +134,17 @@ def restart():
     adb("reboot")
     wait_until("restart", lambda: boot_id() not in ("", before), 300)
     connect()
+    # Granted from adb, the VPN permission does not outlive a restart.
+    grant_earlier_steps()
     time.sleep(20)
+
+
+def grant_earlier_steps():
+    """What the parent switched on before the guard, so setup is at the guard."""
+    for role in ("DIALER", "SMS"):
+        shell(f"cmd role add-role-holder android.app.role.{role} {APP}")
+    for op in ("GET_USAGE_STATS", "ACTIVATE_VPN"):
+        shell(f"appops set {APP} {op} allow")
 
 
 def step(text):
@@ -145,10 +157,16 @@ def main():
     shell("cmd connectivity airplane-mode enable")
     adb("install", "-r", str(OUTPUTS / "play/debug/app-play-debug.apk"), timeout=300)
     adb("install", "-r", "-t", str(OUTPUTS / "androidTest/play/debug/app-play-debug-androidTest.apk"), timeout=300)
-    for role in ("DIALER", "SMS"):
-        shell(f"cmd role add-role-holder android.app.role.{role} {APP}")
-    for op in ("GET_USAGE_STATS", "ACTIVATE_VPN"):
-        shell(f"appops set {APP} {op} allow")
+    # Android starts no part of a freshly installed app before it has been opened once.
+    shell(f"monkey -p {APP} -c android.intent.category.LAUNCHER 1")
+    time.sleep(5)
+    if enabled():
+        raise SystemExit("The guard is on in a new installation")
+    enable_guard()
+    wait_until("a new installation's guard switches itself off without a yes", lambda: not enabled() and not running())
+    step("on a new installation the guard is off without a yes, also when it is switched on in Android")
+
+    grant_earlier_steps()
     seeded = shell(f"am instrument -w -e class {APP}.distribution.PlayGuardAnswerSeed "
                    f"{APP}.test/androidx.test.runner.AndroidJUnitRunner")
     if "OK (1 test)" not in seeded:

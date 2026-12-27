@@ -156,11 +156,20 @@ object LightSetup {
      */
     fun disclosureAgreed(context: Context, step: Step): Boolean {
         val disclosure = Distribution.disclosure(step) ?: return true
-        val saved = prefs(context)
-        // Up to 0.1.22 the yes was stored without a version: it was to version 1.
-        val first = if (saved.getBoolean("disclosure_${step.name}", false)) 1 else 0
-        return saved.getInt("disclosureVersion_${step.name}", first) >= disclosure.version
+        return agreedVersion(context, step) >= disclosure.version
     }
+
+    /** The version of the text the user said yes to, or 0. Up to 0.1.22 a yes was stored without one: it was to version 1. */
+    private fun agreedVersion(context: Context, step: Step): Int = prefs(context).let {
+        it.getInt("disclosureVersion_${step.name}", if (it.getBoolean("disclosure_${step.name}", false)) 1 else 0)
+    }
+
+    /**
+     * Whether the guard may do anything. In the Play edition only after a yes on this phone, also when
+     * someone switches it on in Android's settings without seeing the disclosure.
+     */
+    fun guardAllowed(context: Context): Boolean = Distribution.disclosure(Step.GUARD)?.updated == null ||
+        (agreedVersion(context, Step.GUARD) > 0 && !disclosureDeclined(context, Step.GUARD))
 
     fun agreeToDisclosure(context: Context, step: Step) {
         val disclosure = Distribution.disclosure(step) ?: return

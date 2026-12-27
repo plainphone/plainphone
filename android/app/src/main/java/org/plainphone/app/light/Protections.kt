@@ -119,9 +119,8 @@ data class Protections(
             cm.getLinkProperties(cm.activeNetwork)?.takeIf { it.isPrivateDnsActive }?.privateDnsServerName
         }.getOrNull()
 
-        /** On in Android, and not declined on its disclosure (Play edition): a declined guard protects nothing. */
-        fun isGuardOn(context: Context): Boolean =
-            isGuardEnabled(context) && !LightSetup.disclosureDeclined(context, LightSetup.Step.GUARD)
+        /** On in Android, and allowed by the answer to its disclosure (Play edition): without a yes it protects nothing. */
+        fun isGuardOn(context: Context): Boolean = isGuardEnabled(context) && LightSetup.guardAllowed(context)
 
         fun isGuardEnabled(context: Context): Boolean {
             if (GuardService.isConnected) return true

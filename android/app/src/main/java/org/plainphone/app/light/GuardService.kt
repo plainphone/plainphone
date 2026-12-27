@@ -165,9 +165,8 @@ class GuardService : AccessibilityService() {
         }
     }
 
-    /** Plainphone was released, or the answer to the guard's disclosure is Not now (Play edition). */
-    private fun switchedOff() =
-        LightRelease.isReleased(this) || LightSetup.disclosureDeclined(this, LightSetup.Step.GUARD)
+    /** Plainphone was released, or there is no yes to the guard's disclosure (Play edition). */
+    private fun switchedOff() = LightRelease.isReleased(this) || !LightSetup.guardAllowed(this)
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val e = event ?: return

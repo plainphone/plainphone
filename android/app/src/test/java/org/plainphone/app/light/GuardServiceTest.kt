@@ -406,7 +406,8 @@ class GuardServiceTest {
 
     private fun prepareGuard(service: GuardService): ServiceShadow {
         service.getSharedPreferences("plainphone_light_setup", Context.MODE_PRIVATE)
-            .edit().putBoolean("complete", true).apply()
+            .edit().putBoolean("complete", true)
+            .putBoolean("disclosure_GUARD", true).apply() // The Play edition's guard needs a yes.
         ReflectionHelpers.setField(service, "keywords", SettingsGuard.Keywords(
             ownDescriptions = emptyList(), appName = "Plainphone", dangerous = listOf("force stop", "uninstall"),
         ))
