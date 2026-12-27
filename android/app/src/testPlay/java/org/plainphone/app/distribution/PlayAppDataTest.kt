@@ -4,6 +4,7 @@ package org.plainphone.app.distribution
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.testing.WorkManagerTestInitHelper
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.sun.net.httpserver.HttpServer
@@ -43,6 +44,8 @@ class PlayAppDataTest {
     private lateinit var store: SyncStore
 
     @Before fun start() {
+        // An answer queues a sync, which stays queued here: it needs a network.
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
         store = SyncStore(context, FakeSecretBox())
         store.savePaired("made-up-phone", "not-a-real-token")
         server = HttpServer.create(InetSocketAddress(0), 0)
