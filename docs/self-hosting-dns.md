@@ -126,6 +126,7 @@ docker compose stop adguard
 docker run --rm -v plainphone-dns_conf:/conf -v "$PWD":/backup alpine:3.24 \
   tar xzf /backup/adguard-conf-YYYYMMDDTHHMMSSZ.tar.gz -C /conf
 docker compose start adguard
+docker compose restart api   # brings the settings of an older backup up to date
 ```
 
 (`plainphone-dns` is the compose project name; `docker volume ls` shows the real volume name.) The
@@ -141,7 +142,8 @@ docker compose up -d --build
 A newer ppdns adds new lists to an existing install at start, and gives phones
 that an older version created the tags they now need (see "Upgrading from the
 first release" in [dns/README.md](../dns/README.md)). It also removes Mullvad, which closed its public
-DNS service in November 2026, from the upstreams. AdGuard Home
+DNS service in November 2026, from the upstreams, and
+shortens the wait for an upstream that is silent. AdGuard Home
 itself is pinned in `compose.yaml`; raise the version there after reading its
 release notes.
 

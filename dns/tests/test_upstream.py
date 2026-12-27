@@ -96,6 +96,7 @@ class UpstreamTest(unittest.TestCase):
         self.assertEqual(current["upstream_dns"], [f"https://{host}/dns-query" for host in MAIN])
         self.assertEqual(current["fallback_dns"], [f"https://{host}/dns-query" for host in FALLBACK])
         self.assertEqual(current["upstream_mode"], "load_balance")
+        self.assertEqual(current["upstream_timeout"], config.UPSTREAM_TIMEOUT)
         for _ in range(10):
             started = time.monotonic()
             self.assertTrue(resolves(ask(self.phone, fresh())))
@@ -107,8 +108,10 @@ class UpstreamTest(unittest.TestCase):
         name = fresh()
         started = time.monotonic()
         answer = self._patient(name)
-        print(f"answered after {time.monotonic() - started:.0f} s ... ", end="", file=sys.stderr, flush=True)
+        waited = time.monotonic() - started
+        print(f"answered after {waited:.1f} s ... ", end="", file=sys.stderr, flush=True)
         self.assertTrue(answer is not None and resolves(answer), answer)
+        self.assertLess(waited, 10, "a phone gives up before the fallback answers")
         self.assertIn(FALLBACK[0], asked(name))
 
     def test_without_any_upstream_there_is_no_made_up_answer(self):
@@ -139,6 +142,7 @@ class ConfigTest(unittest.TestCase):
                "PPDNS_ADGUARD_PASSWORD_HASH": "$2y$10$x"}
         text = config.render_adguard_yaml(config.Settings.from_env(env))
         servers = text.split("  upstream_dns:\n", 1)[1].split("  upstream_mode:", 1)[0]
+        self.assertIn(f"\n  upstream_timeout: {config.UPSTREAM_TIMEOUT}s\n", text)
         self.assertEqual(re.findall(r"- (\w+://\S+)", servers), [f"https://{host}/dns-query" for host in HOSTS])
 
 

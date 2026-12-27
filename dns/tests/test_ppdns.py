@@ -77,7 +77,8 @@ class FakeAdGuard:
         self.access_state = {"allowed_clients": [], "disallowed_clients": ["1.2.3.4"], "blocked_hosts": ["version.bind"]}
         self.refreshed = 0
         self.filter_list = [{"url": "https://big.oisd.nl/", "name": "OISD big"}]
-        self.dns = {"upstream_dns": [config.UPSTREAM], "fallback_dns": ["https://cloudflare-dns.com/dns-query"]}
+        self.dns = {"upstream_dns": [config.UPSTREAM], "fallback_dns": ["https://cloudflare-dns.com/dns-query"],
+                    "upstream_timeout": config.UPSTREAM_TIMEOUT}
         self.dns_changes = []
 
     def status(self):
@@ -950,6 +951,8 @@ class JobsTest(unittest.TestCase):
             # nothing general is left: Quad9 takes over
             ([mullvad], fallback, [quad9], fallback),
             (["[/home.arpa/]192.0.2.1", mullvad], fallback, ["[/home.arpa/]192.0.2.1", quad9], fallback),
+            # the other servers for a domain stay
+            ([own, f"[/home.arpa/]192.0.2.1 {mullvad}", f"[/example.org/]{mullvad}"], fallback, [own, "[/home.arpa/]192.0.2.1"], fallback),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             settings = ConfigTest().settings(tmp, PPDNS_LISTS_DIR=tmp)
@@ -957,16 +960,23 @@ class JobsTest(unittest.TestCase):
                 ag = FakeAdGuard()
                 ag.dns = {"upstream_dns": upstream, "fallback_dns": back}
                 jobs = Jobs(settings, Service(ag, settings.domain, tmp))
-                jobs.retire_upstreams()
+                jobs.upgrade_upstreams()
                 self.assertEqual(ag.dns, {"upstream_dns": want_upstream, "fallback_dns": want_back})
-                self.assertEqual(jobs.retire_upstreams(), {})
+                self.assertEqual(jobs.upgrade_upstreams(), {})
                 self.assertEqual(len(ag.dns_changes), 1)
+            # The old wait is shortened, the owner's own is not.
+            for before, after in ((10, config.UPSTREAM_TIMEOUT), (5, 5), (30, 30)):
+                ag = FakeAdGuard()
+                ag.dns["upstream_timeout"] = before
+                Jobs(settings, Service(ag, settings.domain, tmp)).upgrade_upstreams()
+                self.assertEqual(ag.dns["upstream_timeout"], after)
+                self.assertEqual(ag.dns["upstream_dns"], [quad9])
             # An install without them is not touched, and a failure does not stop ppdns.
             ag = FakeAdGuard()
             jobs = Jobs(settings, Service(ag, settings.domain, tmp))
-            self.assertEqual((jobs.retire_upstreams(), ag.dns_changes), ({}, []))
+            self.assertEqual((jobs.upgrade_upstreams(), ag.dns_changes), ({}, []))
             with patch.object(ag, "dns_config", side_effect=OSError("down")), self.assertLogs("ppdns.server", "ERROR"):
-                self.assertEqual(jobs.retire_upstreams(), {})
+                self.assertEqual(jobs.upgrade_upstreams(), {})
 
     def test_reload_lists_at_start_never_stops_the_api(self):
         from ppdns.server import Jobs

@@ -16,6 +16,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import socket
 import socketserver
 import ssl
@@ -26,7 +27,7 @@ import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from ppdns import dot, lists
+from ppdns import config, dot, lists
 
 MAIN = ["dns10.quad9.net"]
 FALLBACK = ["cloudflare-dns.com"]
@@ -235,8 +236,8 @@ class Control(BaseHTTPRequestHandler):
 def use_local_bootstrap(path: str) -> None:
     """Point AdGuard's bootstrap at Docker's DNS, which knows this container by the upstreams' names.
 
-    The retired upstreams are put back in, so the stack starts as an install from before they closed and
-    ppdns has to take them out. Everything else in the first AdGuardHome.yaml is what ppdns writes for a
+    The retired upstreams and the old wait are put back in, so the stack starts as an install from before
+    they closed and ppdns has to change both. Everything else in the first AdGuardHome.yaml is what ppdns writes for a
     real server.
     """
     with open(path, encoding="utf-8") as fh:
@@ -248,6 +249,7 @@ def use_local_bootstrap(path: str) -> None:
     head = head.replace("  upstream_dns:\n", "  upstream_dns:\n" + "".join(f"    - https://{h}/dns-query\n" for h in RETIRED), 1)
     if not all(line.startswith("    - ") for line in block.splitlines()):
         raise SystemExit(f"unexpected bootstrap_dns in {path}: {block!r}")
+    tail = re.sub(r"(?m)^  upstream_timeout: \w+$", f"  upstream_timeout: {config.OLD_UPSTREAM_TIMEOUT}s", tail)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(f"{head}  bootstrap_dns:\n    - 127.0.0.11\n  fallback_dns:\n{tail}")
 

@@ -12,12 +12,17 @@ from __future__ import annotations
 import dataclasses
 import json
 import os
+import re
 
 from . import lists
 
 UPSTREAM = "https://dns10.quad9.net/dns-query"
 # Closed on 2 November 2026: https://mullvad.net/en/help/dns-over-https-and-dns-over-tls
 RETIRED_UPSTREAMS = ("dns.mullvad.net",)
+# Seconds. AdGuard Home tries a silent server three times before it asks the fallback, so a phone
+# waits three times this. Installs from before December 2026 have 10.
+UPSTREAM_TIMEOUT = 2
+OLD_UPSTREAM_TIMEOUT = 10
 
 
 @dataclasses.dataclass(frozen=True)
@@ -155,7 +160,7 @@ dns:
   ipset: []
   ipset_file: ""
   bootstrap_prefer_ipv6: false
-  upstream_timeout: 10s
+  upstream_timeout: {UPSTREAM_TIMEOUT}s
   private_networks: []
   use_private_ptr_resolvers: false
   local_ptr_upstreams: []
@@ -276,8 +281,18 @@ schema_version: 34
 
 
 def without_retired(upstreams: list[str]) -> list[str]:
-    """The upstreams of an existing install without those that no longer exist. Comments stay."""
-    return [u for u in upstreams if u.lstrip().startswith("#") or not any(host in u for host in RETIRED_UPSTREAMS)]
+    """The upstreams of an existing install without those that no longer exist. Comments stay, and so do
+    the other servers on a line for one domain ("[/home.arpa/]192.0.2.1 https://dns.mullvad.net/dns-query")."""
+    kept = []
+    for line in upstreams:
+        if not line.lstrip().startswith("#") and any(host in line for host in RETIRED_UPSTREAMS):
+            domains, servers = re.match(r"\s*(\[/.*/\])?(.*)", line).groups()
+            servers = " ".join(s for s in servers.split() if not any(host in s for host in RETIRED_UPSTREAMS))
+            if not servers:
+                continue
+            line = (domains or "") + servers
+        kept.append(line)
+    return kept
 
 
 def write_first_config(s: Settings) -> bool:

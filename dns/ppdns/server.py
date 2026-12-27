@@ -215,10 +215,10 @@ class Jobs:
             log.info("added filter lists: %s", ", ".join(added))
         return added
 
-    def retire_upstreams(self) -> dict:
-        """Take upstreams that no longer exist out of an install from before they closed. AdGuard owns
-        its config after the first start, so a new ppdns/config.py alone does not reach it. The owner's
-        other choices stay. A failure must not stop the API; the next list refresh tries again."""
+    def upgrade_upstreams(self) -> dict:
+        """Take upstreams that no longer exist out of an existing install, and shorten the old wait for a
+        silent one. AdGuard owns its config after the first start, so a new ppdns/config.py alone does not
+        reach it. The owner's other choices stay. A failure must not stop the API."""
         try:
             current = self.service.adguard.dns_config()
             changes = {}
@@ -229,12 +229,14 @@ class Jobs:
                     changes[key] = after
             if "upstream_dns" in changes and not any(u.strip() and not u.lstrip().startswith(("#", "[/")) for u in changes["upstream_dns"]):
                 changes["upstream_dns"] = [*changes["upstream_dns"], config.UPSTREAM]
+            if current.get("upstream_timeout") == config.OLD_UPSTREAM_TIMEOUT:
+                changes["upstream_timeout"] = config.UPSTREAM_TIMEOUT
             if changes:
                 self.service.adguard.set_dns_config(changes)
-                log.info("removed closed upstream DNS servers: %s", ", ".join(changes))
+                log.info("updated the upstream DNS settings: %s", ", ".join(changes))
             return changes
         except Exception:  # noqa: BLE001
-            log.exception("removing closed upstream DNS servers failed; the next list refresh tries again")
+            log.exception("updating the upstream DNS settings failed; check them in AdGuard Home")
             return {}
 
     def reload_lists(self) -> bool:
@@ -264,7 +266,7 @@ class Jobs:
 
     def refresh_lists(self) -> None:
         lists.build(self.s.lists_dir, max_age=self.s.lists_refresh_hours * 3600, retry_at=self._list_retry_at)
-        self.retire_upstreams()  # a restored backup can bring them back
+        self.upgrade_upstreams()  # a restored backup can bring them back
         try:
             self.service.install_helpline_rules()  # restore the exceptions after loading an older backup
         except Exception:  # noqa: BLE001
@@ -392,7 +394,7 @@ def serve(settings: Settings) -> None:
     log.info("API listening on %s", settings.listen)
 
     jobs = Jobs(settings, service)
-    jobs.retire_upstreams()  # first: AdGuard downloads its lists through them
+    jobs.upgrade_upstreams()  # first: AdGuard downloads its lists through them
     jobs.ensure_filters()
     jobs.reload_lists()
     jobs.monitor_id = service.ensure_monitor_client()

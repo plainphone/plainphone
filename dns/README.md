@@ -72,10 +72,11 @@ stays the only state.
 
 **Upgrading an install with Mullvad.** Installs from before this change ask Quad9 and Mullvad.
 Mullvad [closed its public DNS service](https://mullvad.net/en/help/dns-over-https-and-dns-over-tls)
-on 2 November 2026, and a lookup sent there waits up to 10 seconds. When ppdns starts, and after
-every list refresh, it removes `dns.mullvad.net` from AdGuard Home's upstreams (the log says
-`removed closed upstream DNS servers`). Upstreams you added yourself stay. Quad9 is added only if no
-general upstream is left.
+on 2 November 2026. When ppdns starts, and after every list refresh, it removes `dns.mullvad.net` from
+AdGuard Home's upstreams (the log says `updated the upstream DNS settings`). Upstreams you added
+yourself stay. Quad9 is added only if no general upstream is left. ppdns also lowers the upstream
+timeout from the old 10 seconds to 2. AdGuard Home tries a silent server three times before it asks the
+fallback, so phones used to wait half a minute. Any other timeout you chose stays.
 
 **Upgrading from the first release.** The gambling list used to be tied to `user_child`. A phone
 created back then has the gambling services and `user_child`, so it reads as "all six blocked"
