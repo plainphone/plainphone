@@ -54,6 +54,7 @@ class PipUnlistedTest {
         service = Robolectric.buildService(GuardService::class.java).create().get()
         usageAccess(AppOpsManager.MODE_IGNORED) // Robolectric allows it when it was never set.
         service.getSharedPreferences("plainphone_light_setup", Context.MODE_PRIVATE).edit().putBoolean("complete", true).apply()
+        LightSetup.agreeToDisclosure(service, LightSetup.Step.GUARD)
         shadow = Shadow.extract(service)
         val launcher = ComponentName(player, "$player.PlayerActivity")
         shadowOf(service.packageManager).apply {
