@@ -38,7 +38,6 @@ SELFTEST_BLOCKED = "googlesyndication.com"
 class Api(BaseHTTPRequestHandler):
     service: Service
     token: str
-    selftest_passed: bool | None = None  # the last one; None before the first
     server_version = "ppdns"
     sys_version = ""
 
@@ -136,25 +135,11 @@ class Api(BaseHTTPRequestHandler):
             return self._error(HTTPStatus.BAD_GATEWAY, "AdGuard Home rejected the change")
 
     def _health(self) -> None:
-        """Needs no token, so it says nothing about phones, lookups or addresses. Only `adguard` decides the
-        status code: a self-hoster may choose other upstreams, and a failed self-test must not restart anything."""
         try:
             running = bool(self.service.adguard.status().get("running"))
         except Exception:  # noqa: BLE001
             running = False
-        version = expected = None
-        if running:
-            try:
-                dns = self.service.adguard.dns_config()
-                version, expected = config.config_version(dns), config.upstreams_expected(dns)
-            except Exception:  # noqa: BLE001
-                log.warning("could not read the upstream DNS settings")
-        self._send(HTTPStatus.OK if running else HTTPStatus.SERVICE_UNAVAILABLE, {
-            "adguard": running,
-            "config_version": version,
-            "upstreams_expected": expected,
-            "selftest": self.selftest_passed if running else None,
-        })
+        self._send(HTTPStatus.OK if running else HTTPStatus.SERVICE_UNAVAILABLE, {"adguard": running})
 
     def do_GET(self):
         self._route("GET")
@@ -347,7 +332,6 @@ class Jobs:
 
     def push(self) -> None:
         ok, message = self.selftest()
-        Api.selftest_passed = ok
         if not ok:
             log.warning("self-test: %s", message)
         if not self.s.kuma_push_url:

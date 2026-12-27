@@ -173,15 +173,13 @@ export function LoginPage() {
       ) : sentTo && mail !== false ? (
         <>
           <PageTitle>{t("login.sentTitle")}</PageTitle>
-          <div className="stack">
-            <p>{t("login.sentBody", { email: sentTo })}</p>
-            <p className="muted" role="status">
-              <span className="spinner" aria-hidden="true" /> {t("login.waiting")}
-            </p>
-            <button type="button" className="btn btn-secondary" onClick={() => setSentTo(null)}>
-              {t("login.again")}
-            </button>
-          </div>
+          <p>{t("login.sentBody", { email: sentTo })}</p>
+          <p className="muted" role="status">
+            <span className="spinner" aria-hidden="true" /> {t("login.waiting")}
+          </p>
+          <button type="button" className="btn btn-secondary" onClick={() => setSentTo(null)}>
+            {t("login.again")}
+          </button>
         </>
       ) : (
         <>

@@ -115,7 +115,7 @@ export function PhonesPage() {
           )
         }
       </LoadGate>
-      <p className="section muted"><a href={helpUrl(locale)}>{t("support.openHelp")}</a></p>
+      <p className="muted"><a href={helpUrl(locale)}>{t("support.openHelp")}</a></p>
     </>
   );
 }
