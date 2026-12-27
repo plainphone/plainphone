@@ -7,7 +7,7 @@ import type { PendingChange, Phone } from "../api/models";
 import { CallbackRequests } from "../components/CallbackRequests";
 import { SosPanel } from "../components/SosPanel";
 import { RequireAuth } from "../components/RequireAuth";
-import { Button, LinkRow, LiveStatus, LoadGate, PageTitle, Screen, Stack as VStack, Text, useLoad, useNow } from "../components/ui";
+import { Button, LinkRow, List, LiveStatus, LoadGate, PageTitle, Screen, Stack as VStack, Text, useLoad, useNow } from "../components/ui";
 import { useI18n } from "../i18n/I18n";
 import { LiveIndicator } from "../components/LiveIndicator";
 import { useLiveRefresh } from "../lib/live";
@@ -88,28 +88,30 @@ function PhonesList() {
             </VStack>
           ) : (
             <VStack gap={space.sm}>
-              {rows.map(({ phone, pending }) => (
-                <LinkRow
-                  key={phone.id}
-                  testID={`phone-${phone.id}`}
-                  title={phone.name}
-                  meta={[
-                    t(phone.profile === "child" ? "profile.child" : "profile.self"),
-                    isIphone(phone) ? t("platform.iphone") : phone.mode === "light" ? t("mode.light") : null,
-                    phone.pairedAt ? phoneStateText(phone, now, t, locale).title : null,
-                  ]
-                    .filter(Boolean)
-                    .join(", ")}
-                  badge={[
-                    pending > 0 ? t(pending === 1 ? "phones.pendingCount" : "phones.pendingCountMany", { n: pending }) : null,
-                    // Children asking for more time: the answer is waiting on the phone's screen.
-                    (phone.openMoreTimeRequests ?? 0) > 0
-                      ? t(phone.openMoreTimeRequests === 1 ? "phones.requestCount" : "phones.requestCountMany", { n: phone.openMoreTimeRequests ?? 0 })
-                      : null,
-                  ].filter(Boolean).join(", ") || undefined}
-                  onPress={() => router.push({ pathname: "/phones/[pid]", params: { pid: phone.id } })}
-                />
-              ))}
+              <List testID="phone-list">
+                {rows.map(({ phone, pending }) => (
+                  <LinkRow
+                    key={phone.id}
+                    testID={`phone-${phone.id}`}
+                    title={phone.name}
+                    meta={[
+                      t(phone.profile === "child" ? "profile.child" : "profile.self"),
+                      isIphone(phone) ? t("platform.iphone") : phone.mode === "light" ? t("mode.light") : null,
+                      phone.pairedAt ? phoneStateText(phone, now, t, locale).title : null,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                    badge={[
+                      pending > 0 ? t(pending === 1 ? "phones.pendingCount" : "phones.pendingCountMany", { n: pending }) : null,
+                      // Children asking for more time: the answer is waiting on the phone's screen.
+                      (phone.openMoreTimeRequests ?? 0) > 0
+                        ? t(phone.openMoreTimeRequests === 1 ? "phones.requestCount" : "phones.requestCountMany", { n: phone.openMoreTimeRequests ?? 0 })
+                        : null,
+                    ].filter(Boolean).join(", ") || undefined}
+                    onPress={() => router.push({ pathname: "/phones/[pid]", params: { pid: phone.id } })}
+                  />
+                ))}
+              </List>
               <View style={{ marginTop: space.sm }}>
                 <Button kind="secondary" title={t("phones.add")} onPress={() => router.push("/pair")} testID="add-phone" />
                 {iosPairing ? <Button kind="secondary" title={t("platform.iphone.addTitle")} onPress={() => router.push("/add-iphone")} testID="add-iphone" /> : null}
@@ -118,11 +120,11 @@ function PhonesList() {
           )
         }
       </LoadGate>
-      <VStack gap={space.sm}>
+      <List testID="more-list">
         <LinkRow title={t("nav.approvals")} onPress={() => router.push("/approvals")} testID="open-approvals" />
         <LinkRow title={t("summary.title")} onPress={() => router.push("/summary")} testID="open-summary" />
         <LinkRow title={t("nav.household")} onPress={() => router.push("/household")} testID="open-household" />
-      </VStack>
+      </List>
     </Screen>
   );
 }

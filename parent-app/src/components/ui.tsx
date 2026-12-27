@@ -6,11 +6,16 @@
 // - async results are announced to screen readers (LiveStatus),
 // - colours come from useColors(), so light and dark both work.
 import {
+  Children,
+  createContext,
   type DependencyList,
   type ComponentRef,
+  Fragment,
+  isValidElement,
   type ReactNode,
   type Ref,
   useCallback,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -18,6 +23,7 @@ import {
 import {
   AccessibilityInfo,
   ActivityIndicator,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -211,6 +217,27 @@ export function Card({ children, style, testID }: { children: ReactNode; style?:
   );
 }
 
+const InList = createContext(false);
+
+/** Rows that belong together (LinkRow), on one surface with a hairline between them. Leaves out empty rows. */
+export function List({ children, testID }: { children: ReactNode; testID?: string }) {
+  const c = useColors();
+  const rows = Children.toArray(children);
+  if (rows.length === 0) return null;
+  return (
+    <InList value={true}>
+      <View testID={testID} style={[styles.list, { backgroundColor: c.surface, borderColor: c.line }]}>
+        {rows.map((row, i) => (
+          <Fragment key={isValidElement(row) ? row.key : i}>
+            {i > 0 ? <View style={[styles.hairline, { backgroundColor: c.line }]} /> : null}
+            {row}
+          </Fragment>
+        ))}
+      </View>
+    </InList>
+  );
+}
+
 export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
   return (
     <View style={{ gap: space.xs, marginBottom: space.sm }}>
@@ -279,7 +306,7 @@ export function Button({
   );
 }
 
-/** A tappable list row, e.g. a phone or a section of a phone. */
+/** A tappable row, e.g. a phone or a section of a phone. On its own it is a card; in a List the list draws the surface. */
 export function LinkRow({
   title,
   meta,
@@ -297,6 +324,8 @@ export function LinkRow({
   testID?: string;
 }) {
   const c = useColors();
+  const inList = useContext(InList);
+  const android = Platform.OS === "android";
   const label = [title, meta, note, badge].filter(Boolean).join(". ");
   return (
     <Pressable
@@ -304,9 +333,11 @@ export function LinkRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
+      android_ripple={inList ? { color: c.line } : undefined}
       style={({ pressed }) => [
         styles.linkRow,
-        { backgroundColor: pressed ? c.tint : c.surface, borderColor: c.line },
+        { backgroundColor: pressed && !(inList && android) ? c.tint : c.surface },
+        !inList && { borderColor: c.line, borderRadius: radius, borderWidth: 1 },
       ]}
     >
       <View style={{ flex: 1, gap: 2 }}>
@@ -627,9 +658,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius,
-    borderWidth: 1,
   },
+  list: { borderRadius: radius, borderWidth: 1, overflow: "hidden" },
+  hairline: { height: StyleSheet.hairlineWidth, marginLeft: space.lg },
   input: { minHeight: touch, borderWidth: 1.5, borderRadius: radiusControl, paddingHorizontal: space.md, fontFamily: fonts.text, fontSize: 16 },
   switchRow: { minHeight: touch, flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.xs },
   choice: { minHeight: touch, flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radiusControl, borderWidth: 1.5 },
