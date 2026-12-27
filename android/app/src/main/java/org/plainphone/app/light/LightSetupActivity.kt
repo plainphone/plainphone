@@ -444,13 +444,13 @@ class LightSetupActivity : ComponentActivity() {
     /**
      * Play edition: what the step uses and why, with an explicit yes, before Android's own screen.
      * Agree opens it at once; Not now skips an optional step and otherwise waits on this screen.
-     * With the step already on in Android, Not now says that it stays on and leads back to Today.
+     * Not now also switches off a guard that is on. On a phone in use it says so and leads back to Today.
      */
     @Composable
     private fun DisclosureScreen(step: LightSetup.Step, disclosure: PermissionDisclosure) {
-        val stillOn = disclosure.updated?.takeIf { LightSetup.isDone(this, step) }
-        val declined = (stillOn?.declined ?: disclosure.declined)?.takeIf { declinedDisclosure == step }
-        val back = stillOn?.back?.takeIf { LightSetup.isComplete(this) }
+        val inUse = disclosure.updated?.takeIf { LightSetup.isComplete(this) }
+        val declined = (inUse?.declined ?: disclosure.declined)?.takeIf { declinedDisclosure == step }
+        val back = inUse?.back
         CalmScreen(
             eyebrow = null,
             title = stringResource(disclosure.title),
@@ -474,7 +474,10 @@ class LightSetupActivity : ComponentActivity() {
                         finish()
                     }
                     disclosure.declined == null -> LightSetup.skip(this, step)
-                    else -> declinedDisclosure = step
+                    else -> {
+                        LightSetup.declineDisclosure(this, step)
+                        declinedDisclosure = step
+                    }
                 }
                 refresh++
             },

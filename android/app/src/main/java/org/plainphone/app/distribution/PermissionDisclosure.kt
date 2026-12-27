@@ -23,15 +23,20 @@ data class PermissionDisclosure(
      * earlier version then no longer counts.
      */
     val version: Int = 1,
-    /** For a phone where the step is done without a yes to this version. Null when it is not asked again. */
+    /**
+     * For a step that is asked again when the text is new, and that Not now switches off until there is a
+     * yes. Null when it is not asked again.
+     */
     val updated: Updated? = null,
 ) {
-    /** The texts for a phone in use, where Not now changes nothing: the protection stays on. */
+    /** The texts for a phone in use. */
     data class Updated(
-        /** Today's line, and its button that opens the disclosure. */
+        /** Today's line while the new text is unanswered, and after Not now. */
         val notice: Int,
+        val off: Int,
+        /** The button under both that opens the disclosure. */
         val read: Int,
-        /** Shown after Not now, with the way back to Today. */
+        /** Shown after Not now: the step is off now. With the way back to Today. */
         val declined: Int,
         val back: Int,
     )

@@ -86,7 +86,7 @@ object LightSetup {
             context.getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
         Step.LOCATION -> context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
             context.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
-        Step.GUARD -> Protections.isGuardEnabled(context)
+        Step.GUARD -> Protections.isGuardOn(context)
         Step.ALWAYS_ON -> LightFilter.method(context) == FilterMethod.PRIVATE_DNS ||
             org.plainphone.app.light.vpn.PlainphoneVpnService.isAlwaysOn(context)
         Step.PAIR -> SyncStore(context).let { store ->
@@ -164,12 +164,28 @@ object LightSetup {
 
     fun agreeToDisclosure(context: Context, step: Step) {
         val disclosure = Distribution.disclosure(step) ?: return
-        prefs(context).edit().putInt("disclosureVersion_${step.name}", disclosure.version).apply()
+        prefs(context).edit().putInt("disclosureVersion_${step.name}", disclosure.version)
+            .remove("disclosureDeclined_${step.name}").apply()
     }
 
     /**
+     * Not now. A guard that is on goes off, also with a yes to an earlier text, and stays off after a
+     * restart: [GuardService] switches itself off again if Android starts it before there is a yes.
+     */
+    @SuppressLint("ApplySharedPref") // The phone can restart right after the answer.
+    fun declineDisclosure(context: Context, step: Step) {
+        if (Distribution.disclosure(step)?.updated == null) return
+        prefs(context).edit().putBoolean("disclosureDeclined_${step.name}", true).commit()
+        if (step == Step.GUARD) GuardService.disable()
+    }
+
+    /** The last answer was Not now, and nobody has said yes since. */
+    fun disclosureDeclined(context: Context, step: Step): Boolean =
+        Distribution.disclosure(step)?.updated != null && prefs(context).getBoolean("disclosureDeclined_${step.name}", false)
+
+    /**
      * The step is done in Android, but nobody said yes to the disclosure as it reads now, so it is
-     * shown again. The protection stays on meanwhile: switching it off is the parent's decision.
+     * shown again. The protection stays on until the answer: Not now switches it off.
      */
     fun disclosureOutdated(context: Context, step: Step): Boolean =
         Distribution.disclosure(step)?.updated != null && isDone(context, step) && !disclosureAgreed(context, step)

@@ -128,7 +128,7 @@ class GuardService : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
-        if (LightRelease.isReleased(this)) {
+        if (switchedOff()) {
             disableSelf()
             return
         }
@@ -165,9 +165,13 @@ class GuardService : AccessibilityService() {
         }
     }
 
+    /** Plainphone was released, or the answer to the guard's disclosure is Not now (Play edition). */
+    private fun switchedOff() =
+        LightRelease.isReleased(this) || LightSetup.disclosureDeclined(this, LightSetup.Step.GUARD)
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val e = event ?: return
-        if (Mode.isStrong(this) || LightRelease.isReleased(this)) {
+        if (Mode.isStrong(this) || switchedOff()) {
             cancelSettingsChecks()
             updateEventTypes(watchContent = false)
             return
@@ -775,7 +779,7 @@ class GuardService : AccessibilityService() {
             }.getOrElse { e -> "guard: unreadable (${e.javaClass.simpleName})" }
         } ?: "guard: not running"
 
-        /** Maintenance: the service switches itself off (Android 7+). False when it is not running. */
+        /** The service switches itself off (Android 7+), also in Android's settings. False when it is not running. */
         fun disable(): Boolean {
             val service = instance?.get() ?: return false
             service.disableSelf()

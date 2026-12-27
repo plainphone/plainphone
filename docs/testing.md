@@ -26,6 +26,10 @@ minute of app use for its time limit, and if it reaches its counting steps in
 the last ten minutes of a day it first waits for midnight, so nothing it counts
 per day starts over mid-test.
 
+The `play-guard-answer` job runs `scripts/e2e-play-guard-answer.py` on API 34 with the Play edition
+and no network: a phone in use says **Not now** to the guard's new disclosure, restarts, says yes
+later and restarts again. Its screenshots are always uploaded.
+
 ### Run locally
 
 Install JDK 21, Node 24, pnpm, Python 3, and the Android SDK. Use a disposable

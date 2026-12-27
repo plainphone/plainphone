@@ -31,6 +31,7 @@ FILTERS = {
     "e2e": ANDROID + WORKSPACE + ("server/*", "scripts/e2e-phone-sync.sh"),
     "emulator": WORKSPACE + (
         "android/*", "server/*", "scripts/e2e-android-emulator.py", "scripts/test_e2e_android_emulator.py",
+        "scripts/e2e-play-guard-answer.py",
     ),
     "server": WORKSPACE + TURBO + CRYPTO_VECTORS + (
         "server/*", "web/*", "Dockerfile", ".dockerignore",

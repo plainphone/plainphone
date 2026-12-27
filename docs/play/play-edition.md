@@ -90,8 +90,13 @@ The texts are drafted from [permission-declarations.md](permission-declarations.
   when the text says something new about what is read, collected or shared. A phone with a yes to an
   older guard text, or with the guard on and no yes, sees the new text: in setup before Android's
   settings open, and on a phone in use through a line on Today. The guard stays on until it is
-  answered, also after **Not now**, because switching a protection off is the parent's decision.
-  The screen then says so, and **Back to Today** leaves it; the line on Today stays.
+  answered.
+- **Not now** switches the guard off, also on a phone with a yes to an older text. It goes off in
+  Android's own settings and stays off after a restart; if Android or the user starts it before
+  there is a yes, it switches itself off again. The screen says that it is off and what Plainphone
+  still sends, the parent sees the missing protection with the next sync, and the line on Today
+  leads back to the text without the parent's PIN. After a yes, the guard has to be switched on in
+  Android's accessibility settings.
 - The yes is stored per step on the phone and cleared when Plainphone is switched off or setup is
   undone. Nothing is enforced during setup, so the phone's own dialer, 112 and the help lines stay
   reachable on every path through these screens.
@@ -181,7 +186,8 @@ upload key.
 - `PlayDisclosureUiTest.kt` (Robolectric with Compose): setup without Myself, the guard disclosure
   before Android's accessibility list (with **Not now** and **Read it again**), the location
   disclosure before the permission request, **Not now** skipping location, the guard text readable to
-  the end on a 320 × 480 dp screen with 200% text, and a yes to the old text asked again. Screenshots in light and
+  the end on a 320 × 480 dp screen with 200% text, a yes to the old text asked again, and **Not now**
+  switching a running guard off until there is a yes. Screenshots in light and
   dark: `android/app/build/screenshots/play-*.png`.
 - `scripts/smoke-play-apk.sh` on the minified release APK in CI.
 

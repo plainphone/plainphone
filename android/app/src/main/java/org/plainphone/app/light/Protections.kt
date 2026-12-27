@@ -81,7 +81,7 @@ data class Protections(
                 // The Play edition declares no admin receiver, so it does not ask Android about one.
                 deviceAdmin = Distribution.DEVICE_ADMIN && (dpm?.isAdminActive(LightAdminReceiver.component(context)) == true ||
                     dpm?.isDeviceOwnerApp(context.packageName) == true),
-                accessibility = isGuardEnabled(context),
+                accessibility = isGuardOn(context),
                 usageAccess = !needsUsageAccess || usageAccessGranted,
                 usageAccessGranted = usageAccessGranted,
                 vpn = PlainphoneVpnService.isRunning(),
@@ -118,6 +118,10 @@ data class Protections(
             // Plainphone itself is outside its VPN, so this is the real network (Wi-Fi or mobile).
             cm.getLinkProperties(cm.activeNetwork)?.takeIf { it.isPrivateDnsActive }?.privateDnsServerName
         }.getOrNull()
+
+        /** On in Android, and not declined on its disclosure (Play edition): a declined guard protects nothing. */
+        fun isGuardOn(context: Context): Boolean =
+            isGuardEnabled(context) && !LightSetup.disclosureDeclined(context, LightSetup.Step.GUARD)
 
         fun isGuardEnabled(context: Context): Boolean {
             if (GuardService.isConnected) return true

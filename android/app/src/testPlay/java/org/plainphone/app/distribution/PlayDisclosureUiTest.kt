@@ -3,6 +3,7 @@
 package org.plainphone.app.distribution
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityService
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
 import com.google.common.truth.Truth.assertThat
 import java.io.File
+import java.lang.ref.WeakReference
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,15 +36,21 @@ import org.plainphone.app.light.GuardService
 import org.plainphone.app.light.HomeActivity
 import org.plainphone.app.light.LightSetup
 import org.plainphone.app.light.LightSetupActivity
+import org.plainphone.app.light.Protections
 import org.plainphone.app.light.SetupAudience
 import org.plainphone.app.sync.PlainphoneApiReleaseTest.PairedStore
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowAccessibilityService
 import org.robolectric.shadows.ShadowRoleManager
 import org.robolectric.shadows.ShadowVpnService
+import org.robolectric.util.ReflectionHelpers
 
 /**
  * The Play edition's setup: Child only, and a separate disclosure with an explicit yes before the
@@ -53,7 +61,7 @@ import org.robolectric.shadows.ShadowVpnService
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
     sdk = [35], qualifiers = "en-w393dp-h852dp-xxhdpi",
-    shadows = [PairedStore::class], instrumentedPackages = ["org.plainphone.app.sync"],
+    shadows = [PairedStore::class, PlayDisclosureUiTest.GuardShadow::class], instrumentedPackages = ["org.plainphone.app.sync"],
 )
 class PlayDisclosureUiTest {
     @get:Rule val compose = createAndroidComposeRule<LightSetupActivity>()
@@ -162,9 +170,6 @@ class PlayDisclosureUiTest {
             assertThat(LightSetup.next(activity)).isEqualTo(LightSetup.Step.GUARD)
         }
         startChildSetup()
-        compose.onNodeWithText(text(R.string.disclosure_not_now)).performClick()
-        compose.runOnIdle { assertThat(LightSetup.next(activity)).isEqualTo(LightSetup.Step.GUARD) }
-        compose.onNodeWithText(text(R.string.disclosure_read_again)).performClick()
         compose.onNodeWithText(text(R.string.disclosure_guard_agree)).performClick()
         compose.runOnIdle {
             assertThat(shadowOf(activity).nextStartedActivityForResult).isNull()
@@ -173,37 +178,132 @@ class PlayDisclosureUiTest {
         }
     }
 
-    @Test fun notNowOnAPhoneInUseSaysTheGuardStaysOnAndLeadsBackToToday() {
+    @Test fun notNowOnAPhoneInUseSwitchesTheGuardOffAndLeadsBackToToday() {
+        val guard = Robolectric.buildService(GuardService::class.java).create().get()
         compose.runOnIdle {
-            readyUpTo(LightSetup.Step.GUARD)
-            guardOn()
-            agreedToFirstText()
-            LightSetup.saveProfile(activity, "child")
-            LightSetup.markComplete(activity)
+            phoneInUse()
+            runningGuard(guard)
+            assertThat(accessibilityReported()).isTrue()
+        }
+        try {
+            ActivityScenario.launch(LightSetupActivity::class.java).use { setup ->
+                compose.onNodeWithText(text(R.string.disclosure_guard_body)).assertExists()
+                assertThat(disabled(guard)).isEqualTo(0)
+                compose.onNodeWithText(text(R.string.disclosure_not_now)).performClick()
+                compose.onNodeWithText(text(R.string.disclosure_guard_declined_off)).assertIsDisplayed()
+                compose.onNodeWithText(text(R.string.disclosure_guard_declined)).assertDoesNotExist()
+                compose.onNodeWithText(text(R.string.disclosure_read_again)).assertIsDisplayed()
+                capture("play-disclosure-guard-declined-off")
+                assertThat(disabled(guard)).isEqualTo(1)
+                compose.onNodeWithText(text(R.string.disclosure_guard_back)).performClick()
+                setup.onActivity {
+                    assertThat(shadowOf(it).nextStartedActivity.component?.className).isEqualTo(HomeActivity::class.java.name)
+                    assertThat(it.isFinishing).isTrue()
+                    assertThat(LightSetup.disclosureAgreed(it, LightSetup.Step.GUARD)).isFalse()
+                    // Android has not answered yet, but the parent is told the truth.
+                    assertThat(accessibilityReported()).isFalse()
+                }
+            }
+        } finally {
+            runningGuard(null)
+        }
+    }
+
+    @Test fun aDeclinedGuardSwitchesItselfOffWhenAndroidStartsItAgain() {
+        compose.runOnIdle {
+            phoneInUse()
+            // Not running at the time of the answer, so it could not switch itself off then.
+            LightSetup.declineDisclosure(activity, LightSetup.Step.GUARD)
+        }
+        val afterRestart = Robolectric.buildService(GuardService::class.java).create().get()
+        ReflectionHelpers.callInstanceMethod<Any?>(afterRestart, "onServiceConnected")
+        assertThat(disabled(afterRestart)).isEqualTo(1)
+        assertThat(GuardService.isConnected).isFalse()
+        compose.runOnIdle {
+            assertThat(LightSetup.next(activity)).isEqualTo(LightSetup.Step.GUARD)
+            assertThat(accessibilityReported()).isFalse()
+        }
+    }
+
+    @Test fun aLaterYesOpensAndroidsSettingsAndLetsTheGuardRun() {
+        compose.runOnIdle {
+            phoneInUse()
+            LightSetup.declineDisclosure(activity, LightSetup.Step.GUARD)
+            guardOff()
+        }
+        ActivityScenario.launch(HomeActivity::class.java).use { today ->
+            compose.onNodeWithText(text(R.string.disclosure_guard_off)).assertExists()
+            compose.onNodeWithText(text(R.string.disclosure_guard_updated)).assertDoesNotExist()
+            capture("play-today-guard-off")
+            compose.onNodeWithText(text(R.string.disclosure_guard_updated_read)).performScrollTo().performClick()
+            today.onActivity {
+                assertThat(shadowOf(it).nextStartedActivity.component?.className).isEqualTo(LightSetupActivity::class.java.name)
+            }
         }
         ActivityScenario.launch(LightSetupActivity::class.java).use { setup ->
-            compose.onNodeWithText(text(R.string.disclosure_not_now)).performClick()
-            compose.onNodeWithText(text(R.string.disclosure_guard_declined_on)).assertIsDisplayed()
-            compose.onNodeWithText(text(R.string.disclosure_guard_declined)).assertDoesNotExist()
-            compose.onNodeWithText(text(R.string.disclosure_read_again)).assertIsDisplayed()
-            capture("play-disclosure-guard-declined-on")
-            compose.onNodeWithText(text(R.string.disclosure_guard_back)).performClick()
+            compose.onNodeWithText(text(R.string.disclosure_guard_agree)).performClick()
+            compose.waitForIdle()
             setup.onActivity {
-                assertThat(shadowOf(it).nextStartedActivity.component?.className).isEqualTo(HomeActivity::class.java.name)
-                assertThat(it.isFinishing).isTrue()
-                assertThat(LightSetup.disclosureAgreed(it, LightSetup.Step.GUARD)).isFalse()
+                assertThat(shadowOf(it).nextStartedActivityForResult.intent.action).isEqualTo(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                assertThat(LightSetup.disclosureDeclined(it, LightSetup.Step.GUARD)).isFalse()
+                assertThat(accessibilityReported()).isFalse()
+                guardOn()
+                assertThat(accessibilityReported()).isTrue()
+                assertThat(LightSetup.next(it)).isNotEqualTo(LightSetup.Step.GUARD)
             }
         }
     }
 
-    @Test fun todayPointsToTheNewTextUntilItIsAnswered() {
+    @Test fun notNowDuringSetupAlsoSwitchesTheGuardOff() {
+        val guard = Robolectric.buildService(GuardService::class.java).create().get()
         compose.runOnIdle {
             readyUpTo(LightSetup.Step.GUARD)
             guardOn()
-            agreedToFirstText()
-            LightSetup.saveProfile(activity, "child")
-            LightSetup.markComplete(activity)
+            runningGuard(guard)
         }
+        try {
+            startChildSetup()
+            compose.onNodeWithText(text(R.string.disclosure_not_now)).performClick()
+            compose.onNodeWithText(text(R.string.disclosure_guard_declined)).assertIsDisplayed()
+            compose.onNodeWithText(text(R.string.disclosure_guard_back)).assertDoesNotExist()
+            compose.runOnIdle {
+                assertThat(disabled(guard)).isEqualTo(1)
+                assertThat(LightSetup.next(activity)).isEqualTo(LightSetup.Step.GUARD)
+            }
+        } finally {
+            runningGuard(null)
+        }
+    }
+
+    /** A phone set up with 0.1.22: the guard is on, with a yes to the first text. */
+    private fun phoneInUse() {
+        readyUpTo(LightSetup.Step.GUARD)
+        guardOn()
+        agreedToFirstText()
+        LightSetup.saveProfile(activity, "child")
+        LightSetup.markComplete(activity)
+    }
+
+    private fun accessibilityReported() = Protections.read(activity, null, needsUsageAccess = false).accessibility
+
+    private fun runningGuard(service: GuardService?) {
+        ReflectionHelpers.setStaticField(GuardService::class.java, "instance", service?.let { WeakReference(it) })
+        ReflectionHelpers.setStaticField(GuardService::class.java, "isConnected", service != null)
+    }
+
+    private fun disabled(service: GuardService) = Shadow.extract<GuardShadow>(service).disabled
+
+    @Implements(AccessibilityService::class)
+    class GuardShadow : ShadowAccessibilityService() {
+        var disabled = 0
+
+        @Implementation fun disableSelf() {
+            disabled++
+        }
+    }
+
+    @Test fun todayPointsToTheNewTextUntilItIsAnswered() {
+        compose.runOnIdle { phoneInUse() }
         ActivityScenario.launch(HomeActivity::class.java).use { today ->
             compose.onNodeWithText(text(R.string.disclosure_guard_updated)).assertExists()
             capture("play-today-new-disclosure")
@@ -275,6 +375,10 @@ class PlayDisclosureUiTest {
             activity.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
             ComponentName(activity, GuardService::class.java).flattenToString(),
         )
+    }
+
+    private fun guardOff() {
+        Settings.Secure.putString(activity.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, "")
     }
 
     private fun startChildSetup() {

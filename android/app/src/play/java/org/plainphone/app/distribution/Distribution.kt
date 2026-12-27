@@ -41,8 +41,9 @@ object Distribution {
             version = 2,
             updated = PermissionDisclosure.Updated(
                 notice = R.string.disclosure_guard_updated,
+                off = R.string.disclosure_guard_off,
                 read = R.string.disclosure_guard_updated_read,
-                declined = R.string.disclosure_guard_declined_on,
+                declined = R.string.disclosure_guard_declined_off,
                 back = R.string.disclosure_guard_back,
             ),
         )

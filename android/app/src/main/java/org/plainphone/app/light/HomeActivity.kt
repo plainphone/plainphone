@@ -200,13 +200,14 @@ class HomeActivity : ComponentActivity() {
         }
     }
 
-    /** Play edition: the guard is on, but its disclosure has changed since the yes. */
+    /** Play edition: the guard's disclosure has changed since the yes, or the answer was Not now. */
     @Composable
     private fun NewDisclosure() {
         val disclosure = org.plainphone.app.distribution.Distribution.disclosure(LightSetup.Step.GUARD) ?: return
         val updated = disclosure.updated ?: return
-        if (!LightSetup.disclosureOutdated(this, LightSetup.Step.GUARD)) return
-        Text(stringResource(updated.notice))
+        val declined = LightSetup.disclosureDeclined(this, LightSetup.Step.GUARD)
+        if (!declined && !LightSetup.disclosureOutdated(this, LightSetup.Step.GUARD)) return
+        Text(stringResource(if (declined) updated.off else updated.notice))
         FilledTonalButton(onClick = { startActivity(LightSetupActivity.intent(this)) }) {
             Text(stringResource(updated.read))
         }

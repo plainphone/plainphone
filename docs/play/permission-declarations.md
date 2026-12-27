@@ -84,7 +84,8 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 
 **Video:** open Plainphone → setup → the disclosure → **Agree** → Android's accessibility
 settings → switch on Plainphone guard → back in Plainphone → open an app that is not allowed → the
-stop screen. Then a second take with **Not now** and the step still open on the Today screen.
+stop screen. Then a second take with **Not now**: the guard is off, and the Today screen leads back to
+the disclosure.
 
 ## SMS and Call Log
 
