@@ -52,7 +52,7 @@ class PlayAppDataSeed {
     /** What a changed app and the status interval do, so the next sync has a reason to send everything. */
     @Test fun somethingToReport() {
         val store = SyncStore(context)
-        store.markAppsDirty()
+        store.forgetReportedApps() // An unchanged list is not sent twice.
         store.statusHash = null
         settle()
     }
