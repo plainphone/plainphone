@@ -73,7 +73,7 @@ describe("/api/health", () => {
 
   it("leaves the state out when the DNS service does not answer", async () => {
     const used = url;
-    url = "http://127.0.0.1:1/";
+    url = "http://127.0.0.1:2/";
     const { json } = await health("http");
     url = used;
     expect(json.dns).toBe("down");
