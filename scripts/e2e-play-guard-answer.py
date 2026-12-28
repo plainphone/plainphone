@@ -115,12 +115,21 @@ def open_screen(name):
     time.sleep(2)
 
 
+def as_root():
+    # Right after a restart adb can still lose the connection, so this is asked again.
+    try:
+        adb("root", check=False, timeout=20)
+        time.sleep(3)
+        adb("wait-for-device", timeout=20)
+        return shell("id -u", check=False, timeout=20).strip() == "0"
+    except subprocess.TimeoutExpired:
+        return False
+
+
 def connect():
     adb("wait-for-device", timeout=300)
     wait_until("boot", lambda: shell("getprop sys.boot_completed", check=False).strip() == "1", 300)
-    adb("root")
-    time.sleep(3)
-    adb("wait-for-device", timeout=60)
+    wait_until("adb as root", as_root, 120)
     shell("settings put global stay_on_while_plugged_in 7; input keyevent 224; wm dismiss-keyguard; input keyevent 82")
 
 

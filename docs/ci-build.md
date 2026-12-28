@@ -24,9 +24,8 @@ Android checks also watch the provisioning QR and release smoke scripts,
 Phone sync additionally watches the server, root workspace inputs and its
 test driver. The [Android emulator suite](testing.md) runs on every main push
 and on pull requests touching its Android, server, workflow or test inputs.
-It caches a clean AOSP snapshot for API 34 (API 29 cold-boots every run, see
-[testing](testing.md)) and keeps the screenshot
-and logs when a device flow fails. Parent app checks watch the app, the OpenAPI spec, the root workspace files
+It boots every emulator cold and keeps the checks' output in the job log short
+(see [testing](testing.md)). Parent app checks watch the app, the OpenAPI spec, the root workspace files
 and the packages the app shares with the PWA (`packages/i18n`, `shared` and
 `api-client`). Server checks also watch the root workspace packages
 and encryption test vectors, which run in the TypeScript workspace suite, the two

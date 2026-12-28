@@ -265,6 +265,7 @@ def instrument(flow, port, token, console=None, command_prefix=(), *, parent_num
     if failure is not None:
         # The reason belongs in the error itself: issue 237's job log ended with only the first line.
         raise RuntimeError(f"{flow} did not pass its one test: {failure}")
+    print(f"ok: {flow}", flush=True)
 
 
 # am instrument -r reports each test as INSTRUMENTATION_STATUS key=value lines closed by an
@@ -430,7 +431,7 @@ def voice_service(registry):
 
 
 def await_device_ready(timeout=120):
-    # A snapshot-restored emulator answers adb before its network and modem are back. The
+    # The emulator answers adb before its network and modem are ready. The
     # guest reaches the server through the default network, and an SMS sent while the modem
     # is out of service is dropped without a loopback.
     wait_until("the emulator's default network", lambda: default_network(shell("dumpsys", "connectivity")), timeout)

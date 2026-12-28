@@ -31,6 +31,7 @@ FILTERS = {
     "e2e": ANDROID + WORKSPACE + ("server/*", "scripts/e2e-phone-sync.sh"),
     "emulator": WORKSPACE + (
         "android/*", "server/*", "scripts/e2e-android-emulator.py", "scripts/test_e2e_android_emulator.py",
+        "scripts/ci-quiet.py", "scripts/test_ci_quiet.py",
         "scripts/e2e-play-guard-answer.py", "scripts/e2e-play-app-data.py",
     ),
     "server": WORKSPACE + TURBO + CRYPTO_VECTORS + (

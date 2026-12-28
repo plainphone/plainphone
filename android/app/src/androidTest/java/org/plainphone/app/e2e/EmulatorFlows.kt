@@ -237,8 +237,8 @@ abstract class EmulatorFlow {
     }
 
     /**
-     * The harness has checked the server on the host, but a snapshot-restored guest can still be
-     * bringing its network up (run 45015815784: ConnectException on the first request).
+     * The harness has checked the server on the host, but a freshly booted guest can still be
+     * bringing its network up (ConnectException on the first request).
      */
     private fun awaitServer() {
         var last: Exception? = null

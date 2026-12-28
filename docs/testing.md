@@ -10,18 +10,14 @@ x86_64 system images for API 34 and API 29 (Android 10). It runs on main
 pushes, on pull requests that change the Android app, server, workflow,
 or emulator test inputs, and on demand (Actions → CI → Run workflow, which
 runs every check on the chosen branch). Each leg has a 45-minute limit
-and the API 34 leg restores a pre-test emulator snapshot. A leg without a
-cached snapshot boots once and caches the snapshot right away, before any flow
-runs, so the test run never writes back to it. The API 29 leg always cold-boots
-(`-no-snapshot`, no AVD cache): after a snapshot load on API 29,
-`sys.boot_completed` is 1 before the input service is published, so the
-emulator action's own `input keyevent 82` fails and its shutdown then hangs.
-The action has no input to skip that keyevent. A cold boot costs about a minute
-more than a snapshot load. The flows step has its own 25-minute limit: a hang
-then fails the step, the artifact below is still uploaded, and an always-run
-step kills any emulator left behind, whereas a job that reaches its own limit
-is cancelled without an artifact. The light-mode flow must finish within 15
-minutes and the Device Owner flow within 7. The light-mode flow includes one
+and boots the emulator cold (`-no-snapshot`, no AVD cache), so every run starts
+from the same clean state and not from a cached image. On API 29 a snapshot
+load also reports `sys.boot_completed` before the input service is published,
+so the emulator action's own `input keyevent 82` fails and its
+shutdown then hangs. The flows step has its own 25-minute limit: a hang
+then fails the step, and an always-run step kills any emulator left behind.
+The light-mode flow must finish within 15 minutes and the Device Owner flow
+within 7. The light-mode flow includes one
 minute of app use for its time limit, and if it reaches its counting steps in
 the last ten minutes of a day it first waits for midnight, so nothing it counts
 per day starts over mid-test.
@@ -32,7 +28,7 @@ later and restarts again. Then `scripts/e2e-play-app-data.py` pairs made-up phon
 runner and checks what they really send: nothing about apps or minutes before a yes, after **Not now**,
 after an update from 0.1.22, after a restart or after the yes is taken back. It also asks for more time
 for a made-up app: its name is sent only after a yes to that ask, also when the ask waited on the phone
-without a connection and through a restart. Screenshots are always uploaded.
+without a connection and through a restart. Its screenshots, of made-up data, are uploaded when it passes.
 
 ### Run locally
 
@@ -103,8 +99,8 @@ routes only in emulator mode and only to the test parent, and both it and the ha
 nothing but an SMS or an incoming call from a number. `scripts/test_e2e_android_emulator.py`
 covers the harness side.
 
-A restored snapshot answers ADB before Android has its network and modem
-back. Before the first flow, the harness waits until `dumpsys connectivity`
+The emulator answers ADB before Android has its network and modem
+ready. Before the first flow, the harness waits until `dumpsys connectivity`
 names a default network and `dumpsys telephony.registry` reports the modem
 `IN_SERVICE` (an SMS sent out of service is dropped without a loopback).
 Before each flow, it checks that the test server process is alive and answers
@@ -176,9 +172,15 @@ to the SIM's own number. For any other number it reports the SMS as sent and
 drops it. Its default SIM profile holds `+15551234567`, not `1555521` plus the
 console port, so the harness sets the SIM number itself instead of deriving it.
 
-On failure, look in `android/build/emulator-e2e/` or the CI artifact named
-`android-e2e-api-<level>` for the screenshot, logcat, server log and
-instrumentation output. `connectivity.txt` (`dumpsys connectivity`: is the
+Anyone can read the job log and artifacts of a public repository, so in CI the
+emulator checks run through `scripts/ci-quiet.py`: of a check's own output, the job
+log shows only which steps passed and whether it failed, and a failed check uploads
+nothing.
+For the details, run the check on an emulator of your own, as above. What this
+page says about the job log is then what you see in your terminal.
+
+On failure, look in `android/build/emulator-e2e/` for the screenshot, logcat,
+server log and instrumentation output. `connectivity.txt` (`dumpsys connectivity`: is the
 network `VALIDATED`, which private DNS host is in force) and `jobscheduler.txt`
 (`dumpsys jobscheduler org.plainphone.app`: the app's jobs, their unmet
 constraints and stop reasons) show why a sync did not run. `radio.txt` is the

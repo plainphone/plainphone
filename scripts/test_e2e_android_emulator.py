@@ -129,8 +129,8 @@ class ModemNumberTest(unittest.TestCase):
         # The modem simulator delivers an SMS to itself only for the SIM's own number.
         workflow = (Path(__file__).parents[1] / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertEqual(harness.modem_number({}), harness.DEFAULT_MODEM_NUMBER)
-        self.assertEqual(workflow.count("-feature ModemSimulator"), 2)
-        self.assertEqual(workflow.count(f"-feature ModemSimulator -phone-number {harness.DEFAULT_MODEM_NUMBER} "), 2)
+        self.assertEqual(workflow.count("-feature ModemSimulator"), 1)
+        self.assertEqual(workflow.count(f"-feature ModemSimulator -phone-number {harness.DEFAULT_MODEM_NUMBER} "), 1)
 
     def test_rejects_numbers_the_simulator_would_not_loop_back(self):
         for number in ("+15555215554", "5554", "1555521555", "15555216520", "15555216527"):
@@ -395,16 +395,11 @@ class WorkflowTest(unittest.TestCase):
                         self.assertIsInstance(step, dict, f"{name}: {step!r}")
                         self.assertTrue({"uses", "run"} & step.keys(), f"{name}: {step!r}")
 
-    def test_snapshot_is_cached_before_the_flows_and_a_hang_still_uploads(self):
+    def test_a_hang_ends_the_flows_step(self):
         workflow = yaml.safe_load((self.WORKFLOWS / "ci.yml").read_text(encoding="utf-8"))
         steps = workflow["jobs"]["android-e2e"]["steps"]
         uses = [step.get("uses", "") for step in steps]
-        self.assertFalse([use for use in uses if use.startswith("actions/cache@")])
         flows = [step.get("name") for step in steps].index("Run the device flows once")
-        save = next(i for i, use in enumerate(uses) if use.startswith("actions/cache/save@"))
-        upload = next(i for i, use in enumerate(uses) if use.startswith("actions/upload-artifact@"))
-        self.assertLess(save, flows)
-        self.assertLess(flows, upload)
         self.assertTrue(uses[flows].startswith("reactivecircus/android-emulator-runner@"))
         self.assertIsInstance(steps[flows].get("timeout-minutes"), int)
 
@@ -413,22 +408,19 @@ class WorkflowTest(unittest.TestCase):
         job = workflow["jobs"]["android-e2e"]
         steps = {step.get("name"): step for step in job["steps"]}
         flows = steps["Run the device flows once"]["timeout-minutes"]
-        boot = steps["Boot and save a clean snapshot"]["timeout-minutes"]
         # Light mode, then Device Owner: a flow that overruns fails in the harness, not by the step limit.
         self.assertLess(sum(harness.INSTRUMENT_TIMEOUTS.values()), flows * 60)
-        # A step that overruns fails before the job is cancelled, so the artifact is still uploaded.
-        self.assertLess(boot + flows, job["timeout-minutes"])
+        # A step that overruns fails before the job is cancelled.
+        self.assertLess(flows, job["timeout-minutes"])
 
-    def test_api_29_cold_boots_and_a_hung_emulator_is_killed(self):
+    def test_every_leg_cold_boots_and_a_hung_emulator_is_killed(self):
         job = yaml.safe_load((self.WORKFLOWS / "ci.yml").read_text(encoding="utf-8"))["jobs"]["android-e2e"]
-        legs = {leg["api"]: leg["snapshot"] for leg in job["strategy"]["matrix"]["include"]}
-        self.assertEqual(legs, {34: True, 29: False})
+        self.assertEqual(job["strategy"]["matrix"], {"api": [34, 29]})
         steps = {step.get("name"): step for step in job["steps"]}
-        # Snapshot steps must not run on a cold-boot leg, whatever the cache says.
-        for name in ("Restore clean emulator snapshot", "Boot and save a clean snapshot", "Cache clean emulator snapshot"):
-            self.assertIn("matrix.snapshot", steps[name]["if"], name)
         flows = steps["Run the device flows once"]
-        self.assertIn("'-no-snapshot'", flows["with"]["emulator-options"])
+        # Every run starts from the same clean state and not from a cached image.
+        self.assertIn("-no-snapshot", flows["with"]["emulator-options"].split())
+        self.assertFalse([step for step in job["steps"] if "/.android/avd" in str(step.get("with"))])
         self.assertIn("ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL", flows["env"])
         names = [step.get("name") for step in job["steps"]]
         cleanup = steps["Stop any emulator left running"]
