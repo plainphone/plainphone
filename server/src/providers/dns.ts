@@ -10,6 +10,13 @@ export interface DnsClientConfig {
   blockDomains: string[];
 }
 
+/** What the DNS service says about itself in /healthz (dns/README.md). Null: not known. */
+export interface DnsState {
+  configVersion: number | null;
+  upstreamsExpected: boolean | null;
+  selftest: boolean | null;
+}
+
 /**
  * Talks to the filtering DNS service (see dns/ and docs/server-dns-contract.md).
  * Both calls must be idempotent: the server retries until they succeed.
@@ -17,8 +24,8 @@ export interface DnsClientConfig {
 export interface DnsProvider {
   upsertClient(config: DnsClientConfig): Promise<void>;
   deleteClient(clientId: string): Promise<void>;
-  /** True when the DNS service answers. Used by /api/health. */
-  healthy(): Promise<boolean>;
+  /** Whether the DNS service answers, and what it says about itself. Used by /api/health. */
+  health(): Promise<{ ok: boolean; state?: DnsState }>;
 }
 
 /** Keeps the last config per client in memory. Used in tests and until the DNS service runs. */
@@ -43,8 +50,8 @@ export class MockDnsProvider implements DnsProvider {
     this.clients.delete(clientId);
   }
 
-  async healthy() {
-    return true;
+  async health() {
+    return { ok: true };
   }
 }
 
@@ -98,14 +105,24 @@ export class HttpDnsProvider implements DnsProvider {
     if (!res.ok && res.status !== 404) throw new Error(`DNS service delete failed: ${res.status}`);
   }
 
-  async healthy() {
+  async health() {
     try {
       const base = this.baseUrl.endsWith("/") ? this.baseUrl : `${this.baseUrl}/`;
       const res = await fetch(new URL("healthz", base), { signal: AbortSignal.timeout(3_000) });
-      await res.body?.cancel().catch(() => {});
-      return res.ok;
+      return { ok: res.ok, state: dnsState(await res.json().catch(() => null)) };
     } catch {
-      return false;
+      return { ok: false };
     }
   }
+}
+
+/** /api/health is public, so only these three values pass, and only with the expected type. */
+function dnsState(body: unknown): DnsState {
+  const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const flag = (value: unknown) => (typeof value === "boolean" ? value : null);
+  return {
+    configVersion: Number.isInteger(b.config_version) ? (b.config_version as number) : null,
+    upstreamsExpected: flag(b.upstreams_expected),
+    selftest: flag(b.selftest),
+  };
 }

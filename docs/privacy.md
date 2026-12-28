@@ -136,7 +136,7 @@ account.
 
 What the filter sends onwards:
 
-- **Upstream DNS.** Allowed lookups are resolved through [Quad9](https://quad9.net/privacy/policy/) (Switzerland; no logging of IP addresses) and [Mullvad](https://mullvad.net/en/help/dns-over-https-and-dns-over-tls) over encrypted DNS-over-HTTPS, with Cloudflare as a fallback. They see the domain and the filter server's address, never the phone's. EDNS Client Subnet is off, so no part of the phone's IP address is passed on.
+- **Upstream DNS.** Allowed lookups are resolved through [Quad9](https://quad9.net/privacy/policy/) (Switzerland; no logging of IP addresses) over encrypted DNS-over-HTTPS, with Cloudflare as a fallback. They see the domain and the filter server's address, never the phone's. EDNS Client Subnet is off, so no part of the phone's IP address is passed on.
 - **No lookups by AdGuard.** AdGuard Home's safe-browsing and parental-control services (which ask AdGuard's servers about hashed domains) are off. Reverse DNS, WHOIS and ARP lookups of clients are off.
 - **Blocklists** are downloaded from GitHub and oisd.nl. That request contains nothing about phones.
 

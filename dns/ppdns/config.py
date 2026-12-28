@@ -12,8 +12,22 @@ from __future__ import annotations
 import dataclasses
 import json
 import os
+import re
 
 from . import lists
+
+UPSTREAM = "https://dns10.quad9.net/dns-query"
+FALLBACK = "https://cloudflare-dns.com/dns-query"
+# Closed on 2 November 2026: https://mullvad.net/en/help/dns-over-https-and-dns-over-tls
+RETIRED_UPSTREAMS = ("dns.mullvad.net",)
+# Seconds. AdGuard Home tries a silent server three times before it asks the fallback, so a phone
+# waits three times this. Installs from before December 2026 have 10.
+UPSTREAM_TIMEOUT = 2
+OLD_UPSTREAM_TIMEOUT = 10
+# What /healthz reports for an install that upgrade_upstreams() has brought up to date. 1 is an install
+# from before December 2026. When a later version changes the settings of existing installs, raise it and
+# teach config_version() to recognise version 2, or an install that was not upgraded reports the new one.
+CONFIG_VERSION = 2
 
 
 @dataclasses.dataclass(frozen=True)
@@ -111,8 +125,7 @@ dns:
   ratelimit_whitelist: []
   refuse_any: true
   upstream_dns:
-    - https://dns10.quad9.net/dns-query
-    - https://dns.mullvad.net/dns-query
+    - {UPSTREAM}
   upstream_dns_file: ""
   bootstrap_dns:
     - 9.9.9.10
@@ -120,7 +133,7 @@ dns:
     - 2620:fe::10
     - 2620:fe::fe:10
   fallback_dns:
-    - https://cloudflare-dns.com/dns-query
+    - {FALLBACK}
   upstream_mode: load_balance
   fastest_timeout: 1s
   allowed_clients:
@@ -152,7 +165,7 @@ dns:
   ipset: []
   ipset_file: ""
   bootstrap_prefer_ipv6: false
-  upstream_timeout: 10s
+  upstream_timeout: {UPSTREAM_TIMEOUT}s
   private_networks: []
   use_private_ptr_resolvers: false
   local_ptr_upstreams: []
@@ -270,6 +283,38 @@ os:
   rlimit_nofile: 0
 schema_version: 34
 """
+
+
+def without_retired(upstreams: list[str]) -> list[str]:
+    """The upstreams of an existing install without those that no longer exist. Comments stay, and so do
+    the other servers on a line for one domain ("[/home.arpa/]192.0.2.1 https://dns.mullvad.net/dns-query")."""
+    kept = []
+    for line in upstreams:
+        if not line.lstrip().startswith("#") and any(host in line for host in RETIRED_UPSTREAMS):
+            domains, servers = re.match(r"\s*(\[/.*/\])?(.*)", line).groups()
+            servers = " ".join(s for s in servers.split() if not any(host in s for host in RETIRED_UPSTREAMS))
+            if not servers:
+                continue
+            line = (domains or "") + servers
+        kept.append(line)
+    return kept
+
+
+def config_version(dns: dict) -> int:
+    """The version of the settings AdGuard Home runs with now, not of this code."""
+    lines = [*(dns.get("upstream_dns") or []), *(dns.get("fallback_dns") or [])]
+    old = without_retired(lines) != lines or dns.get("upstream_timeout") == OLD_UPSTREAM_TIMEOUT
+    return 1 if old else CONFIG_VERSION
+
+
+def upstreams_expected(dns: dict) -> bool:
+    """True when the general upstreams are the servers named in docs/privacy.md and no others. Upstreams set
+    by hand on one client in AdGuard Home are not looked at; ppdns never sets any."""
+    def servers(key: str) -> list[str]:
+        return [u.strip() for u in dns.get(key) or [] if u.strip() and not u.lstrip().startswith("#")]
+
+    # AdGuard Home ignores upstream_dns when it has a file with upstreams.
+    return not dns.get("upstream_dns_file") and servers("upstream_dns") == [UPSTREAM] and servers("fallback_dns") == [FALLBACK]
 
 
 def write_first_config(s: Settings) -> bool:

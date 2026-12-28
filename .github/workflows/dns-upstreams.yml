@@ -1,0 +1,23 @@
+name: DNS upstreams
+
+# Asks the real upstream DNS servers in dns/ppdns/config.py for one public name. Pull requests use a
+# local stand-in (dns/tests/fake_upstream.py), so an outage at a provider shows up here and blocks nothing.
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  upstreams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 dns/tests/check_upstreams.py

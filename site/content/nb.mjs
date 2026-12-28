@@ -201,7 +201,7 @@ export default {
     description:
       "Hva Plainphone lagrer om deg og telefonene du administrerer, hvor lenge, hvem andre er involvert, og hvordan du kan be oss om å rette eller slette det.",
     h1: "Personvernerklæring",
-    updated: "Sist oppdatert 22. desember 2026",
+    updated: "Sist oppdatert 27. desember 2026",
     lead:
       "Plainphone holder så lite den kan, så kort tid den kan. Denne siden sier hva det betyr i praksis. Den er skrevet for å leses, ikke for å skjule ting.",
     status:
@@ -306,7 +306,7 @@ export default {
             ],
           },
           "Plainphone holder hjelpelinjeanrop, tekstmeldinger og aktivitet på hjelpeskjermen unna foreldrerapporter. Android kan fortsatt beholde nylige anrop og tekstsamtaler på telefonen. Oppslag etter beskyttet hjelp og helsedomener er ekskludert fra filterets statistikk.",
-          "Tillatte oppslag sendes videre over krypterte forbindelser til Quad9 (Sveits) og Mullvad, med Cloudflare som reserve. De ser domenet og serverens adresse, aldri telefonens, og ingen del av telefonens IP-adresse sendes videre. De tekniske detaljene er i <a href=\"https://github.com/plainphone/plainphone/blob/main/docs/privacy.md\">docs/privacy.md</a>.",
+          "Tillatte oppslag sendes videre over krypterte forbindelser til Quad9 (Sveits), med Cloudflare som reserve. De ser domenet og serverens adresse, aldri telefonens, og ingen del av telefonens IP-adresse sendes videre. De tekniske detaljene er i <a href=\"https://github.com/plainphone/plainphone/blob/main/docs/privacy.md\">docs/privacy.md</a>.",
         ],
       },
       {
@@ -357,7 +357,7 @@ export default {
               "Hetzner (Tyskland) leier oss serverne der foreldreappen, databasen og nettfilteret kjører. Sikkerhetskopier oppbevares i objektlager i EU.",
               "Vår egen e-postserver i EU sender e-postene. Det er ikke en tredjeparts e-posttjeneste.",
               "Cloudflare er vert for denne nettsiden (plainphone.org) og logoen i e-postene våre.",
-              "Quad9 og Mullvad, med Cloudflare som reserve, tillot svar på nettfilteroppslag, som beskrevet ovenfor.",
+              "Quad9, med Cloudflare som reserve, besvarer tillatte oppslag i nettfilteret, som beskrevet ovenfor.",
               "Hvis du slår på varsler: push-tjenesten til nettleseren din (Google, Apple, Mozilla eller Microsoft) leverer dem. Innholdet er kryptert ende til ende.",
               "Apple eller Google håndterer betalinger. RevenueCat bekrefter abonnementer i appen.",
             ],

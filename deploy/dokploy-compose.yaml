@@ -25,11 +25,16 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
     volumes:
       - db:/var/lib/postgresql
+    # A deploy stops the old app before the new one starts, and Traefik has no route to the app until
+    # it is healthy. So check every second while starting: the site is down for as long as we wait.
+    # Over TCP, because first-time setup runs a temporary server that only answers on the socket.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U plainphone -d plainphone"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U plainphone -d plainphone"]
       interval: 10s
       timeout: 5s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
     deploy:
       resources:
         limits:
@@ -127,6 +132,10 @@ services:
       PLAY_RTDN_TOKEN: ${PLAY_RTDN_TOKEN:-}
       # Traefik sits in front, so X-Forwarded-For is trustworthy here.
       TRUST_PROXY: "true"
+    # The check itself is the image's (Dockerfile). Only how it runs while starting is set here.
+    healthcheck:
+      start_period: 60s
+      start_interval: 1s
     expose:
       - "8080"
     deploy:

@@ -57,6 +57,14 @@ class AdGuard:
             "ignored_enabled": True,
         })
 
+    # upstreams ------------------------------------------------------------
+    def dns_config(self) -> dict:
+        return self._call("GET", "/control/dns_info")
+
+    def set_dns_config(self, changes: dict) -> None:
+        """Only the given keys change."""
+        self._call("POST", "/control/dns_config", changes)
+
     # clients --------------------------------------------------------------
     def clients(self) -> list[dict]:
         return self._call("GET", "/control/clients").get("clients") or []

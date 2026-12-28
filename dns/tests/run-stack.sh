@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Start the whole DNS stack with a self-signed certificate, run the end-to-end
 # tests over DNS-over-TLS against it, and tear it down again.
-# Needs: docker compose, openssl, python3, internet access (blocklists, upstream DNS).
+# The upstream DNS servers are played by tests/fake_upstream.py.
+# Needs: docker compose, openssl, python3, internet access (images and blocklists).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,7 +27,10 @@ mkdir -p tests/.certs/certificates
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 \
   -subj "/CN=$DOMAIN" -addext "subjectAltName=DNS:$DOMAIN,DNS:*.$DOMAIN" \
   -keyout "tests/.certs/certificates/$DOMAIN.key" -out "tests/.certs/certificates/$DOMAIN.crt" 2>/dev/null
-chmod 644 tests/.certs/certificates/*
+python3 -m tests.fake_upstream certs tests/.certs/upstream
+SYSTEM_CAS=$(python3 -c 'import ssl; print(ssl.get_default_verify_paths().cafile or "/etc/ssl/certs/ca-certificates.crt")')
+cat "$SYSTEM_CAS" tests/.certs/upstream/good.crt > tests/.certs/ca-bundle.crt
+chmod 644 tests/.certs/certificates/* tests/.certs/upstream/* tests/.certs/ca-bundle.crt
 
 PASSWORD=$(openssl rand -hex 16)
 TOKEN=$(openssl rand -hex 32)
@@ -61,7 +65,8 @@ compose up -d --build --wait --wait-timeout 600
 export PPDNS_TEST_SERVER=127.0.0.1 PPDNS_TEST_DOMAIN=$DOMAIN PPDNS_API_TOKEN=$TOKEN
 PPDNS_TEST_API=http://$(compose port api 8053)
 PPDNS_TEST_ADGUARD=http://$(compose port adguard 3000)
-export PPDNS_TEST_API PPDNS_TEST_ADGUARD
+PPDNS_TEST_UPSTREAM=http://$(compose port upstream 8080)
+export PPDNS_TEST_API PPDNS_TEST_ADGUARD PPDNS_TEST_UPSTREAM
 export PPDNS_ADGUARD_PASSWORD=$PASSWORD
 DOT_BIND=$(compose port adguard 853)
 export PPDNS_TEST_PORT=${DOT_BIND##*:}

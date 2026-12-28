@@ -70,6 +70,15 @@ The rewritten lists live in `/opt/adguardhome/work/userfilters/` and are refresh
 hours. The phone's categories are read back from its tags and services, so AdGuard Home's config
 stays the only state.
 
+**Upgrading an install with Mullvad.** Installs from before this change ask Quad9 and Mullvad.
+Mullvad [closed its public DNS service](https://mullvad.net/en/help/dns-over-https-and-dns-over-tls)
+on 2 November 2026. When ppdns starts, and after every list refresh, it removes `dns.mullvad.net` from
+AdGuard Home's upstreams (the log says `updated the upstream DNS settings`). Upstreams you added
+yourself stay. Quad9 is added only if no general upstream is left. ppdns also lowers the upstream
+timeout from the old 10 seconds to 2. AdGuard Home tries a silent server three times before it asks the
+fallback, so phones used to wait half a minute. Any other timeout you chose stays; a slow upstream
+of your own may need one, but not exactly 10, which is taken for the old default.
+
 **Upgrading from the first release.** The gambling list used to be tied to `user_child`. A phone
 created back then has the gambling services and `user_child`, so it reads as "all six blocked"
 (nothing changes for it). ppdns adds the new `os_other` tag to such phones when it starts and
@@ -112,10 +121,24 @@ A phone (a "client") looks like this:
 | `DELETE /v1/clients/{client_id}` | | `204`, `404` |
 | `GET /v1/clients` | | `200` + `{"clients": [...]}` |
 | `GET /v1/profiles` | | `200` + `{"profiles": ["child", "self"]}` |
-| `GET /healthz` (no token) | | `200 {"adguard": true}` or `503` |
+| `GET /healthz` (no token) | | `200 {"adguard": true, "config_version": 2, "upstreams_expected": true, "selftest": true}` or `503` |
 
 Errors are `{"error": "..."}` with `400` (bad input), `401` (token),
 `404`, `409` or `502` (AdGuard Home refused the change).
+
+`/healthz` never names a phone, a lookup or an address. Only `adguard` decides
+between `200` and `503`; the others are `null` when they are not known:
+
+- `config_version`: read from the running AdGuard Home. `1` is an install that
+  still has the settings from before December 2026, `2` one that is up to date.
+- `upstreams_expected`: the general upstreams are Quad9 with Cloudflare as the
+  fallback and no others. `false` is fine if you chose other upstreams yourself.
+  Upstreams you set on a single client in AdGuard Home are not looked at.
+- `selftest`: whether the last periodic self-test passed. `null` until the first
+  one, or with `PPDNS_SELFTEST_MINUTES=0`. AdGuard Home may answer it from its
+  cache, so it can pass for hours after the upstreams went silent.
+
+The Plainphone server repeats these three in its own `/api/health` as `dnsState`.
 
 Rules for the fields:
 
@@ -175,11 +198,21 @@ python3 -m unittest discover -s dns/tests -p 'test_ppdns.py' -v
 # the whole stack in Docker with a self-signed certificate, tested over DoT
 dns/tests/run-stack.sh
 
+# the real upstreams, over the internet
+python3 dns/tests/check_upstreams.py
+
 # against a live server (verifies the real certificate)
 PPDNS_TEST_SERVER=dns.plainphone.org PPDNS_TEST_DOMAIN=dns.plainphone.org \
 PPDNS_TEST_API=http://<private-ip>:8053 PPDNS_API_TOKEN=... PPDNS_TEST_VERIFY=1 \
 python3 -m unittest discover -s dns/tests -p 'test_e2e.py' -v
 ```
+
+In the Docker stack a local server (`tests/fake_upstream.py`) stands in for Quad9 and
+Cloudflare, so their outages do not turn a pull request red. AdGuard still uses the upstreams,
+timeouts and certificate checks that ppdns writes for a real server. The tests also let the
+upstreams go silent or present a wrong certificate. The blocklists are still downloaded. The stand-in
+speaks HTTP/1.1, not HTTP/2; the real servers are checked once a day by the
+`dns-upstreams` workflow, which blocks nothing.
 
 The end-to-end tests create a few dozen phones through the API, one per case, and delete them
 again at the end. They check every category switch with real domains over DoT, so run them

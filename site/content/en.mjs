@@ -201,7 +201,7 @@ export default {
     description:
       "What Plainphone stores about you and the phones you manage, for how long, who else is involved, and how to ask us to correct or delete it.",
     h1: "Privacy policy",
-    updated: "Last updated 22 December 2026",
+    updated: "Last updated 27 December 2026",
     lead:
       "Plainphone keeps as little as it can, for as short a time as it can. This page says what that means in practice. It is written to be read, not to hide things.",
     status:
@@ -307,7 +307,7 @@ export default {
             ],
           },
           "Plainphone keeps help-line calls, texts and activity in the Help screen out of parent reports. Android can still keep recent calls and text conversations on the phone. Lookups for protected help and health domains are excluded from the filter’s statistics.",
-          `Allowed lookups are passed on over encrypted connections to Quad9 (Switzerland) and Mullvad, with Cloudflare as a fallback. They see the domain and our server’s address, never the phone’s, and no part of the phone’s IP address is passed on. The technical details are in <a href="https://github.com/plainphone/plainphone/blob/main/docs/privacy.md">docs/privacy.md</a>.`,
+          `Allowed lookups are passed on over encrypted connections to Quad9 (Switzerland), with Cloudflare as a fallback. They see the domain and our server’s address, never the phone’s, and no part of the phone’s IP address is passed on. The technical details are in <a href="https://github.com/plainphone/plainphone/blob/main/docs/privacy.md">docs/privacy.md</a>.`,
         ],
       },
       {
@@ -358,7 +358,7 @@ export default {
               "Hetzner (Germany) rents us the servers where the parent app, its database and the web filter run. Backups are kept in object storage in the EU.",
               "Our own mail server in the EU sends the emails. It is not a third-party mail service.",
               "Cloudflare hosts this website (plainphone.org) and the logo in our emails.",
-              "Quad9 and Mullvad, with Cloudflare as a fallback, answer allowed web filter lookups, as described above.",
+              "Quad9, with Cloudflare as a fallback, answers allowed web filter lookups, as described above.",
               "If you turn on notifications: the push service of your browser (Google, Apple, Mozilla or Microsoft) delivers them. The content is encrypted end to end.",
               "Apple or Google processes payments. RevenueCat verifies in-app subscriptions.",
             ],

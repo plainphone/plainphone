@@ -201,7 +201,7 @@ export default {
     description:
       "Erfahren Sie, welche Daten Plainphone wie lange speichert, wer Zugriff hat und wie Sie Ihre Daten berichtigen oder löschen lassen können.",
     h1: "Datenschutzerklärung",
-    updated: "Zuletzt aktualisiert am 22. Dezember 2026",
+    updated: "Zuletzt aktualisiert am 27. Dezember 2026",
     lead:
       "Plainphone behält so wenig wie möglich und so kurz wie möglich. Auf dieser Seite erfahren Sie, was das in der Praxis bedeutet. Es ist geschrieben, um gelesen zu werden, und nicht, um Dinge zu verbergen.",
     status:
@@ -306,7 +306,7 @@ export default {
             ],
           },
           "Plainphone hält Helpline-Anrufe, Textnachrichten und Aktivitäten auf dem Hilfebildschirm von Elternberichten fern. Android kann weiterhin aktuelle Anrufe und Textgespräche auf dem Telefon speichern. Suchen nach geschützten Hilfe- und Gesundheitsdomänen werden von den Statistiken des Filters ausgeschlossen.",
-          "Erlaubte Suchvorgänge werden über verschlüsselte Verbindungen an Quad9 (Schweiz) und Mullvad weitergeleitet, mit Cloudflare als Fallback. Sie sehen die Domain und die Adresse unseres Servers, niemals die des Telefons, und es wird kein Teil der IP-Adresse des Telefons weitergegeben. Die technischen Details finden Sie in <a href=\"https://github.com/plainphone/plainphone/blob/main/docs/privacy.md\">docs/privacy.md</a>.",
+          "Erlaubte Suchvorgänge werden über verschlüsselte Verbindungen an Quad9 (Schweiz) weitergeleitet, mit Cloudflare als Fallback. Sie sehen die Domain und die Adresse unseres Servers, niemals die des Telefons, und es wird kein Teil der IP-Adresse des Telefons weitergegeben. Die technischen Details finden Sie in <a href=\"https://github.com/plainphone/plainphone/blob/main/docs/privacy.md\">docs/privacy.md</a>.",
         ],
       },
       {
@@ -357,7 +357,7 @@ export default {
               "Hetzner (Deutschland) vermietet uns die Server, auf denen die übergeordnete App, ihre Datenbank und der Webfilter laufen. Backups werden im Objektspeicher in der EU aufbewahrt.",
               "Unser eigener Mailserver in der EU versendet die E-Mails. Es handelt sich nicht um einen E-Mail-Dienst eines Drittanbieters.",
               "Cloudflare hostet diese Website (plainphone.org) und das Logo in unseren E-Mails.",
-              "Quad9 und Mullvad, mit Cloudflare als Fallback, beantworten zulässige Webfilter-Suchen, wie oben beschrieben.",
+              "Quad9, mit Cloudflare als Fallback, beantwortet zulässige Webfilter-Suchen, wie oben beschrieben.",
               "Wenn Sie Benachrichtigungen aktivieren: Der Push-Dienst Ihres Browsers (Google, Apple, Mozilla oder Microsoft) stellt sie zu. Der Inhalt ist Ende-zu-Ende verschlüsselt.",
               "Apple oder Google verarbeitet Zahlungen. RevenueCat bestätigt In-App-Abos.",
             ],

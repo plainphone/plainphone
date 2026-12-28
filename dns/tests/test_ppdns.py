@@ -10,6 +10,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import ssl
 import sys
 import tarfile
 import tempfile
@@ -29,6 +30,7 @@ from ppdns.server import Api  # noqa: E402
 from ppdns import service as service_mod  # noqa: E402
 from ppdns.adguard import AdGuardError  # noqa: E402
 from ppdns.service import NotFound, Service  # noqa: E402
+from tests import fake_upstream  # noqa: E402
 
 # A cut-down copy of AdGuard Home's /control/blocked_services/all. Like the real one, it puts
 # OnlyFans in `social_network` and Twitch, Vimeo, YouTube and the rest in `streaming`.
@@ -75,9 +77,19 @@ class FakeAdGuard:
         self.access_state = {"allowed_clients": [], "disallowed_clients": ["1.2.3.4"], "blocked_hosts": ["version.bind"]}
         self.refreshed = 0
         self.filter_list = [{"url": "https://big.oisd.nl/", "name": "OISD big"}]
+        self.dns = {"upstream_dns": [config.UPSTREAM], "fallback_dns": [config.FALLBACK],
+                    "upstream_timeout": config.UPSTREAM_TIMEOUT}
+        self.dns_changes = []
 
     def status(self):
         return {"running": True}
+
+    def dns_config(self):
+        return dict(self.dns)
+
+    def set_dns_config(self, changes):
+        self.dns_changes.append(changes)
+        self.dns.update(changes)
 
     def clients(self):
         return [dict(c) for c in self._clients.values()]
@@ -926,6 +938,46 @@ class JobsTest(unittest.TestCase):
                 text = fh.read()
             self.assertIn("|www.youtube.com^$dnsrewrite=NOERROR;CNAME;restrict.youtube.com,ctag=user_child", text)
 
+    def test_closed_upstreams_are_taken_out_of_an_old_install(self):
+        from ppdns.server import Jobs
+
+        quad9, mullvad, own = config.UPSTREAM, "https://dns.mullvad.net/dns-query", "tls://resolver.example.org"
+        fallback = ["https://cloudflare-dns.com/dns-query"]
+        cases = [
+            # what 0.1.x wrote on the first start
+            ([quad9, mullvad], fallback, [quad9], fallback),
+            # the owner's own choices stay
+            ([own, "https://base.dns.mullvad.net/dns-query", "# was dns.mullvad.net"], [mullvad], [own, "# was dns.mullvad.net"], []),
+            # nothing general is left: Quad9 takes over
+            ([mullvad], fallback, [quad9], fallback),
+            (["[/home.arpa/]192.0.2.1", mullvad], fallback, ["[/home.arpa/]192.0.2.1", quad9], fallback),
+            # the other servers for a domain stay
+            ([own, f"[/home.arpa/]192.0.2.1 {mullvad}", f"[/example.org/]{mullvad}"], fallback, [own, "[/home.arpa/]192.0.2.1"], fallback),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = ConfigTest().settings(tmp, PPDNS_LISTS_DIR=tmp)
+            for upstream, back, want_upstream, want_back in cases:
+                ag = FakeAdGuard()
+                ag.dns = {"upstream_dns": upstream, "fallback_dns": back}
+                jobs = Jobs(settings, Service(ag, settings.domain, tmp))
+                jobs.upgrade_upstreams()
+                self.assertEqual(ag.dns, {"upstream_dns": want_upstream, "fallback_dns": want_back})
+                self.assertEqual(jobs.upgrade_upstreams(), {})
+                self.assertEqual(len(ag.dns_changes), 1)
+            # The old wait is shortened, the owner's own is not.
+            for before, after in ((10, config.UPSTREAM_TIMEOUT), (5, 5), (30, 30)):
+                ag = FakeAdGuard()
+                ag.dns["upstream_timeout"] = before
+                Jobs(settings, Service(ag, settings.domain, tmp)).upgrade_upstreams()
+                self.assertEqual(ag.dns["upstream_timeout"], after)
+                self.assertEqual(ag.dns["upstream_dns"], [quad9])
+            # An install without them is not touched, and a failure does not stop ppdns.
+            ag = FakeAdGuard()
+            jobs = Jobs(settings, Service(ag, settings.domain, tmp))
+            self.assertEqual((jobs.upgrade_upstreams(), ag.dns_changes), ({}, []))
+            with patch.object(ag, "dns_config", side_effect=OSError("down")), self.assertLogs("ppdns.server", "ERROR"):
+                self.assertEqual(jobs.upgrade_upstreams(), {})
+
     def test_reload_lists_at_start_never_stops_the_api(self):
         from ppdns.server import Jobs
 
@@ -1037,7 +1089,57 @@ class ApiTest(unittest.TestCase):
     def test_auth_required(self):
         self.assertEqual(self.call("GET", "/v1/clients", token=None)[0], 401)
         self.assertEqual(self.call("GET", "/v1/clients", token="wrong")[0], 401)
-        self.assertEqual(self.call("GET", "/healthz", token=None), (200, {"adguard": True}))
+        self.assertEqual(self.call("GET", "/healthz", token=None)[0], 200)
+
+    def health(self):
+        status, body = self.call("GET", "/healthz", token=None)
+        self.assertEqual(sorted(body), ["adguard", "config_version", "selftest", "upstreams_expected"])
+        return status, body["adguard"], body["config_version"], body["upstreams_expected"]
+
+    def test_health_tells_an_old_install_from_an_upgraded_one(self):
+        from ppdns.server import Jobs
+
+        mullvad = "https://dns.mullvad.net/dns-query"
+        # what 0.1.x wrote on the first start
+        self.ag.dns = {"upstream_dns": [config.UPSTREAM, mullvad], "upstream_dns_file": "",
+                       "fallback_dns": [config.FALLBACK], "upstream_timeout": 10}
+        self.assertEqual(self.health(), (200, True, 1, False))
+        Jobs(ConfigTest().settings(self.tmp.name), Api.service).upgrade_upstreams()
+        self.assertEqual(self.health(), (200, True, 2, True))
+        for changed, version, expected in (
+            ({"upstream_timeout": 10}, 1, True),
+            ({"fallback_dns": [mullvad]}, 1, False),
+            ({"fallback_dns": []}, 2, False),
+            ({"upstream_dns": ["tls://resolver.example.org"]}, 2, False),
+            ({"upstream_dns": [config.UPSTREAM, "[/home.arpa/]192.0.2.1"]}, 2, False),
+            ({"upstream_dns": ["# was dns.mullvad.net", config.UPSTREAM]}, 2, True),
+            ({"upstream_dns_file": "/opt/upstreams.txt"}, 2, False),
+        ):
+            with self.subTest(changed), patch.dict(self.ag.dns, changed):
+                self.assertEqual(self.health(), (200, True, version, expected))
+
+    def test_health_says_unknown_instead_of_guessing(self):
+        with patch.object(self.ag, "dns_config", side_effect=OSError("down")), self.assertLogs("ppdns.server", "WARNING"):
+            self.assertEqual(self.health(), (200, True, None, None))
+        with patch.object(self.ag, "status", side_effect=OSError("down")):
+            self.assertEqual(self.health(), (503, False, None, None))
+
+    def test_health_repeats_the_last_selftest_without_its_message(self):
+        from ppdns.server import Jobs
+
+        jobs = Jobs(ConfigTest().settings(self.tmp.name), Api.service)
+        last = lambda: self.call("GET", "/healthz", token=None)  # noqa: E731
+        with patch.object(Api, "selftest_passed", None):
+            self.assertIsNone(last()[1]["selftest"])
+            for result in ((True, "OK, certificate 30 days"), (False, "example.com did not resolve (SERVFAIL)")):
+                with patch.object(jobs, "selftest", return_value=result):
+                    jobs.push()
+                status, body = last()
+                self.assertEqual((status, body["selftest"]), (200, result[0]))
+                self.assertNotIn(result[1], json.dumps(body))
+            # An old result says nothing about an AdGuard Home that is down.
+            with patch.object(Api, "selftest_passed", True), patch.object(self.ag, "status", side_effect=OSError("down")):
+                self.assertEqual((last()[0], last()[1]["selftest"]), (503, None))
 
     def test_crud(self):
         status, created = self.call("POST", "/v1/clients", {"profile": "child", "block_domains": ["bad.example"]})
@@ -1176,6 +1278,61 @@ class DotWireTest(unittest.TestCase):
         self.assertTrue(dot.Answer("NOERROR", ["0.0.0.0"], [], []).blocked)
         self.assertFalse(dot.Answer("NOERROR", ["93.184.215.14"], [], []).blocked)
         self.assertFalse(dot.Answer("NOERROR", [], [], []).blocked)
+
+
+class DotClientTest(unittest.TestCase):
+    """dot.py against a DNS-over-TLS server on this machine."""
+
+    HOST = "phone.dns.test"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.dir.cleanup)
+        good, bad = (fake_upstream.make_cert(cls.dir.name, name, [cls.HOST]) for name in ("good", "bad"))
+        cls.ca = good[0]
+        cls.state = fake_upstream.State(good, bad, [cls.HOST])
+        server = fake_upstream.TlsServer(("127.0.0.1", 0), fake_upstream.Dot, cls.state)
+        cls.port = server.server_address[1]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+
+    def setUp(self):
+        self.state.set_modes({self.HOST: "ok"})
+        self.state.queries.clear()
+
+    def ask(self, name="example.com", **options):
+        options = {"tls_name": self.HOST, "ca_file": self.ca, "timeout": 5, **options}
+        return dot.query(name, server="127.0.0.1", port=self.port, **options)
+
+    def test_a_normal_answer(self):
+        answer = self.ask()
+        self.assertEqual((answer.rcode, answer.a), ("NOERROR", [fake_upstream.address_for("example.com")]))
+        self.assertFalse(answer.blocked)
+
+    def test_a_blocked_name(self):
+        self.assertTrue(self.ask("zero.example.com").blocked)
+        self.assertTrue(self.ask("nxdomain.example.com").blocked)
+
+    def test_a_silent_server_ends_in_a_timeout(self):
+        self.state.set_modes({self.HOST: "stall"})
+        started = time.monotonic()
+        with self.assertRaises(TimeoutError):
+            self.ask(timeout=1)
+        self.assertLess(time.monotonic() - started, 4)
+        self.assertEqual(len(self.state.queries), 1)
+
+    def test_a_wrong_certificate_gets_no_query(self):
+        self.state.set_modes({self.HOST: "badcert"})
+        with self.assertRaises(ssl.SSLCertVerificationError):
+            self.ask()
+        self.state.set_modes({self.HOST: "ok"})
+        with self.assertRaises(ssl.SSLCertVerificationError):  # right issuer, wrong name
+            self.ask(tls_name="other.dns.test")
+        with self.assertRaises(ssl.SSLCertVerificationError):  # not in the system's trust store
+            self.ask(ca_file=None)
+        self.assertEqual(self.state.queries, [])
 
 
 if __name__ == "__main__":
