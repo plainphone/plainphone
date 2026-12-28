@@ -85,6 +85,13 @@ class BlockedActivity : ComponentActivity() {
                     delay(POLL_MS)
                 }
             }
+            val shownAsk = ask?.let {
+                when {
+                    composing && it == MoreTime.Ui.Offer -> MoreTime.Ui.Composing
+                    composing && it == MoreTime.Ui.OfferNamingApp -> MoreTime.Ui.ComposingNamingApp
+                    else -> it
+                }
+            }
             PlainphoneTheme {
                 BlockedScreen(
                     showParent = showParent,
@@ -116,11 +123,18 @@ class BlockedActivity : ComponentActivity() {
                             }
                         }
                     },
-                    ask = ask?.let { if (it == MoreTime.Ui.Offer && composing) MoreTime.Ui.Composing else it },
+                    ask = shownAsk,
                     onAsk = { composing = true },
+                    onCancelAsk = { composing = false },
                     onSendAsk = { text ->
+                        // Only a tap on the screen with the text is a yes to it.
+                        val nameAgreed = shownAsk == MoreTime.Ui.ComposingNamingApp
                         composing = false
-                        scope.launch { withContext(Dispatchers.IO) { runCatching { asking?.ask(text) } }.onSuccess { ask = it } }
+                        scope.launch { withContext(Dispatchers.IO) { runCatching { asking?.ask(text, nameAgreed) } }.onSuccess {
+                            ask = it
+                            // Nothing was saved, because the app's name needs a yes first: show the text for it.
+                            if (it == MoreTime.Ui.OfferNamingApp) composing = true
+                        } }
                     },
                 )
             }

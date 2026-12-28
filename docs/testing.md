@@ -30,7 +30,9 @@ The `play-guard-answer` job runs `scripts/e2e-play-guard-answer.py` on API 34 wi
 and no network: a phone in use answers the guard's new disclosure with **Not now**, restarts, says yes
 later and restarts again. Then `scripts/e2e-play-app-data.py` pairs made-up phones with a server on the
 runner and checks what they really send: nothing about apps or minutes before a yes, after **Not now**,
-after an update from 0.1.22, after a restart or after the yes is taken back. Screenshots are always uploaded.
+after an update from 0.1.22, after a restart or after the yes is taken back. It also asks for more time
+for a made-up app: its name is sent only after a yes to that ask, also when the ask waited on the phone
+without a connection and through a restart. Screenshots are always uploaded.
 
 ### Run locally
 

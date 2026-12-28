@@ -3,6 +3,7 @@
 package org.plainphone.app.light
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -37,18 +39,23 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.plainphone.app.R
+import org.plainphone.app.distribution.AppDataDisclosure
+import org.plainphone.app.distribution.Distribution
 import org.plainphone.app.sync.MORE_TIME_REASON_MAX
 import org.plainphone.app.time.MoreTime
 
 /**
  * The stop screen's "Ask for more time": one friendly button, then an optional one-line reason
  * and Send, then the answer in plain words. State in, callbacks out; static, no countdown.
+ * Without a yes to sharing app data (Play edition) an ask that names the app first says so, and the
+ * button is the yes to it.
  */
 @Composable
-fun AskMoreTime(state: MoreTime.Ui, onAsk: () -> Unit, onSend: (String) -> Unit) {
+fun AskMoreTime(state: MoreTime.Ui, onAsk: () -> Unit, onSend: (String) -> Unit, onCancel: () -> Unit = {}) {
     when (state) {
-        MoreTime.Ui.Offer -> AskButton(stringResource(R.string.more_time_ask), onAsk)
-        MoreTime.Ui.Composing -> Composing(onSend)
+        MoreTime.Ui.Offer, MoreTime.Ui.OfferNamingApp -> AskButton(stringResource(R.string.more_time_ask), onAsk)
+        MoreTime.Ui.Composing, MoreTime.Ui.ComposingNamingApp ->
+            Composing(Distribution.APP_DATA.takeIf { state == MoreTime.Ui.ComposingNamingApp }, onSend, onCancel)
         MoreTime.Ui.Saved -> Status(R.string.more_time_saved_title, stringResource(R.string.more_time_saved_body))
         MoreTime.Ui.Waiting -> Status(R.string.more_time_waiting_title, stringResource(R.string.more_time_waiting_body))
         MoreTime.Ui.NoAnswerYet -> Status(R.string.more_time_no_answer_title, stringResource(R.string.more_time_reach_parent_body))
@@ -76,25 +83,47 @@ private fun AskButton(label: String, onClick: () -> Unit) {
     ) { Text(label, fontSize = 17.sp, fontWeight = FontWeight.Medium) }
 }
 
+/** @param disclosure what is sent and the yes to it; null when nothing needs one */
 @Composable
-private fun Composing(onSend: (String) -> Unit) {
+private fun Composing(disclosure: AppDataDisclosure?, onSend: (String) -> Unit, onCancel: () -> Unit) {
     var reason by rememberSaveable { mutableStateOf("") }
-    // Focus moves to the field when it appears, so TalkBack and the keyboard follow the tap.
+    // Focus moves to what appears, so TalkBack and the keyboard follow the tap: the field, or the text
+    // that has to be read first.
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(disclosure != null) { runCatching { focus.requestFocus() } }
     Column {
+        if (disclosure != null) {
+            Text(
+                stringResource(disclosure.moreTimeBody),
+                fontSize = 17.sp,
+                lineHeight = 25.sp,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.focusRequester(focus).focusable(),
+            )
+            Spacer(Modifier.height(12.dp))
+        }
         OutlinedTextField(
             value = reason,
             onValueChange = { reason = it.replace('\n', ' ').take(MORE_TIME_REASON_MAX) },
             label = { Text(stringResource(R.string.more_time_reason_hint)) },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+            // The yes is the button that says so, never the keyboard's Send.
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = if (disclosure == null) ImeAction.Send else ImeAction.Done,
+            ),
             keyboardActions = KeyboardActions(onSend = { onSend(reason) }),
             textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).focusRequester(focus),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                .then(if (disclosure == null) Modifier.focusRequester(focus) else Modifier),
         )
         Spacer(Modifier.height(12.dp))
-        AskButton(stringResource(R.string.more_time_send)) { onSend(reason) }
+        AskButton(stringResource(disclosure?.moreTimeAgree ?: R.string.more_time_send)) { onSend(reason) }
+        if (disclosure != null) {
+            TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(disclosure.decline), fontSize = 16.sp)
+            }
+        }
     }
 }
 

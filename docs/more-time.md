@@ -39,7 +39,10 @@ touches them.
    to start** and **Call or message a parent**, and adds one friendly action: **Ask for more
    time**. The child can add a short reason (up to 140 characters, optional).
 2. The phone sends `POST /device/more-time-requests`. If it is offline, the request is kept on
-   the phone and sent when it is online again.
+   the phone and sent when it is online again. In the Google Play edition an ask for one app needs a
+   yes first when the child does not share app data, because it names the app
+   ([play-edition.md](play/play-edition.md#asking-for-more-time)). A kept request is deleted when the
+   phone is removed or paired with another household.
 3. The parents get a push notification with the choices **15 min**, **1 hour**, **Rest of the
    day** and **No**. The same request is in the dashboard (the phone's page) and in the parent
    app, so it can be answered from any of them.

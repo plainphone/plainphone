@@ -70,6 +70,8 @@ object Distribution {
         stop = R.string.app_data_stop,
         off = R.string.app_data_off,
         weeklySummaryOff = R.string.app_data_weekly_summary_off,
+        moreTimeBody = R.string.app_data_more_time_body,
+        moreTimeAgree = R.string.app_data_more_time_agree,
     )
 
     /** Shows or removes the notice that Plainphone looks after this phone. */

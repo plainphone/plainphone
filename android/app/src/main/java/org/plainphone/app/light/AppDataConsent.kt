@@ -40,6 +40,7 @@ object AppDataConsent {
         val disclosure = Distribution.APP_DATA ?: return
         prefs(context).edit().putInt(VERSION, disclosure.version).putBoolean(SHARED, share).commit()
         val store = SyncStore(context)
+        if (!share) store.moreTime.dropQueuedNamingApps()
         // The server's list may be old by now, so a later yes sends it again.
         store.forgetReportedApps()
         SyncScheduler.appDataAnswered(context)

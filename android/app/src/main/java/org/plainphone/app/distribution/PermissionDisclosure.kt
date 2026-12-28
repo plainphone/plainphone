@@ -60,6 +60,9 @@ class AppDataDisclosure(
     val off: Int,
     /** The weekly summary's line there, without a yes. */
     val weeklySummaryOff: Int,
+    /** Without a yes, asking for more time for one app says that its name is sent, and this is the yes to that ask. */
+    val moreTimeBody: Int,
+    val moreTimeAgree: Int,
     /** Raise it when the text says something new about what is collected or shared. */
     val version: Int = 1,
 )

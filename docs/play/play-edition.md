@@ -125,8 +125,24 @@ pairing, and a yes to either does not count here.
   app say that apps and screen time are not shared, what is missing, and where it can be changed. Apps
   reported earlier stay in the list with the parent's choices, and earlier minutes are deleted on the
   usual schedule ([privacy.md](../privacy.md)). A no does not delete them at once.
-- **What this does not cover:** something the child does to ask for help with one app (more time, an
-  emergency opening, a request for an app) still names that app to the parent.
+
+#### Asking for more time
+
+Asking for more time for one app names that app, so it needs a yes as well. The yes above counts. Without
+it, **Ask for more time** first shows what is sent (the app's name, that its time is used up, and what the
+child writes), to whom, and that the rest stays unshared. Only **Agree and send** sends it, and only that
+ask; **Not now** sends nothing, and the next ask is asked again. The daily limit names no app and is sent
+without this text.
+
+- The yes is saved with the ask and checked in `PlainphoneApi` like the rest, so an ask that waits on the
+  phone or goes out in the background follows the same rule. An ask without a yes, for example one
+  saved before an update or under a yes that was taken back, is forgotten and never sent.
+- **Stop sharing** and **Not now** to the question about app data also delete an ask that names an app and
+  still waits on the phone.
+- A saved ask is deleted when the phone is removed or paired with another household. When the household
+  moves to another server, a waiting ask moves along with its yes.
+- An emergency opening names an app too, but belongs to the Myself profile, which this edition does not
+  have. `PlainphoneApi` keeps it on the phone without a yes all the same.
 
 ### Package visibility
 

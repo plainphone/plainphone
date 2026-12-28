@@ -22,6 +22,8 @@
     <string name="app_data_stop">Stop med at dele apps og skærmtid</string>
     <string name="app_data_off">Dine apps og din skærmtid deles ikke. Din forælder kan se, at de ikke deles. Det, telefonen har sendt tidligere, bliver ikke slettet af det.</string>
     <string name="app_data_weekly_summary_off">En gang om ugen får dine forældre en oversigt: dine anmodninger, ændringer i reglerne og de gange, telefonen ikke var i kontakt. Skærmtid og mest brugte apps er kun med for dage, hvor du delte dem. Den viser aldrig beskeder, opkald eller hvad du laver i apps.</string>
+    <string name="app_data_more_time_body">Når du spørger din forælder, sender Plainphone to ting til Plainphones server: navnet på denne app, og at du har brugt dens tid op i dag. Din forælder kan se det der sammen med det, du skriver her.\n\nIntet bliver sendt, før du trykker på “Accepter og send”. Resten af dine apps og din skærmtid bliver stadig ikke delt.</string>
+    <string name="app_data_more_time_agree">Accepter og send</string>
 
     <string name="disclosure_location_title">Placering til Find</string>
     <string name="disclosure_location_body">Plainphone indsamler placeringsdata, så Find, “Er du okay?” og SOS-knappen virker, også når appen er lukket eller ikke er i brug.\n\nHver gang din forælder spørger, hvor telefonen er, får du besked. Din forælder kan også dele den hvert 5. minut i en valgt periode, højst en uge; så står en besked fremme hele tiden. Kun den seneste position gemmes.</string>

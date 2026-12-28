@@ -210,9 +210,10 @@ class PlayEditionTest {
             assertWithMessage(language).that(body).contains(localized.getString(question.decline))
             // Two data types, three things that follow from Not now.
             assertWithMessage(language).that(body.split("\n\n").map { part -> part.count { it == '•' } }).containsExactly(2, 3, 0).inOrder()
-            texts += listOf(question.title, question.agree, question.notice, question.on, question.stop, question.off).map(localized::getString)
+            texts += listOf(question.title, question.agree, question.notice, question.on, question.stop, question.off, question.moreTimeBody, question.moreTimeAgree)
+                .map(localized::getString)
         }
-        assertThat(texts).hasSize(5 * 6)
+        assertThat(texts).hasSize(5 * 8)
     }
 
     /** The text sent to Google with the declaration is the text on the screen. */

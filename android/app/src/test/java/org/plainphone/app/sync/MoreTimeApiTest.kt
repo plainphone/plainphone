@@ -26,7 +26,8 @@ class MoreTimeApiTest {
     @Volatile private var status = 201
     @Volatile private var body = REQUEST
     private val seen = java.util.Collections.synchronizedList(mutableListOf<Triple<String, String, String>>())
-    private val api get() = PlainphoneApi("http://127.0.0.1:${server.address.port}")
+    // Like the GitHub edition, which does not ask. PlayAppDataTest covers the answers.
+    private val api get() = PlainphoneApi({ null }, "http://127.0.0.1:${server.address.port}")
 
     @Before
     fun start() {

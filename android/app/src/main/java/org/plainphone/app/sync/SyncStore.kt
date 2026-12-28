@@ -156,6 +156,7 @@ class SyncStore(context: Context, private val box: SecretBox = DEVICE_BOX) {
                 .remove(KEY_ENROLL).remove("enroll_confirmed").remove("enroll_outdated")
             if (!everPaired) pairing.putString(KEY_FAVOURITE_SETUP, phoneId)
             else if (this.phoneId != phoneId) pairing.remove(KEY_FAVOURITE_SETUP)
+            if (this.phoneId != phoneId) moreTime.clear()
             synchronized(appReportLock) {
                 pairing.putLong(KEY_APPS_GENERATION, nextAppGeneration()).commit()
             }
@@ -252,6 +253,7 @@ class SyncStore(context: Context, private val box: SecretBox = DEVICE_BOX) {
         synchronized(tokenLock) {
             if (!removed) AppDataConsent.forget(app)
             prefs.edit().putBoolean(KEY_REMOVED, true).remove(KEY_PENDING_LOCATION).remove(KEY_PENDING_CHECKIN_LOCATION).apply()
+            moreTime.clear()
             tokenCache = null
         }
         rulesCache = null

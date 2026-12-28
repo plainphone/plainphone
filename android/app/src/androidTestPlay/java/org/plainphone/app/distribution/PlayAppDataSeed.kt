@@ -12,6 +12,7 @@ import org.plainphone.app.light.LightSetup
 import org.plainphone.app.sync.Sync
 import org.plainphone.app.sync.SyncRunner
 import org.plainphone.app.sync.SyncStore
+import org.plainphone.app.time.TrustedClock
 
 /**
  * Not tests of their own: `scripts/e2e-play-app-data.py` uses them to put the emulator in a state and
@@ -54,6 +55,15 @@ class PlayAppDataSeed {
         val store = SyncStore(context)
         store.forgetReportedApps() // An unchanged list is not sent twice.
         store.statusHash = null
+        settle()
+    }
+
+    /** An ask for the made-up app as 0.1.22 saved it: without a yes, waiting for a connection. */
+    @Test fun askWaiting() {
+        val store = SyncStore(context)
+        val time = TrustedClock.of(context).now()
+        val zone = checkNotNull(store.rules()).timezone
+        store.moreTime.ask("org.example.madeup", time.instant.atZone(zone).toLocalDate(), "made up", time.ms, 0)
         settle()
     }
 

@@ -71,8 +71,11 @@ interface SyncApi {
      * Asks the parents for more time on an app or the daily cap ([TimeLimits.TOTAL]). Returns the new
      * request (201) or today's open one for the same target (200). Other answers throw [HttpError]:
      * 403 switched off, 409 not possible (no limit, not a child phone), 429 too many, 400 bad input.
+     *
+     * @param nameAgreed the child said yes to sending this app's name with this ask. Without it, and
+     *   without a yes to sharing app data, an ask that names an app is not sent ([AppDataNotShared]).
      */
-    fun askMoreTime(token: String, packageName: String, reason: String?): MoreTimeRequest =
+    fun askMoreTime(token: String, packageName: String, reason: String?, nameAgreed: Boolean = false): MoreTimeRequest =
         throw IOException("asking for more time unavailable")
     /** This phone's asks from the last 24 hours, newest first. */
     fun moreTimeRequests(token: String): List<MoreTimeRequest> = throw IOException("asking for more time unavailable")
@@ -263,7 +266,7 @@ internal fun neverReachedServer(e: IOException): Boolean =
 /** HTTP error that is not a network failure: the server answered, but not as expected. */
 class HttpError(val status: Int, message: String) : IOException("HTTP $status: ${message.take(200)}")
 
-/** Not sent: there is no yes to sharing the list of apps (light/AppDataConsent.kt). Tried again after one. */
+/** Not sent: it holds app data, and there is no yes to that (light/AppDataConsent.kt). */
 internal class AppDataNotShared : IOException("the answer about app data is no, or it just changed")
 
 /**
@@ -312,6 +315,8 @@ class PlainphoneApi private constructor(
         val OPEN: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }
         const val APPS = "/device/apps"
         const val STATUS = "/device/status"
+        const val MORE_TIME = "/device/more-time-requests"
+        const val EMERGENCY = "/device/emergency-openings"
 
         // Disconnect can block on I/O. Keep it off the screen broadcast thread.
         val disconnects = Executors.newSingleThreadExecutor()
@@ -348,10 +353,11 @@ class PlainphoneApi private constructor(
         readTimeoutMs: Int = 30_000,
         cancellation: CancellationSignal? = null,
         replayable: Boolean = method == "GET",
+        nameAgreed: Boolean = false,
     ): Response {
         val url = URL(base + path)
         // Asked again for a second attempt: the answer may have changed since the first.
-        val payload = { withoutUnsharedAppData(path, body)?.toString()?.toByteArray(Charsets.UTF_8) }
+        val payload = { withoutUnsharedAppData(path, body, nameAgreed)?.toString()?.toByteArray(Charsets.UTF_8) }
         val closeOnFirstAttempt = !replayable && (method == "GET" || method == "POST")
         cancellation?.throwIfCanceled()
         val conn = if (closeOnFirstAttempt) openFreshConnection(url) else openConnection(url)
@@ -362,6 +368,7 @@ class PlainphoneApi private constructor(
             // HttpURLConnection does not expose socket reuse. Exclude failures that are
             // identifiable as connection setup, TLS verification, or a read/write deadline.
             if (!replayable || cancellation?.isCanceled == true || neverReachedServer(e)) throw e
+            payload() // Throws if it names an app and the answer is no. Then there is no second connection either.
             exchange(openFreshConnection(url), method, token, payload, headers, readTimeoutMs, cancellation, true, streamBody).let {
                 Response(it.status, it.body, it.etag, replayed = true)
             }
@@ -369,13 +376,21 @@ class PlainphoneApi private constructor(
     }
 
     /**
-     * The one place that keeps the list of apps and the minutes on the phone without a yes (Play
-     * edition, light/AppDataConsent.kt). Every request passes here right before it is sent, so work that
-     * was queued or collected before Not now follows the answer as it is at that moment.
+     * The one place that keeps the list of apps, the minutes and the name of an app on the phone without a
+     * yes (Play edition, light/AppDataConsent.kt). Every request passes here right before it is sent, so
+     * work that was queued or collected before Not now follows the answer as it is at that moment.
+     *
+     * @param nameAgreed a yes given for this request alone, to the app it names
      */
-    private fun withoutUnsharedAppData(path: String, body: JSONObject?): JSONObject? {
+    private fun withoutUnsharedAppData(path: String, body: JSONObject?, nameAgreed: Boolean): JSONObject? {
         val shared = appDataShared() ?: return body
-        if (path == APPS && !shared) throw AppDataNotShared()
+        val namesApp = when (path) {
+            APPS, EMERGENCY -> true
+            // The daily limit names no app.
+            MORE_TIME -> body != null && body.optString("packageName") != TimeLimits.TOTAL
+            else -> false
+        }
+        if (namesApp && !shared && !nameAgreed) throw AppDataNotShared()
         if (path != STATUS || body == null) return body
         return JSONObject(body.toString()).apply {
             if (!shared) remove("timeUsed")
@@ -930,11 +945,11 @@ class PlainphoneApi private constructor(
         }
     }
 
-    override fun askMoreTime(token: String, packageName: String, reason: String?): MoreTimeRequest {
+    override fun askMoreTime(token: String, packageName: String, reason: String?, nameAgreed: Boolean): MoreTimeRequest {
         val body = JSONObject().put("packageName", packageName)
         reason?.trim()?.take(MORE_TIME_REASON_MAX)?.takeIf(String::isNotEmpty)?.let { body.put("reason", it) }
         // Safe to repeat: the server returns the open request for the same target.
-        val r = call("POST", "/device/more-time-requests", token, body, replayable = true)
+        val r = call("POST", MORE_TIME, token, body, replayable = true, nameAgreed = nameAgreed)
         if (r.status != 200 && r.status != 201) throw HttpError(r.status, r.body)
         return readMoreTime { MoreTimeRequest.parse(JSONObject(r.body)) }
     }
@@ -946,7 +961,7 @@ class PlainphoneApi private constructor(
             .put("openedAt", java.time.Instant.ofEpochMilli(opening.openedAtMs).toString())
             .put("minutes", opening.minutes)
         // Safe to repeat: the server counts an id once.
-        val r = call("POST", "/device/emergency-openings", token, body, replayable = true)
+        val r = call("POST", EMERGENCY, token, body, replayable = true)
         return when {
             r.status in 200..299 -> true
             r.status == 400 -> false
@@ -955,7 +970,7 @@ class PlainphoneApi private constructor(
     }
 
     override fun moreTimeRequests(token: String): List<MoreTimeRequest> {
-        val r = call("GET", "/device/more-time-requests", token)
+        val r = call("GET", MORE_TIME, token)
         if (r.status != 200) throw HttpError(r.status, r.body)
         return readMoreTime { MoreTimeRequest.parseList(r.body) }
     }

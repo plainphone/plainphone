@@ -32,6 +32,7 @@ fun BlockedScreen(
     ask: MoreTime.Ui? = null,
     onAsk: () -> Unit = {},
     onSendAsk: (String) -> Unit = {},
+    onCancelAsk: () -> Unit = {},
     /** Self phone, light mode, switched on: "Emergency opening" with how many are left; null shows nothing. */
     emergency: EmergencyOffer? = null,
     emergencyConfirming: Boolean = false,
@@ -58,7 +59,7 @@ fun BlockedScreen(
         secondary = if (pin) stringResource(R.string.blocked_enter_pin) else null,
         onSecondary = onEnterPin,
     ) {
-        if (showParent && ask != null && reason == BlockedActivity.Reason.TIME_USED_UP) AskMoreTime(ask, onAsk, onSendAsk)
+        if (showParent && ask != null && reason == BlockedActivity.Reason.TIME_USED_UP) AskMoreTime(ask, onAsk, onSendAsk, onCancelAsk)
         if (!showParent && emergency != null && reason in EMERGENCY_REASONS) {
             EmergencySection(emergency, appLabel, emergencyConfirming, emergencyMessage, onEmergency, onEmergencyOpen, onEmergencyCancel)
         }

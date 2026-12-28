@@ -23,6 +23,8 @@
     <string name="app_data_stop">Stop sharing apps and screen time</string>
     <string name="app_data_off">Your apps and screen time are not shared. Your parent can see that they are not. What the phone sent earlier is not deleted by this.</string>
     <string name="app_data_weekly_summary_off">Once a week your parents get a summary: your requests, changes to the rules and times the phone was out of contact. Screen time and most used apps are only in it for days when you shared them. It never shows messages, calls or what you do inside apps.</string>
+    <string name="app_data_more_time_body">When you ask your parent, Plainphone sends two things to the Plainphone server: the name of this app, and that you have used up its time today. Your parent can see it there, with what you write here.\n\nNothing is sent until you tap “Agree and send”. The rest of your apps and your screen time are still not shared.</string>
+    <string name="app_data_more_time_agree">Agree and send</string>
 
     <string name="disclosure_location_title">Location for Find</string>
     <string name="disclosure_location_body">Plainphone collects location data to enable Find, “Are you okay?” and the SOS button even when the app is closed or not in use.\n\nEach time your parent asks where the phone is, you see a notice. Your parent can also share it every 5 minutes for a set time, at most a week; then a notice stays on the whole time. Only the latest position is kept.</string>

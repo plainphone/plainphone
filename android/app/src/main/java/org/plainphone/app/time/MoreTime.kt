@@ -8,6 +8,7 @@ import android.util.Log
 import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
+import org.plainphone.app.sync.AppDataNotShared
 import org.plainphone.app.sync.HttpError
 import org.plainphone.app.sync.MoreTimeRequest
 import org.plainphone.app.sync.SyncApi
@@ -23,10 +24,14 @@ object MoreTime {
     const val NO_ANSWER_AFTER_MS = 30 * 60_000L
     private const val MINUTE = 60_000L
 
-    /** What the stop screen shows. [Composing] only exists in the screen, never in the store. */
+    /** What the stop screen shows. Composing only exists in the screen, never in the store. */
     sealed interface Ui {
         data object Offer : Ui
+        /** [Offer], but the ask names the app and there is no yes to sharing app data (light/AppDataConsent.kt). */
+        data object OfferNamingApp : Ui
         data object Composing : Ui
+        /** [Composing] for [OfferNamingApp]: says what is sent, and Send is the yes to it. */
+        data object ComposingNamingApp : Ui
         /** Saved on the phone, sent when it is online. */
         data object Saved : Ui
         data object Waiting : Ui
@@ -93,6 +98,8 @@ data class MoreTimeAsk(
     val requestId: String? = null,
     val answer: String? = null,
     val grantedMinutes: Int? = null,
+    /** The child said yes to sending this app's name with this ask, right before sending it. */
+    val nameAgreed: Boolean = false,
 ) {
     enum class Status { QUEUED, PENDING, APPROVED, DECLINED, EXPIRED, UNAVAILABLE }
 
@@ -102,7 +109,7 @@ data class MoreTimeAsk(
         .put("target", target).put("day", day.toString()).put("reason", reason ?: JSONObject.NULL)
         .put("createdAtMs", createdAtMs).put("capAtAsk", capAtAsk ?: JSONObject.NULL).put("status", status.name)
         .put("requestId", requestId ?: JSONObject.NULL).put("answer", answer ?: JSONObject.NULL)
-        .put("grantedMinutes", grantedMinutes ?: JSONObject.NULL)
+        .put("grantedMinutes", grantedMinutes ?: JSONObject.NULL).put("nameAgreed", nameAgreed)
 
     internal companion object {
         fun parse(j: JSONObject) = MoreTimeAsk(
@@ -115,6 +122,8 @@ data class MoreTimeAsk(
             requestId = if (j.isNull("requestId")) null else j.getString("requestId"),
             answer = if (j.isNull("answer")) null else j.getString("answer"),
             grantedMinutes = if (j.isNull("grantedMinutes")) null else j.getInt("grantedMinutes"),
+            // Asks saved by an older version have no yes of their own.
+            nameAgreed = j.optBoolean("nameAgreed", false),
         )
     }
 }
@@ -132,9 +141,16 @@ class MoreTimeAsks(private val prefs: SharedPreferences) {
     /**
      * Saves a new ask, or returns the open one for the same target: the same thing is never asked twice.
      */
-    fun ask(target: String, today: LocalDate, reason: String?, nowMs: Long, capAtAsk: Int?): MoreTimeAsk = synchronized(LOCK) {
+    fun ask(
+        target: String,
+        today: LocalDate,
+        reason: String?,
+        nowMs: Long,
+        capAtAsk: Int?,
+        nameAgreed: Boolean = false,
+    ): MoreTimeAsk = synchronized(LOCK) {
         latest(target, today)?.takeIf { it.open }?.let { return@synchronized it }
-        val ask = MoreTimeAsk(target, today, reason?.trim()?.take(org.plainphone.app.sync.MORE_TIME_REASON_MAX)?.ifEmpty { null }, nowMs, capAtAsk)
+        val ask = MoreTimeAsk(target, today, reason?.trim()?.take(org.plainphone.app.sync.MORE_TIME_REASON_MAX)?.ifEmpty { null }, nowMs, capAtAsk, nameAgreed = nameAgreed)
         write(all(today) + ask)
         ask
     }
@@ -145,6 +161,22 @@ class MoreTimeAsks(private val prefs: SharedPreferences) {
     fun sent(ask: MoreTimeAsk, request: MoreTimeRequest) = update(ask) { from(request, it) }
 
     fun unavailable(ask: MoreTimeAsk) = update(ask) { it.copy(status = MoreTimeAsk.Status.UNAVAILABLE) }
+
+    /** Taking back the yes to sharing app data also takes back an ask that names an app and has not left yet. */
+    fun dropQueuedNamingApps() = synchronized(LOCK) {
+        val asks = read()
+        val kept = asks.filterNot { it.status == MoreTimeAsk.Status.QUEUED && it.target != TimeLimits.TOTAL }
+        if (kept != asks) write(kept)
+    }
+
+    /** The phone leaves its household: an ask was meant for the one it was made in. */
+    @SuppressLint("ApplySharedPref")
+    fun clear() {
+        synchronized(LOCK) { prefs.edit().remove(KEY).commit() }
+    }
+
+    /** Forgets [ask], so the screen offers to ask again. */
+    fun drop(ask: MoreTimeAsk) = update(ask) { null }
 
     /** Answers from the server's list, matched by request id. */
     fun merge(requests: List<MoreTimeRequest>, today: LocalDate) = synchronized(LOCK) {
@@ -166,9 +198,9 @@ class MoreTimeAsks(private val prefs: SharedPreferences) {
         grantedMinutes = r.grantedMinutes,
     )
 
-    private fun update(ask: MoreTimeAsk, change: (MoreTimeAsk) -> MoreTimeAsk) = synchronized(LOCK) {
+    private fun update(ask: MoreTimeAsk, change: (MoreTimeAsk) -> MoreTimeAsk?) = synchronized(LOCK) {
         val asks = all(ask.day)
-        write(asks.map { if (it.target == ask.target && it.createdAtMs == ask.createdAtMs) change(it) else it })
+        write(asks.mapNotNull { if (it.target == ask.target && it.createdAtMs == ask.createdAtMs) change(it) else it })
     }
 
     private fun read(): List<MoreTimeAsk> = runCatching {
@@ -192,12 +224,15 @@ class MoreTimeAsks(private val prefs: SharedPreferences) {
 object MoreTimeOutbox {
     /**
      * Sends every saved ask. A network error throws and leaves the rest saved; 429 (too many) leaves it
-     * saved for a later try; 400, 403 and 409 mean it can never go, so the screen says so.
+     * saved for a later try; 400, 403 and 409 mean it can never go, so the screen says so. An ask that
+     * names an app without a yes to that (any more) is forgotten: the screen then asks for the yes first.
      */
     fun send(asks: MoreTimeAsks, api: SyncApi, token: String, today: LocalDate) {
         for (ask in asks.queued(today)) {
             try {
-                asks.sent(ask, api.askMoreTime(token, ask.target, ask.reason))
+                asks.sent(ask, api.askMoreTime(token, ask.target, ask.reason, ask.nameAgreed))
+            } catch (_: AppDataNotShared) {
+                asks.drop(ask)
             } catch (e: HttpError) {
                 when (e.status) {
                     400, 403, 409 -> asks.unavailable(ask)

@@ -46,11 +46,13 @@ Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are p
 > these features leave the phone, and the parent can see them, but only after a separate yes on a
 > screen of its own that is shown before the phone is paired. Installed apps: the list of apps
 > on the phone, so the parent can allow them. Other actions: the minutes of app use per day, in
-> total and in each app with its own time limit, only when the parent has set a time limit. The
-> list comes from Android's package manager and the minutes from usage access; the guard checks
-> the minutes for the app that is open and closes it when time is up. The parent can also use the
-> minutes to follow the child's screen time, for example in a weekly summary. The guard does not act on
-> its own: it follows fixed rules the parent set.
+> total and in each app with its own time limit, only when the parent has set a time limit.
+> Without that yes, an app's name is only sent when the child asks for more time for that app and
+> agrees to it on a screen that says what is sent. The list comes from Android's package manager
+> and the minutes from usage access; the guard checks the minutes for the app that is open and
+> closes it when time is up. The parent can also use the minutes to follow the child's screen
+> time, for example in a weekly summary. The guard does not act on its own: it follows fixed rules
+> the parent set.
 
 **In-app disclosure (separate screen, before "Switch on the guard").** This is
 `disclosure_guard_body` word for word; `PlayEditionTest` fails when the two differ:

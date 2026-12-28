@@ -200,7 +200,7 @@ class FakeSyncApi : SyncApi {
     val moreTimeAsked = mutableListOf<Pair<String, String?>>()
     var moreTimeFailure: IOException? = null
     var moreTimeList: List<MoreTimeRequest> = emptyList()
-    override fun askMoreTime(token: String, packageName: String, reason: String?): MoreTimeRequest {
+    override fun askMoreTime(token: String, packageName: String, reason: String?, nameAgreed: Boolean): MoreTimeRequest {
         moreTimeFailure?.let { throw it }
         moreTimeAsked += packageName to reason
         return MoreTimeRequest(

@@ -22,6 +22,7 @@ import org.json.JSONObject
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.plainphone.app.distribution.Distribution
 import org.plainphone.app.sync.SyncStore
 import org.plainphone.app.sync.rulesJson
 import org.plainphone.app.time.MoreTime
@@ -115,7 +116,8 @@ class AskMoreTimeTest {
             return AskMoreTimeController(context, "com.spotify.music").state(online = false)
         }
         val base = JSONObject(rulesJson(timeLimits = limits))
-        assertThat(state(base)).isEqualTo(MoreTime.Ui.Offer)
+        // The Play edition says first that the app's name is sent.
+        assertThat(state(base)).isEqualTo(if (Distribution.APP_DATA == null) MoreTime.Ui.Offer else MoreTime.Ui.OfferNamingApp)
         assertThat(state(JSONObject(base.toString()).put("askMoreTimeEnabled", false))).isNull()
         assertThat(state(JSONObject(base.toString()).put("profile", "self"))).isNull()
     }
