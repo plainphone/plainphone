@@ -143,6 +143,11 @@ if the signature is missing.
 
 **Triage.** `.github/workflows/triage.yml` adds `needs-triage` to new issues
 from outside the maintainer team and `external` to new pull requests from
-outside the team. It also posts a short acknowledgement. It runs on
-`pull_request_target` and must never check out or run code from the pull
-request.
+outside the team. It also posts a short acknowledgement. Issues are handled when
+they are opened. Pull requests are found by a run every hour, because GitHub
+blocks `pull_request_target` in public repositories by default. Pull requests
+that already have `external`, or are older than seven days, are left alone. To
+check for new ones at once, run
+`gh workflow run triage.yml -R plainphone/plainphone`. The workflow must never
+check out or run code from a pull request. GitHub can disable its schedule in the
+same way as the digest's.
