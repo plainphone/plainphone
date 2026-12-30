@@ -58,6 +58,8 @@ class AlwaysReachableTest {
         "no" to listOf("112", "110", "113"),
         "de" to listOf("112", "110"),
         "gb" to listOf("112", "999"),
+        // arcep.fr, "Je cherche la liste des numéros d'urgence".
+        "fr" to listOf("112", "15", "17", "18", "114", "116 117"),
         "us" to listOf("911"),
     )
 
@@ -320,6 +322,21 @@ class AlwaysReachableTest {
             val check = EmergencyNumbers.forContext(context)
             for (n in numbers) assertThat(check.isEmergency(n)).isTrue()
         }
+    }
+
+    @Test
+    fun `in France 15, 17 and 18 open the call-back window, 114 and the doctor on 116 117 do not`() {
+        shadowOf(context.getSystemService(TelephonyManager::class.java)).setSimCountryIso("fr")
+        val check = EmergencyNumbers.forContext(context)
+        for (n in listOf("112", "15", "17", "18")) assertThat(check.opensCallBackWindow(n)).isTrue()
+        for (n in listOf("114", "116117", "116 117")) assertThat(check.opensCallBackWindow(n)).isFalse()
+    }
+
+    @Test
+    fun `the French numbers are not emergency numbers on a phone in another country`() {
+        shadowOf(context.getSystemService(TelephonyManager::class.java)).setSimCountryIso("dk")
+        val check = EmergencyNumbers.forContext(context)
+        for (n in listOf("15", "17", "18", "116117")) assertThat(check.isEmergency(n)).isFalse()
     }
 
     @Test

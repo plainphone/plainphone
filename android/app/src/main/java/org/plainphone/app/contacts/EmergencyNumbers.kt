@@ -27,15 +27,18 @@ object EmergencyNumbers {
      */
     val ALWAYS: Set<String> = setOf("112", "911", "114")
 
-    /** Always callable, but not an emergency service: no call-back window. */
-    val NON_URGENT: Set<String> = setOf("114")
+    /**
+     * Always callable, but not an emergency service that calls back: no call-back window. 116117 is the
+     * French out-of-hours doctor. In France 114 is the emergency service for deaf people, who write to it.
+     */
+    val NON_URGENT: Set<String> = setOf("114", "116117")
 
     fun digits(number: String): String =
         number.trim().removePrefix("tel:").filter { it.isDigit() || it == '+' || it == '*' || it == '#' }
 
     /**
-     * Local emergency numbers of the countries Plainphone is translated for (da, sv, nb, de, en), by ISO
-     * country. A floor under Android's list, which depends on the SIM and the network: with no SIM, a
+     * Local emergency numbers of the countries Plainphone is translated for (da, sv, nb, de, en) and of
+     * France, by ISO country. A floor under Android's list, which depends on the SIM and the network: with no SIM, a
      * foreign SIM or no signal Android may not know 113 in Norway or 999 in the UK (docs/always-reachable.md).
      */
     val LOCAL: Map<String, Set<String>> = mapOf(
@@ -44,6 +47,7 @@ object EmergencyNumbers {
         "no" to setOf("110", "112", "113"),
         "de" to setOf("110", "112"),
         "gb" to setOf("112", "999"),
+        "fr" to setOf("112", "15", "17", "18", "114", "116117"),
         "us" to setOf("911"),
     )
 
