@@ -13,6 +13,7 @@ const callingCodes: Record<string, string> = {
   "Europe/Berlin": "49",
   "Europe/London": "44",
   "Europe/Amsterdam": "31",
+  "Europe/Paris": "33",
 };
 
 export function provisioningInfo(cfg: Config, phone: PhoneSetup) {
