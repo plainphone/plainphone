@@ -1,0 +1,89 @@
+name: Triage pull requests
+
+# Labels new pull requests from people outside the maintainer team and posts a
+# short acknowledgement. See docs/maintaining.md.
+#
+# The `pull_request` event gives no token that can label a pull request from a
+# fork, and GitHub blocks `pull_request_target` in public repositories by
+# default. So a scheduled run on the default branch finds new pull requests
+# through the API. This workflow must never check out, build or run code from a
+# pull request. There is deliberately no checkout step and no title, text or
+# branch name is interpolated into the script. Keep it that way.
+
+on:
+  schedule:
+    # GitHub often starts scheduled runs hours late.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# One run at a time, so nobody gets two acknowledgements.
+concurrency:
+  group: triage-pulls
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const isMaintainer = async (username) => {
+              try {
+                const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username });
+                return ['admin', 'maintain', 'write'].includes(data.permission);
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                return false;
+              }
+            };
+            const base = `${context.serverUrl}/${owner}/${repo}`;
+            const reply = [
+              'Thanks for the pull request. This is what happens next:',
+              '',
+              '1. CI runs. For pull requests from forks, GitHub may require a maintainer to approve the run before it starts.',
+              '2. The change usually gets an automated review, and you may get comments to address.',
+              '3. A maintainer reads the review and decides whether to merge. Nothing from outside the team is merged automatically.',
+              '',
+              `For user-facing changes, please fill in the \`Evidence:\` line in the description. More in [how we handle your contribution](${base}/blob/main/docs/maintaining.md).`,
+              '',
+              '— the Plainphone bot',
+            ];
+
+            // The label goes on last and marks a pull request as handled. If a run stops halfway,
+            // the next one finds the acknowledgement and only adds the label.
+            const acknowledge = async (pull) => {
+              if (pull.user?.type === 'Bot' || (pull.user && await isMaintainer(pull.user.login))) return;
+              const target = { owner, repo, issue_number: pull.number };
+              const comments = await github.paginate(github.rest.issues.listComments, { ...target, per_page: 100 });
+              const answered = comments.some((c) => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(reply[0]));
+              if (!answered) await github.rest.issues.createComment({ ...target, body: reply.join('\n') });
+              await github.rest.issues.addLabels({ ...target, labels: ['external'] });
+              core.info(`${answered ? 'Labelled' : 'Acknowledged'} #${pull.number}.`);
+            };
+
+            // Older pull requests are left alone, so an old one never gets a late welcome.
+            const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            const open = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
+            const waiting = open.filter((pull) => new Date(pull.created_at) >= since
+              && !pull.labels.some((label) => label.name === 'external'));
+            core.info(`Open pull requests: ${open.length}. New without the external label: ${waiting.length}.`);
+
+            // One pull request that fails must not keep the others waiting.
+            const failed = [];
+            for (const pull of waiting) {
+              try {
+                await acknowledge(pull);
+              } catch (error) {
+                core.error(`#${pull.number}: ${error.message}`);
+                failed.push(`#${pull.number}`);
+              }
+            }
+            if (failed.length) core.setFailed(`Could not handle ${failed.join(', ')}. The next run tries again.`);

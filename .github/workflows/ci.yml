@@ -62,6 +62,8 @@ jobs:
           persist-credentials: false
       - name: Test change detection
         run: python3 -m unittest discover -s .github/scripts
+      - name: Test the triage workflows
+        run: node --test .github/scripts/triage.test.mjs
       # The probe itself only runs on demand; its decisions are checked on every run (a second).
       - name: Test the DPC provisioning probe
         run: python3 -m unittest scripts/test_dpc_provisioning_probe.py

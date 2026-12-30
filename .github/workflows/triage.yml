@@ -1,22 +1,16 @@
 name: Triage
 
-# Labels new issues and pull requests and posts a short acknowledgement to
-# people outside the maintainer team. See docs/maintaining.md.
+# Labels new issues from people outside the maintainer team and posts a short
+# acknowledgement. Pull requests are handled by triage-pulls.yml, which runs on
+# a schedule: if GitHub ever switches that one off, issues still get an answer.
+# See docs/maintaining.md.
 #
-# Issues are handled when they are opened. A token that can label pull requests
-# from forks is only available outside the `pull_request` event, and GitHub
-# blocks `pull_request_target` in public repositories by default. So a scheduled
-# run on the default branch looks for new pull requests through the API instead.
-# This workflow must never check out, build or run code from a pull request.
-# There is deliberately no checkout step and no title, text or branch name is
-# interpolated into the script. Keep it that way.
+# There is deliberately no checkout step and no event text is interpolated into
+# the script. Keep it that way.
 
 on:
   issues:
     types: [opened]
-  schedule:
-    - cron: "23 * * * *"
-  workflow_dispatch:
 
 permissions: {}
 
@@ -24,18 +18,14 @@ jobs:
   triage:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # One pull request sweep at a time, so nobody gets two acknowledgements.
-    concurrency:
-      group: triage-${{ github.event.issue.number || 'pull-requests' }}
-      cancel-in-progress: false
     permissions:
       issues: write
-      pull-requests: write
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
             const isMaintainer = async (username) => {
               try {
                 const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username });
@@ -45,43 +35,16 @@ jobs:
                 return false;
               }
             };
-            const base = `${context.serverUrl}/${owner}/${repo}`;
-            const acknowledge = async (item, label, lines) => {
-              if (item.user?.type === 'Bot' || (item.user && await isMaintainer(item.user.login))) return;
-              await github.rest.issues.addLabels({ owner, repo, issue_number: item.number, labels: [label] });
-              await github.rest.issues.createComment({ owner, repo, issue_number: item.number, body: lines.join('\n') });
-              core.info(`Acknowledged #${item.number}.`);
-            };
+            if (issue.user.type === 'Bot' || await isMaintainer(issue.user.login)) return;
 
-            const issueReply = [
+            await github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: ['needs-triage'] });
+
+            const base = `${context.serverUrl}/${owner}/${repo}`;
+            const body = [
               'Thanks for opening this. A maintainer will read it, usually within a few days. Plainphone is a small project, so now and then it takes longer.',
               '',
               `If this is a question rather than a bug or a concrete task, [Discussions](${base}/discussions) is the better place. What happens next is described in [how we handle your contribution](${base}/blob/main/docs/maintaining.md).`,
               '',
               '— the Plainphone bot',
-            ];
-            const pullReply = [
-              'Thanks for the pull request. This is what happens next:',
-              '',
-              '1. CI runs. For pull requests from forks, GitHub may require a maintainer to approve the run before it starts.',
-              '2. The change usually gets an automated review, and you may get comments to address.',
-              '3. A maintainer reads the review and decides whether to merge. Nothing from outside the team is merged automatically.',
-              '',
-              `For user-facing changes, please fill in the \`Evidence:\` line in the description. More in [how we handle your contribution](${base}/blob/main/docs/maintaining.md).`,
-              '',
-              '— the Plainphone bot',
-            ];
-
-            if (context.eventName === 'issues') {
-              await acknowledge(context.payload.issue, 'needs-triage', issueReply);
-              return;
-            }
-
-            // The `external` label marks a pull request as handled. The age limit keeps an old
-            // one whose label was removed from getting a second acknowledgement.
-            const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
-            const open = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
-            const waiting = open.filter((pull) => new Date(pull.created_at) >= since
-              && !pull.labels.some((label) => label.name === 'external'));
-            core.info(`Open pull requests: ${open.length}. New without the external label: ${waiting.length}.`);
-            for (const pull of waiting) await acknowledge(pull, 'external', pullReply);
+            ].join('\n');
+            await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body });

@@ -43,7 +43,7 @@ marked *(fixed here)*. Everything else that is not done has an issue draft at th
 | Discussions open, with categories that match the docs | Done | <https://github.com/plainphone/plainphone/discussions> has Announcements, General, Ideas, Polls, Q&A and Show and tell. `config.yml` and [maintaining.md](maintaining.md) link Q&A and Ideas |
 | A labelled set of `good first issue`s | Missing | The label exists, but no open issue has it (GitHub API, 22 November 2026). Five drafts below (G1 to G5) |
 | Response expectations stated | Done | [maintaining.md](maintaining.md#triage): "usually within a few days … no guaranteed response time". [SECURITY.md](../SECURITY.md): "We aim to answer within a week" |
-| Triage automation and a maintainer digest | Done | `.github/workflows/triage.yml` (`needs-triage`, `external`, acknowledgement), `.github/workflows/daily-digest.yml` |
+| Triage automation and a maintainer digest | Done | `.github/workflows/triage.yml` (`needs-triage`, acknowledgement), `.github/workflows/triage-pulls.yml` (`external`, acknowledgement), `.github/workflows/daily-digest.yml` |
 
 ### Safety and honesty
 

@@ -142,12 +142,17 @@ integer, optionally prefixed with `#`. The workflow adds "— the Plainphone bot
 if the signature is missing.
 
 **Triage.** `.github/workflows/triage.yml` adds `needs-triage` to new issues
-from outside the maintainer team and `external` to new pull requests from
-outside the team. It also posts a short acknowledgement. Issues are handled when
-they are opened. Pull requests are found by a run every hour, because GitHub
-blocks `pull_request_target` in public repositories by default. Pull requests
-that already have `external`, or are older than seven days, are left alone. To
-check for new ones at once, run
-`gh workflow run triage.yml -R plainphone/plainphone`. The workflow must never
-check out or run code from a pull request. GitHub can disable its schedule in the
-same way as the digest's.
+from outside the maintainer team and posts a short acknowledgement when they are
+opened. `.github/workflows/triage-pulls.yml` does the same for pull requests
+from outside the team, with the label `external`. It runs on a schedule, because
+GitHub blocks `pull_request_target` in public repositories by default. The
+schedule says every hour, but GitHub often starts scheduled runs hours late, so
+expect the answer later the same day. To check at once, run
+`gh workflow run triage-pulls.yml -R plainphone/plainphone`.
+
+It leaves alone pull requests that already have `external`, are older than seven
+days or are closed before a run sees them. If it is ever disabled for lack of
+activity, like the digest, run
+`gh workflow enable triage-pulls.yml -R plainphone/plainphone`. Neither workflow
+may check out or run code from a pull request. `.github/scripts/triage.test.mjs`
+tests both.
