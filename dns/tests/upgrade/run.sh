@@ -169,7 +169,9 @@ say "8. The old addresses again, from the copies: only to set up the next step"
 compose stop api adguard
 docker run --rm -v ppdns-upgrade_conf:/conf -v ppdns-upgrade_work:/work -v "$WORK/saved":/saved:ro alpine:3.24 sh -c \
   'rm -rf /work/userfilters /work/data/filters && tar xzf /saved/conf.tar.gz -C /conf && tar xzf /saved/lists.tar.gz -C /work'
-up "$OLD"; healthy
+# AdGuard and the API start together here. The API can ask before AdGuard has all its routes (404) and exit once.
+up "$OLD" || { echo "the API exited once on a cold start"; up "$OLD"; }
+healthy
 check old
 known "$CID"
 for n in $OLDNAMES nordvpn.com bet365.com; do blocked "$CID" $n yes; done
