@@ -18,6 +18,17 @@ services:
     volumes:
       - ${ASSETS}:/assets:ro
       - ${WORK}/state:/state:ro
+  upstream:
+    # The stand-in for the DNS servers knows the list hosts of the version it was started from. The new one is added.
+    command:
+      - python
+      - -c
+      - |
+        import sys
+        from tests import fake_upstream as f
+        f.LIST_HOSTS.update({"gitlab.com", "raw.githubusercontent.com"})
+        sys.argv = ["fake_upstream", "serve", "/app/tests/.certs/upstream"]
+        f.main()
   init:
     depends_on: [github]
     environment:

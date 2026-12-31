@@ -105,6 +105,7 @@ say "4. Upgrade to $NEW while an old list cannot be removed"
 touch "$WORK/state/refuse"
 ids; watch_start
 up "$NEW"; healthy
+for _ in $(seq 1 30); do check both > /dev/null && break; sleep 2; done
 check both
 compose logs --no-color api | grep -c 'could not remove the retired filter list' | sed 's/^/refused removals logged: /'
 compose logs --no-color proxy | grep -q 'refused to remove a list'
@@ -117,7 +118,7 @@ say "5. The next start removes the old addresses"
 rm "$WORK/state/refuse"
 watch_start
 compose restart api; healthy
-for _ in $(seq 1 30); do check new && break; sleep 2; done
+for _ in $(seq 1 30); do check new > /dev/null && break; sleep 2; done
 check new
 watch_stop
 grep -q 'blocked-name-answered=0 ' "$WORK/watch.txt"
@@ -162,7 +163,7 @@ compose restart api; healthy; check old
 
 say "9. And forward again from there"
 up "$NEW"; healthy
-for _ in $(seq 1 30); do check new && break; sleep 2; done
+for _ in $(seq 1 30); do check new > /dev/null && break; sleep 2; done
 check new
 blocked "$CID" nordvpn.com yes
 say "ALL STEPS PASSED"
