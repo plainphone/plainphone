@@ -146,9 +146,9 @@ blocked "$CID" nordvpn.com no
 switch "HaGeZi DoH/VPN/TOR/proxy bypass" on
 blocked "$CID" nordvpn.com yes
 switch "HaGeZi Multi PRO" off
-blocked "$CID" googlesyndication.com no
+blocked "$CID" ads.com no  # only the PRO list has it
 switch "HaGeZi Multi PRO" on
-blocked "$CID" googlesyndication.com yes
+blocked "$CID" ads.com yes  # only the PRO list has it
 if switch "no such list" off; then exit 1; fi
 
 say "7. Back to $BACK after a finished upgrade"
