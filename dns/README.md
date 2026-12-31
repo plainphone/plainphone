@@ -24,14 +24,14 @@ always on; the categories are the parent's switches (the six the Plainphone serv
 phone).
 
 Blocked for every phone, whatever the profile or categories say: ads, tracking and malware
-([HaGeZi Multi PRO](https://github.com/hagezi/dns-blocklists), [OISD big](https://oisd.nl)) and
+([HaGeZi Multi PRO](https://gitlab.com/hagezi/mirror), [OISD big](https://oisd.nl)) and
 encrypted DNS endpoints (DoH/DoT/DoQ), so apps cannot go around the filter
-([HaGeZi DoH](https://github.com/hagezi/dns-blocklists)).
+([HaGeZi DoH](https://gitlab.com/hagezi/mirror)).
 
 | | `child` | `self` |
 |---|---|---|
 | Categories blocked when none are given | all six | none |
-| VPN/proxy/Tor bypass ([HaGeZi bypass](https://github.com/hagezi/dns-blocklists)), private relays (AdGuard's `privacy` group) | blocked, cannot be switched off | allowed |
+| VPN/proxy/Tor bypass ([HaGeZi bypass](https://gitlab.com/hagezi/mirror)), private relays (AdGuard's `privacy` group) | blocked, cannot be switched off | allowed |
 | SafeSearch (Google, Bing, DuckDuckGo, Ecosia, Yandex, Pixabay) | forced, cannot be switched off | forced while `adult` is blocked, otherwise off |
 | YouTube Restricted Mode | strict, cannot be switched off | moderate while `adult` is blocked, otherwise off |
 
@@ -44,7 +44,7 @@ a profile change starts from the new profile's defaults.
 |---|---|---|
 | `social` | Facebook, Instagram, Snapchat, TikTok, X, Reddit, Discord, Pinterest and the rest of AdGuard's `social_network` group | blocked services |
 | `adult` | Porn ([OISD NSFW](https://oisd.nl)) and OnlyFans | client tag `device_other` (the OISD NSFW list) and the service `onlyfans` |
-| `gambling` | Betting and casino sites ([HaGeZi gambling](https://github.com/hagezi/dns-blocklists)) and AdGuard's `gambling` group | client tag `os_other` (the HaGeZi gambling list) and the group |
+| `gambling` | Betting and casino sites ([HaGeZi gambling](https://gitlab.com/hagezi/mirror)) and AdGuard's `gambling` group | client tag `os_other` (the HaGeZi gambling list) and the group |
 | `games` | Steam, Roblox, Minecraft, Epic Games, PlayStation, Xbox Live and the rest of AdGuard's `gaming` group | blocked services |
 | `dating` | Tinder, Grindr and the rest of AdGuard's `dating` group | blocked services |
 | `video` | Twitch, Vimeo, Dailymotion, Bigo Live | blocked services |

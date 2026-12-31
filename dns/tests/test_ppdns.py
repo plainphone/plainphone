@@ -130,6 +130,9 @@ class FakeAdGuard:
     def add_filter(self, name, url):
         self.filter_list.append({"url": url, "name": name})
 
+    def remove_filter(self, url):
+        self.filter_list = [f for f in self.filter_list if f["url"] != url]
+
     def refresh_filters(self):
         self.refreshed += 1
 
@@ -939,6 +942,47 @@ class JobsTest(unittest.TestCase):
             with open(os.path.join(tmp, "plainphone-child-youtube-strict.txt")) as fh:
                 text = fh.read()
             self.assertIn("|www.youtube.com^$dnsrewrite=NOERROR;CNAME;restrict.youtube.com,ctag=user_child", text)
+
+    def test_lists_from_a_retired_address_go_once_the_new_ones_are_there(self):
+        from ppdns.server import Jobs
+
+        old = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt"
+        own = "https://raw.githubusercontent.com/example/lists/main/own.txt"
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = ConfigTest().settings(tmp, PPDNS_LISTS_DIR=tmp)
+            ag = FakeAdGuard()
+            ag.filter_list += [{"url": old, "name": "HaGeZi Multi PRO"}, {"url": own, "name": "Own"}]
+            jobs = Jobs(settings, Service(ag, settings.domain, tmp))
+            add = ag.add_filter
+
+            def offline(name, url):
+                if "gitlab.com" in url:
+                    raise OSError("offline")
+                add(name, url)
+
+            ag.add_filter = offline
+            with self.assertLogs("ppdns.server", "ERROR"):
+                jobs.ensure_filters()
+            self.assertIn(old, [f["url"] for f in ag.filters()])  # the old copy still blocks
+
+            ag.add_filter = add
+            remove = ag.remove_filter
+
+            def refuse(url):
+                raise OSError("timed out")
+
+            ag.remove_filter = refuse
+            with self.assertLogs("ppdns.server", "ERROR"):
+                jobs.ensure_filters()  # must not stop the API
+            self.assertIn(old, [f["url"] for f in ag.filters()])
+
+            ag.remove_filter = remove
+            jobs.ensure_filters()
+            urls = [f["url"] for f in ag.filters()]
+            self.assertNotIn(old, urls)
+            self.assertIn(own, urls)
+            self.assertIn(f"{lists.HAGEZI}/pro.txt", urls)
+            self.assertFalse(any(source.url.startswith(lists.RETIRED) for source in lists.SOURCES))
 
     def test_closed_upstreams_are_taken_out_of_an_old_install(self):
         from ppdns.server import Jobs

@@ -101,6 +101,9 @@ class AdGuard:
     def add_filter(self, name: str, url: str) -> None:
         self._call("POST", "/control/filtering/add_url", {"name": name, "url": url, "whitelist": False})
 
+    def remove_filter(self, url: str) -> None:
+        self._call("POST", "/control/filtering/remove_url", {"url": url, "whitelist": False})
+
     def refresh_filters(self) -> None:
         self._call("POST", "/control/filtering/refresh", {"whitelist": False})
 

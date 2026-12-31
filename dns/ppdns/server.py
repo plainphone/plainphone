@@ -218,14 +218,27 @@ class Jobs:
         self._list_retry_at: dict[str, float] = {}
 
     def ensure_filters(self) -> list[str]:
-        """Add lists that a newer ppdns knows but this install's config does not (upgrades)."""
+        """Add lists that a newer ppdns knows but this install's config does not (upgrades), and drop those
+        from retired addresses. AdGuard downloads a list before it adds it. If that fails, the old lists stay
+        with the copy they have, and the next start tries again."""
         lists.write_static(self.s.lists_dir)
         have = {f.get("url") for f in self.service.adguard.filters()}
-        added = []
+        added, failed = [], []
         for name, url, _ in lists.wanted_filters(self.s.lists_dir):
             if url not in have:
-                self.service.adguard.add_filter(name, url)
-                added.append(name)
+                try:
+                    self.service.adguard.add_filter(name, url)
+                    added.append(name)
+                except Exception:  # noqa: BLE001 - a list that is away must not stop the API
+                    log.exception("could not add the filter list %s", name)
+                    failed.append(name)
+        if not failed:
+            for url in sorted(u for u in have if u and u.startswith(lists.RETIRED)):
+                try:
+                    self.service.adguard.remove_filter(url)
+                    log.info("removed the retired filter list %s", url)
+                except Exception:  # noqa: BLE001 - the next start tries again
+                    log.exception("could not remove the retired filter list %s", url)
         if added:
             log.info("added filter lists: %s", ", ".join(added))
         return added
