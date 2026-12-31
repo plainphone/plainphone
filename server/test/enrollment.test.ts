@@ -92,6 +92,15 @@ describe("setup from the dashboard (enrollment)", () => {
     expect((await parent.post(`/api/phones/${phone.id}/enrollment`)).status).toBe(409);
   });
 
+  it("gives a phone in the Paris time zone the French calling code", async () => {
+    const parent = await signIn(h, "p@example.org");
+    const out = await parent.post("/api/phones/enroll", {
+      name: "Test phone", profile: "child", language: "en", timezone: "Europe/Paris",
+    });
+    expect(out.status).toBe(201);
+    expect(out.json.provisioning).toMatchObject({ timezone: "Europe/Paris", countryCode: "33" });
+  });
+
   it("rejects the old London QR when the Copenhagen replacement is rate limited", async () => {
     const parent = await signIn(h, "p@example.org");
     const out = await parent.post("/api/phones/enroll", {
