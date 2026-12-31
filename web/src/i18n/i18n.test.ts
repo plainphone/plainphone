@@ -44,7 +44,8 @@ describe("translate", () => {
     expect(pickLocale("da", ["en-US"])).toBe("da");
     expect(pickLocale(null, ["da-DK", "en"])).toBe("da");
     expect(pickLocale(undefined, ["de-DE", "en-GB"])).toBe("de");
-    expect(pickLocale("fr", ["fr-FR"])).toBe("en");
+    expect(pickLocale("fr", ["fr-FR"])).toBe("fr");
+    expect(pickLocale(null, ["fr-FR", "en"])).toBe("fr");
   });
 });
 

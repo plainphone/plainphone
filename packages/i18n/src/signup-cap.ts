@@ -39,3 +39,10 @@ export const signupCapDe: Record<keyof typeof signupCapEn, string> = {
   "signupCap.selfHost": "Auf Ihrem eigenen Plainphone-Server gibt es keine solche Grenze.",
   "mailUnavailable.error": "Wir können gerade keine E-Mails senden. Versuchen Sie es gleich noch einmal.",
 };
+
+export const signupCapFr: Record<keyof typeof signupCapEn, string> = {
+  "signupCap.title": "Complet pour aujourd’hui",
+  "signupCap.body": "Le service de test n’accepte qu’un nombre limité de nouveaux foyers chaque jour, et les places d’aujourd’hui sont prises. Réessayez demain.",
+  "signupCap.selfHost": "Si vous hébergez Plainphone sur votre propre serveur, cette limite n’existe pas.",
+  "mailUnavailable.error": "Nous ne pouvons pas envoyer de mail pour le moment. Réessayez dans un instant.",
+};

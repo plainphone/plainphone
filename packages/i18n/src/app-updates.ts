@@ -77,3 +77,18 @@ export const appUpdatesDe: Record<keyof typeof appUpdatesEn, string> = {
   "appUpdates.failed": "Das Update-Fenster konnte nicht öffnen. Versuche es später noch einmal.",
   "appUpdates.receipt": "Apps können bis {time} aktualisiert werden. Neue Apps bleiben versteckt.",
 };
+
+export const appUpdatesFr: Record<keyof typeof appUpdatesEn, string> = {
+  "appUpdates.title": "Mises à jour des applications",
+  "appUpdates.switch": "Mettre à jour automatiquement les applications autorisées",
+  "appUpdates.help": "Une fois par nuit, pendant que le téléphone charge en Wi-Fi, Play peut mettre à jour les applications autorisées pendant jusqu’à 45 minutes. Les nouvelles applications restent masquées jusqu’à votre validation.",
+  "appUpdates.now": "Mettre à jour les applications maintenant",
+  "appUpdates.requested": "Le téléphone ouvrira la fenêtre de mise à jour à sa prochaine connexion.",
+  "appUpdates.none": "Pas encore de fenêtre de mise à jour.",
+  "appUpdates.open": "Mise à jour des applications depuis {time}.",
+  "appUpdates.last": "Dernière fenêtre de mise à jour : {from} à {to}. Applications mises à jour : {count}.",
+  "appUpdates.caught": "Nouvelles applications restées masquées : {count}. Chacune vous a été envoyée comme demande.",
+  "appUpdates.failedBattery": "La fenêtre de mise à jour n’a pas pu s’ouvrir. Sur le téléphone, laissez Plainphone fonctionner sans limite de batterie.",
+  "appUpdates.failed": "La fenêtre de mise à jour n’a pas pu s’ouvrir. Réessayez plus tard.",
+  "appUpdates.receipt": "Les applications peuvent être mises à jour jusqu’à {time}. Les nouvelles restent masquées.",
+};

@@ -42,7 +42,7 @@ it("keeps a quiet week short, and says why there is no screen time", () => {
 });
 
 it("reads in every language without blanks", () => {
-  for (const locale of ["en", "da", "sv", "nb", "de"] as const) {
+  for (const locale of ["en", "da", "sv", "nb", "de", "fr"] as const) {
     for (const p of [week, quiet]) {
       for (const line of phoneWeekLines(p, makeT(locale))) expect(line).not.toMatch(/\{|undefined|NaN/);
     }

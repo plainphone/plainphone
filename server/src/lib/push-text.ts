@@ -55,6 +55,7 @@ const units: Record<Locale, { hour: [string, string]; day: string }> = {
   sv: { hour: ["timme", "timmar"], day: "dagar" },
   nb: { hour: ["time", "timer"], day: "dager" },
   de: { hour: ["Stunde", "Stunden"], day: "Tage" },
+  fr: { hour: ["heure", "heures"], day: "jours" },
 };
 
 /** How long a phone has been quiet: hours, or whole days from two days on. */
@@ -120,6 +121,17 @@ const protection = {
           ? "Plainphone steuert dieses Handy nicht mehr. Öffnen Sie die App, um zu sehen, was passiert ist."
           : "Die Sperre auf diesem Handy ist nicht intakt. Öffnen Sie die App, um zu sehen, was passiert ist.",
   }),
+  fr: (e) => ({
+    title: e.reason === "lifted" ? `${e.phoneName} : des changements de compte peuvent encore être autorisés` : `Protection retirée sur ${e.phoneName}`,
+    body:
+      e.reason === "lifted"
+        ? "Une fenêtre de connexion approuvée s’est terminée à l’échéance, mais le téléphone ne s’est pas signalé depuis. Ouvrez Plainphone sur le téléphone pour rétablir le verrouillage."
+        : e.reason === "setup-undo"
+        ? (e.reportedLate ? "La configuration a été annulée sur le téléphone. Le signalement est arrivé en retard." : "La configuration a été annulée sur le téléphone.")
+        : e.reason === "owner"
+          ? "Plainphone ne contrôle plus ce téléphone. Ouvrez l’appli pour voir ce qui s’est passé."
+          : "Le verrouillage de ce téléphone n’est plus intact. Ouvrez l’appli pour voir ce qui s’est passé.",
+  }),
 } satisfies Record<Locale, (e: PushFacts["protection"]) => Words>;
 
 const offline = {
@@ -142,6 +154,10 @@ const offline = {
   de: (e) => ({
     title: `${e.phoneName} war ${silence(e.hours, "de")} lang nicht erreichbar`,
     body: `Letzter Kontakt: ${lastSeen(e, "de")}. Das Handy kann ausgeschaltet, leer oder zurückgesetzt worden sein.`,
+  }),
+  fr: (e) => ({
+    title: `${e.phoneName} n’a pas donné de nouvelles depuis ${silence(e.hours, "fr")}`,
+    body: `Dernier contact : ${lastSeen(e, "fr")}. Il peut être éteint, sans batterie ou réinitialisé.`,
   }),
 } satisfies Record<Locale, (e: PushFacts["offline"]) => Words>;
 
@@ -166,6 +182,10 @@ const neverConnected = {
     title: `${e.phoneName} hat sich noch nicht verbunden`,
     body: "Die Einrichtung wurde auf dem Handy bestätigt, aber es hat sich noch nicht gemeldet. Öffnen Sie Plainphone auf dem Handy oder entfernen Sie es aus der Liste.",
   }),
+  fr: (e) => ({
+    title: `${e.phoneName} ne s’est pas encore connecté`,
+    body: "La configuration a été confirmée sur le téléphone, mais il n’a pas donné de nouvelles. Ouvrez Plainphone sur le téléphone, ou retirez-le de la liste.",
+  }),
 } satisfies Record<Locale, (e: PushFacts["neverConnected"]) => Words>;
 
 const approval = {
@@ -174,6 +194,7 @@ const approval = {
   sv: (e) => ({ title: "En förfrågan väntar på dig", body: `Någon vill lätta på en regel på "${e.phoneName}".` }),
   nb: (e) => ({ title: "En forespørsel venter på deg", body: `Noen ber om å løsne en regel på "${e.phoneName}".` }),
   de: (e) => ({ title: "Eine Anfrage wartet auf Sie", body: `Jemand möchte eine Regel auf „${e.phoneName}“ lockern.` }),
+  fr: (e) => ({ title: "Une demande vous attend", body: `Quelqu’un demande d’assouplir une règle sur « ${e.phoneName} ».` }),
 } satisfies Record<Locale, (e: PushFacts["approval"]) => Words>;
 
 const request = {
@@ -197,6 +218,10 @@ const request = {
     title: `${e.phoneName} bittet um ${e.kind === "app" ? "eine App" : "einen Kontakt"}`,
     body: `${e.what}. Öffnen Sie die App, um zuzustimmen oder abzulehnen.`,
   }),
+  fr: (e) => ({
+    title: `${e.phoneName} demande ${e.kind === "app" ? "une application" : "un contact"}`,
+    body: `${e.what}. Ouvrez l’appli pour approuver ou refuser.`,
+  }),
 } satisfies Record<Locale, (e: PushFacts["request"]) => Words>;
 
 const requestOnPhone = {
@@ -205,6 +230,7 @@ const requestOnPhone = {
   sv: (e) => ({ title: `Godkänt på ${e.phoneName}`, body: `${e.what ?? "Den dagliga gränsen"}. En förälder godkände det på telefonen med pinkoden. Du behöver inte göra något mer.` }),
   nb: (e) => ({ title: `Godkjent på ${e.phoneName}`, body: `${e.what ?? "Den daglige grensen"}. En forelder godkjente det på telefonen med pinkoden. Du trenger ikke å gjøre mer.` }),
   de: (e) => ({ title: `Auf ${e.phoneName} genehmigt`, body: `${e.what ?? "Das Tageslimit"}. Ein Elternteil hat es am Handy mit der PIN genehmigt. Sie müssen nichts weiter tun.` }),
+  fr: (e) => ({ title: `Approuvé sur ${e.phoneName}`, body: `${e.what ?? "La limite quotidienne"}. Un parent l’a approuvé sur le téléphone avec le code PIN. Rien de plus à faire.` }),
 } satisfies Record<Locale, (e: PushFacts["requestOnPhone"]) => Words>;
 
 /** "More time": the phone asks for more time. `what` is the app's name, or null for the daily limit. */
@@ -259,6 +285,14 @@ const moreTime = {
     tail: "Antworten Sie hier oder öffnen Sie die App.",
     actions: [{ id: "15", title: "15 Min." }, { id: "60", title: "1 Stunde" }, { id: "day", title: "Rest des Tages" }, { id: "no", title: "Nein" }],
   },
+  fr: {
+    title: (phone) => `${phone} demande plus de temps`,
+    total: "La limite quotidienne est épuisée.",
+    app: (app) => `Le temps pour ${app} est épuisé.`,
+    quote: (reason) => `« ${reason} »`,
+    tail: "Répondez ici ou ouvrez l’appli.",
+    actions: [{ id: "15", title: "15 min" }, { id: "60", title: "1 heure" }, { id: "day", title: "Reste de la journée" }, { id: "no", title: "Non" }],
+  },
 } satisfies Record<Locale, MoreTimeWords>;
 
 const safety = {
@@ -302,6 +336,14 @@ const safety = {
     noReplyNoLocation: { title: `Keine Antwort von ${e.phoneName}`, body: "„Geht es dir gut?“ wurde nicht rechtzeitig beantwortet." },
     located: { title: `Standort von ${e.phoneName}`, body: "„Geht es dir gut?“ wurde nicht beantwortet. Öffnen Sie die App, um zu sehen, wo das Handy ist." },
   })[e.what],
+  fr: (e) => ({
+    here: { title: `${e.phoneName} : « Je suis là »`, body: "Le bouton sur le téléphone a été pressé." },
+    ok: { title: `${e.phoneName} : « Oui, ça va »`, body: "Aucune position n’a été envoyée." },
+    call: { title: `${e.phoneName} : « Appelle-moi »`, body: "Le téléphone vous appelle maintenant." },
+    noReplyLocating: { title: `Pas de réponse de ${e.phoneName}`, body: "Le téléphone envoie sa position." },
+    noReplyNoLocation: { title: `Pas de réponse de ${e.phoneName}`, body: "« Ça va ? » n’a pas reçu de réponse à temps." },
+    located: { title: `Position de ${e.phoneName}`, body: "« Ça va ? » n’a pas reçu de réponse. Ouvrez l’appli pour voir où se trouve le téléphone." },
+  })[e.what],
 } satisfies Record<Locale, (e: PushFacts["safety"]) => Words>;
 
 /** How a hidden SOS was sent, after the urgent line; a code word quotes the quick message. */
@@ -311,6 +353,7 @@ const sosTrigger = {
   sv: { power: "Skickat i tysthet med strömknappen.", clock: "Skickat i tysthet från klockan på hemskärmen.", code: (m: string) => `Kodord: ”${m}”` },
   nb: { power: "Sendt i det stille med av/på-knappen.", clock: "Sendt i det stille fra klokken på startskjermen.", code: (m: string) => `Kodeord: «${m}»` },
   de: { power: "Unbemerkt mit der Ein-/Aus-Taste gesendet.", clock: "Unbemerkt über die Uhr auf dem Startbildschirm gesendet.", code: (m: string) => `Codewort: „${m}“` },
+  fr: { power: "Envoyé discrètement avec le bouton d’alimentation.", clock: "Envoyé discrètement depuis l’horloge de l’écran d’accueil.", code: (m: string) => `Mot de code : « ${m} »` },
 } satisfies Record<Locale, { power: string; clock: string; code: (m: string) => string }>;
 
 function withTrigger(e: PushFacts["sos"], l: Locale, w: Words): Words {
@@ -325,6 +368,7 @@ const sos = {
   sv: (e) => withTrigger(e, "sv", { title: `${e.kind === "urgent" ? "Akut SOS" : "SOS"} från ${e.phoneName}`, body: e.kind === "urgent" ? "Jag behöver hjälp nu." : "Jag behöver hjälp." }),
   nb: (e) => withTrigger(e, "nb", { title: `${e.kind === "urgent" ? "Akutt SOS" : "SOS"} fra ${e.phoneName}`, body: e.kind === "urgent" ? "Jeg trenger hjelp nå." : "Jeg trenger hjelp." }),
   de: (e) => withTrigger(e, "de", { title: `${e.kind === "urgent" ? "Dringendes SOS" : "SOS"} von ${e.phoneName}`, body: e.kind === "urgent" ? "Ich brauche jetzt Hilfe." : "Ich brauche Hilfe." }),
+  fr: (e) => withTrigger(e, "fr", { title: `${e.kind === "urgent" ? "SOS urgent" : "SOS"} de ${e.phoneName}`, body: e.kind === "urgent" ? "J’ai besoin d’aide maintenant." : "J’ai besoin d’aide." }),
 } satisfies Record<Locale, (e: PushFacts["sos"]) => Words>;
 
 /** An ordinary quick message from the child's phone (docs/sos.md). */
@@ -334,6 +378,7 @@ const quickMessage = {
   sv: (e) => ({ title: `${e.phoneName}: ”${e.text}”`, body: "Snabbmeddelande från telefonen." }),
   nb: (e) => ({ title: `${e.phoneName}: «${e.text}»`, body: "Hurtigmelding fra telefonen." }),
   de: (e) => ({ title: `${e.phoneName}: „${e.text}“`, body: "Schnellnachricht vom Handy." }),
+  fr: (e) => ({ title: `${e.phoneName} : « ${e.text} »`, body: "Message rapide du téléphone." }),
 } satisfies Record<Locale, (e: PushFacts["quickMessage"]) => Words>;
 
 const quickSuggestion = {
@@ -342,6 +387,7 @@ const quickSuggestion = {
   sv: (e) => ({ title: `${e.phoneName} föreslår ett snabbmeddelande`, body: `”${e.text}”. Öppna appen för att godkänna eller avslå.` }),
   nb: (e) => ({ title: `${e.phoneName} foreslår en hurtigmelding`, body: `«${e.text}». Åpne appen for å godkjenne eller avslå.` }),
   de: (e) => ({ title: `${e.phoneName} schlägt eine Schnellnachricht vor`, body: `„${e.text}“. Öffnen Sie die App, um zuzustimmen oder abzulehnen.` }),
+  fr: (e) => ({ title: `${e.phoneName} propose un message rapide`, body: `« ${e.text} ». Ouvrez l’appli pour approuver ou refuser.` }),
 } satisfies Record<Locale, (e: PushFacts["quickMessage"]) => Words>;
 
 /** The child asks a parent to call (docs/sos.md#asking-a-parent-to-call). No number in the push. */
@@ -351,6 +397,7 @@ const callbackRequest = {
   sv: (e) => ({ title: `${e.phoneName} ber dig ringa`, body: "Öppna appen för att ringa tillbaka." }),
   nb: (e) => ({ title: `${e.phoneName} ber deg ringe`, body: "Åpne appen for å ringe tilbake." }),
   de: (e) => ({ title: `${e.phoneName} bittet um einen Rückruf`, body: "Öffnen Sie die App, um zurückzurufen." }),
+  fr: (e) => ({ title: `${e.phoneName} vous demande d’appeler`, body: "Ouvrez l’appli pour rappeler." }),
 } satisfies Record<Locale, (e: { phoneName: string }) => Words>;
 
 /** "I'm home" from the family inbox, without a position (docs/family-inbox.md). */
@@ -360,6 +407,7 @@ const checkIn = {
   sv: (e) => ({ title: `${e.phoneName}: Jag är hemma`, body: "Incheckning från familjens inkorg." }),
   nb: (e) => ({ title: `${e.phoneName}: Jeg er hjemme`, body: "Innsjekk fra familieinnboksen." }),
   de: (e) => ({ title: `${e.phoneName}: Ich bin zu Hause`, body: "Check-in aus dem Familienpostfach." }),
+  fr: (e) => ({ title: `${e.phoneName} : Je suis à la maison`, body: "Pointage depuis la messagerie familiale." }),
 } satisfies Record<Locale, (e: { phoneName: string }) => Words>;
 
 /** A location snapshot the child chose to share in the family inbox (docs/extended-family.md). */
@@ -369,6 +417,7 @@ const locationSnapshot = {
   sv: (e) => ({ title: `${e.phoneName} har delat sin plats`, body: "Du kan se den i en timme." }),
   nb: (e) => ({ title: `${e.phoneName} har delt posisjonen sin`, body: "Du kan se den i én time." }),
   de: (e) => ({ title: `${e.phoneName} hat den Standort geteilt`, body: "Sie können ihn eine Stunde lang sehen." }),
+  fr: (e) => ({ title: `${e.phoneName} a partagé sa position`, body: "Vous pouvez la voir pendant une heure." }),
 } satisfies Record<Locale, (e: { phoneName: string }) => Words>;
 
 /** The Self phone opened a blocked app for a short while; the trusted person is told, not asked. */
@@ -378,6 +427,7 @@ const emergencyOpening = {
   sv: (e) => ({ title: `${e.phoneName}: nödöppning`, body: `${e.appName ?? "En app"} öppnades i ${e.minutes} minuter. ${e.used} av ${e.allowance} använda den här månaden.` }),
   nb: (e) => ({ title: `${e.phoneName}: nødåpning`, body: `${e.appName ?? "En app"} ble åpnet i ${e.minutes} minutter. ${e.used} av ${e.allowance} brukt denne måneden.` }),
   de: (e) => ({ title: `${e.phoneName}: Notöffnung`, body: `${e.appName ?? "Eine App"} wurde für ${e.minutes} Minuten geöffnet. ${e.used} von ${e.allowance} in diesem Monat genutzt.` }),
+  fr: (e) => ({ title: `${e.phoneName} : ouverture d’urgence`, body: `${e.appName ?? "Une application"} a été ouverte pendant ${e.minutes} minutes. ${e.used} sur ${e.allowance} utilisées ce mois-ci.` }),
 } satisfies Record<Locale, (e: PushFacts["emergencyOpening"]) => Words>;
 
 const test = {
@@ -386,6 +436,7 @@ const test = {
   sv: { title: "Aviseringar fungerar", body: "Den här enheten får aviseringar från Plainphone." },
   nb: { title: "Varsler fungerer", body: "Denne enheten får varsler fra Plainphone." },
   de: { title: "Benachrichtigungen funktionieren", body: "Dieses Gerät erhält Benachrichtigungen von Plainphone." },
+  fr: { title: "Les notifications fonctionnent", body: "Cet appareil recevra les notifications Plainphone." },
 } satisfies Record<Locale, Words>;
 
 /** Every push message, one table each. The completeness test walks this. */

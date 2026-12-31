@@ -4,13 +4,14 @@ import { sv } from "./sv";
 import { nb } from "./nb";
 import { de } from "./de";
 import { da } from "./da";
+import { fr } from "./fr";
 import { en, type MessageKey, type Messages } from "./en";
 
 export type { MessageKey };
 export type Params = Record<string, string | number>;
 export type T = (key: MessageKey, params?: Params) => string;
 
-export const catalogs: Record<Locale, Messages> = { en, da, sv, nb, de };
+export const catalogs: Record<Locale, Messages> = { en, da, sv, nb, de, fr };
 export const LOCALES: Locale[] = languages;
 
 export function translate(messages: Messages, key: MessageKey, params?: Params): string {

@@ -61,3 +61,32 @@ export const statusDa: Record<keyof typeof statusEn, string> = {
   "status.queue.done": "Du har svaret på alle anmodninger.",
   "status.answered": "Besvaret",
 };
+
+export const statusFr: Record<keyof typeof statusEn, string> = {
+  "status.never.title": "Pas encore connecté",
+  "status.never.hint": "Terminez la configuration du téléphone : il apparaîtra ici dès qu’il se connecte.",
+  "status.stale.title": "Dernière connexion {when}",
+  "status.stale.hint": "Les règles ci-dessous sont les dernières confirmées par le téléphone. Les nouveaux changements attendront qu’il soit de nouveau en ligne.",
+  "status.noReport.title": "En ligne {when}",
+  "status.noReport.hint": "Le téléphone a été en ligne. Il n’a pas encore confirmé quelles règles s’appliquent.",
+  "status.waiting.title": "En attente du téléphone",
+  "status.waiting.hint": "Votre dernier changement n’est pas encore arrivé au téléphone. Il s’appliquera à la prochaine connexion.",
+  "status.applied.title": "Règles confirmées",
+  "status.applied.hint": "Le téléphone a confirmé les règles actuelles {when}.",
+
+  "status.outcome.approvedByYou": "Validé. Prend effet à la prochaine connexion du téléphone (en général en moins d’une minute).",
+  "status.outcome.approvedByOther": "Quelqu’un d’autre a déjà validé cette demande.",
+  "status.outcome.approvedOnPhone": "C’était déjà validé sur le téléphone avec le code PIN.",
+  "status.outcome.declinedByYou": "Refusé. Le téléphone garde sa règle actuelle.",
+  "status.outcome.declinedByOther": "Quelqu’un d’autre a déjà refusé cette demande.",
+  "status.outcome.cancelled": "La demande a été retirée. Rien n’a changé.",
+  "status.outcome.failed": "Ce changement n’a pas pu être appliqué. Demandez-en un nouveau.",
+  "status.outcome.changed": "Relisez la demande mise à jour avant de valider.",
+  "status.outcome.codeExpired": "Ce code a expiré. Demandez-en un nouveau au téléphone.",
+  "status.conflict.approvedByYou": "Vous avez déjà validé cette demande : elle reste validée.",
+  "status.conflict.declinedByYou": "Vous avez déjà refusé cette demande : elle reste refusée.",
+  "status.queue.one": "1 demande vous attend",
+  "status.queue.many": "{n} demandes vous attendent",
+  "status.queue.done": "Vous avez répondu à toutes les demandes.",
+  "status.answered": "Répondu",
+};

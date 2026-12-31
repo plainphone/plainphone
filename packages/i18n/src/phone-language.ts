@@ -2,6 +2,7 @@
 export const languageNames = {
   da: "Dansk",
   en: "English",
+  fr: "Français",
   sv: "Svenska",
   nb: "Norsk bokmål",
   de: "Deutsch",

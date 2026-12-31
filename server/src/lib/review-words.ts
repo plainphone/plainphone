@@ -141,6 +141,28 @@ const table: Record<Locale, Words> = {
     ],
     footer: "Plainphone ist kostenlos und Open Source. Sie erhalten diese Mail, weil Sie Elternteil in einem Plainphone-Haushalt sind.",
   },
+  fr: {
+    pushTitle: (n) => `Moment de revoir les règles de ${n}`,
+    pushBody: "Un moment calme pour voir ce qui pourrait s’ouvrir ensuite.",
+    subject: (n) => `Moment de revoir les règles pour ${n}`,
+    preheader: "Quelques idées sur ce qui pourrait s’ouvrir ensuite.",
+    heading: (n) => `Revoir les règles pour ${n}`,
+    intro: "Quelques mois ont passé. Les enfants grandissent, et les règles peuvent grandir avec eux. C’est un bon moment pour s’asseoir ensemble et regarder ce qui pourrait s’ouvrir ensuite.",
+    ideas: "Idées pour ce qui pourrait s’ouvrir ensuite",
+    time: (a, b) => `Plus de temps par jour : de ${a} à ${b}.`,
+    bedtime: (a, b) => `Coucher plus tard : de ${a} à ${b}.`,
+    school: "Désactiver le temps scolaire, pour que le téléphone reste ouvert dans la journée.",
+    category: (c) => `Ouvrir ${c} dans le filtre web.`,
+    talk: "Rien n’a besoin de changer. Demandez ce qu’ils aimeraient essayer ensuite.",
+    duration: (h, m) => (h > 0 ? (m > 0 ? `${h} h ${m} min` : `${h} h`) : `${m} min`),
+    categories: { social: "réseaux sociaux", adult: "contenu pour adultes", gambling: "jeux d’argent", games: "jeux", dating: "rencontres", video: "vidéo" },
+    button: "Revoir les règles",
+    after: [
+      "L’objectif est un enfant qui n’a plus besoin de règles de votre part, et un téléphone libéré un jour. Vous pouvez le faire depuis la page du téléphone quand vous êtes prêts.",
+      "Vous pouvez changer la fréquence des rappels, ou les désactiver, sur la page du téléphone.",
+    ],
+    footer: "Plainphone est gratuit et open source. Vous recevez ce mail parce que vous êtes parent dans un foyer Plainphone.",
+  },
 };
 
 export const reviewTable = table;

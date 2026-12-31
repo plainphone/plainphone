@@ -273,7 +273,7 @@ export const phones = pgTable(
     platform: text("platform", { enum: PLATFORMS }).notNull().default("android"),
     /** Only on iPhones: Family Controls alone, or supervised with Apple Configurator. Android's tier is `mode`. */
     iosTier: text("ios_tier", { enum: IOS_TIERS }),
-    language: text("language", { enum: ["da", "en", "sv", "nb", "de"] }),
+    language: text("language", { enum: ["da", "en", "sv", "nb", "de", "fr"] }),
     lockSystemLanguage: boolean("lock_system_language").notNull().default(true),
     filterMethod: text("filter_method", { enum: FILTER_METHODS }).notNull().default("vpn"),
     /** Open mode (docs/open-mode.md): all apps allowed except the block list. */

@@ -35,10 +35,10 @@ describe("phone language", () => {
     const parent = await signIn(h, "parent@example.org");
     const enrollPath = "/api/phones/enroll";
     const setup = { name: "Test phone", profile: "self", timezone: "UTC" };
-    expect((await parent.post(enrollPath, { ...setup, language: "fr" })).status).toBe(400);
-    const created = await parent.post(enrollPath, { ...setup, language: "nb" });
+    expect((await parent.post(enrollPath, { ...setup, language: "xx" })).status).toBe(400);
+    const created = await parent.post(enrollPath, { ...setup, language: "fr" });
     expect(created.status).toBe(201);
-    expect(created.json.phone).toMatchObject({ language: "nb", timezone: "UTC" });
+    expect(created.json.phone).toMatchObject({ language: "fr", timezone: "UTC" });
     const path = `/api/phones/${created.json.phone.id}`;
     const device = new Client(h);
     const paired = await device.post("/api/device/enroll", {
@@ -46,9 +46,9 @@ describe("phone language", () => {
     });
     expect(paired.status).toBe(200);
     device.token = paired.json.deviceToken;
-    expect((await device.get("/api/device/rules")).json.language).toBe("nb");
+    expect((await device.get("/api/device/rules")).json.language).toBe("fr");
     expect((await parent.patch(path, { language: "de-DE" })).status).toBe(400);
-    for (const language of ["da", "en", "sv", "nb", "de", null]) {
+    for (const language of ["da", "en", "sv", "nb", "de", "fr", null]) {
       const changed = await parent.patch(path, { language });
       expect(changed.status).toBe(200);
       expect(changed.json.language).toBe(language);

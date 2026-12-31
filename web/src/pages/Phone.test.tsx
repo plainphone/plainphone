@@ -244,7 +244,7 @@ it.each(["en", "da"] as const)("says a Play phone is updated through Google Play
   }
 });
 
-it.each(["en", "da", "sv", "nb", "de"] as const)("says that apps and screen time are not shared, and what still works, in %s", (locale) => {
+it.each(["en", "da", "sv", "nb", "de", "fr"] as const)("says that apps and screen time are not shared, and what still works, in %s", (locale) => {
   const t = makeT(locale);
   const withheld = appDataNotice({ status: { appDataShared: false } }, "phone", t)!;
   expect(withheld).toContain(t("appData.how"));

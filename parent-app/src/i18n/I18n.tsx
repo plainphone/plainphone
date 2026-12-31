@@ -10,6 +10,7 @@ import { isLanguage } from "@plainphone/i18n/phone-language";
 import { appSv } from "./app-sv";
 import { appNb } from "./app-nb";
 import { appDe } from "./app-de";
+import { appFr } from "./app-fr";
 import { appDa } from "./app-da";
 import { appEn, type AppMessageKey, type AppMessages } from "./app-en";
 import { getItem, setItem } from "../lib/storage";
@@ -18,7 +19,7 @@ export type Key = MessageKey | AppMessageKey;
 export type TFn = (key: Key, params?: Params) => string;
 
 const STORAGE_KEY = "pp.locale";
-const appCatalogs: Record<Locale, AppMessages> = { en: appEn, da: appDa, sv: appSv, nb: appNb, de: appDe };
+const appCatalogs: Record<Locale, AppMessages> = { en: appEn, da: appDa, sv: appSv, nb: appNb, de: appDe, fr: appFr };
 
 export function makeAppT(locale: Locale): TFn {
   return (key, params) => {

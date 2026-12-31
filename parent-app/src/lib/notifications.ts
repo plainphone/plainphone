@@ -20,12 +20,12 @@ type Channel = { id: string; name: Record<Locale, string>; importance: AndroidIm
   Omit<Notifications.NotificationChannelInput, "name" | "importance">;
 
 export const CHANNELS: Channel[] = [
-  { id: "normal", name: { en: "Notifications", da: "Notifikationer", sv: "Aviseringar", nb: "Varsler", de: "Benachrichtigungen" }, importance: AndroidImportance.DEFAULT },
-  { id: "quiet", name: { en: "Updates", da: "Opdateringer", sv: "Uppdateringar", nb: "Oppdateringer", de: "Aktualisierungen" }, importance: AndroidImportance.LOW },
+  { id: "normal", name: { en: "Notifications", da: "Notifikationer", sv: "Aviseringar", nb: "Varsler", de: "Benachrichtigungen", fr: "Notifications" }, importance: AndroidImportance.DEFAULT },
+  { id: "quiet", name: { en: "Updates", da: "Opdateringer", sv: "Uppdateringar", nb: "Oppdateringer", de: "Aktualisierungen", fr: "Mises à jour" }, importance: AndroidImportance.LOW },
   // Heads-up with sound and a long vibration, readable on the lock screen. Android only lets it through
   // Do Not Disturb after the parent allows that in the channel's settings (the button in Settings).
   {
-    id: "sos", name: { en: "Urgent SOS", da: "Akut SOS", sv: "Akut SOS", nb: "Akutt SOS", de: "Dringender SOS" }, importance: AndroidImportance.HIGH,
+    id: "sos", name: { en: "Urgent SOS", da: "Akut SOS", sv: "Akut SOS", nb: "Akutt SOS", de: "Dringender SOS", fr: "SOS urgent" }, importance: AndroidImportance.HIGH,
     sound: "default", enableVibrate: true, vibrationPattern: [0, 600, 300, 600, 300, 600], bypassDnd: true,
     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   },

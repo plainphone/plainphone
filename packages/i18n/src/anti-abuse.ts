@@ -48,3 +48,12 @@ export const antiAbuseDe: Record<keyof typeof antiAbuseEn, string> = {
   "inviteCap.error": "Ihre Familie hat die Einladungen für heute verschickt. Versuchen Sie es morgen noch einmal.",
   "phoneCap.error": "Ihre Familie hat bereits {max} Telefone, die Höchstzahl auf diesem Server. Entfernen Sie ein Telefon, das Sie nicht mehr nutzen, und fügen Sie dann dieses hinzu. Ihre bisherigen Telefone funktionieren weiter.",
 };
+
+export const antiAbuseFr: Record<keyof typeof antiAbuseEn, string> = {
+  "botCheck.working": "Vérification de sécurité rapide. Cela prend quelques secondes.",
+  "botCheck.failed": "La vérification de sécurité n’a pas fonctionné. Réessayez.",
+  "botCheck.honeypot": "Laissez ce champ vide",
+  "disposableEmail.error": "Cette adresse semble temporaire. Utilisez une adresse que vous garderez, pour pouvoir vous connecter plus tard.",
+  "inviteCap.error": "Votre foyer a déjà envoyé les invitations d’aujourd’hui. Réessayez demain.",
+  "phoneCap.error": "Votre foyer a déjà {max} téléphones, le maximum autorisé sur ce serveur. Retirez un téléphone dont vous n’avez plus besoin, puis ajoutez celui-ci. Vos téléphones actuels continuent de fonctionner.",
+};

@@ -3,15 +3,16 @@
 // countries Plainphone speaks the language of, then every other zone, each as "City (UTC+1)".
 import type { Language as Locale } from "@plainphone/i18n/phone-language";
 
-/** Denmark, Sweden, Norway, Germany, Austria, Switzerland and the UK, with the city in each language. */
+/** Denmark, Sweden, Norway, Germany, Austria, Switzerland, France and the UK, with the city in each language. */
 const COMMON: Record<string, Record<Locale, string>> = {
-  "Europe/Copenhagen": { en: "Copenhagen", da: "København", sv: "Köpenhamn", nb: "København", de: "Kopenhagen" },
-  "Europe/Stockholm": { en: "Stockholm", da: "Stockholm", sv: "Stockholm", nb: "Stockholm", de: "Stockholm" },
-  "Europe/Oslo": { en: "Oslo", da: "Oslo", sv: "Oslo", nb: "Oslo", de: "Oslo" },
-  "Europe/Berlin": { en: "Berlin", da: "Berlin", sv: "Berlin", nb: "Berlin", de: "Berlin" },
-  "Europe/Vienna": { en: "Vienna", da: "Wien", sv: "Wien", nb: "Wien", de: "Wien" },
-  "Europe/Zurich": { en: "Zurich", da: "Zürich", sv: "Zürich", nb: "Zürich", de: "Zürich" },
-  "Europe/London": { en: "London", da: "London", sv: "London", nb: "London", de: "London" },
+  "Europe/Copenhagen": { en: "Copenhagen", da: "København", sv: "Köpenhamn", nb: "København", de: "Kopenhagen", fr: "Copenhague" },
+  "Europe/Stockholm": { en: "Stockholm", da: "Stockholm", sv: "Stockholm", nb: "Stockholm", de: "Stockholm", fr: "Stockholm" },
+  "Europe/Oslo": { en: "Oslo", da: "Oslo", sv: "Oslo", nb: "Oslo", de: "Oslo", fr: "Oslo" },
+  "Europe/Berlin": { en: "Berlin", da: "Berlin", sv: "Berlin", nb: "Berlin", de: "Berlin", fr: "Berlin" },
+  "Europe/Vienna": { en: "Vienna", da: "Wien", sv: "Wien", nb: "Wien", de: "Wien", fr: "Vienne" },
+  "Europe/Zurich": { en: "Zurich", da: "Zürich", sv: "Zürich", nb: "Zürich", de: "Zürich", fr: "Zurich" },
+  "Europe/Paris": { en: "Paris", da: "Paris", sv: "Paris", nb: "Paris", de: "Paris", fr: "Paris" },
+  "Europe/London": { en: "London", da: "London", sv: "London", nb: "London", de: "London", fr: "Londres" },
 };
 
 export interface ZoneOption {

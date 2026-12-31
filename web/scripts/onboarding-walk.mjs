@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { da } from "../../packages/i18n/src/da.ts";
 import { de } from "../../packages/i18n/src/de.ts";
 import { en } from "../../packages/i18n/src/en.ts";
+import { fr } from "../../packages/i18n/src/fr.ts";
 import { nb } from "../../packages/i18n/src/nb.ts";
 import { sv } from "../../packages/i18n/src/sv.ts";
 
@@ -25,7 +26,7 @@ const EXTRA = "android.app.extra.";
 const SLOW_MS = 2000;
 const LANGS = { en: { m: en, site: "/", locale: "en-GB" }, da: { m: da, site: "/da/", locale: "da-DK" } };
 // The walk itself runs in two languages, but the dashboard tabs are measured in all of them.
-const TAB_LANGS = { en, da, sv, nb, de };
+const TAB_LANGS = { en, da, sv, nb, de, fr };
 const TAB_KEYS = ["nav.phones", "nav.household", "nav.summary", "nav.settings"];
 const WIDTHS = (process.env.WIDTHS ?? "390,1280").split(",").map(Number);
 const only = process.env.LANGS?.split(",") ?? Object.keys(LANGS);

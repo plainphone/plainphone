@@ -38,6 +38,7 @@ describe("category", () => {
     sv: ["15 min", "1 timme", "Resten av dagen", "Nej"],
     nb: ["15 min", "1 time", "Resten av dagen", "Nei"],
     de: ["15 Min.", "1 Stunde", "Rest des Tages", "Nein"],
+    fr: ["15 min", "1 heure", "Reste de la journée", "Non"],
   };
 
   it.each(Object.keys(TITLES) as Locale[])("registers four actions answered by the API, titled in %s", async (locale) => {

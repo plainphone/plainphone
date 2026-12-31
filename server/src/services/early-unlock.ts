@@ -190,7 +190,7 @@ export async function startEarlyUnlock(
 }
 
 function stripeLocale(l: string) {
-  return ({ da: "da", sv: "sv", nb: "nb", de: "de" } as Record<string, string>)[l] ?? "en";
+  return ({ da: "da", sv: "sv", nb: "nb", de: "de", fr: "fr" } as Record<string, string>)[l] ?? "en";
 }
 
 export type PaidOutcome = "scheduled" | "refund" | "noop";

@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Plainphone",
+    "NSCameraUsageDescription": "Plainphone utilise la caméra pour scanner le code d’association affiché sur un téléphone."
+  }
+}

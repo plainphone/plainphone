@@ -66,6 +66,15 @@ const WORDS: Record<Locale, Words> = {
     active: (time) => `Auf dem Telefon aktiv seit ${time} Uhr`,
     clockAhead: (time) => `Das Telefon hat die Regeln um ${time} Uhr bestätigt. Prüfen Sie die Uhrzeit auf dem Telefon.`,
   },
+  fr: {
+    done: { "15": "15 minutes de plus accordées", "60": "60 minutes de plus accordées", day: "Reste de la journée accordé", no: "Refusé" },
+    wait: "Le téléphone confirmera quand ce sera actif.",
+    other: "Déjà répondu par un autre parent",
+    expired: "Cette demande avait expiré",
+    failed: "Impossible de répondre, ouvrez Plainphone",
+    active: (time) => `Actif sur le téléphone à ${time}`,
+    clockAhead: (time) => `Le téléphone a confirmé les règles à ${time}. Vérifiez l’heure sur le téléphone.`,
+  },
 };
 
 export function moreTimeWords(locale: Locale): Words {

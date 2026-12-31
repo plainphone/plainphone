@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { phones } from "../db/schema.js";
 import type { Config } from "../config.js";
+import type { Locale } from "./locale.js";
 
 type PhoneSetup = Pick<typeof phones.$inferSelect, "language" | "timezone" | "mode" | "profile">;
 
-const locales = { da: "da_DK", en: "en_GB", sv: "sv_SE", nb: "nb_NO", de: "de_DE" };
+const locales: Record<Locale, string> = { da: "da_DK", en: "en_GB", sv: "sv_SE", nb: "nb_NO", de: "de_DE", fr: "fr_FR" };
 const callingCodes: Record<string, string> = {
   "Europe/Copenhagen": "45",
   "Europe/Oslo": "47",

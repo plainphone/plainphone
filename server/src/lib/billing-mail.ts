@@ -40,6 +40,7 @@ export const consentText = {
   sv: "Jag ber om att den tidiga upplåsningen startar nu, innan ångerfristen på 14 dagar har gått ut. Jag förstår att jag förlorar min ångerrätt när den tidiga upplåsningen har levererats.",
   nb: "Jeg ber om at den tidlige opplåsingen starter nå, før angrefristen på 14 dager er ute. Jeg forstår at jeg mister angreretten når den tidlige opplåsingen er levert.",
   de: "Ich verlange, dass die frühe Freigabe jetzt beginnt, vor Ablauf der Widerrufsfrist von 14 Tagen. Mir ist bekannt, dass ich mein Widerrufsrecht verliere, sobald die frühe Freigabe erbracht ist.",
+  fr: "Je demande que le déblocage anticipé commence maintenant, avant la fin du délai de rétractation de 14 jours. Je comprends que je perds mon droit de rétractation une fois le déblocage anticipé livré.",
 } satisfies Record<Locale, string>;
 
 export const billingMailText = {
@@ -107,6 +108,19 @@ export const billingMailText = {
     withdrawnIntro: (at) => `Wir haben Ihren Widerruf am ${at} erhalten.`,
     withdrawnRefund: "Die frühe Freigabe ist storniert, die Änderung wartet wieder ihre normale Zeit, und Sie erhalten den vollen Betrag auf dem Weg zurück, auf dem Sie bezahlt haben.",
     withdrawnName: (n) => `Angegebener Name: ${n}`,
+  },
+  fr: {
+    subject: "Reçu : déblocage anticipé",
+    intro: (p, at) => `Vous avez payé ${p} pour un déblocage anticipé le ${at}.`,
+    unlockAt: (at) => `Votre changement s’applique vers ${at}.`,
+    consent: "Ce à quoi vous avez consenti :",
+    withdraw: "Vous pouvez vous rétracter d’ici là : ouvrez le changement dans Plainphone et choisissez Se rétracter du contrat. Vous récupérez le montant intégral, et le changement attend à nouveau son délai normal.",
+    contract: (id) => `Numéro de contrat : ${id}`,
+    button: "Ouvrir Plainphone",
+    withdrawnSubject: "Reçu : rétractation",
+    withdrawnIntro: (at) => `Nous avons reçu votre rétractation le ${at}.`,
+    withdrawnRefund: "Le déblocage anticipé est annulé, le changement attend à nouveau son délai normal, et vous récupérez le montant intégral par le même moyen de paiement.",
+    withdrawnName: (n) => `Nom indiqué : ${n}`,
   },
 } satisfies Record<Locale, BillingWords>;
 

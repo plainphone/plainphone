@@ -51,15 +51,15 @@ const events: Record<string, NotifyEvent> = {
 };
 
 describe("locale table", () => {
-  it("knows all five languages, with an English fallback", () => {
-    expect(LOCALES).toEqual(["en", "da", "sv", "nb", "de"]);
+  it("knows every app language, with an English fallback", () => {
+    expect(LOCALES).toEqual(["en", "da", "sv", "nb", "de", "fr"]);
     expect(sorted(INTL_LOCALE)).toEqual([...LOCALES].sort());
-    expect(["da-DK", "sv-SE", "nb-NO", "nn", "no", "de-AT", "en-US", "fr", "", undefined, null].map(toLocale))
-      .toEqual(["da", "sv", "nb", "nb", "nb", "de", "en", "en", "en", "en", "en"]);
+    expect(["da-DK", "sv-SE", "nb-NO", "nn", "no", "de-AT", "en-US", "fr", "fr-FR", "", undefined, null].map(toLocale))
+      .toEqual(["da", "sv", "nb", "nb", "nb", "de", "en", "fr", "fr", "en", "en", "en"]);
   });
 });
 
-describe("every message has all five languages", () => {
+describe("every message has all app languages", () => {
   const tables: Record<string, object> = {
     ...Object.fromEntries(Object.entries(pushTables).map(([k, v]) => [`push ${k}`, v])),
     "mail footer": footer,
@@ -100,7 +100,7 @@ describe("push messages", () => {
     expect(pushMessage(events.approval!, toLocale("sv")).title).toBe("En förfrågan väntar på dig");
     expect(pushMessage(events.approval!, toLocale("nb-NO")).title).toBe("En forespørsel venter på deg");
     expect(pushMessage(events.approval!, toLocale("de")).title).toBe("Eine Anfrage wartet auf Sie");
-    expect(pushMessage(events.approval!, toLocale("fr")).title).toBe("A request is waiting for you");
+    expect(pushMessage(events.approval!, toLocale("fr")).title).toBe("Une demande vous attend");
   });
 
   it("keeps the English and Danish texts as they were", () => {
@@ -139,7 +139,7 @@ describe("push messages", () => {
 });
 
 describe("mails", () => {
-  const privacy = { en: "Privacy", da: "Privatliv", sv: "Integritet", nb: "Personvern", de: "Datenschutz" };
+  const privacy = { en: "Privacy", da: "Privatliv", sv: "Integritet", nb: "Personvern", de: "Datenschutz", fr: "Confidentialité" };
   const mails = (l: Locale) => ({
     login: loginMail("a@example.org", l, PUBLIC_URL, `${PUBLIC_URL}/l`, 15),
     "invite parent": inviteMail("a@example.org", l, PUBLIC_URL, `${PUBLIC_URL}/i`, "parent", 7),
@@ -159,6 +159,10 @@ describe("mails", () => {
       expect(m.html).toContain(`<html lang="${l}"`);
       expect(m.html).toContain(`>${privacy[l]}</a>`);
       expect(m.text).toContain(`${privacy[l]}: https://plainphone.org`);
+      if (l === "fr") {
+        expect(m.text).toContain("https://plainphone.org/privacy/");
+        expect(m.html).not.toContain("https://plainphone.org/fr/");
+      }
       expect(m.text).toContain(footer[l]);
       expect(`${m.subject}${m.html}${m.text}`).not.toMatch(/undefined|\[object|NaN/);
       // The SOS text comes in as an argument from the push table, so only the chrome differs.

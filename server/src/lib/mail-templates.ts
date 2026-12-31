@@ -29,9 +29,11 @@ const privacyUrl = {
   sv: "https://plainphone.org/sv/privacy/",
   nb: "https://plainphone.org/nb/privacy/",
   de: "https://plainphone.org/de/privacy/",
+  // The French website is not published yet, so French mails use the English pages.
+  fr: "https://plainphone.org/privacy/",
 } as const;
-const privacyLabel = { en: "Privacy", da: "Privatliv", sv: "Integritet", nb: "Personvern", de: "Datenschutz" } as const;
-const siteUrl = (locale: Locale) => `https://plainphone.org${locale === "en" ? "/" : `/${locale}/`}`;
+const privacyLabel = { en: "Privacy", da: "Privatliv", sv: "Integritet", nb: "Personvern", de: "Datenschutz", fr: "Confidentialité" } as const;
+const siteUrl = (locale: Locale) => `https://plainphone.org${locale === "en" || locale === "fr" ? "/" : `/${locale}/`}`;
 
 interface LayoutInput {
   publicUrl: string;
@@ -149,6 +151,7 @@ export const footer = {
   sv: "Plainphone är gratis och öppen källkod. Du får det här mejlet eftersom någon har angett den här adressen på Plainphone.",
   nb: "Plainphone er gratis og åpen kildekode. Du får denne e-posten fordi noen har skrevet inn denne adressen på Plainphone.",
   de: "Plainphone ist kostenlos und Open Source. Sie erhalten diese Mail, weil jemand diese Adresse bei Plainphone eingegeben hat.",
+  fr: "Plainphone est gratuit et open source. Vous recevez ce mail parce que quelqu’un a saisi cette adresse sur Plainphone.",
 } satisfies Record<Locale, string>;
 
 interface LoginWords {
@@ -201,6 +204,14 @@ export const loginText = {
     paragraph: "Tippen Sie auf die Schaltfläche, um sich anzumelden. Sie brauchen kein Passwort.",
     button: "Anmelden",
     ignore: "Wenn Sie sich nicht anmelden wollten, können Sie diese Mail ignorieren. Mit Ihrem Konto passiert nichts.",
+  },
+  fr: {
+    subject: "Votre lien de connexion Plainphone",
+    preheader: (m) => `Le lien fonctionne pendant ${m} minutes et une seule fois.`,
+    heading: "Se connecter à Plainphone",
+    paragraph: "Appuyez sur le bouton pour vous connecter. Vous n’avez pas besoin de mot de passe.",
+    button: "Se connecter",
+    ignore: "Si vous n’avez pas demandé à vous connecter, vous pouvez ignorer ce mail. Rien ne se passe pour votre compte.",
   },
 } satisfies Record<Locale, LoginWords>;
 
@@ -299,6 +310,20 @@ export const inviteText = {
     signIn: "Melden Sie sich mit dieser E-Mail-Adresse an, um die Anfragen zu sehen.",
     unknownSender: "Wenn Sie den Absender nicht kennen, können Sie diese Mail ignorieren.",
   },
+  fr: {
+    subject: { parent: "Vous êtes invité·e à un foyer sur Plainphone", trusted: "Vous avez été choisi·e comme personne de confiance sur Plainphone" },
+    paragraphs: {
+      parent: ["Un autre parent vous a invité·e, pour que vous puissiez tous les deux voir et modifier les règles de vos téléphones."],
+      trusted: [
+        "Un adulte utilise Plainphone pour un téléphone plus calme et vous a choisi·e comme personne de confiance.",
+        "Quand cette personne veut assouplir une règle, par exemple afficher une application masquée, vous recevez une demande. Le changement n’a lieu que lorsque vous dites oui.",
+      ],
+    },
+    button: "Voir l’invitation",
+    expires: (d) => `L’invitation expire dans ${d} jours.`,
+    signIn: "Connectez-vous avec cette adresse e-mail pour voir les demandes.",
+    unknownSender: "Si vous ne connaissez pas l’expéditeur, vous pouvez ignorer ce mail.",
+  },
 } satisfies Record<Locale, InviteWords>;
 
 export function inviteMail(
@@ -376,6 +401,15 @@ export const approvalRequestText = {
     ],
     button: "Anfrage ansehen",
     after: "Es ist völlig in Ordnung, Nein zu sagen. Wenn Sie unsicher sind, sprechen Sie zuerst mit der Person.",
+  },
+  fr: {
+    subject: "Une demande attend votre réponse",
+    paragraphs: (n) => [
+      `Le téléphone « ${n} » souhaite assouplir une règle. Vous êtes la personne de confiance, donc le changement n’a lieu que lorsque vous dites oui.`,
+      "Ouvrez Plainphone pour voir ce qui changerait, et répondez oui ou non.",
+    ],
+    button: "Voir la demande",
+    after: "Il est tout à fait possible de dire non. Si vous hésitez, parlez d’abord à la personne.",
   },
 } satisfies Record<Locale, ApprovalWords>;
 
@@ -511,6 +545,25 @@ export const phoneAlertText = {
     openPhone: "Handy öffnen",
     turnOff: "Sie können diese Meldungen für das Handy in Plainphone unter Einstellungen ausschalten.",
   },
+  fr: {
+    protectionSubject: (n) => `Protection retirée sur ${n}`,
+    undone: (n) => `La configuration a été annulée sur le téléphone « ${n} ».`,
+    owner: (n) => `Plainphone ne contrôle plus le téléphone « ${n} ». Cela arrive quand l’appli est retirée comme propriétaire de l’appareil.`,
+    lock: (n) => `Le verrouillage du téléphone « ${n} » n’est plus intact. Une de ses étapes ne fonctionne pas, par exemple parce que l’appli Téléphone par défaut a changé.`,
+    lookInApp: "Ouvrez Plainphone pour voir ce que le téléphone signale. Souvent, il suffit d’ouvrir Plainphone sur le téléphone.",
+    liftedSubject: (n) => `${n} : des changements de compte peuvent encore être autorisés`,
+    lifted: (n) => `Une fenêtre de connexion approuvée sur le téléphone « ${n} » s’est terminée à l’échéance, mais le téléphone ne s’est pas signalé depuis. Des changements de compte peuvent encore être autorisés.`,
+    liftedFix: "Ouvrez Plainphone sur le téléphone pour rétablir le verrouillage.",
+    offlineSubject: (n, s) => `${n} n’a pas donné de nouvelles depuis ${s}`,
+    offline: (n, l) => `Le téléphone « ${n} » a donné des nouvelles pour la dernière fois ${l}. Il peut être éteint, sans batterie ou réinitialisé.`,
+    neverSubject: (n) => `${n} ne s’est pas encore connecté`,
+    never: (n) => `Le téléphone « ${n} » a été configuré et confirmé sur le téléphone, mais il n’a pas donné de nouvelles depuis. Ouvrez Plainphone sur le téléphone, ou retirez-le de la liste si vous n’en avez plus besoin.`,
+    rulesStillApply: "Les règles s’appliquent toujours sur le téléphone, même sans réseau. Vous aurez de nos nouvelles à nouveau s’il reste silencieux une autre fois.",
+    late: "Le téléphone l’a signalé en retard.",
+    open: "Ouvrir Plainphone",
+    openPhone: "Ouvrir le téléphone",
+    turnOff: "Vous pouvez désactiver ces messages pour ce téléphone dans Réglages dans Plainphone.",
+  },
 } satisfies Record<Locale, AlertWords>;
 
 export function phoneAlertMail(
@@ -565,6 +618,7 @@ export const sosButton = {
   sv: "Öppna SOS i Plainphone",
   nb: "Åpne SOS i Plainphone",
   de: "SOS in Plainphone öffnen",
+  fr: "Ouvrir le SOS dans Plainphone",
 } satisfies Record<Locale, string>;
 
 export function sosMail(to: string, locale: Locale, publicUrl: string, phoneId: string, heading: string, message: string): Mail {

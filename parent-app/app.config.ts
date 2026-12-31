@@ -72,7 +72,7 @@ const baseConfig = (
   icon: "./assets/icon.png",
   userInterfaceStyle: "automatic",
   backgroundColor: "#f5f5f3",
-  locales: { en: "./locales/en.json", da: "./locales/da.json", sv: "./locales/sv.json", nb: "./locales/nb.json", de: "./locales/de.json" },
+  locales: { en: "./locales/en.json", da: "./locales/da.json", sv: "./locales/sv.json", nb: "./locales/nb.json", de: "./locales/de.json", fr: "./locales/fr.json" },
   ios: {
     bundleIdentifier: bundleId,
     appleTeamId: APPLE_TEAM_ID,

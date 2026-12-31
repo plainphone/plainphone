@@ -44,3 +44,11 @@ export const appDataDe: Record<keyof typeof appDataEn, string> = {
   "appData.phone": "Sie sehen keine neuen Apps und genutzte Minuten weder hier noch in der wöchentlichen Übersicht. An Ihren Regeln ändert das nichts.",
   "appData.how": "Das lässt sich in Plainphone auf dem Telefon unter „Was können meine Eltern sehen?“ ändern.",
 };
+
+export const appDataFr: Record<keyof typeof appDataEn, string> = {
+  "appData.off": "Les applications et le temps d’écran de ce téléphone ne sont pas partagés. Personne n’a dit oui sur le téléphone, donc Plainphone ne les envoie pas.",
+  "appData.apps": "La liste ci-dessous peut être périmée, et les nouvelles applications n’apparaissent pas. Ce que vous avez déjà choisi s’applique toujours.",
+  "appData.time": "Vous ne pouvez pas voir les minutes utilisées ici ni dans le résumé hebdomadaire. Vos limites comptent toujours sur le téléphone.",
+  "appData.phone": "Vous ne pouvez pas voir les nouvelles applications, ni les minutes utilisées ici ou dans le résumé hebdomadaire. Cela ne change pas vos règles.",
+  "appData.how": "Cela se change dans Plainphone sur le téléphone, sous « Que peuvent voir mes parents ? ».",
+};

@@ -4660,7 +4660,7 @@ export interface components {
          * @description Plainphone UI language. Null follows the system.
          * @enum {unknown}
          */
-        PhoneLanguage: "da" | "en" | "sv" | "nb" | "de" | null;
+        PhoneLanguage: "da" | "en" | "sv" | "nb" | "de" | "fr" | null;
         MoveSource: {
             /** @constant */
             version: 1;
@@ -8935,7 +8935,7 @@ export interface operations {
                     /** Format: email */
                     email: string;
                     /** @enum {unknown} */
-                    locale?: "en" | "da" | "sv" | "nb" | "de";
+                    locale?: "en" | "da" | "sv" | "nb" | "de" | "fr";
                     /**
                      * @description `native` mails a link to /auth/app, which the native parent app opens (universal/app link).
                      * @default web
@@ -8984,7 +8984,7 @@ export interface operations {
                     email: string;
                     code: string;
                     /** @enum {unknown} */
-                    locale?: "en" | "da" | "sv" | "nb" | "de";
+                    locale?: "en" | "da" | "sv" | "nb" | "de" | "fr";
                     /**
                      * @description Native apps send `native` to get the session token in the body. The PWA only gets the HttpOnly cookie.
                      * @default web
@@ -9057,7 +9057,7 @@ export interface operations {
                 "application/json": {
                     token: string;
                     /** @enum {unknown} */
-                    locale?: "en" | "da" | "sv" | "nb" | "de";
+                    locale?: "en" | "da" | "sv" | "nb" | "de" | "fr";
                     /**
                      * @description Native apps send `native` to get the session token in the body. The PWA only gets the HttpOnly cookie.
                      * @default web
@@ -9210,7 +9210,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {unknown} */
-                    locale?: "en" | "da" | "sv" | "nb" | "de";
+                    locale?: "en" | "da" | "sv" | "nb" | "de" | "fr";
                 };
             };
         };
@@ -9762,7 +9762,7 @@ export interface operations {
                     /** Format: email */
                     email: string;
                     /** @enum {unknown} */
-                    locale?: "en" | "da" | "sv" | "nb" | "de";
+                    locale?: "en" | "da" | "sv" | "nb" | "de" | "fr";
                 };
             };
         };
