@@ -23,4 +23,4 @@ jobs:
           cp -r dns/tests/upgrade "$RUNNER_TEMP/upgrade"
           git clone -q . "$RUNNER_TEMP/stack"
           cd "$RUNNER_TEMP/stack"
-          bash "$RUNNER_TEMP/upgrade/run.sh" f4c7df74d8f376494c1a76d72ca213936c7d9a4c a049b474b975499a71f755be2ca92bcc5af80867
+          bash "$RUNNER_TEMP/upgrade/run.sh" f4c7df74d8f376494c1a76d72ca213936c7d9a4c 7cf79dc3879a9d2a33e728bf13aacd3fecf557a4 2900066dcb3d6e5efb8057c7bb588793b3c6398b

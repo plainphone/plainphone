@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # Upgrade an install that has the old HaGeZi addresses, and roll it back. Runs on a GitHub runner only.
-#   run.sh <old commit> <new commit>     in a clone of the repository that nothing else uses
+#   run.sh <old commit> <new commit> <back commit>     in a clone of the repository that nothing else uses
 set -euo pipefail
-OLD=$1 NEW=$2
+OLD=$1 NEW=$2 BACK=$3
 export ASSETS; ASSETS=$(cd "$(dirname "$0")" && pwd)
 export WORK; WORK=$(mktemp -d)
 export COMPOSE_PROJECT_NAME=ppdns-upgrade
@@ -52,7 +52,7 @@ git status --porcelain | head -3
 
 up() { git checkout -q "$1"; compose up -d --build --wait --wait-timeout 600; }
 port() { compose port "$1" "$2" | sed 's/.*://'; }
-check() { compose exec -T api python - "$1" < "$ASSETS/check.py"; }
+check() { compose exec -T api python - "$@" < "$ASSETS/check.py"; }
 healthy() {
   for _ in $(seq 1 60); do curl -fsS "http://127.0.0.1:$(port api 8053)/healthz" 2>/dev/null && { echo; return 0; }; sleep 2; done
   echo "the API does not answer"; return 1
@@ -83,6 +83,14 @@ known() { curl -fsS -o /dev/null -H "Authorization: Bearer $TOKEN" "http://127.0
 watch_start() { rm -f "$WORK/stop"; python3 "$ASSETS/watch.py" "$CID" "$(port adguard 853)" "$WORK/stop" > "$WORK/watch.txt" 2>&1 & WATCH=$!; }
 watch_stop() { touch "$WORK/stop"; wait "$WATCH"; cat "$WORK/watch.txt"; }
 ids() { docker inspect --format '{{.Name}} {{.State.StartedAt}}' "$(compose ps -q adguard)"; }
+steady() { # the API has answered for a minute and never restarted by itself
+  sleep 60; healthy
+  local n; n=$(docker inspect --format '{{.RestartCount}}' "$(compose ps -q api)"); echo "restarts of the API: $n"; [ "$n" = 0 ]
+}
+settle() { # new|both, number of lists
+  for _ in $(seq 1 45); do check "$1" "$2" > /dev/null && break; sleep 2; done
+  check "$1" "$2"
+}
 OLDNAMES="old-pro.example old-doh.example old-gambling.example old-doh-vpn-proxy-bypass.example"
 
 say "1. The old version ($OLD) with the lists from GitHub"
@@ -110,7 +118,7 @@ check both
 compose logs --no-color api | grep -c 'could not remove the retired filter list' | sed 's/^/refused removals logged: /'
 compose logs --no-color proxy | grep -q 'refused to remove a list'
 watch_stop; ids
-grep -q 'blocked-name-answered=0 ' "$WORK/watch.txt"
+grep -qE 'asked=[1-9][0-9]+ failed=0 blocked-name-answered=0 ' "$WORK/watch.txt"
 known "$CID"
 blocked "$CID" nordvpn.com yes; blocked "$CID" bet365.com yes
 
@@ -121,36 +129,43 @@ compose restart api; healthy
 for _ in $(seq 1 30); do check new > /dev/null && break; sleep 2; done
 check new
 watch_stop
-grep -q 'blocked-name-answered=0 ' "$WORK/watch.txt"
+grep -qE 'asked=[1-9][0-9]+ failed=0 blocked-name-answered=0 ' "$WORK/watch.txt"
 for n in $OLDNAMES; do blocked "$CID" $n no; done
 for n in nordvpn.com bet365.com googlesyndication.com; do blocked "$CID" $n yes; done
 compose exec -T api python -m ppdns selftest
 
-say "6. One list off and on again without a new version, and it stays off after a restart"
-AFTER='import sys; sys.path.insert(0, "/app")
-from ppdns import config, lists; from ppdns.adguard import AdGuard
-s = config.Settings.from_env(); a = AdGuard(s.adguard_url, s.adguard_user, s.adguard_password)
-key, on = sys.argv[1], sys.argv[2] == "on"
-url = next(lists.filter_url(s.lists_dir, x) for x in lists.SOURCES if x.key == key)
-f = next(f for f in a.filters() if f["url"] == url)
-a._call("POST", "/control/filtering/set_url", {"url": url, "whitelist": False, "data": {"name": f["name"], "url": url, "enabled": on}})
-print(key, "on" if on else "off")'
-compose exec -T api python -c "$AFTER" hagezi-bypass off
+say "6. One list off and on again from outside, without a new version. It stays off after a restart"
+switch() {
+  { grep -E '^PPDNS_ADGUARD_(USER|PASSWORD)=' "$ROOT/dns/.env"; echo PPDNS_ADMIN_BIND=127.0.0.1; echo "PPDNS_ADMIN_PORT=$(port adguard 3000)"; } > "$WORK/outside.env"
+  python3 "$ASSETS/list_switch.py" "$WORK/outside.env" "$1" "$2"
+}
+switch "HaGeZi DoH/VPN/TOR/proxy bypass" off
 blocked "$CID" nordvpn.com no
 compose restart api; healthy
 blocked "$CID" nordvpn.com no
-compose exec -T api python -c "$AFTER" hagezi-bypass on
+switch "HaGeZi DoH/VPN/TOR/proxy bypass" on
 blocked "$CID" nordvpn.com yes
+switch "HaGeZi Multi PRO" off
+blocked "$CID" googlesyndication.com no
+switch "HaGeZi Multi PRO" on
+blocked "$CID" googlesyndication.com yes
+if switch "no such list" off; then exit 1; fi
 
-say "7. Going back without the copies: what the old version does"
-git checkout -q "$OLD"
-compose up -d --build || true
-sleep 45
-if curl -fsS "http://127.0.0.1:$(port api 8053)/healthz"; then echo "NAIVE ROLLBACK: the API answers"; else echo "NAIVE ROLLBACK: the API does not answer"; fi
-compose logs --no-color --tail 200 api | grep -E 'Error|error' | tail -3 || true
-compose exec -T api python - old < "$ASSETS/check.py" || echo "NAIVE ROLLBACK: the four lists are not in place"
+say "7. Back to $BACK after a finished upgrade"
+CID2=$(new_client)
+ids; watch_start
+up "$BACK"; healthy; settle new 7; steady
+watch_stop; ids
+grep -qE 'asked=[1-9][0-9]+ failed=0 blocked-name-answered=0 ' "$WORK/watch.txt"
+known "$CID"; known "$CID2"
+compose restart api; healthy; settle new 7; steady
+for n in nordvpn.com bet365.com googlesyndication.com; do blocked "$CID" $n yes; done
+for n in $OLDNAMES; do blocked "$CID" $n no; done
+compose exec -T api python -m ppdns selftest
+echo "-- and forward again"
+up "$NEW"; healthy; settle new 7
 
-say "8. Going back with the copies"
+say "8. The old addresses again, from the copies: only to set up the next step"
 compose stop api adguard
 docker run --rm -v ppdns-upgrade_conf:/conf -v ppdns-upgrade_work:/work -v "$WORK/saved":/saved:ro alpine:3.24 sh -c \
   'rm -rf /work/userfilters /work/data/filters && tar xzf /saved/conf.tar.gz -C /conf && tar xzf /saved/lists.tar.gz -C /work'
@@ -161,9 +176,18 @@ for n in $OLDNAMES nordvpn.com bet365.com; do blocked "$CID" $n yes; done
 compose exec -T api python -m ppdns selftest
 compose restart api; healthy; check old
 
-say "9. And forward again from there"
-up "$NEW"; healthy
-for _ in $(seq 1 30); do check new > /dev/null && break; sleep 2; done
-check new
+say "9. Forward while the old lists cannot be removed, then back to $BACK with both sets in place"
+touch "$WORK/state/refuse"
+up "$NEW"; healthy; settle both 9
+watch_start
+up "$BACK"; healthy; settle both 9; steady
+watch_stop
+grep -qE 'asked=[1-9][0-9]+ failed=0 blocked-name-answered=0 ' "$WORK/watch.txt"
+compose restart api; healthy; settle both 9
+for n in nordvpn.com bet365.com googlesyndication.com; do blocked "$CID" $n yes; done
+compose exec -T api python -m ppdns selftest
+rm "$WORK/state/refuse"
+echo "-- and forward again: the old addresses go"
+up "$NEW"; healthy; settle new 7
 blocked "$CID" nordvpn.com yes
 say "ALL STEPS PASSED"

@@ -32,6 +32,13 @@ for source in (x for x in lists.SOURCES if x.key.startswith("hagezi-")):
         bad.append(source.key)
 left = sum(1 for url in filters if url and url.startswith("https://raw.githubusercontent.com/hagezi/"))
 print(f"lists left on the old address: {left}")
+total = AdGuard(s.adguard_url, s.adguard_user, s.adguard_password).filters()
+empty = [f.get("name") for f in total if not f.get("rules_count")]
+print(f"lists: {len(total)}, empty: {len(empty)}, addresses there twice: {len(total) - len(filters)}")
+if empty or len(total) != len(filters):
+    bad.append("empty or double lists")
+if len(sys.argv) > 2 and len(total) != int(sys.argv[2]):
+    bad.append(f"not {sys.argv[2]} lists")
 if want == "new" and left:
     bad.append("old addresses")
 print("CHECK", want, "FAILED: " + ", ".join(bad) if bad else "OK")
