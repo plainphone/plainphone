@@ -399,10 +399,12 @@ def _cert_days(path: str):
 
 
 def wait_for_adguard(adguard: AdGuard, timeout: float = 300) -> None:
+    """AdGuard answers on /control/status before all its other routes are there, so ask one of those too."""
     deadline = time.time() + timeout
     while True:
         try:
             adguard.status()
+            adguard.filters()
             return
         except Exception:  # noqa: BLE001
             if time.time() > deadline:
