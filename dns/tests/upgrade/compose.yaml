@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# On top of dns/compose.yaml and dns/compose.test.yaml, for the upgrade test only.
+services:
+  github:
+    image: python:3.15-alpine
+    command: ["python", "/assets/github.py", "files"]
+    volumes:
+      - ${ASSETS}:/assets:ro
+      - ${WORK}/files:/files:ro
+      - ${WORK}/state:/state:ro
+      - ${WORK}/github-certs:/certs:ro
+    networks:
+      default:
+        aliases: [raw.githubusercontent.com]
+  proxy:
+    image: python:3.15-alpine
+    command: ["python", "/assets/github.py", "proxy"]
+    volumes:
+      - ${ASSETS}:/assets:ro
+      - ${WORK}/state:/state:ro
+  init:
+    depends_on: [github]
+    environment:
+      SSL_CERT_FILE: /certs/ca-bundle.crt
+    volumes:
+      - ./tests/.certs:/certs:ro
+  api:
+    depends_on: [proxy]
+    environment:
+      SSL_CERT_FILE: /certs/ca-bundle.crt
+      PPDNS_ADGUARD_URL: http://proxy:3000

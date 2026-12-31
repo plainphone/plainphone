@@ -1,0 +1,26 @@
+# One-off check of an upgrade from the old HaGeZi addresses. Lives on this branch only; not for main.
+name: DNS upgrade test
+
+on:
+  push:
+    branches: [test/hagezi-upgrade]
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    if: github.repository == 'plainphone/plainphone'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Upgrade, refuse a removal, turn a list off, roll back
+        run: |
+          cp -r dns/tests/upgrade "$RUNNER_TEMP/upgrade"
+          git clone -q . "$RUNNER_TEMP/stack"
+          cd "$RUNNER_TEMP/stack"
+          bash "$RUNNER_TEMP/upgrade/run.sh" f4c7df74d8f376494c1a76d72ca213936c7d9a4c a049b474b975499a71f755be2ca92bcc5af80867
