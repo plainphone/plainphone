@@ -11,4 +11,5 @@ allowBuilds:
   '@parcel/watcher': false
   esbuild: true
 overrides:
+  "jsdom@26>parse5": "^8.1.1"
   cross-spawn: ">=7.1.1 <8"
