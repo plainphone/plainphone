@@ -94,10 +94,15 @@ class QuickMessageFallbackTest {
             "SOS von Kim: dringend. Standort: $link. Gesendet über Plainphone.",
             "SOS von Kim: braucht Hilfe. Standort: unbekannt. Gesendet über Plainphone.",
         ),
+        "fr" to listOf(
+            "SOS de Kim : urgent (SOS discret). Position : inconnue. Envoyé via Plainphone.",
+            "SOS de Kim : urgent. Position : $link. Envoyé via Plainphone.",
+            "SOS de Kim : a besoin d'aide. Position : inconnue. Envoyé via Plainphone.",
+        ),
     )
 
     @Test
-    fun `the SOS SMS is written in the phone's language, all five`() {
+    fun `the SOS SMS is written in the phone's language`() {
         for ((tag, expected) in sms) {
             val context = phone(tag)
             assertThat(sosSmsText(context, "Kim", "urgent", "power", null, null)).isEqualTo(expected[0])
@@ -123,7 +128,7 @@ class QuickMessageFallbackTest {
         for ((tag, expected) in sms) {
             val hidden = sosSmsText(phone(tag), "Kim", "urgent", "clock", null, null)
             assertThat(hidden).isEqualTo(expected[0])
-            assertThat(hidden).containsMatch("\\((hidden|skjult|dold|verdeckter) SOS\\)")
+            assertThat(hidden).containsMatch("\\((hidden|skjult|dold|verdeckter) SOS\\)|\\(SOS discret\\)")
             assertThat(hidden.length).isAtMost(160)
         }
     }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App updates in strong mode (update/AppUpdateWindow.kt, docs/policies.md "App updates"). -->
+<resources>
+    <string name="install_watchdog_app_updates">Mise à jour des applis approuvées</string>
+    <string name="play_explain_title">Les applis se mettent à jour toutes seules</string>
+    <string name="play_explain_automatic">La nuit, pendant que le téléphone charge en Wi-Fi, les applis que tu as déjà sont mises à jour. Tu n’as rien à faire.</string>
+    <string name="play_explain_manual">Tes parents mettent à jour les applis sur ce téléphone. Demande-leur si une appli dit qu’elle a besoin d’une mise à jour.</string>
+    <string name="play_explain_new_app">Tu veux une nouvelle appli ? Demande à un parent. Ils peuvent l’ajouter à ton téléphone.</string>
+    <string name="sharing_app_updates">La nuit pendant que le téléphone charge en Wi-Fi, ou quand un parent le demande, les applis que tu as peuvent se mettre à jour. Une nouvelle appli installée alors reste masquée jusqu’à ce que tes parents disent oui. Tes parents voient quand cela s’est passé et combien d’applis ont été mises à jour.</string>
+    <string name="sharing_app_updates_manual">Quand un parent le demande, les applis que tu as peuvent se mettre à jour. Une nouvelle appli installée alors reste masquée jusqu’à ce que tes parents disent oui. Tes parents voient quand cela s’est passé et combien d’applis ont été mises à jour.</string>
+</resources>

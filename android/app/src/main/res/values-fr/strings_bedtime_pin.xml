@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Silent bedtime (docs/bedtime.md) -->
+    <string name="channel_quiet">Coucher silencieux</string>
+    <string name="channel_emergency_reply">Réponses des numéros d’urgence</string>
+    <string name="home_bedtime_silent">Le téléphone est silencieux. Seuls les parents et les lignes d’écoute sonnent.</string>
+    <string name="home_bedtime_silent_why">Tout le monde dort mieux quand le téléphone est calme la nuit.</string>
+    <string name="maintenance_silent_bedtime_missing">Le coucher silencieux est activé, mais Android n’a pas donné à Plainphone l’accès à Ne pas déranger. Les appels et les messages de Plainphone sont silencieux. D’autres applis peuvent encore faire du bruit.</string>
+    <string name="maintenance_silent_bedtime_access">Autoriser Ne pas déranger</string>
+
+    <!-- Requests and approval with the parent PIN -->
+    <string name="requests_title">Mes demandes</string>
+    <string name="requests_empty">Rien n’attend. Quand tu demandes une appli ou un contact, cela apparaît ici.</string>
+    <string name="requests_load_failed">Impossible de charger tes demandes. Vérifie la connexion et réessaie.</string>
+    <string name="requests_retry">Réessayer</string>
+    <string name="requests_back">Retour</string>
+    <string name="requests_kind_app">Appli</string>
+    <string name="requests_kind_contact">Contact</string>
+    <string name="requests_status_waiting">En attente d’un parent</string>
+    <string name="requests_status_approved">Approuvé</string>
+    <string name="requests_status_approved_phone">Approuvé sur ce téléphone</string>
+    <string name="requests_status_approved_phone_sending">Approuvé sur ce téléphone. Cela atteint tes parents quand le téléphone est en ligne.</string>
+    <string name="requests_status_declined">Refusé</string>
+    <string name="requests_status_waiting_key">Approuvé. Cela prend effet après le délai d’attente.</string>
+    <string name="requests_parent_here">Un parent est là : approuver avec le PIN</string>
+    <string name="requests_pin_title">Code PIN parent</string>
+    <string name="requests_pin_help">Seul un parent connaît ce code PIN.</string>
+    <string name="requests_pin_hint">Code PIN parent</string>
+    <string name="requests_pin_approve">Approuver</string>
+    <string name="requests_pin_cancel">Annuler</string>
+    <string name="requests_pin_wrong">Ce code PIN n’est pas le bon.</string>
+    <string name="requests_pin_none">Ce téléphone n’a pas encore de code PIN parent. Demande à un parent de répondre dans l’appli à la place.</string>
+    <plurals name="requests_pin_wait">
+        <item quantity="one">Trop d’essais. Réessaie dans %1$d seconde.</item>
+        <item quantity="other">Trop d’essais. Réessaie dans %1$d secondes.</item>
+    </plurals>
+    <string name="requests_already_answered">Un parent a déjà répondu à cette demande. La réponse est affichée ici.</string>
+    <string name="requests_approved_now">Approuvé. Cela prend effet dans la minute.</string>
+    <plurals name="home_requests_waiting">
+        <item quantity="one">%d demande attend une réponse</item>
+        <item quantity="other">%d demandes attendent une réponse</item>
+    </plurals>
+    <string name="requests_kind_more_time">Plus de temps</string>
+    <string name="requests_more_time_total">Temps d’écran aujourd’hui</string>
+    <string name="requests_approved_now_more_time">Approuvé : 15 minutes de plus. Cela prend effet dans la minute.</string>
+    <string name="requests_approve_failed">Impossible d’approuver sur le téléphone. Un parent peut y répondre dans l’appli.</string>
+</resources>

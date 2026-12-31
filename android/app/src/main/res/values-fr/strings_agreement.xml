@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agreement_title">Notre accord familial</string>
+    <string name="agreement_adults_title">Pour les adultes aussi</string>
+    <string name="agreement_adults_hint">Ce sont des suggestions pour les adultes. Rien n’est imposé.</string>
+    <string name="agreement_see_all">Tout voir</string>
+</resources>

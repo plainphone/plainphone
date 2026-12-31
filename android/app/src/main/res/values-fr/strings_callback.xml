@@ -1,0 +1,11 @@
+<resources>
+    <string name="callback_ask">Demander à un parent de m’appeler</string>
+    <string name="callback_hint">Tes parents t’appellent sur ton propre numéro. Le SOS et le 112 fonctionnent comme avant.</string>
+    <string name="callback_waiting">En attente d’une connexion. La demande est envoyée dès que le téléphone est en ligne.</string>
+    <string name="callback_queued">Ta demande est enregistrée. Tes parents la voient dès qu’ils ouvrent l’appli.</string>
+    <string name="callback_sent">Tes parents ont été invités à t’appeler.</string>
+    <string name="callback_done">Un parent a répondu à ta demande.</string>
+    <string name="callback_expired">Personne n’a répondu en 24 heures. Appelle ou envoie un message à tes parents toi-même.</string>
+    <string name="callback_failed">La demande n’a pas pu être envoyée. Appelle ou envoie un message à tes parents toi-même.</string>
+    <string name="sharing_callback">Tu peux demander à tes parents de te rappeler depuis le SOS. Ils appellent le numéro qu’ils ont enregistré pour ton téléphone. La demande n’envoie aucun numéro.</string>
+</resources>

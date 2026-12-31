@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The home screen. Kept apart from strings.xml so parallel work does not collide. -->
+<resources>
+    <string name="home_label">Accueil Plainphone</string>
+    <string name="home_phone">Téléphone</string>
+    <string name="home_messages">Messages</string>
+    <string name="home_all_apps">Toutes les applis</string>
+    <string name="home_back">Retour</string>
+    <string name="home_no_apps">Pas d’autres applis pour le moment.</string>
+    <string name="home_school_until">Temps scolaire jusqu’à %1$s</string>
+    <string name="home_bedtime_until">Coucher jusqu’à %1$s</string>
+    <string name="home_time_used">Terminé pour aujourd’hui</string>
+    <plurals name="home_minutes_left">
+        <item quantity="one">%d min restantes</item>
+        <item quantity="other">%d min restantes</item>
+    </plurals>
+    <string name="home_make_default_title">Utiliser Plainphone comme écran d’accueil</string>
+    <string name="home_make_default_body">Alors seules les applis choisies sont sur ton écran.</string>
+    <string name="home_make_default_button">Choisir Plainphone</string>
+</resources>

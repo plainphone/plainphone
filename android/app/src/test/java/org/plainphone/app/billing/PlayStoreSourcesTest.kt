@@ -54,7 +54,7 @@ class PlayStoreSourcesTest {
         val server = File("../../server/src/lib/billing-mail.ts").readText()
         val block = server.substringAfter("export const consentText = {").substringBefore("}")
         val expected = Regex("""(\w+): "([^"]+)",""").findAll(block).associate { it.groupValues[1] to it.groupValues[2] }
-        assertThat(expected.keys).containsExactly("en", "da", "sv", "nb", "de")
+        assertThat(expected.keys).containsExactly("en", "da", "sv", "nb", "de", "fr")
         expected.forEach { (locale, text) ->
             val dir = if (locale == "en") "values" else "values-$locale"
             val xml = File("src/main/res/$dir/strings_billing.xml").readText()

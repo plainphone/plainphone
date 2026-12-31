@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Phone and Messages apps and the family inbox (docs/family-inbox.md). -->
+<resources>
+    <string name="when_today">Aujourd’hui</string>
+    <string name="when_yesterday">Hier</string>
+
+    <string name="reach_title">Toujours joignable</string>
+    <string name="reach_help">Lignes d’écoute</string>
+    <string name="reach_footnote">Tu peux toujours appeler tes parents et le 112. Plainphone ne montre pas à tes parents que tu as utilisé une ligne d’écoute.</string>
+    <string name="missed_notice">Tu as manqué un appel de %1$s à %2$s.</string>
+    <string name="missed_call_back">Rappeler</string>
+
+    <string name="contacts_parent">Parent</string>
+    <string name="contacts_approved">Contacts approuvés</string>
+    <string name="contacts_all">Contacts</string>
+    <string name="contacts_empty_title">Pas encore de contacts</string>
+    <string name="contacts_not_now">Pas disponible pour le moment à cause d’une règle.</string>
+
+    <string name="history_loading">Chargement…</string>
+    <string name="recents_empty_hint">Les appels que tu passes et reçois apparaissent ici.</string>
+    <string name="recent_declined">Refusé</string>
+    <string name="recent_blocked">Bloqué</string>
+    <string name="recent_not_approved">Pas un contact approuvé</string>
+    <string name="action_call_back">Rappeler %1$s</string>
+
+    <string name="messages_empty_hint">Les messages de tes contacts approuvés apparaissent ici.</string>
+    <string name="messages_new">Nouveau message</string>
+    <string name="message_hint_to">Message à %1$s</string>
+    <string name="message_sending">Envoi…</string>
+    <string name="message_sent_at">Envoyé %1$s</string>
+    <string name="conversation_read_only_unknown">Tu peux lire ceci, mais pas répondre. Seules les personnes approuvées par tes parents peuvent t’écrire.</string>
+    <string name="conversation_read_only_help">Cette conversation ne peut être que lue ici. Ouvre Lignes d’écoute pour les contacter.</string>
+    <string name="conversation_read_only_mms">Les images et les messages de groupe ne peuvent pas s’afficher ici, et tu ne peux pas y répondre.</string>
+
+    <string name="inbox_title">Famille</string>
+    <string name="inbox_row_hint">Envoyer un message rapide à tes parents</string>
+    <string name="inbox_to">À %1$s</string>
+    <string name="inbox_to_parents">À tes parents</string>
+    <string name="inbox_empty_title">Rien ici pour le moment</string>
+    <string name="inbox_empty">Tes messages à tes parents apparaissent ici. Ils peuvent aussi répondre ici.</string>
+    <string name="inbox_who_reads">Tes parents peuvent lire cette conversation. Le serveur Plainphone peut aussi la lire, et la supprime après 30 jours.</string>
+    <string name="inbox_check_in">Je suis à la maison</string>
+    <string name="inbox_check_in_text">Je suis à la maison</string>
+    <string name="inbox_nothing_to_send">Tes parents n’ont pas encore ajouté de messages rapides.</string>
+    <string name="inbox_state_sent">Envoyé %1$s</string>
+    <string name="inbox_state_delivered">Distribué %1$s</string>
+    <string name="inbox_state_sms">Envoyé en SMS %1$s</string>
+    <string name="inbox_notification_from">%1$s dans Famille</string>
+
+    <string name="sharing_inbox">La messagerie familiale est activée. Tes parents voient les messages que tu y envoies, et le serveur Plainphone les conserve 30 jours.</string>
+    <string name="sharing_inbox_check_in">« Je suis à la maison » n’envoie aucune position.</string>
+</resources>

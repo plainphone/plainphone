@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modes and contact groups (docs/modes.md). -->
+<resources>
+    <string name="mode_preset_school">École</string>
+    <string name="mode_preset_homework">Devoirs</string>
+    <string name="mode_preset_free">Temps libre</string>
+    <string name="mode_preset_night">Nuit</string>
+    <string name="mode_preset_custom">Mode perso</string>
+    <!-- Home screen, under the date: "Homework until 17:00". -->
+    <string name="home_mode_until">%1$s jusqu’à %2$s</string>
+    <string name="group_family">Famille</string>
+    <string name="group_friends">Amis</string>
+    <string name="group_others">Autres</string>
+    <!-- "What can my parents see?" -->
+    <string name="sharing_mode_now">Mode actuel : %1$s. Tes parents choisissent les modes et quand ils sont actifs.</string>
+    <string name="sharing_mode_groups">Qui peut appeler et écrire maintenant : %1$s. Tes parents, le 112 et les lignes d’écoute le peuvent toujours.</string>
+    <string name="sharing_mode_only_parents">Seuls tes parents, le 112 et les lignes d’écoute peuvent appeler et écrire maintenant.</string>
+    <string name="sharing_mode_everyone">Tout le monde sur ta liste peut appeler et écrire maintenant.</string>
+    <!-- Plainphone status screen. -->
+    <string name="status_mode">Mode actuel : %1$s.</string>
+    <string name="status_mode_until">Mode actuel : %1$s, jusqu’à %2$s.</string>
+    <plurals name="status_mode_contacts">
+        <item quantity="one">Dans ce mode, %1$d d’entre eux peut appeler et écrire. Les parents, le 112 et les lignes d’écoute le peuvent toujours.</item>
+        <item quantity="other">Dans ce mode, %1$d d’entre eux peuvent appeler et écrire. Les parents, le 112 et les lignes d’écoute le peuvent toujours.</item>
+    </plurals>
+</resources>

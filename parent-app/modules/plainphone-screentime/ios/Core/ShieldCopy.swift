@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The words on a shield. The Shield Configuration extension has no React Native and no i18n
-// files, so its copy lives here in the app's five languages (da, en, sv, nb, de). Short and calm:
+// files, so its copy lives here in the app's languages (da, en, sv, nb, de, fr). Short and calm:
 // the child should know why the app is closed and that the parents decide.
 
 import Foundation
@@ -17,6 +17,7 @@ public struct ShieldCopy: Sendable, Equatable {
     "sv": .init(title: "Appen är stängd just nu", subtitle: "Dina föräldrar väljer vilka appar som är öppna på den här telefonen.", close: "OK"),
     "nb": .init(title: "Appen er stengt akkurat nå", subtitle: "Foreldrene dine velger hvilke apper som er åpne på denne telefonen.", close: "OK"),
     "de": .init(title: "Diese App ist gerade geschlossen", subtitle: "Deine Eltern wählen, welche Apps auf diesem Handy offen sind.", close: "OK"),
+    "fr": .init(title: "Cette appli est fermée pour le moment", subtitle: "Tes parents choisissent quelles applis sont ouvertes sur ce téléphone.", close: "OK"),
   ]
 
   public static let languages = all.keys.sorted()

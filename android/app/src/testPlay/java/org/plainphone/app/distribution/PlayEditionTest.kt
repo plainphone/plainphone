@@ -179,6 +179,7 @@ class PlayEditionTest {
             "sv" to listOf("Installerade appar", "Andra åtgärder"),
             "nb" to listOf("Installerte apper", "Andre handlinger"),
             "de" to listOf("Installierte Apps", "Andere Aktionen"),
+            "fr" to listOf("Applis installées", "Autres actions"),
         )
         for ((language, names) in dataTypes) {
             val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
@@ -198,6 +199,7 @@ class PlayEditionTest {
             "sv" to listOf("Installerade appar", "Andra åtgärder"),
             "nb" to listOf("Installerte apper", "Andre handlinger"),
             "de" to listOf("Installierte Apps", "Andere Aktionen"),
+            "fr" to listOf("Applis installées", "Autres actions"),
         )
         val question = checkNotNull(Distribution.APP_DATA)
         val texts = mutableSetOf<String>()
@@ -213,7 +215,7 @@ class PlayEditionTest {
             texts += listOf(question.title, question.agree, question.notice, question.on, question.stop, question.off, question.moreTimeBody, question.moreTimeAgree)
                 .map(localized::getString)
         }
-        assertThat(texts).hasSize(5 * 8)
+        assertThat(texts).hasSize(6 * 8)
     }
 
     /** The text sent to Google with the declaration is the text on the screen. */

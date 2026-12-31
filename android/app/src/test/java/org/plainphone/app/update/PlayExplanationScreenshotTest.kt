@@ -72,7 +72,7 @@ class PlayExplanationScreenshotTest(private val screen: String, private val lang
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}-dark={2}")
         fun cases(): List<Array<Any>> = listOf("play", "manual", "sharing").flatMap { screen ->
-            listOf("en", "da", "sv", "nb", "de").flatMap { lang ->
+            listOf("en", "da", "sv", "nb", "de", "fr").flatMap { lang ->
                 listOf(false, true).map { dark -> arrayOf<Any>(screen, lang, dark) }
             }
         }

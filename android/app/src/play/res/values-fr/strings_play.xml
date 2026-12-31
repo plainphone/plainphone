@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in the Google Play edition (docs/play/play-edition.md). Drafts: docs/play/permission-declarations.md. -->
+<resources>
+    <string name="disclosure_not_now">Pas maintenant</string>
+    <string name="disclosure_read_again">Relire</string>
+
+    <string name="disclosure_guard_title">Protection Plainphone</string>
+    <string name="disclosure_guard_body">Plainphone utilise AccessibilityService API d’Android pour la protection Plainphone. La protection en a besoin pour :\n• fermer les applis que ton parent n’a pas autorisées\n• fermer les applis quand leur temps est écoulé\n• protéger Plainphone lui-même : fermer les pages de réglages où il peut être désactivé ou désinstallé\n\nPlainphone collecte ces données pour la protection et les règles de ton parent. Elles ne sont envoyées au serveur Plainphone, où ton parent peut les voir, que si tu dis oui sur un écran à part :\n• Applis installées: quelles applis sont sur ce téléphone, pour que ton parent puisse choisir lesquelles autoriser. La liste vient d’Android.\n• Autres actions: combien de minutes tu utilises les applis chaque jour, au total et dans chaque appli qui a sa propre limite de temps. La protection vérifie les minutes de l’appli ouverte, pour pouvoir la fermer quand le temps est écoulé. Ton parent peut aussi s’en servir pour suivre ton temps d’écran, par exemple dans un résumé hebdomadaire. L’accès aux données d’utilisation d’Android les compte, et elles ne sont envoyées que si tu dis oui et que ton parent fixe une limite de temps.\n\nLa protection lit aussi ceci, mais cela reste sur ce téléphone :\n• Quelle appli est ouverte, pour savoir quand la fermer.\n• Le texte des pages de réglages et de désinstallation d’Android, pour trouver les pages à fermer.</string>
+    <string name="disclosure_guard_agree">Accepter et continuer</string>
+    <string name="disclosure_guard_declined">Sans la protection, Plainphone ne peut pas fermer les applis que ton parent n’a pas autorisées. La configuration attend ici jusqu’à ce que tu sois prêt.</string>
+    <string name="disclosure_guard_declined_off">La protection Plainphone est maintenant désactivée. Elle ne ferme plus les applis ni les pages de réglages, et elle ne lit plus quelle appli est ouverte. Ton parent peut voir qu’elle est désactivée.\n\nLa protection reste désactivée jusqu’à ce que tu acceptes le texte.\n\nCela ne change pas ce que ton parent peut voir de tes applis et de ton temps d’écran. Tu choisis cela sous « Que peuvent voir mes parents ? ».</string>
+    <string name="disclosure_guard_back">Retour à Aujourd’hui</string>
+    <string name="disclosure_guard_updated">Le texte sur ce que fait la protection Plainphone et quelles données Plainphone collecte est nouveau. La protection est désactivée jusqu’à ce que tu l’aies lu et accepté.</string>
+    <string name="disclosure_guard_off">La protection Plainphone est désactivée parce que tu as choisi « Pas maintenant ». Elle reste désactivée jusqu’à ce que tu aies lu le texte et accepté.</string>
+    <string name="disclosure_guard_updated_read">Lire</string>
+
+    <string name="app_data_title">Partager tes applis et ton temps d’écran ?</string>
+    <string name="app_data_body">Plainphone aimerait collecter ces données et les envoyer au serveur Plainphone, même quand Plainphone est fermé. Ton parent peut les voir là :\n• Applis installées: les noms des applis sur ce téléphone, pour que ton parent puisse choisir lesquelles autoriser. La liste est envoyée maintenant et chaque fois que tes applis changent.\n• Autres actions: combien de minutes tu utilises les applis chaque jour, au total et dans chaque appli qui a sa propre limite de temps, pour que ton parent puisse suivre ton temps d’écran, par exemple dans un résumé hebdomadaire. Elles ne sont envoyées que si ton parent fixe une limite de temps.\n\nSi tu choisis « Pas maintenant », rien de cela n’est envoyé :\n• Ton parent ne peut pas voir tes applis ni tes minutes, donc il lui est plus difficile d’autoriser de nouvelles applis.\n• Les limites de temps de ton parent comptent toujours. Les minutes restent sur ce téléphone.\n• Ton parent peut voir que tu ne partages pas cela.\n\nTu peux changer ta réponse à tout moment sous « Que peuvent voir mes parents ? ».</string>
+    <string name="app_data_agree">Accepter et partager</string>
+    <string name="app_data_notice">Ton parent doit-il pouvoir voir tes applis et ton temps d’écran ? Rien de cela n’est envoyé tant que tu n’as pas dit oui.</string>
+    <string name="app_data_read">Lire et choisir</string>
+    <string name="app_data_on">Ton parent peut voir quelles applis sont sur ce téléphone, et combien de minutes tu utilises les applis chaque jour s’il a fixé une limite de temps.</string>
+    <string name="app_data_stop">Ne plus partager les applis et le temps d’écran</string>
+    <string name="app_data_off">Tes applis et ton temps d’écran ne sont pas partagés. Ton parent peut voir qu’ils ne le sont pas. Ce que le téléphone a envoyé plus tôt n’est pas effacé par cela.</string>
+    <string name="app_data_weekly_summary_off">Une fois par semaine, tes parents reçoivent un résumé : tes demandes, les changements de règles et les moments où le téléphone n’a pas donné de nouvelles. Le temps d’écran et les applis les plus utilisées n’y figurent que pour les jours où tu les as partagés. Il ne montre jamais les messages, les appels ni ce que tu fais dans les applis.</string>
+    <string name="app_data_more_time_body">Quand tu demandes à ton parent, Plainphone envoie deux choses au serveur Plainphone : le nom de cette appli, et le fait que tu as utilisé tout son temps aujourd’hui. Ton parent peut le voir là, avec ce que tu écris ici.\n\nRien n’est envoyé tant que tu n’as pas appuyé sur « Accepter et envoyer ». Le reste de tes applis et ton temps d’écran ne sont toujours pas partagés.</string>
+    <string name="app_data_more_time_agree">Accepter et envoyer</string>
+
+    <string name="disclosure_location_title">Position pour Localiser</string>
+    <string name="disclosure_location_body">Plainphone collecte des données de localisation pour que Localiser, « Ça va ? » et le bouton SOS fonctionnent, même si l’appli est fermée ou non utilisée.\n\nChaque fois que ton parent demande où est le téléphone, tu vois un avis. Ton parent peut aussi partager la position toutes les 5 minutes pendant une durée choisie, au maximum une semaine ; un avis reste alors visible tout le temps. Seule la dernière position est conservée.</string>
+    <string name="disclosure_location_agree">Autoriser la position</string>
+
+    <string name="monitoring_channel">Plainphone est activé</string>
+    <string name="monitoring_title">Plainphone est activé</string>
+    <string name="monitoring_body">Les règles de tes parents s’appliquent sur ce téléphone. Appuie pour voir ce qu’ils peuvent voir.</string>
+    <string name="plus_monthly">Mensuel, %1$s</string>
+    <string name="plus_yearly">Annuel, %1$s</string>
+    <string name="plus_renewal">Renouvellement automatique. Gère ou résilie dans ta boutique d’applications.</string>
+    <string name="plus_restore">Restaurer les achats</string>
+    <string name="plus_busy">Connexion à la boutique…</string>
+    <string name="plus_waiting">En attente de la confirmation de Plus par le serveur.</string>
+    <string name="plus_empty">Aucun abonnement actif trouvé.</string>
+    <string name="plus_failed">Impossible de joindre la boutique. Réessaie.</string>
+    <string name="plus_refresh">Vérifier l’offre</string>
+    <string name="plus_active">Plus est actif pour ce foyer.</string>
+    <string name="plus_title">Plus ajoute plus de téléphones, plus de personnes de confiance et une assistance prioritaire.</string>
+    <string name="plan_pairing_limit">Ce foyer n’a plus de place pour d’autres téléphones sur l’offre gratuite. Un parent peut voir l’offre dans l’appli parent.</string>
+    <string name="plan_over_limit">%1$d téléphones, l’offre gratuite en couvre %2$d. Tes téléphones fonctionnent comme avant.</string>
+</resources>

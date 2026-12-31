@@ -68,7 +68,7 @@ internal class PhoneLanguage(private val app: Application) {
     }
 
     companion object {
-        private val supported = setOf("da", "en", "sv", "nb", "de")
+        private val supported = setOf("da", "en", "sv", "nb", "de", "fr")
 
         fun supportedTag(tag: String?): String? = tag?.takeIf { it in supported }
 

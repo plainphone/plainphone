@@ -1,0 +1,25 @@
+<resources>
+    <string name="sos_title">SOS</string>
+    <string name="sos_back">Retour</string>
+    <string name="sos_intro">Maintiens un bouton pendant 3 secondes.</string>
+    <string name="sos_urgent">Urgent : j’ai besoin d’aide maintenant</string>
+    <string name="sos_help">J’ai besoin d’aide</string>
+    <string name="sos_emergency">Appeler le 112</string>
+    <string name="sos_hold">Maintiens pour envoyer un SOS.</string>
+    <string name="sos_hold_emergency">Maintiens pour appeler le 112.</string>
+    <string name="sos_undo">Annuler</string>
+    <string name="sos_sending_in">Envoi dans %1$d s</string>
+    <string name="sos_stop_call">Arrêter l’appel</string>
+    <string name="sos_sent">SOS envoyé à %1$s</string>
+    <string name="sos_seen">Vu par un parent</string>
+    <string name="sos_pending">Tentative d’envoi du SOS…</string>
+    <string name="sos_failed">Le SOS n’a pas pu être envoyé.</string>
+    <string name="sos_no_parents">Tes parents peuvent ajouter des numéros pour les appels et SMS dans leur tableau de bord.</string>
+    <string name="sos_sent_to">Envoyé à %1$s à %2$s</string>
+    <string name="sos_seen_by">Vu par %1$s</string>
+    <string name="sos_location">Ta position peut être incluse.</string>
+    <string name="sos_confirm">Confirmer</string>
+    <string name="sos_starting_in">Démarrage dans %1$d s</string>
+    <string name="sos_report_received">SOS envoyé à Plainphone à %1$s</string>
+    <string name="sos_call_missed">Ton SOS a été envoyé, mais l’appel à tes parents n’a pas pu démarrer. Appelle-les toi-même, ou utilise Appeler le 112.</string>
+</resources>

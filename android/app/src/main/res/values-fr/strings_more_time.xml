@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Asking for more time and the 5-minute warning (docs/time-limits.md). Child-facing: short, calm, no urgency. -->
+<resources>
+    <string name="more_time_ask">Demander plus de temps</string>
+    <string name="more_time_reason_hint">Dis à ton parent pourquoi (facultatif)</string>
+    <string name="more_time_send">Envoyer</string>
+    <string name="more_time_saved_title">Enregistré</string>
+    <string name="more_time_saved_body">C’est envoyé quand le téléphone est en ligne.</string>
+    <string name="more_time_waiting_title">Envoyé à un parent</string>
+    <string name="more_time_waiting_body">En attente d’une réponse.</string>
+    <string name="more_time_no_answer_title">Pas encore de réponse</string>
+    <string name="more_time_reach_parent_body">Tu peux toujours appeler ou envoyer un message à un parent.</string>
+    <string name="more_time_approved_title">Un parent a dit oui</string>
+    <string name="more_time_approved_until">Jusqu’à %1$s</string>
+    <string name="more_time_approved_rest_of_day">Pour le reste de la journée</string>
+    <string name="more_time_declined_title">Un parent a dit non cette fois</string>
+    <string name="more_time_expired_title">Personne n’a répondu à temps</string>
+    <string name="more_time_tomorrow_body">Ça s’ouvre à nouveau demain. Les appels et messages fonctionnent toujours.</string>
+    <string name="more_time_unavailable_title">Demander n’est pas possible pour le moment</string>
+
+    <string name="limit_warning_channel">Avis de limite de temps</string>
+    <plurals name="limit_warning_app">
+        <item quantity="one">Moins de %1$d minute restante dans %2$s aujourd’hui</item>
+        <item quantity="other">Moins de %1$d minutes restantes dans %2$s aujourd’hui</item>
+    </plurals>
+    <plurals name="limit_warning_total">
+        <item quantity="one">Moins de %1$d minute restante du temps d’écran d’aujourd’hui</item>
+        <item quantity="other">Moins de %1$d minutes restantes du temps d’écran d’aujourd’hui</item>
+    </plurals>
+</resources>

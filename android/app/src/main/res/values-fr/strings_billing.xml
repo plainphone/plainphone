@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paid early unlock (docs/billing.md). Only Play builds show these. -->
+<resources>
+    <string name="early_unlock_waiting">Ce changement attend jusqu’à %1$s.</string>
+    <string name="early_unlock_keep_waiting">Continuer d’attendre (gratuit)</string>
+    <string name="early_unlock_pay">Débloquer dans environ %1$d min pour %2$s</string>
+    <string name="early_unlock_title">Déblocage anticipé</string>
+    <string name="early_unlock_info_price">Prix : %1$s TTC, payé via Google Play.</string>
+    <string name="early_unlock_info_when">Le changement prend effet environ %1$d min après le paiement.</string>
+    <string name="early_unlock_info_cap">Tu peux utiliser un déblocage anticipé au maximum une fois tous les 7 jours.</string>
+    <string name="early_unlock_info_withdraw">Tu as un droit de rétractation de 14 jours. Jusqu’à ce que le changement prenne effet, tu peux utiliser « Se rétracter du contrat » ici sur Aujourd’hui et récupérer ton argent.</string>
+    <string name="early_unlock_consent">Je demande que le déblocage anticipé commence maintenant, avant la fin du délai de rétractation de 14 jours. Je comprends que je perds mon droit de rétractation une fois le déblocage anticipé livré.</string>
+    <string name="early_unlock_pay_now">Payer %1$s</string>
+    <string name="early_unlock_scheduled">Ton déblocage anticipé est prévu pour %1$s.</string>
+    <string name="early_unlock_withdraw">Se rétracter du contrat</string>
+    <string name="early_unlock_withdraw_confirm">Confirmer la rétractation</string>
+    <string name="early_unlock_contract_number">Numéro de contrat : %1$s</string>
+    <string name="early_unlock_withdraw_effect">Tu récupères ton argent, et le changement garde son délai d’origine.</string>
+    <string name="early_unlock_cap">Tu peux utiliser un déblocage anticipé à nouveau à partir du %1$s.</string>
+    <string name="early_unlock_busy">Un instant…</string>
+    <string name="early_unlock_paid">Paiement reçu.</string>
+    <string name="early_unlock_paid_confirming">Paiement reçu. Ton téléphone le confirme sous peu.</string>
+    <string name="early_unlock_pending">Google Play attend ton paiement. Le déblocage est programmé dès qu’il est confirmé.</string>
+    <string name="early_unlock_unavailable">Google Play ne peut pas prendre ce paiement pour le moment. Rien n’a été débité.</string>
+    <string name="early_unlock_failed">Cela n’a pas fonctionné. Rien n’a été débité. Réessaie plus tard.</string>
+    <string name="early_unlock_withdraw_failed">La rétractation n’a pas abouti. Réessaie dans un instant.</string>
+    <string name="early_unlock_withdrawn">Rétractation effectuée. Tu récupères ton argent, et le changement garde son délai d’origine.</string>
+    <string name="early_unlock_withdraw_too_late">Le changement a déjà pris effet, il n’est plus possible de se rétracter du contrat.</string>
+</resources>

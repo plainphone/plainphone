@@ -97,6 +97,6 @@ class PlayAskMoreTimeTest(private val language: String, private val large: Boole
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-large={1}")
-        fun cases(): List<Array<Any>> = listOf("en", "da", "sv", "nb", "de").flatMap { l -> listOf(false, true).map { arrayOf<Any>(l, it) } }
+        fun cases(): List<Array<Any>> = listOf("en", "da", "sv", "nb", "de", "fr").flatMap { l -> listOf(false, true).map { arrayOf<Any>(l, it) } }
     }
 }

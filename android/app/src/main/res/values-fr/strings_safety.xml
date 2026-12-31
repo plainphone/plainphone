@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- "Ring the phone", "Are you okay?" and location notices (docs/location.md). -->
+<resources>
+    <string name="safety_channel_ring">Faire sonner le téléphone</string>
+    <string name="safety_channel_checkin">Ça va ?</string>
+    <string name="safety_channel_location">Position partagée</string>
+
+    <string name="ring_eyebrow">De ton parent</string>
+    <string name="ring_title">Ton parent te cherche</string>
+    <string name="ring_body">Appuie sur le bouton pour que ton parent sache que tu as entendu.</string>
+    <string name="ring_here">Je suis là</string>
+    <string name="ring_notice">Appuie pour ouvrir, puis appuie sur Je suis là.</string>
+    <string name="ring_thanks">Merci. Ton parent est au courant.</string>
+    <string name="ring_keeps_going">Ton parent a demandé que le son continue. Ça s’arrête dans %1$s.</string>
+
+    <string name="checkin_eyebrow">De ton parent</string>
+    <string name="checkin_title">Ça va ?</string>
+    <string name="checkin_body">Réponds avant %1$s.</string>
+    <string name="checkin_body_location">Réponds avant %1$s. Si tu n’as pas répondu d’ici là, ta position est envoyée une fois à ton parent.</string>
+    <string name="checkin_ok">Oui, ça va</string>
+    <string name="checkin_call">Appelle-moi</string>
+    <string name="checkin_notice">Réponds avant %1$s.</string>
+
+    <string name="location_sent_title">Position envoyée</string>
+    <string name="location_sent_find">Ton parent a appuyé sur Localiser, et ta position a été envoyée à %1$s.</string>
+    <string name="location_sent_checkin">Tu n’as pas répondu à « Ça va ? », donc ta position a été envoyée à ton parent à %1$s.</string>
+    <string name="location_always_title">Ta position est partagée avec ton parent</string>
+    <string name="location_always_body">Toutes les 5 minutes, jusqu’à ce que ton parent le désactive.</string>
+    <string name="location_always_body_until">Toutes les 5 minutes, jusqu’à %1$s. Ensuite seulement quand ton parent appuie sur Localiser ou que tu ne réponds pas à « Ça va ? ».</string>
+    <string name="location_always_badge_until">Ta position est partagée jusqu’à %1$s</string>
+
+    <string name="sharing_open">Que peuvent voir mes parents ?</string>
+    <string name="sharing_title">Que peuvent voir mes parents ?</string>
+    <string name="sharing_mode_off">Ton parent ne peut pas voir où tu es. La localisation est désactivée.</string>
+    <string name="sharing_mode_find">Ton parent reçoit ta position seulement quand il appuie sur Localiser, et voit alors où tu étais à ce moment. Tu reçois un avis à chaque fois.</string>
+    <string name="sharing_mode_checkin">Ton parent reçoit ta position quand il appuie sur Localiser, ou si tu ne réponds pas à « Ça va ? » à temps, et voit alors où tu étais à ce moment. Tu reçois un avis à chaque fois.</string>
+    <string name="sharing_mode_always">Ta position est partagée toutes les 5 minutes jusqu’à %1$s. Ensuite, seulement quand ton parent appuie sur Localiser ou que tu ne réponds pas à « Ça va ? ».</string>
+    <string name="sharing_mode_always_open">Ta position est partagée toutes les 5 minutes. Tu vois cet avis tout le temps.</string>
+    <string name="sharing_only_latest">Ton parent ne voit que la dernière position, jamais un historique.</string>
+    <string name="sharing_weekly_summary">Une fois par semaine, tes parents reçoivent un résumé : ton temps d’écran chaque jour, tes applis les plus utilisées, tes demandes, les changements de règles et les moments où le téléphone était hors contact. Il ne montre jamais les messages, les appels ni ce que tu fais dans les applis.</string>
+    <string name="sharing_latest">Quand ta position a été envoyée</string>
+    <string name="sharing_none">Ta position n’a pas été envoyée au cours des 30 derniers jours.</string>
+    <string name="sharing_why_find">Ton parent a appuyé sur Localiser</string>
+    <string name="sharing_why_checkin">Pas de réponse à « Ça va ? »</string>
+    <string name="sharing_why_always">Toujours activé</string>
+    <string name="sharing_range">%1$s à %2$s</string>
+    <string name="sharing_log_note">Cette liste est seulement sur ce téléphone, et conserve les 30 derniers jours.</string>
+</resources>

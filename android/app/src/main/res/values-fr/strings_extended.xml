@@ -1,0 +1,53 @@
+<resources>
+    <string name="ext_section_title">Contacts familiaux</string>
+    <string name="ext_paused">Tes parents ont mis en pause les messages avec les contacts familiaux. Tu peux toujours bloquer quelqu’un.</string>
+    <string name="ext_invited_question">Tes parents ont invité %1$s. Veux-tu échanger des messages avec %1$s ?</string>
+    <string name="ext_yes">Oui</string>
+    <string name="ext_no_thanks">Non merci</string>
+    <string name="ext_waiting_for">En attente de %1$s</string>
+    <string name="ext_blocked">Bloqué</string>
+    <string name="ext_row_hint">Échanger des messages rapides avec %1$s</string>
+    <string name="ext_changes_title">Ce qui a changé</string>
+    <string name="ext_change_invited">Tes parents ont invité %1$s</string>
+    <string name="ext_change_joined">%1$s a rejoint</string>
+    <string name="ext_change_new_link">%1$s a reçu un nouveau lien de tes parents. Dis oui à nouveau si tu veux échanger des messages.</string>
+    <string name="ext_change_removed">%1$s n’est plus sur ta liste</string>
+    <string name="ext_change_blocked">Tu as bloqué %1$s</string>
+    <string name="ext_only_you_and">Seulement toi et %1$s. Le serveur de Plainphone peut aussi le lire.</string>
+    <string name="ext_who_reads">Seuls toi et %1$s pouvez lire ceci. Le serveur Plainphone peut aussi le lire, et le supprime après 30 jours.</string>
+    <string name="ext_empty_title">Rien ici pour le moment</string>
+    <string name="ext_empty">Envoie un message rapide à %1$s. Les réponses apparaissent ici.</string>
+    <string name="ext_gone_title">Pas sur ta liste</string>
+    <string name="ext_gone">Cette personne n’est plus sur ta liste.</string>
+    <string name="ext_state_not_delivered">Non distribué</string>
+    <string name="ext_shared_location">Tu as partagé ta position</string>
+    <string name="ext_not_during">Pas pendant %1$s</string>
+    <string name="ext_sent_now">En cours d’envoi</string>
+    <string name="ext_not_active">Tu peux écrire à %1$s quand vous avez tous les deux dit oui.</string>
+    <string name="ext_blocked_note">Tu as bloqué %1$s. Rien de %1$s ne t’atteint.</string>
+    <string name="ext_block">Bloquer %1$s</string>
+    <string name="ext_block_title">Bloquer %1$s ?</string>
+    <string name="ext_block_text">%1$s ne pourra plus t’envoyer quoi que ce soit. Seuls tes parents peuvent l’annuler, en invitant %1$s à nouveau. Ensuite tu décides à nouveau.</string>
+    <string name="ext_block_confirm">Bloquer</string>
+    <string name="ext_notification_from">Message de %1$s</string>
+    <string name="ext_share">Partager où je suis</string>
+    <string name="ext_share_working">Recherche de ta position …</string>
+    <string name="ext_share_title">Partager où tu es ?</string>
+    <string name="ext_share_text">%1$s verra où tu es maintenant, %2$s. C’est une seule position, partagée une fois.</string>
+    <string name="ext_share_confirm">Partager</string>
+    <string name="ext_share_sent">Partagé. Tu peux le voir dans la conversation.</string>
+    <string name="ext_your_parents">tes parents</string>
+    <string name="ext_location_off">La localisation est désactivée sur ce téléphone</string>
+    <string name="ext_no_fix">Impossible de trouver où tu es. Réessaie dehors.</string>
+    <string name="sharing_extended">Les contacts familiaux sont activés. Les personnes invitées par tes parents peuvent échanger des messages rapides avec toi, mais seulement si tu dis oui. Tu peux bloquer n’importe qui.</string>
+    <string name="sharing_snapshots">Tu peux partager où tu es une fois, dans une conversation. Tu choisis d’abord qui la reçoit, et ils la voient %1$s.</string>
+    <string name="sharing_snapshot_log">Tu as partagé ta position avec %1$s à %2$s, jusqu’à %3$s</string>
+    <plurals name="ext_for_hours">
+        <item quantity="one">pendant %d heure</item>
+        <item quantity="other">pendant %d heures</item>
+    </plurals>
+    <plurals name="ext_for_minutes">
+        <item quantity="one">pendant %d minute</item>
+        <item quantity="other">pendant %d minutes</item>
+    </plurals>
+</resources>

@@ -1,0 +1,22 @@
+<resources>
+    <string name="quick_title">Messages rapides</string>
+    <string name="quick_sent">Envoyé à tes parents</string>
+    <string name="quick_send_failed">Le message n’a pas pu être envoyé. Appelle ou envoie un message à tes parents toi-même.</string>
+    <string name="quick_suggest">Proposer un message rapide</string>
+    <string name="quick_suggest_label">Ton message</string>
+    <string name="quick_suggest_send">Envoyer</string>
+    <string name="quick_suggest_cancel">Annuler</string>
+    <string name="quick_suggest_sent">Envoyé à tes parents pour validation</string>
+    <string name="quick_suggest_waiting">Tes parents n’ont pas encore répondu à tes suggestions précédentes</string>
+    <string name="quick_suggest_failed">La suggestion n’a pas pu être envoyée. Réessaie plus tard.</string>
+    <plurals name="sharing_hidden_power">
+        <item quantity="one">Appuyer %1$d fois rapidement sur le bouton d’alimentation envoie un SOS silencieux à tes parents.</item>
+        <item quantity="other">Appuyer %1$d fois rapidement sur le bouton d’alimentation envoie un SOS silencieux à tes parents.</item>
+    </plurals>
+    <plurals name="sharing_hidden_power_position">
+        <item quantity="one">Appuyer %1$d fois rapidement sur le bouton d’alimentation envoie un SOS silencieux avec ta position à tes parents.</item>
+        <item quantity="other">Appuyer %1$d fois rapidement sur le bouton d’alimentation envoie un SOS silencieux avec ta position à tes parents.</item>
+    </plurals>
+    <string name="sharing_hidden_clock">Maintenir l’horloge sur l’écran d’accueil envoie un SOS silencieux à tes parents.</string>
+    <string name="sharing_code_words">Ces messages rapides envoient aussi un SOS à tes parents : %1$s</string>
+</resources>

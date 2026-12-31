@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="action_call_plain">Appeler</string>
+    <string name="action_delete_digit">Effacer le dernier chiffre</string>
+    <string name="blocked_other_body">Retourne à l’écran d’accueil. Tu peux toujours appeler ou écrire à un parent.</string>
+    <string name="blocked_other_title">Ce n’est pas disponible pour le moment</string>
+    <string name="blocked_reach_parent">Appeler ou écrire à un parent</string>
+    <string name="dialer_call_parent">Appeler un parent</string>
+    <string name="maintenance_lock_now">Verrouiller le téléphone maintenant</string>
+    <string name="maintenance_state_lifted">Le verrouillage est levé jusqu’à %1$s.</string>
+    <string name="maintenance_state_locked">Le téléphone est verrouillé.</string>
+    <string name="message_retry">Écrire à nouveau</string>
+</resources>

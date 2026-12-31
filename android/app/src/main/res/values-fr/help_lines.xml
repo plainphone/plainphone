@@ -1,0 +1,15 @@
+<resources>
+    <string name="help_lines_title">Tu as besoin de parler à quelqu’un ?</string>
+    <string name="help_lines_intro">Ces services sont là pour t’aider. Tu peux les contacter sans demander la permission.</string>
+    <string name="help_lines_call">Appeler</string>
+    <string name="help_lines_sms">Envoyer un SMS</string>
+    <string name="help_lines_web">Ouvrir le site</string>
+    <string name="help_lines_back">Retour</string>
+    <string name="help_lines_empty">Il n’y a pas encore de lignes d’écoute listées pour ce pays.</string>
+    <string name="help_emergency_title">Tu es en danger ? Appelle maintenant</string>
+    <string name="help_emergency_sms_title">Si tu es sourd(e) ou si tu ne peux pas parler</string>
+    <string name="help_emergency_sms_register">Tu peux envoyer un SMS à la place, mais seulement depuis un téléphone inscrit à l’avance. Si ce téléphone n’est pas inscrit, ton SMS n’arrive à personne qui puisse aider. Inscris-le maintenant avec un adulte, avant d’en avoir besoin. Si tu n’as pas de réponse, appelle, ou demande à quelqu’un d’appeler pour toi.</string>
+    <string name="help_emergency_sms_open">Tu peux envoyer un SMS à la place. Tu n’as pas besoin de t’inscrire. Si tu n’as pas de réponse au bout d’une minute, renvoie ton SMS, ou demande à quelqu’un d’appeler pour toi.</string>
+    <string name="help_emergency_register_web">Comment s’inscrire</string>
+    <string name="help_emergency_register_online">Pour l’adulte : ouvrez Maintenance sur ce téléphone et levez le verrouillage avant d’envoyer le formulaire depuis un autre appareil. Laissez-le levé jusqu’à ce que le téléphone ait répondu JA et reçu une confirmation. Tant que le téléphone est verrouillé, il bloque le SMS auquel il faut répondre.</string>
+</resources>
