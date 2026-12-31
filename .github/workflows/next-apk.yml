@@ -1,0 +1,36 @@
+# One-off: builds the next version number so the update from 0.1.24 can be tried before it is released. Not for main.
+name: Next version APK
+
+on:
+  push:
+    branches: [test/next-version]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    if: github.repository == 'plainphone/plainphone'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: "21.0.13+1.2"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-37.0 build-tools;36.1.0"
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew --no-daemon assembleGithubRelease
+      - uses: actions/upload-artifact@v7
+        with:
+          name: next-apk
+          path: android/app/build/outputs/apk/github/release/
+          retention-days: 3

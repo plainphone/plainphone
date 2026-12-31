@@ -47,8 +47,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 29
         targetSdk = 37
-        versionCode = 25
-        versionName = "0.1.24"
+        versionCode = 26
+        versionName = "0.1.25"
         if (fcmEnabled) {
             val config = providers.environmentVariable("PLAINPHONE_GOOGLE_SERVICES_FILE").orNull
                 ?.let { file(it) } ?: file("google-services.json")
