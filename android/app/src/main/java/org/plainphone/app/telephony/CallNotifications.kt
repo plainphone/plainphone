@@ -10,7 +10,10 @@ import android.app.Person
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioManager
 import android.os.Build
+import android.provider.Settings
 import android.telecom.Call
 import org.plainphone.app.R
 import org.plainphone.app.ui.InCallActivity
@@ -23,6 +26,8 @@ object CallNotifications {
     const val CHANNEL_BLOCKED = "blocked"
     /** Silent bedtime: the same notifications without sound, vibration or heads-up (docs/bedtime.md). */
     const val CHANNEL_QUIET = "quiet"
+    /** An emergency service answers the child's SMS at silent bedtime: a sound that Do Not Disturb lets through. */
+    const val CHANNEL_EMERGENCY_REPLY = "emergency_reply"
     private const val ID_CALL = 1
     private const val ID_BLOCKED = 2
     private const val ID_MESSAGE_BASE = 1000
@@ -37,6 +42,14 @@ object CallNotifications {
                 NotificationChannel(CHANNEL_BLOCKED, context.getString(R.string.channel_blocked), NotificationManager.IMPORTANCE_LOW),
                 NotificationChannel(CHANNEL_QUIET, context.getString(R.string.channel_quiet), NotificationManager.IMPORTANCE_LOW)
                     .apply { setSound(null, null); enableVibration(false) },
+                NotificationChannel(CHANNEL_EMERGENCY_REPLY, context.getString(R.string.channel_emergency_reply), NotificationManager.IMPORTANCE_HIGH)
+                    .apply {
+                        // Bedtime's Do Not Disturb lets alarms through, not messages (BedtimeDnd).
+                        val alarm = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                        setSound(Settings.System.DEFAULT_NOTIFICATION_URI, alarm)
+                        lockscreenVisibility = Notification.VISIBILITY_SECRET
+                    },
             ),
         )
     }
@@ -105,21 +118,32 @@ object CallNotifications {
 
     fun showMessage(
         context: Context, name: String, number: String, body: String, privateOnLockScreen: Boolean = false,
-        helpReply: Boolean = false, quiet: Boolean = false,
+        helpReply: Boolean = false, quiet: Boolean = false, emergencyReply: Boolean = false,
     ) {
         createChannels(context)
+        // An alarm sound ignores a muted phone. A child who muted it may be hiding, so then it stays silent.
+        // AudioManager.ringerMode is no use here: it always says silent while Do Not Disturb is on, as at bedtime.
+        // The setting holds what the person chose. If it cannot be read, stay silent.
+        val ringer = Settings.Global.getInt(
+            context.contentResolver, Settings.Global.MODE_RINGER, AudioManager.RINGER_MODE_SILENT,
+        )
+        val channel = when {
+            !quiet -> CHANNEL_MESSAGES
+            emergencyReply && ringer == AudioManager.RINGER_MODE_NORMAL -> CHANNEL_EMERGENCY_REPLY
+            else -> CHANNEL_QUIET
+        }
         val thread = SmsThread(number, if (helpReply) SmsThreadKind.HELP else SmsThreadKind.CONTACT)
         val open = PendingIntent.getActivity(
             context, thread.hashCode(),
             PhoneActivity.conversationIntent(context, thread).setIdentifier("${thread.kind}:$number"),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val n = Notification.Builder(context, if (quiet) CHANNEL_QUIET else CHANNEL_MESSAGES)
+        val n = Notification.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(name)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
-            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setCategory(if (channel == CHANNEL_EMERGENCY_REPLY) Notification.CATEGORY_ALARM else Notification.CATEGORY_MESSAGE)
             .setContentIntent(open)
             .setAutoCancel(true)
             .apply { if (privateOnLockScreen) setVisibility(Notification.VISIBILITY_SECRET) }

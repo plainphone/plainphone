@@ -297,8 +297,10 @@ class SmsDeliverReceiver : BroadcastReceiver() {
             context, contact?.name ?: sender, contact?.number ?: sender, body,
             privateOnLockScreen = rules.isHelpNumber(sender),
             helpReply = helpReply != null,
-            // Silent bedtime: messages arrive without a sound or a heads-up, whoever sent them.
+            // Silent bedtime: messages arrive without a sound or a heads-up. The one exception is an emergency
+            // service answering the child.
             quiet = rules.silentBedtime,
+            emergencyReply = numeric && rules.isFreshEmergencyReply(sender),
         )
     }
 }

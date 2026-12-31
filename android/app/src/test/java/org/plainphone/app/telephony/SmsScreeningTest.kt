@@ -7,6 +7,8 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioManager
 import android.os.Looper
 import android.provider.Settings
 import android.provider.Telephony
@@ -146,6 +148,50 @@ class SmsScreeningTest {
             context.getSystemService(NotificationManager::class.java).cancelAll()
         }
         assertThat(storedReplies()).hasSize(4)
+    }
+
+    @Test fun `at silent bedtime only a fresh answer from an emergency number makes a sound, and never on a muted phone`() {
+        val now = java.time.Instant.now()
+        val zone = if (now.atOffset(java.time.ZoneOffset.UTC).hour in 6..17) "UTC" else "+12:00"
+        val bedtime = """[{"id":"b","kind":"bedtime","days":[1,2,3,4,5,6,7],"start":"05:00","end":"22:00","allowedPackages":[]}]"""
+        SyncStore(context).saveRules("bed", rulesJson(schedules = bedtime, timezone = zone), now.toEpochMilli())
+        val manager = context.getSystemService(NotificationManager::class.java)
+        fun channelOf(sender: String): String {
+            manager.cancelAll()
+            deliver(sender)
+            return notifications().single().channelId
+        }
+        // Bedtime switches Do Not Disturb on, and then AudioManager says silent whatever the person chose.
+        val audio = context.getSystemService(AudioManager::class.java)
+        audio.ringerMode = AudioManager.RINGER_MODE_SILENT
+        fun chosenRinger(mode: Int) = Settings.Global.putInt(context.contentResolver, Settings.Global.MODE_RINGER, mode)
+        chosenRinger(AudioManager.RINGER_MODE_NORMAL)
+        assertThat(audio.ringerMode).isEqualTo(AudioManager.RINGER_MODE_SILENT)
+        textEmergency("47", Activity.RESULT_OK, "113")
+        assertThat(ContactPolicySources.get(context).rules().silentBedtime).isTrue()
+
+        assertThat(channelOf("113")).isEqualTo(CallNotifications.CHANNEL_EMERGENCY_REPLY)
+        val channel = manager.getNotificationChannel(CallNotifications.CHANNEL_EMERGENCY_REPLY)
+        assertThat(channel.sound).isNotNull()
+        assertThat(channel.audioAttributes.usage).isEqualTo(AudioAttributes.USAGE_ALARM)
+        assertThat(notifications().single().visibility).isEqualTo(Notification.VISIBILITY_SECRET)
+
+        // A parent, and a children's line the child wrote to, stay silent.
+        assertThat(channelOf(mum)).isEqualTo(CallNotifications.CHANNEL_QUIET)
+        textEmergency("47", Activity.RESULT_OK, "+4741716111")
+        assertThat(channelOf("+4741716111")).isEqualTo(CallNotifications.CHANNEL_QUIET)
+        // An emergency number the child did not write to does not get through at all.
+        manager.cancelAll()
+        deliver("110")
+        assertThat(notifications()).isEmpty()
+
+        for (muted in listOf(AudioManager.RINGER_MODE_SILENT, AudioManager.RINGER_MODE_VIBRATE)) {
+            chosenRinger(muted)
+            assertThat(channelOf("113")).isEqualTo(CallNotifications.CHANNEL_QUIET)
+        }
+        chosenRinger(AudioManager.RINGER_MODE_NORMAL)
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(61))
+        assertThat(channelOf("113")).isEqualTo(CallNotifications.CHANNEL_QUIET)
     }
 
     @Test fun `a registration SMS from an unknown number is dropped on a locked phone, and can be answered while the lock is lifted`() {

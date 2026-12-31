@@ -3,6 +3,7 @@
 <resources>
     <!-- Stille leggetid (docs/bedtime.md) -->
     <string name="channel_quiet">Stille leggetid</string>
+    <string name="channel_emergency_reply">Svar fra nødnumre</string>
     <string name="home_bedtime_silent">Telefonen er stille. Bare foreldre og hjelpelinjer ringer.</string>
     <string name="home_bedtime_silent_why">Alle sover bedre når telefonen er stille om natten.</string>
     <string name="maintenance_silent_bedtime_missing">Stille leggetid er på, men Android har ikke gitt Plainphone tilgang til Ikke forstyrr. Anrop og Plainphones meldinger er stille. Andre apper kan fortsatt lage lyd.</string>

@@ -3,6 +3,7 @@
 <resources>
     <!-- Tyst läggdags (docs/bedtime.md) -->
     <string name="channel_quiet">Tyst läggdags</string>
+    <string name="channel_emergency_reply">Svar från 112 och andra nödnummer</string>
     <string name="home_bedtime_silent">Telefonen är tyst. Bara föräldrar och stödlinjer ringer.</string>
     <string name="home_bedtime_silent_why">Alla sover bättre när telefonen är tyst på natten.</string>
     <string name="maintenance_silent_bedtime_missing">Tyst läggdags är på, men Android har inte gett Plainphone åtkomst till Stör ej. Samtal och Plainphones meddelanden är tysta. Andra appar kan fortfarande ge ljud.</string>

@@ -3,6 +3,7 @@
 <resources>
     <!-- Silent bedtime (docs/bedtime.md) -->
     <string name="channel_quiet">Silent bedtime</string>
+    <string name="channel_emergency_reply">Answers from emergency services</string>
     <string name="home_bedtime_silent">The phone is silent. Only parents and help lines ring.</string>
     <string name="home_bedtime_silent_why">Everyone sleeps better when the phone is quiet at night.</string>
     <string name="maintenance_silent_bedtime_missing">Silent bedtime is on, but Android has not given Plainphone access to Do Not Disturb. Calls and Plainphone\'s messages are silent. Other apps can still make sounds.</string>

@@ -42,6 +42,14 @@ data class ContactRules(
             age != null && age in 0 until help.replyWindowMs(it, channel)
         }
 
+    /** [number] is an emergency service answering an SMS the child sent it within the last hour. */
+    fun isFreshEmergencyReply(number: String?): Boolean {
+        val contact = incomingHelpContact(number, Channel.SMS) ?: return false
+        if (help.lines.none { it.emergencySms != null && it.sms == contact.number }) return false
+        val age = replyAgeMs(Channel.SMS, contact.number) ?: return false
+        return age in 0 until ContactPolicy.EMERGENCY_REPLY_SOUND_MS
+    }
+
     fun isHelpNumber(number: String?): Boolean = help.contains(number, Helplines.country(country))
 
     /** The approved contact behind [number], if any. */
@@ -122,5 +130,8 @@ class ContactPolicy(
     companion object {
         /** How long incoming calls from anyone are let through after an emergency call. */
         const val EMERGENCY_CALLBACK_WINDOW_MS = 60 * 60_000L
+
+        /** How long after the child's own SMS an emergency service's answer makes a sound at silent bedtime. */
+        const val EMERGENCY_REPLY_SOUND_MS = 60 * 60_000L
     }
 }

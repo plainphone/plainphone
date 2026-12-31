@@ -34,7 +34,8 @@ While a bedtime window is on and the switch is on:
 | A call back after the phone called **112** (one hour) | Rings, from any number |
 | A call from a **help line** that the child called or texted a moment ago | Rings |
 | A call from anyone else the phone allows (a friend on the approved list) | Does not ring and does not light the screen. It stays in the call log as a missed call and in the notification shade without a sound |
-| Messages | Arrive without sound, vibration or a heads-up, whoever sent them |
+| An SMS from an **emergency number** the child texted within the last hour ([114, 110, 112, 113 or 999](policies.md#help-lines)) | Makes a sound, also through Do Not Disturb. Not when the phone is muted or on vibrate: a child who muted it may be hiding |
+| Other messages | Arrive without sound, vibration or a heads-up, whoever sent them |
 | Notifications from other apps | Silent when Android has given Plainphone access to Do Not Disturb (below). Apps outside the bedtime window's list are hidden and cannot notify anyway |
 | Alarms, "Ring the phone" from a parent, an SOS | Always make sound. Calling 112 always works |
 

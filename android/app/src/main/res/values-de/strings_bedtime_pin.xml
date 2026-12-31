@@ -3,6 +3,7 @@
 <resources>
     <!-- Stille Schlafenszeit (docs/bedtime.md) -->
     <string name="channel_quiet">Stille Schlafenszeit</string>
+    <string name="channel_emergency_reply">Antworten vom Notruf</string>
     <string name="home_bedtime_silent">Das Telefon ist still. Nur Eltern und Hilfetelefone klingeln.</string>
     <string name="home_bedtime_silent_why">Alle schlafen besser, wenn das Telefon nachts still ist.</string>
     <string name="maintenance_silent_bedtime_missing">Die stille Schlafenszeit ist an, aber Android hat Plainphone keinen Zugriff auf „Nicht stören“ gegeben. Anrufe und die Nachrichten von Plainphone sind still. Andere Apps können weiterhin Töne abspielen.</string>
