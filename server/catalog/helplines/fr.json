@@ -3,16 +3,13 @@
   "verifiedOn": "2026-12-30",
   "helplines": [
     {
-      "name": "Urgence 114 (sourds et malentendants)",
-      "phone": null,
-      "sms": "114",
-      "source": "https://info.urgence114.fr/",
-      "smsSource": "https://info.urgence114.fr/mode-emploi/",
-      "domains": [
-        "urgence114.fr"
-      ],
+      "name": "112",
+      "phone": "112",
+      "sms": null,
+      "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954",
+      "domains": [],
       "inbound": {
-        "sms": "replyOnly"
+        "phone": "none"
       }
     },
     {
@@ -28,6 +25,20 @@
       }
     },
     {
+      "name": "Urgence 114 (sourds et malentendants)",
+      "phone": null,
+      "sms": "114",
+      "source": "https://info.urgence114.fr/",
+      "smsSource": "https://info.urgence114.fr/mode-emploi/",
+      "emergencySms": "open",
+      "domains": [
+        "urgence114.fr"
+      ],
+      "inbound": {
+        "sms": "replyOnly"
+      }
+    },
+    {
       "name": "3114 Prévention du suicide",
       "phone": "3114",
       "sms": null,
@@ -40,7 +51,7 @@
       }
     },
     {
-      "name": "3018 (e-Enfance)",
+      "name": "3018 (e-Enfance, 9 h - 23 h)",
       "phone": "3018",
       "sms": null,
       "source": "https://e-enfance.org/besoin-daide/",

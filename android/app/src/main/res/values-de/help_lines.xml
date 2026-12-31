@@ -6,4 +6,10 @@
     <string name="help_lines_web">Website öffnen</string>
     <string name="help_lines_back">Zurück</string>
     <string name="help_lines_empty">Für dieses Land sind noch keine Hilfsangebote hinterlegt.</string>
+    <string name="help_emergency_title">Bist du in Gefahr? Ruf jetzt an</string>
+    <string name="help_emergency_sms_title">Wenn du gehörlos bist oder nicht sprechen kannst</string>
+    <string name="help_emergency_sms_register">Du kannst stattdessen eine SMS schreiben, aber nur von einem Handy, das vorher registriert wurde. Ist dieses Handy nicht registriert, erreicht deine SMS niemanden, der helfen kann. Registriere es jetzt mit einem Erwachsenen, bevor du es brauchst. Wenn keine Antwort kommt, ruf an oder bitte jemanden, für dich anzurufen.</string>
+    <string name="help_emergency_sms_open">Du kannst stattdessen eine SMS schreiben. Du musst dich nicht registrieren. Wenn innerhalb einer Minute keine Antwort kommt, schick die SMS noch einmal oder bitte jemanden, für dich anzurufen.</string>
+    <string name="help_emergency_register_web">So registrierst du das Handy</string>
+    <string name="help_emergency_register_online">Für den Erwachsenen: Öffne Wartung auf diesem Handy und hebe die Sperre auf, bevor du das Formular auf einem anderen Gerät abschickst. Lass sie aufgehoben, bis das Handy mit JA geantwortet und eine Bestätigung erhalten hat. Solange das Handy gesperrt ist, weist es die SMS ab, die beantwortet werden muss.</string>
 </resources>

@@ -6,4 +6,10 @@
     <string name="help_lines_web">Öppna webbplats</string>
     <string name="help_lines_back">Tillbaka</string>
     <string name="help_lines_empty">Det finns inga hjälplinjer listade för detta land än.</string>
+    <string name="help_emergency_title">Är du i fara? Ring nu</string>
+    <string name="help_emergency_sms_title">Om du är döv eller inte kan prata</string>
+    <string name="help_emergency_sms_register">Du kan skicka SMS i stället, men bara från en telefon som har registrerats i förväg. Om telefonen inte är registrerad når ditt SMS inte fram till någon som kan hjälpa. Registrera den nu tillsammans med en vuxen, innan du behöver det. Får du inget svar, ring eller be någon annan ringa åt dig.</string>
+    <string name="help_emergency_sms_open">Du kan skicka SMS i stället. Du behöver inte registrera dig. Får du inget svar inom en minut, skicka ditt SMS igen eller be någon annan ringa åt dig.</string>
+    <string name="help_emergency_register_web">Så registrerar du telefonen</string>
+    <string name="help_emergency_register_online">Till den vuxna: Öppna Underhåll på den här telefonen och häv låset innan du skickar formuläret från en annan enhet. Låt låset vara upphävt tills telefonen har svarat JA och fått en bekräftelse. När telefonen är låst avvisar den det SMS som måste besvaras.</string>
 </resources>

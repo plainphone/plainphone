@@ -511,11 +511,13 @@ class ServiceTest(unittest.TestCase):
         out = self.svc.create("child", block_domains=["bornetelefonen.dk", "sundhed.dk"])
         self.assertEqual(out["block_domains"], ["bornetelefonen.dk", "sundhed.dk"])
         self.assertEqual(out["allow_domains"], [])
-        for domain in ("bornetelefonen.dk", "sexlinien.dk", "sundhed.dk", "lgbt.dk", "allo119.gouv.fr", "urgence114.fr"):
+        for domain in ("bornetelefonen.dk", "sexlinien.dk", "sundhed.dk", "lgbt.dk", "allo119.gouv.fr", "urgence114.fr",
+                       "nodsms.no", "relayuk.bt.com"):
             self.assertEqual(self.ag.user_rules().count(f"@@||{domain}^$important"), 1)
             self.assertIn(f"||{domain}^", self.ag.stats_exclusions)
 
-        self.assertNotIn("@@||gouv.fr^$important", self.ag.user_rules())
+        for parent in ("gouv.fr", "bt.com"):
+            self.assertNotIn(f"@@||{parent}^$important", self.ag.user_rules())
 
         for host in ("phs.basechat.com", "c.basechat.com"):
             self.assertEqual(self.ag.user_rules().count(f"@@|{host}^$important"), 1)

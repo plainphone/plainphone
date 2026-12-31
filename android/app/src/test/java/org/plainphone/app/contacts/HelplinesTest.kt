@@ -116,7 +116,7 @@ class HelplinesTest {
     fun `French help lines take calls and only 114 takes SMS and answers`() {
         fun directory(iso: String) = Helplines.forCountry(context, PhoneNumbers.countryForIso(iso))
         val france = directory("fr")
-        assertThat(france.lines.mapNotNull { it.phone }).containsExactly("119", "3114", "3018")
+        assertThat(france.lines.mapNotNull { it.phone }).containsExactly("112", "119", "3114", "3018").inOrder()
         assertThat(france.lines.mapNotNull { it.sms }).containsExactly("114")
         assertThat(france.lines.filter { it.smsInbound == Inbound.REPLY_ONLY }.map { it.sms }).containsExactly("114")
         assertThat(france.lines.map { it.phoneInbound }.toSet()).containsExactly(Inbound.NONE)
@@ -124,6 +124,62 @@ class HelplinesTest {
         val denmark = PhoneNumbers.countryForIso("dk")
         assertThat(directory("dk").contains("114", denmark)).isFalse()
         for (number in listOf("119", "3114", "3018")) assertThat(directory("dk").contains(number, denmark)).isFalse()
+    }
+
+    @Test
+    fun `an emergency SMS line answers the child, and says when it needs registration`() {
+        fun lines(iso: String) = Helplines.forCountry(context, PhoneNumbers.countryForIso(iso)).lines
+        fun emergency(iso: String) = lines(iso).filter { it.emergencySms != null }.associate { it.sms to it.emergencySms }
+        assertThat(emergency("no")).isEqualTo(listOf("112", "113", "110").associateWith { EmergencySms.REGISTER_ONLINE })
+        assertThat(emergency("gb")).isEqualTo(mapOf("999" to EmergencySms.REGISTER_FIRST))
+        assertThat(emergency("fr")).isEqualTo(mapOf("114" to EmergencySms.OPEN))
+        assertThat(emergency("dk")).isEmpty()
+        for (iso in listOf("no", "gb", "fr")) {
+            assertThat(lines(iso).filter { it.sms != null }.map { it.smsInbound }.toSet()).containsExactly(Inbound.REPLY_ONLY)
+            // Not only emergency numbers: there is someone for a child to talk to as well.
+            assertThat(lines(iso).filter { it.emergencySms == null && it.phone != null }).isNotEmpty()
+        }
+    }
+
+    @Test
+    fun `Help puts calling first and says that an emergency text needs registration`() {
+        for ((country, number) in listOf("47" to "112", "44" to "999")) {
+            ConfigStore(context).save(PolicyConfig(countryCallingCode = country))
+            Robolectric.buildActivity(HelpActivity::class.java).setup().use {
+                fun top(text: String, substring: Boolean = false) =
+                    compose.onNodeWithText(text, substring = substring).fetchSemanticsNode().boundsInRoot.top
+                val title = top(context.getString(R.string.help_emergency_title))
+                val call = top("${context.getString(R.string.help_lines_call)} $number", substring = true)
+                val warning = top(context.getString(R.string.help_emergency_sms_register))
+                val text = top("${context.getString(R.string.help_lines_sms)} $number")
+                assertThat(listOf(title, call, warning, text)).isInStrictOrder()
+                // Only Norway texts the phone first, so only there an adult must lift the lock.
+                val lift = compose.onNodeWithText(context.getString(R.string.help_emergency_register_online))
+                if (country == "47") lift.assertExists() else lift.assertDoesNotExist()
+                compose.onNodeWithText(context.getString(R.string.help_emergency_register_web)).assertExists()
+                compose.onNodeWithText(context.getString(R.string.help_emergency_sms_open)).assertDoesNotExist()
+            }
+        }
+    }
+
+    @Test
+    fun `Help in France offers 112 first and a text to 114 without registration`() {
+        ConfigStore(context).save(PolicyConfig(countryCallingCode = "33"))
+        Robolectric.buildActivity(HelpActivity::class.java).setup().use {
+            // Exactly one: 112 is in the emergency section and not repeated among the help lines.
+            compose.onNodeWithText("${context.getString(R.string.help_lines_call)} 112").assertExists()
+            compose.onNodeWithText("${context.getString(R.string.help_lines_sms)} 114").assertExists()
+            compose.onNodeWithText(context.getString(R.string.help_emergency_sms_open)).assertExists()
+            compose.onNodeWithText(context.getString(R.string.help_emergency_sms_register)).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `Help in Denmark has no emergency text section`() {
+        Robolectric.buildActivity(HelpActivity::class.java).setup().use {
+            compose.onNodeWithText(context.getString(R.string.help_lines_intro)).assertExists()
+            compose.onNodeWithText(context.getString(R.string.help_emergency_title)).assertDoesNotExist()
+        }
     }
 
     @Test

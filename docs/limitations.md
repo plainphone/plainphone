@@ -26,6 +26,24 @@ that is not on this page is a security bug: report it privately as described in
 - **MMS and group messages** are dropped while Plainphone is the SMS app, also from approved
   contacts. RCS chat is off then too, so messages fall back to SMS.
   [Contacts: not covered yet](contacts.md#not-covered-yet)
+- **Emergency SMS** works in France (114), Norway (110, 112, 113) and the UK (999), from the Help screen.
+  Norway and the UK only read texts from a phone that was registered beforehand, and Plainphone cannot see
+  whether it is. Not covered:
+  - **Sweden.** The registered SMS service to 112 closes on 16 February 2027. Real-time text in an ordinary
+    call to 112 replaces it. Whether Plainphone's call screen can show that text has not been checked.
+  - **The USA.** Some local emergency centres take texts to 911 and others do not. A locked phone has no way
+    to write to 911.
+  - **Registering in Norway on a locked phone.** The service texts the phone first, and a locked phone drops
+    that SMS. An adult must lift the lock under Maintenance before sending the form, and keep it lifted until
+    the phone has answered `JA` and got the confirmation.
+  - **A foreign SIM in Norway.** An SMS to 110, 112 or 113 does not work from it. The service asks for
+    +47 59 555 110, +47 59 555 112 or +47 59 555 113 instead, which a parent has to approve as contacts.
+  - **Denmark.** Deaf people can text the emergency centre on a confidential number, which they get from the
+    associations for deaf and hard-of-hearing people. It is not in the list. A parent can approve it as a contact.
+  - **Answers from another number.** Only the number the child wrote to can answer. It is not known which
+    sender number the answers from 114, 110, 112, 113 and 999 show. An answer from another number is blocked.
+
+  [Help lines](policies.md#help-lines)
 - **Voicemail** can be called only once its number is added as a contact. Visual voicemail is not
   handled. [Contacts: not covered yet](contacts.md#not-covered-yet)
 - **Preinstalled apps with SMS permission** (some carrier apps, sometimes the assistant) may send or

@@ -301,8 +301,9 @@ therefore opens an **app update window**
 
 On the phone, **Do you need someone to talk to?** is available from the
 Plainphone home screen, Phone and Today. It lists verified services for the
-phone's country: [Denmark](../server/catalog/helplines/dk.json) and
-[France](../server/catalog/helplines/fr.json). The catalogue includes each
+phone's country: [Denmark](../server/catalog/helplines/dk.json),
+[France](../server/catalog/helplines/fr.json), [Norway](../server/catalog/helplines/no.json) and
+[the UK](../server/catalog/helplines/gb.json). The catalogue includes each
 service's own source and verification date. BackOp replaced Cyberhus in
 October 2026. [BackOp's support page](https://backop.dk/ny-app/) describes
 anonymous SMS support but does not publish a direct SMS number children can
@@ -324,14 +325,29 @@ they share a number. Older incoming messages without sender-type information
 can be read in a thread titled with the number if there is a prior sent message
 to that reply-only helpline in the retained SMS history.
 
-France lists 119 (children in danger), 3114 (suicide prevention) and 3018
-(online bullying and abuse) for calls, and 114 for SMS. 114 is the emergency
+France lists 112, 119 (children in danger), 3114 (suicide prevention) and 3018
+(online bullying and abuse, open 9:00 to 23:00) for calls, and 114 for SMS. 114 is the emergency
 service for people who are deaf, hard of hearing or have aphasia. It asks
 questions back, so its SMS channel accepts replies. That applies only when the
 phone's country is France: in Denmark 114 is the police non-urgent number and
 stays an ordinary outgoing exception. A reply that comes from another number
 than 114 is blocked. 116 111 is not listed: the current 119 site does not say
 that it still answers that number.
+
+Norway (110, 112 and 113) and the UK (999) also take emergency SMS, from people
+who are deaf or cannot speak. Both need the phone to be registered beforehand,
+and an SMS from an unregistered phone reaches no one. `emergencySms` in the
+catalogue is `register` for 999, `registerOnline` for the Norwegian numbers and `open` for 114 in France. Help shows
+them in a section of its own: calling first, then who the text is for, then that
+registration is needed, then the text buttons. A phone in the UK registers by
+texting `register` to 999 and answering `yes`. A phone in Norway registers on
+[nodsms.no](https://nodsms.no/) and answers `JA` to an SMS. Fill in that form on
+another device: Help shows sites for reading and blocks forms that send data.
+That SMS comes from a number the child has not written to, so a locked phone
+drops it. An adult must lift the lock under **Maintenance** on the phone before
+sending the form, and keep it lifted until `JA` is sent and confirmed. The
+service allows 30 minutes for the answer. Help says this in Norway.
+What is not covered: [known limitations](limitations.md#both-modes).
 
 For 112, Android handles emergency calls and Plainphone keeps the existing
 emergency callback window, which also covers callers with a hidden number.

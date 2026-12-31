@@ -11,7 +11,7 @@ do before.
 
 | Group | Calls out | Rings in | Messages |
 |---|---|---|---|
-| 112 and local emergency numbers | always | the call-back from the emergency service rings for an hour (not after 114 or 116 117) | SMS to the number |
+| 112 and local emergency numbers | always | the call-back from the emergency service rings for an hour (not after 114 or 116 117) | SMS where the service takes it: 114 in France, 110, 112 and 113 in Norway and 999 in the UK, from [Help](policies.md#help-lines) |
 | Parents | always | always, also at silent bedtime | SMS, family inbox, quick messages |
 | Help lines | always | replies ring inside their reply window | SMS where the line takes it |
 

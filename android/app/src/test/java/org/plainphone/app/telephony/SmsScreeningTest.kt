@@ -13,11 +13,14 @@ import android.provider.Telephony
 import android.telephony.SmsManager
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.plainphone.app.Compat
 import org.plainphone.app.ConfigStore
+import org.plainphone.app.Lock
 import org.plainphone.app.PlainphoneAdminReceiver
 import org.plainphone.app.PolicyConfig
 import org.plainphone.app.contacts.Channel
@@ -28,6 +31,7 @@ import org.plainphone.app.contacts.contactPolicy
 import org.plainphone.app.sos.SosDeliveryTest.SmsPartsShadow
 import org.plainphone.app.sync.SyncStore
 import org.plainphone.app.sync.rulesJson
+import org.plainphone.app.ui.canCompose
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -102,13 +106,13 @@ class SmsScreeningTest {
         assertThat(TelephonyLog(context).sinceLastEmergencyMs()).isNull()
     }
 
-    /** Texts 114 and lets the network report the result, as Android does. */
-    private fun text114(country: String, result: Int) {
+    /** Texts an emergency number and lets the network report the result, as Android does. Nothing leaves the test. */
+    private fun textEmergency(country: String, result: Int, number: String = "114") {
         ConfigStore(context).save(PolicyConfig(countryCallingCode = country))
         assertThat(ContactPolicySources.get(context).rules().enforced).isTrue()
-        assertThat(SmsSender.send(context, "114", "Mon ami est blesse").allowed).isTrue()
+        assertThat(SmsSender.send(context, number, "Mon ami est blesse").allowed).isTrue()
         val sent = shadowOf(Compat.smsManager(context)).lastSentMultipartTextMessageParams!!
-        assertThat(sent.destinationAddress).isEqualTo("114")
+        assertThat(sent.destinationAddress).isEqualTo(number)
         for (receipt in sent.sentIntents) {
             context.sendOrderedBroadcast(shadowOf(receipt).savedIntent, null, null, null, result, null, null)
         }
@@ -119,7 +123,7 @@ class SmsScreeningTest {
         .filter { it.uri == Telephony.Sms.Inbox.CONTENT_URI }.map { it.contentValues.getAsString(Telephony.Sms.BODY) }
 
     @Test fun `the answer from 114 reaches a child in France who texted it`() {
-        text114("33", Activity.RESULT_OK)
+        textEmergency("33", Activity.RESULT_OK)
         deliver("114")
         assertThat(storedReplies()).containsExactly("hi")
         val shown = notifications().single()
@@ -130,17 +134,48 @@ class SmsScreeningTest {
         assertThat(notifications()).hasSize(1)
     }
 
+    @Test fun `answers from the emergency numbers in Norway and the UK reach the child, and no other number does`() {
+        for ((country, number) in listOf("47" to "110", "47" to "112", "47" to "113", "44" to "999")) {
+            deliver(number)
+            assertThat(notifications()).isEmpty()
+            textEmergency(country, Activity.RESULT_OK, number)
+            deliver(stranger)
+            assertThat(notifications()).isEmpty()
+            deliver(number)
+            assertThat(notifications()).hasSize(1)
+            context.getSystemService(NotificationManager::class.java).cancelAll()
+        }
+        assertThat(storedReplies()).hasSize(4)
+    }
+
+    @Test fun `a registration SMS from an unknown number is dropped on a locked phone, and can be answered while the lock is lifted`() {
+        ConfigStore(context).save(PolicyConfig(countryCallingCode = "47"))
+        deliver(stranger)
+        assertThat(notifications()).isEmpty()
+        assertThat(SmsSender.send(context, stranger, "JA").allowed).isFalse()
+
+        val lifted = CountDownLatch(1)
+        Lock.liftAsync(context) { lifted.countDown() }
+        assertThat(lifted.await(10, TimeUnit.SECONDS)).isTrue()
+        val rules = ContactPolicySources.get(context).rules()
+        assertThat(rules.enforced).isFalse()
+        deliver(stranger)
+        assertThat(notifications()).hasSize(1)
+        assertThat(SmsThread(stranger).canCompose(rules)).isTrue()
+        assertThat(SmsSender.send(context, stranger, "JA").allowed).isTrue()
+    }
+
     @Test fun `114 in France cannot text first, nor after a message that was not sent`() {
         ConfigStore(context).save(PolicyConfig(countryCallingCode = "33"))
         deliver("114")
-        text114("33", SmsManager.RESULT_ERROR_NO_SERVICE)
+        textEmergency("33", SmsManager.RESULT_ERROR_NO_SERVICE)
         deliver("114")
         assertThat(notifications()).isEmpty()
         assertThat(storedReplies()).isEmpty()
     }
 
     @Test fun `114 in Denmark is not a help line, so its SMS stay blocked`() {
-        text114("45", Activity.RESULT_OK)
+        textEmergency("45", Activity.RESULT_OK)
         deliver("114")
         assertThat(notifications()).isEmpty()
         assertThat(storedReplies()).isEmpty()

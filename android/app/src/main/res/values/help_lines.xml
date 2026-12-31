@@ -6,4 +6,10 @@
     <string name="help_lines_web">Open website</string>
     <string name="help_lines_back">Back</string>
     <string name="help_lines_empty">There are no help lines listed for this country yet.</string>
+    <string name="help_emergency_title">In danger? Call now</string>
+    <string name="help_emergency_sms_title">If you are deaf or cannot speak</string>
+    <string name="help_emergency_sms_register">You can text instead, but only from a phone that was registered beforehand. If this phone is not registered, your text does not reach anyone who can help. Register now with an adult, before you need it. If you get no answer, call, or ask someone to call for you.</string>
+    <string name="help_emergency_sms_open">You can text instead. You do not need to register. If you get no answer within a minute, send the text again, or ask someone to call for you.</string>
+    <string name="help_emergency_register_web">How to register</string>
+    <string name="help_emergency_register_online">For the adult: open Maintenance on this phone and lift the lock before you send the form on another device. Keep it lifted until the phone has answered JA and got a confirmation. While the phone is locked, it blocks the text message you have to answer.</string>
 </resources>

@@ -1,0 +1,57 @@
+{
+  "country": "gb",
+  "verifiedOn": "2026-12-30",
+  "helplines": [
+    {
+      "name": "999 Emergency",
+      "phone": "999",
+      "sms": "999",
+      "source": "https://www.relayuk.bt.com/how-to-use-relay-uk/contact-999-using-relay-uk.html",
+      "emergencySms": "register",
+      "domains": [
+        "relayuk.bt.com"
+      ],
+      "inbound": {
+        "phone": "none",
+        "sms": "replyOnly"
+      }
+    },
+    {
+      "name": "Childline",
+      "phone": "08001111",
+      "sms": null,
+      "source": "https://www.childline.org.uk/get-support/contacting-childline/",
+      "domains": [
+        "childline.org.uk"
+      ],
+      "inbound": {
+        "phone": "none"
+      }
+    },
+    {
+      "name": "Shout (start with the word SHOUT)",
+      "phone": null,
+      "sms": "85258",
+      "source": "https://giveusashout.org/get-help/how-shout-works/",
+      "domains": [
+        "giveusashout.org"
+      ],
+      "inbound": {
+        "sms": "replyOnly"
+      }
+    },
+    {
+      "name": "Samaritans",
+      "phone": "116123",
+      "sms": null,
+      "source": "https://www.samaritans.org/how-we-can-help/contact-samaritan/talk-us-phone/",
+      "domains": [
+        "samaritans.org"
+      ],
+      "inbound": {
+        "phone": "none"
+      }
+    }
+  ],
+  "information": []
+}

@@ -1,0 +1,90 @@
+{
+  "country": "no",
+  "verifiedOn": "2026-12-30",
+  "helplines": [
+    {
+      "name": "112 Politi",
+      "phone": "112",
+      "sms": "112",
+      "source": "https://nodsms.no/",
+      "smsSource": "https://nodsms.no/howitworks",
+      "emergencySms": "registerOnline",
+      "domains": [
+        "nodsms.no"
+      ],
+      "inbound": {
+        "phone": "none",
+        "sms": "replyOnly"
+      }
+    },
+    {
+      "name": "113 Medisinsk nødhjelp",
+      "phone": "113",
+      "sms": "113",
+      "source": "https://nodsms.no/",
+      "smsSource": "https://nodsms.no/howitworks",
+      "emergencySms": "registerOnline",
+      "domains": [
+        "nodsms.no"
+      ],
+      "inbound": {
+        "phone": "none",
+        "sms": "replyOnly"
+      }
+    },
+    {
+      "name": "110 Brann",
+      "phone": "110",
+      "sms": "110",
+      "source": "https://nodsms.no/",
+      "smsSource": "https://nodsms.no/howitworks",
+      "emergencySms": "registerOnline",
+      "domains": [
+        "nodsms.no"
+      ],
+      "inbound": {
+        "phone": "none",
+        "sms": "replyOnly"
+      }
+    },
+    {
+      "name": "Alarmtelefonen for barn og unge (SMS 16.15-22.45)",
+      "phone": "116111",
+      "sms": "+4741716111",
+      "source": "https://www.116111.no/",
+      "smsSource": "https://www.116111.no/omalarmtelefonen",
+      "domains": [
+        "116111.no"
+      ],
+      "inbound": {
+        "phone": "none",
+        "sms": "replyOnly"
+      }
+    },
+    {
+      "name": "Kors på halsen (Røde Kors, 14-22)",
+      "phone": "80033321",
+      "sms": null,
+      "source": "https://www.korspahalsen.no/",
+      "domains": [
+        "korspahalsen.no"
+      ],
+      "inbound": {
+        "phone": "none"
+      }
+    },
+    {
+      "name": "Mental Helse Hjelpetelefonen",
+      "phone": "116123",
+      "sms": null,
+      "source": "https://mentalhelse.no/fa-hjelp/hjelpetelefonen/",
+      "domains": [
+        "mentalhelse.no"
+      ],
+      "inbound": {
+        "phone": "none"
+      }
+    }
+  ],
+  "information": []
+}

@@ -20,17 +20,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.plainphone.app.R
@@ -89,8 +97,17 @@ class HelpActivity : ComponentActivity() {
                             contentPadding = PaddingValues(20.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
+                            // 112 moves up into the emergency section where the country has one.
+                            val takesText = directory.lines.any { it.emergencySms != null }
+                            val (emergency, lines) = directory.lines.partition { it.emergencySms != null || (it.phone == "112" && takesText) }
+                            if (emergency.isNotEmpty()) item {
+                                EmergencyHelp(
+                                    emergency, onCall = ::callHelpLine, onText = ::textHelpLine,
+                                    onWeb = { website = links.secureUrl(it) },
+                                )
+                            }
                             item { Text(stringResource(if (directory.lines.isEmpty()) R.string.help_lines_empty else R.string.help_lines_intro)) }
-                            items(directory.lines + directory.information, key = { it.name }) { line ->
+                            items(lines + directory.information, key = { it.name }) { line ->
                                 Text(line.name, style = MaterialTheme.typography.titleMedium)
                                 line.phone?.let { number ->
                                     TextButton(onClick = {
@@ -182,6 +199,48 @@ class HelpActivity : ComponentActivity() {
                 return null
             }
         }
+    }
+}
+
+/**
+ * The emergency services that also take SMS, above the help lines. Calling comes first; the text is for people who
+ * are deaf or cannot speak. Where the phone must be registered first, that is said before the text buttons: an SMS
+ * from an unregistered phone reaches no one.
+ */
+@Composable
+internal fun EmergencyHelp(
+    lines: List<Helpline>, onCall: (String) -> Unit, onText: (String) -> Unit, onWeb: (String) -> Unit,
+) {
+    val online = lines.any { it.emergencySms == EmergencySms.REGISTER_ONLINE }
+    val register = online || lines.any { it.emergencySms == EmergencySms.REGISTER_FIRST }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.help_emergency_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+        val calls = lines.filter { it.phone != null }.map { it.name to it.phone!! }.ifEmpty { listOf("112" to "112") }
+        for ((name, number) in calls) {
+            Button(onClick = { onCall(number) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("${stringResource(R.string.help_lines_call)} $name")
+            }
+        }
+        Text(
+            stringResource(R.string.help_emergency_sms_title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 12.dp).semantics { heading() },
+        )
+        Text(stringResource(if (register) R.string.help_emergency_sms_register else R.string.help_emergency_sms_open))
+        if (online) Text(stringResource(R.string.help_emergency_register_online))
+        for (site in lines.mapNotNull { it.website }.distinct()) {
+            TextButton(onClick = { onWeb(site) }) {
+                Text(stringResource(if (register) R.string.help_emergency_register_web else R.string.help_lines_web))
+            }
+        }
+        for (line in lines) line.sms?.let { number ->
+            TextButton(onClick = { onText(number) }) { Text("${stringResource(R.string.help_lines_sms)} $number") }
+        }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
     }
 }
 
