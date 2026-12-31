@@ -966,6 +966,17 @@ class JobsTest(unittest.TestCase):
             self.assertIn(old, [f["url"] for f in ag.filters()])  # the old copy still blocks
 
             ag.add_filter = add
+            remove = ag.remove_filter
+
+            def refuse(url):
+                raise OSError("timed out")
+
+            ag.remove_filter = refuse
+            with self.assertLogs("ppdns.server", "ERROR"):
+                jobs.ensure_filters()  # must not stop the API
+            self.assertIn(old, [f["url"] for f in ag.filters()])
+
+            ag.remove_filter = remove
             jobs.ensure_filters()
             urls = [f["url"] for f in ag.filters()]
             self.assertNotIn(old, urls)

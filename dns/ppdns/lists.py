@@ -43,7 +43,7 @@ _HEADER = "! Rewritten by Plainphone ppdns: every rule applies only to clients t
 
 _FORMAT_VERSION = 1
 
-# The author's own GitLab copy. His GitHub account disappeared on 31 December 2026, and every list with it.
+# The author's own GitLab copy. His GitHub addresses answered 404 on 31 December 2026.
 HAGEZI = "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock"
 
 # Addresses that no longer belong to a list we use. An install drops them once the new ones are in place:

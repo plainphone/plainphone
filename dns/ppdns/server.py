@@ -234,8 +234,11 @@ class Jobs:
                     failed.append(name)
         if not failed:
             for url in sorted(u for u in have if u and u.startswith(lists.RETIRED)):
-                self.service.adguard.remove_filter(url)
-                log.info("removed the retired filter list %s", url)
+                try:
+                    self.service.adguard.remove_filter(url)
+                    log.info("removed the retired filter list %s", url)
+                except Exception:  # noqa: BLE001 - the next start tries again
+                    log.exception("could not remove the retired filter list %s", url)
         if added:
             log.info("added filter lists: %s", ", ".join(added))
         return added
