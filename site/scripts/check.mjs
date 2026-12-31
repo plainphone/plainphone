@@ -12,7 +12,7 @@ const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const external = process.argv.includes("--external");
 const errors = [];
 const externalLinks = new Set();
-const ogLocales = { en: "en_GB", da: "da_DK", sv: "sv_SE", nb: "nb_NO", de: "de_DE" };
+const ogLocales = { en: "en_GB", da: "da_DK", sv: "sv_SE", nb: "nb_NO", de: "de_DE", fr: "fr_FR" };
 const locales = Object.keys(ogLocales);
 const recoveryStatus = {
   en: "<strong>Phone status</strong> shows reset protection is on",
@@ -20,6 +20,7 @@ const recoveryStatus = {
   sv: "att telefonens senaste rapport visar att återställningsskyddet är på",
   nb: "at den siste rapporten fra telefonen viser at tilbakestillingsbeskyttelsen er på",
   de: "ob der letzte Bericht des Handys zeigt, dass der Schutz vor dem Zurücksetzen aktiv ist",
+  fr: "<strong>État du téléphone</strong> montre que la protection contre la réinitialisation est activée",
 };
 const lookupRoute = "apps/";
 const shortMetadataPaths = new Set([

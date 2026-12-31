@@ -10,12 +10,13 @@ import { fileURLToPath } from "node:url";
 import en from "../content/en.mjs";
 import da from "../content/da.mjs";
 import de from "../content/de.mjs";
+import fr from "../content/fr.mjs";
 import nb from "../content/nb.mjs";
 import sv from "../content/sv.mjs";
 import { brokenPromises } from "./promises.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const LANGS = { en, da, de, nb, sv };
+const LANGS = { en, da, de, nb, sv, fr };
 
 /** The parent app's label for a key in one language, read from its i18n file. */
 function appLabel(lang, key) {
@@ -93,6 +94,13 @@ const OLD_PROMISES = {
     "Webbplatsen har ingen besöksmätning.",
     "Vi använder inte statistik.",
   ],
+  fr: [
+    "Pas de cookies, d’analytique, de suivi ni de requêtes tierces sur ce site.",
+    "Ce site n’utilise ni cookies ni analytique.",
+    "Ce site ne pose pas de cookies, n’exécute pas d’analytique et ne charge rien d’autres sites.",
+    "Nous n’utilisons pas d’analytique.",
+    "Ce site n’a pas de statistiques de visite.",
+  ],
 };
 
 // Only the statistics are known not to store IP addresses, not every log on the server.
@@ -102,9 +110,10 @@ const NO_IP_IN_STATISTICS = {
   de: "Die Statistik speichert keine IP-Adressen.",
   nb: "Statistikken lagrer ikke IP-adresser.",
   sv: "Statistiken sparar inga IP-adresser.",
+  fr: "La statistique ne stocke pas d’adresses IP.",
 };
 
-const VISIT_STATISTICS = { en: "Visit statistics", da: "Besøgsstatistik", de: "Besuchsstatistik", nb: "Besøksstatistikk", sv: "Besöksstatistik" };
+const VISIT_STATISTICS = { en: "Visit statistics", da: "Besøgsstatistik", de: "Besuchsstatistik", nb: "Besøksstatistikk", sv: "Besöksstatistik", fr: "Statistiques de visite" };
 
 /** Every string in a content module. */
 const strings = (value) => typeof value === "string" ? [value]
@@ -121,7 +130,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
 
   test(`${lang}: the privacy policy explains the visit statistics`, () => {
     const text = t.privacy.sections.find((s) => s.id === "cookies").body.join("\n");
-    for (const fact of ["Umami", "stats.mahoje.dk", "EU", "IP"]) assert.ok(text.includes(fact), `does not mention ${fact}`);
+    for (const fact of ["Umami", "stats.mahoje.dk", lang === "fr" ? "UE" : "EU", "IP"]) assert.ok(text.includes(fact), `does not mention ${fact}`);
     assert.ok(t.privacy.short.list[0].includes("Umami"), "the short version does not mention Umami");
     assert.ok(t.privacy.short.list[0].endsWith(NO_IP_IN_STATISTICS[lang]), "the short version must limit the IP address promise to the statistics");
   });

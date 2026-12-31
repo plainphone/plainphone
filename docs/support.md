@@ -2,9 +2,9 @@
 
 The public [help pages](https://plainphone.org/help/) cover recovery reset,
 Play Protect, restricted settings and VPN conflicts in English, Danish, Swedish,
-Norwegian Bokmål and German. Before a recovery reset, check access to an eligible
+Norwegian Bokmål, German and French. Before a recovery reset, check access to an eligible
 Google account and confirm that the latest report under Phone status in the web
-dashboard shows reset protection is on. All five help pages link to
+dashboard shows reset protection is on. All six help pages link to
 support@plainphone.org. See the launch setup below for mail delivery and Play
 listing verification.
 

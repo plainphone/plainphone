@@ -12,6 +12,6 @@ it("builds the website addresses in the dashboard language", () => {
   expect(termsUrl("en")).toBe("https://plainphone.org/terms/");
   expect(termsUrl("de")).toBe("https://plainphone.org/de/terms/");
   expect(privacyUrl("sv")).toBe("https://plainphone.org/sv/privacy/");
-  expect(privacyUrl("fr")).toBe("https://plainphone.org/privacy/");
-  expect(termsUrl("fr")).toBe("https://plainphone.org/terms/");
+  expect(privacyUrl("fr")).toBe("https://plainphone.org/fr/privacy/");
+  expect(termsUrl("fr")).toBe("https://plainphone.org/fr/terms/");
 });

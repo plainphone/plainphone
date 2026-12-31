@@ -376,7 +376,7 @@ with the SMS and call log, background location and accessibility declarations an
    the app stops reading SMS and the call log when it loses the role.
 8. Separate in-app disclosures with an affirmative choice for the guard (accessibility) and for
    location in the background, before Android's own screens. Draft texts are in
-   [permission-declarations.md](permission-declarations.md); they need all five languages.
+   [permission-declarations.md](permission-declarations.md); they need all six languages.
 9. Play App Signing: upload the existing production key ("use my own key") so Play builds,
    GitHub APKs and an F-Droid build share one signature. Otherwise a phone cannot move between
    them without uninstalling.

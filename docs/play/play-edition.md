@@ -60,13 +60,13 @@ broken lock.
 
 With `distribution: "play"` the dashboard and the parent app show the app version and "Updated
 through Google Play" instead of **Update now** and the check against the GitHub release, in all
-five languages. It is a fact about the installed app, not a setting, so it has no toggle.
+six languages. It is a fact about the installed app, not a setting, so it has no toggle.
 
 ### The persistent notice
 
 One notification on its own low-importance channel ("Plainphone is on"): no sound, no badge, no
 pop-up. It says "Your parents' rules apply on this phone. Tap to see what they can see." in all
-five languages. It is shown while the phone is paired and not released or removed, and updated when
+six languages. It is shown while the phone is paired and not released or removed, and updated when
 the app starts, after every sync and when Plainphone is switched off. Android 14 lets the user swipe
 an ongoing notification away; it comes back at once (its delete intent). If notifications are
 switched off for Plainphone, Android shows nothing, and Play Protect still warns that a monitoring
@@ -217,7 +217,7 @@ upload key.
   activities, no device admin receiver and no device admin step, a light lock without device
   admin and `distribution` = `play`, `isMonitoringTool` = `child_monitoring`, Child-only
   audiences, the notice shown when paired, back after a swipe and gone after release. The guard
-  disclosure names the API, the features and both data types, is complete in all five languages, and
+  disclosure names the API, the features and both data types, is complete in all six languages, and
   is quoted word for word in [permission-declarations.md](permission-declarations.md#accessibility-service).
 - `android/app/src/testGithub/…/GithubEditionTest.kt`: both admin receivers, the device admin step
   and `distribution` = `github`.

@@ -88,7 +88,7 @@ What is not known:
 
 | Item | State | Evidence |
 |---|---|---|
-| Privacy policy | Done | <https://plainphone.org/privacy/> in five languages, technical basis in [privacy.md](privacy.md), contact `privacy@plainphone.org` |
+| Privacy policy | Done | <https://plainphone.org/privacy/> in six languages, technical basis in [privacy.md](privacy.md), contact `privacy@plainphone.org` |
 | Terms for the hosted test service | Missing | <https://plainphone.org/terms/> returns 404. Nothing says the service is provided as is, may change or stop, or who may use it. Issue draft T1 (needs the maintainer's decision, possibly legal review) |
 | Licence | Done | [LICENSE](../LICENSE) (Apache-2.0), [NOTICE](../NOTICE) |
 | Trademark policy | Done | [TRADEMARK.md](../TRADEMARK.md) |
@@ -110,9 +110,9 @@ What is not known:
 |---|---|---|
 | A pinned "Welcome to the alpha" post in Discussions → Announcements | Missing | Issue draft F1 |
 | Repository description, website and topics on GitHub | Missing | Not verifiable from the repo; set in GitHub's settings. Issue draft F2 |
-| A short "known limitations" list a visitor can scan | Done | [limitations.md](limitations.md): what each mode cannot block, strong mode's requirements, what has not run on a real phone and how the Play edition differs, each linking to the details. Linked from the README status block and the help pages on plainphone.org in all five languages |
+| A short "known limitations" list a visitor can scan | Done | [limitations.md](limitations.md): what each mode cannot block, strong mode's requirements, what has not run on a real phone and how the Play edition differs, each linking to the details. Linked from the README status block and the help pages on plainphone.org in all six languages |
 | Markdown link check for `docs/` and the README in CI | Missing | CI checks the built site's links (`site/scripts/check.mjs`) but not Markdown files. Good first issue G1 |
-| Native review of Swedish, Norwegian Bokmål and German | Partly | [translations.md](translations.md#needs-native-review). Good first issues G2 to G4 |
+| Native review of Swedish, Norwegian Bokmål, German and French | Partly | [translations.md](translations.md#needs-native-review). Good first issues G2 to G4 |
 | A recorded result of the bypass checklist on at least one real phone per release | Partly | [bypass-checklist.md](bypass-checklist.md#result-log) has a result log; v0.1.19 says it was not tested on a physical phone. Issue draft A1 |
 
 ## Later (before 1.0)
@@ -135,7 +135,7 @@ reports unlabelled:
 
 ```sh
 gh label create test-report -R plainphone/plainphone -c 0e8a16 -d "Results from trying Plainphone on a phone or an emulator"
-gh label create translation -R plainphone/plainphone -c 5319e7 -d "A wrong, awkward or missing text in one of the five languages"
+gh label create translation -R plainphone/plainphone -c 5319e7 -d "A wrong, awkward or missing text in one of the six languages"
 ```
 
 ### A1. Say which release to try, and what was tested on a real phone
@@ -159,9 +159,9 @@ Labels: `documentation`, `question`
 > - Can the test service be wiped? If yes, how much notice, and through which channel (mail to account holders, Discussions → Announcements, the status page)?
 > - What happens to phones paired to it if the database is reset (they keep their last rules offline; how does the user get out)?
 >
-> Then write it in `docs/privacy.md`, the privacy page in `site/content/*.mjs` (all five languages) and the README status block.
+> Then write it in `docs/privacy.md`, the privacy page in `site/content/*.mjs` (all six languages) and the README status block.
 >
-> Done when the policy is published in all five languages.
+> Done when the policy is published in all six languages.
 
 ### L1. Know the mail provider's sending limits before the alpha link goes out
 
@@ -185,7 +185,7 @@ Done: the daily cap is `SIGNUP_DAILY_CAP` (#241), the phone cap is `HOUSEHOLD_PH
 
 > There is no limit on new accounts per day, and none on phones per household while billing is off. A burst, or a script, could create many accounts, send many mails and register many DNS ClientIDs.
 >
-> Proposal: a server setting (off by default for self-hosters) that caps new accounts per day and phones per household on the hosted service. When the cap is reached, the sign-in page says "Plainphone is full for today, please try again tomorrow" in all five languages. An existing account always signs in. A phone that is already paired always syncs, and 112, SOS and release are never affected.
+> Proposal: a server setting (off by default for self-hosters) that caps new accounts per day and phones per household on the hosted service. When the cap is reached, the sign-in page says "Plainphone is full for today, please try again tomorrow" in all six languages. An existing account always signs in. A phone that is already paired always syncs, and 112, SOS and release are never affected.
 >
 > Per the design rules this needs a setting with a one-line explanation and a sensible default, and docs in `docs/self-hosting.md` and `docs/operations.md`.
 >

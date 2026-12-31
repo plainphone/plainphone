@@ -26,7 +26,7 @@ Play edition 0.1.22 (versionCode 23) was sent to Google on 3 December 2026 and r
 
 ## Store listings
 
-Texts in en-US, da-DK, sv-SE, nb-NO and de-DE, in the layout fastlane `supply` reads:
+Texts in en-US, da-DK, sv-SE, nb-NO, de-DE and fr-FR, in the layout fastlane `supply` reads:
 
 ```
 fastlane/play/<locale>/                          phone app (org.plainphone.app), Play edition

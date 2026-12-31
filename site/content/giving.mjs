@@ -83,4 +83,16 @@ export const giving = {
     listTitle: "Organisationen",
     listNote: "Jeder Link führt zur eigenen Website der Organisation.",
   },
+  fr: {
+    path: "/fr/giving/",
+    title: "Donner directement : Plainphone",
+    h1: "Donner directement",
+    lead: "Plainphone est gratuit. Si vous voulez donner quelque chose, donnez-le à l’une de ces organisations.",
+    description: "Plainphone est gratuit. Si vous voulez donner quelque chose, donnez-le à l’une de ces organisations. Mahoje ne reçoit jamais l’argent.",
+    body: [
+      "Vous donnez directement à l’organisation, sur son propre site. Mahoje ne reçoit ni ne manipule jamais l’argent, et un don ne débloque rien dans Plainphone. Personne ne demande si vous avez donné.",
+    ],
+    listTitle: "Organisations",
+    listNote: "Chaque lien mène au site de l’organisation.",
+  }
 };

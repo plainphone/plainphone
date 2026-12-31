@@ -174,4 +174,62 @@ export const translations = {
     contactText: "Beschreiben Sie, was Sie versucht haben und was passiert ist. Sie können Diagnosedaten aus der Wartung oder dem Dashboard einfügen. Lassen Sie Namen, Kontodaten und andere personenbezogene Daten weg.",
     statusText: "Auf der <a {STATUS_LINK}>Statusseite</a> sehen Sie, ob Plainphone normal läuft. Sie zeigt die App, den Webfilter und die Website.",
   },
+  fr: {
+    path: "/fr/help/",
+    title: "Aide et support",
+    topics: "Sujets d’aide",
+    lead: "Obtenez de l’aide pour installer Plainphone, libérer un téléphone ou le réinitialiser.",
+    sections: [
+      {
+        id: "recovery",
+        title: "Je ne peux pas libérer le téléphone ni le réinitialiser",
+        body: [
+          "Si vous pouvez ouvrir la maintenance avec le code PIN parent, essayez de libérer le propriétaire de l’appareil en mode fort, ou de désactiver Plainphone en mode léger. Si la libération échoue ou qu’Android bloque une réinitialisation depuis les Réglages, une réinitialisation depuis le mode recovery peut aider.",
+          "<strong>Une réinitialisation d’usine efface les données du téléphone.</strong> Sauvegardez ce que vous pouvez et vérifiez que vous connaissez le verrouillage d’écran et la connexion à un compte Google précédemment synchronisé avec le téléphone. Android peut les demander pendant la configuration.",
+          "Si vous avez associé des comptes Google parent sous Foyer → Protéger contre la réinitialisation, Android peut exiger l’un de ces comptes, même s’il n’a jamais été connecté sur le téléphone. Avant d’effacer, confirmez que vous pouvez vous connecter, attendez l’heure indiquée sous Prêt à partir de, ouvrez le téléphone dans le tableau de bord et vérifiez que son dernier rapport sous <strong>État du téléphone</strong> montre que la protection contre la réinitialisation est activée. Si vous ne pouvez pas confirmer l’accès à un compte éligible, contactez le support avant d’effacer.",
+          { steps: [
+            "Éteignez le téléphone. Cherchez comment démarrer le mode recovery pour votre modèle exact sur le site du fabricant. Les boutons varient selon le modèle.",
+            "Dans le recovery, choisissez <strong>Wipe data/factory reset</strong> ou l’option équivalente, puis confirmez l’effacement. Suivez les instructions à l’écran.",
+            "Choisissez <strong>Reboot system now</strong> ou l’option équivalente. Suivez la configuration Android. Retirez l’ancien téléphone du tableau de bord s’il y apparaît encore. Pour réutiliser Plainphone, installez la version actuelle et associez le téléphone à nouveau.",
+          ] },
+          '<a href="https://support.google.com/android/answer/6088915?hl=fr">Guide Google pour préparer une réinitialisation d’usine</a>',
+        ],
+      },
+      {
+        id: "play-protect",
+        title: "Play Protect bloque l’installation",
+        body: [
+          'Utilisez le <a href="/fr/setup/">guide officiel de configuration Plainphone</a> et téléchargez une nouvelle copie de l’appli via le lien qui s’y trouve. Si Play Protect propose d’analyser l’appli, laissez-le terminer.',
+          "Si Android la bloque encore ou la signale comme dangereuse, gardez Play Protect activé et contactez le support depuis un autre appareil. Incluez le texte affiché sur le téléphone et omettez les détails de compte.",
+        ],
+      },
+      {
+        id: "restricted-settings",
+        title: "Android 13 ou plus récent indique qu’un réglage est restreint",
+        body: [
+          "Ouvrez Réglages, puis Applications, et choisissez Plainphone. Dans Infos sur l’appli, ouvrez le menu à trois points et choisissez Autoriser les réglages restreints. Confirmez si Android le demande, puis revenez dans Plainphone et réessayez l’étape de configuration.",
+          "N’autorisez les réglages restreints que pour une appli en laquelle vous avez confiance. Si l’élément de menu manque, contactez le support.",
+        ],
+      },
+      {
+        id: "vpn",
+        title: "Le filtre web ne fonctionne plus avec un autre VPN",
+        body: [
+          "En mode léger, Plainphone utilise l’emplacement VPN d’Android pour son filtre web. Android n’autorise qu’un VPN actif par profil. Déconnectez l’autre VPN, désactivez VPN toujours actif pour celui-ci s’il est activé, puis revenez dans Plainphone et réactivez le filtre web. Si vous devez garder l’autre VPN, Plainphone peut utiliser le DNS privé d’Android pour le filtre web à la place. Dans le tableau de bord ou l’appli parent, ouvrez le filtre web du téléphone et activez DNS privé. Lors de la première configuration, choisissez-le quand Plainphone demande s’il y a un autre VPN.",
+          "En mode fort, Plainphone utilise le DNS privé d’Android. Un VPN peut utiliser son propre DNS. Déconnectez-le pour vérifier si le filtre fonctionne à nouveau.",
+        ],
+      },
+      {
+        id: "limitations",
+        title: "Quelque chose passe le filtre ou le verrouillage",
+        body: [
+          "Aucun filtre ne détecte tout, et certaines choses ne peuvent être bloquées par aucune appli, comme une réinitialisation d’usine depuis le mode recovery ou les discussions dans les messageries. Les <a href=\"https://github.com/plainphone/plainphone/blob/main/docs/limitations.md\">limitations connues</a> (en anglais) listent ce que Plainphone ne peut pas bloquer aujourd’hui en mode fort et en mode léger.",
+          "Si vous avez trouvé un moyen de contourner le verrouillage qui n’est pas sur cette liste, signalez-le en privé comme décrit dans <a href=\"https://github.com/plainphone/plainphone/blob/main/SECURITY.md\">SECURITY.md</a>, et non publiquement sur GitHub.",
+        ],
+      },
+    ],
+    contact: "Contacter le support",
+    contactText: "Décrivez ce que vous avez essayé et ce qui s’est passé. Vous pouvez coller les diagnostics depuis la maintenance ou le tableau de bord. Omettez les noms, détails de compte et autres informations personnelles.",
+    statusText: "Vérifiez si Plainphone fonctionne normalement sur la <a {STATUS_LINK}>page d’état</a>. Elle montre l’appli, le filtre web et le site.",
+  }
 };

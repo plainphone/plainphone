@@ -1,0 +1,1 @@
+Première version alpha sur Google Play : définir applications, contacts, limites de temps, temps scolaire et coucher pour le Plainphone d’un enfant, répondre aux demandes, localiser le téléphone et recevoir des alertes SOS. Beaucoup changera encore. Dites-nous ce qui ne fonctionne pas : plainphone.org/fr/help/

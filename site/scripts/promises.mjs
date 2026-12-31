@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sentences the website may no longer use, because it counts visits with our own Umami:
-// "no analytics", "no statistics" or "nothing from other sites", in all five languages.
+// "no analytics", "no statistics" or "nothing from other sites", in all six languages.
 // The patterns cannot tell the website from the apps. A true sentence such as "The parent app has
 // no analytics" is also caught, so word it differently, e.g. "We do not measure how you use the app".
 const PROMISES = [
@@ -27,6 +27,10 @@ const PROMISES = [
   // German
   /\b(?:keine?|ohne|noch) (?:\S+, )*(?:Statistik\w*|Besuchsstatistik\w*|Besuchsanalyse\w*|Analyse\w*|Anfragen an Drittanbieter)(?![\wäöüß])/i,
   /\blädt (?:nichts|keine Skripte)/i,
+  // French
+  /\b(?:pas de|sans|ni|pas d['’]) (?:\S+, )*(?:d['’])?(?:analytique|statistiques?(?: de visite)?)/i,
+  /analytique/i,
+  /\bne charge (?:rien|aucun script)/i,
 ];
 
 /** The forbidden promises found in a text or an HTML page. */

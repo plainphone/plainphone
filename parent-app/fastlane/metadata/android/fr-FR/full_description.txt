@@ -1,0 +1,24 @@
+Plainphone pour parents est l’endroit où vous définissez les règles pour le téléphone d’un enfant qui utilise Plainphone. Vous choisissez les applications, qui peut appeler et écrire, et quand commencent le temps scolaire et le coucher. Votre enfant voit les mêmes règles sur son téléphone.
+
+Ceci est une version alpha. Elle fonctionne, mais elle est nouvelle et changera. Essayez-la avec un téléphone sur lequel vous pouvez tester, avant de vous y fier.
+
+Ce que vous pouvez faire
+• Choisir quelles applications s’ouvrent, et fixer des limites de temps quotidiennes.
+• Approuver qui peut appeler et écrire. Le 112, les numéros d’urgence et vous restez toujours joignables.
+• Définir le temps scolaire et le coucher.
+• Répondre aux demandes de plus de temps, d’une nouvelle application ou d’un nouveau contact.
+• Voir où se trouve le téléphone quand vous le demandez. Votre enfant voit que vous avez demandé.
+• Faire sonner le téléphone, demander « Ça va ? » et recevoir des alertes SOS.
+• Activer ou désactiver chaque fonction pour chaque téléphone.
+• Partager un téléphone avec l’autre parent dans votre foyer.
+
+Le téléphone de l’enfant a besoin de l’appli Plainphone pour téléphone. Vous les associez en scannant le code affiché sur le téléphone. Comment configurer le téléphone de l’enfant est expliqué sur plainphone.org.
+
+Ce que ce n’est pas
+Plainphone ajoute de la friction. Cela ne rend pas un téléphone sûr, et le filtre web ne détecte pas tout. Chaque réglage dit ce qu’il fait et ce qu’il ne peut pas faire.
+
+Vos données
+Vous vous connectez avec un lien envoyé à votre e-mail. Nous conservons votre adresse e-mail, votre foyer et les règles de chaque téléphone. La plus grande partie de l’historique est supprimée après 30 jours. Vous pouvez supprimer votre compte dans Réglages. Pas de publicité, pas de statistiques, et rien n’est envoyé ailleurs pour d’autres usages.
+
+Open source et gratuit
+Plainphone est open source (Apache-2.0) et gratuit. Vous pouvez faire tourner votre propre serveur. Plus d’infos sur plainphone.org.

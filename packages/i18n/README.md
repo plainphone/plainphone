@@ -1,8 +1,8 @@
 # @plainphone/i18n
 
 The copy the web dashboard ([`../../web`](../../web)) and the parent app
-([`../../parent-app`](../../parent-app)) share, in English, Danish, Swedish, Norwegian Bokmål and
-German: `en.ts` defines every key, the other catalogs must have the same keys (the type checks
+([`../../parent-app`](../../parent-app)) share, in English, Danish, Swedish, Norwegian Bokmål,
+German and French: `en.ts` defines every key, the other catalogs must have the same keys (the type checks
 it), and the topic files (`status.ts`, `billing.ts`, `platform.ts` and the rest) are spread into
 them. `translate.ts` picks a locale and fills in parameters; `phone-language.ts` lists the
 languages a phone can be set to.

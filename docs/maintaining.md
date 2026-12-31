@@ -40,7 +40,7 @@ with one or more of these:
 | `documentation` | Docs, README or website text. |
 | `accessibility` | A barrier for people with disabilities. |
 | `test-report` | Results from trying Plainphone on a phone or an emulator. |
-| `translation` | A wrong, awkward or missing text in one of the five languages. |
+| `translation` | A wrong, awkward or missing text in one of the six languages. |
 | `question` | Needs more information or a decision. |
 | `good first issue` | Small and well defined, good for a first contribution. |
 | `help wanted` | Help from outside the core team is welcome. |

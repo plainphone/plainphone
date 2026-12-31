@@ -13,6 +13,7 @@ import { deleteAccount } from "./content/delete-account.mjs";
 import sv from "./content/sv.mjs";
 import nb from "./content/nb.mjs";
 import de from "./content/de.mjs";
+import fr from "./content/fr.mjs";
 import { compatibilityContent } from "./compatibility.mjs";
 import { figures } from "./figures.mjs";
 import { press } from "./content/press.mjs";
@@ -25,9 +26,9 @@ const dist = join(root, "dist");
 const ORIGIN = "https://plainphone.org";
 const GITHUB = "https://github.com/plainphone/plainphone";
 const STATUS_URL = "https://status.plainphone.org";
-const pages = [en, da, sv, nb, de];
-const languageNames = { en: "English", da: "Dansk", sv: "Svenska", nb: "Norsk bokmål", de: "Deutsch" };
-const ogLocales = { en: "en_GB", da: "da_DK", sv: "sv_SE", nb: "nb_NO", de: "de_DE" };
+const pages = [en, da, sv, nb, de, fr];
+const languageNames = { en: "English", da: "Dansk", sv: "Svenska", nb: "Norsk bokmål", de: "Deutsch", fr: "Français" };
+const ogLocales = { en: "en_GB", da: "da_DK", sv: "sv_SE", nb: "nb_NO", de: "de_DE", fr: "fr_FR" };
 // Direction C paper, light and dark (docs/brand/README.md).
 const THEME = { light: "#f5f5f3", dark: "#0f0f0f" };
 

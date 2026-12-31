@@ -160,8 +160,8 @@ describe("mails", () => {
       expect(m.html).toContain(`>${privacy[l]}</a>`);
       expect(m.text).toContain(`${privacy[l]}: https://plainphone.org`);
       if (l === "fr") {
-        expect(m.text).toContain("https://plainphone.org/privacy/");
-        expect(m.html).not.toContain("https://plainphone.org/fr/");
+        expect(m.text).toContain("https://plainphone.org/fr/privacy/");
+        expect(m.html).toContain("https://plainphone.org/fr/");
       }
       expect(m.text).toContain(footer[l]);
       expect(`${m.subject}${m.html}${m.text}`).not.toMatch(/undefined|\[object|NaN/);

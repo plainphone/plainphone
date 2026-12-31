@@ -11,7 +11,7 @@ Plainphone turns an ordinary Android phone into a calm phone: calls, messages, m
 
 It is meant for a parent setting up a child's first phone, and for adults who want to hold themselves to their own rules. The rules work the same way in both cases. What changes is who holds the key.
 
-[English](https://plainphone.org/) · [Dansk](https://plainphone.org/da/) · [Svenska](https://plainphone.org/sv/) · [Norsk bokmål](https://plainphone.org/nb/) · [Deutsch](https://plainphone.org/de/)
+[English](https://plainphone.org/) · [Dansk](https://plainphone.org/da/) · [Svenska](https://plainphone.org/sv/) · [Norsk bokmål](https://plainphone.org/nb/) · [Deutsch](https://plainphone.org/de/) · [Français](https://plainphone.org/fr/)
 
 [Parent dashboard](https://app.plainphone.org) · [Setup guide](https://plainphone.org/setup/) · [App and website lookup](https://plainphone.org/apps/) · [Self-hosting](docs/self-hosting.md) · [Translations](docs/translations.md) · [Releases](https://github.com/plainphone/plainphone/releases)
 
@@ -162,7 +162,7 @@ See [Operations](docs/operations.md) for encrypted off-site backups, monitoring 
 ## Help and support
 
 See [Help and support](https://plainphone.org/help/) in English, Danish, Swedish,
-Norwegian Bokmål or German via the language switcher. Before a recovery reset,
+Norwegian Bokmål, German or French via the language switcher. Before a recovery reset,
 check the phone’s reported reset-protection status in the dashboard. The
 dashboard and the phone’s PIN-protected Maintenance screen can copy technical
 diagnostics for support.
@@ -192,7 +192,7 @@ See [support tools and release troubleshooting](docs/support.md).
 | [`e2ee/`](e2ee/mls-core/README.md) | E2EE phase 0 prototype: the OpenMLS core for family texts, test data only ([docs/e2ee-prototype.md](docs/e2ee-prototype.md)) |
 | [`scripts/`](scripts) | The provisioning QR script, a release APK smoke test, end-to-end tests for phone sync and the Android emulator, and the E2EE prototype demo |
 | [`docs/`](docs) | Design, evidence, policies and how-tos. Google Play and F-Droid preparation: [docs/play/](docs/play/README.md) |
-| [`fastlane/play/`](fastlane/play) | Store texts for the phone app (Play edition) in five languages, kept out of `fastlane/metadata/android/` so F-Droid does not read them; the parent app's are in `parent-app/fastlane/` |
+| [`fastlane/play/`](fastlane/play) | Store texts for the phone app (Play edition) in six languages, kept out of `fastlane/metadata/android/` so F-Droid does not read them; the parent app's are in `parent-app/fastlane/` |
 
 ## Build the Android app
 
@@ -230,7 +230,7 @@ test SDK. Gradle needs Maven access on the first run if its dependency cache is 
 
 The Android location-budget tests use a simulated monotonic clock to exercise provider fallback and expiry without waiting for the phone's lookup deadline.
 
-The APK includes English, Danish, Swedish, Norwegian Bokmål and German resources. See [translation review status](docs/translations.md). The phone draws its pairing QR code with the vendored [Nayuki QR Code generator v1.8.0](https://github.com/nayuki/QR-Code-generator/tree/v1.8.0/java), with a local package name and locale-independent error formatting. Its MIT license is included in the APK and credited in [NOTICE](NOTICE).
+The APK includes English, Danish, Swedish, Norwegian Bokmål, German and French resources. See [translation review status](docs/translations.md). The phone draws its pairing QR code with the vendored [Nayuki QR Code generator v1.8.0](https://github.com/nayuki/QR-Code-generator/tree/v1.8.0/java), with a local package name and locale-independent error formatting. Its MIT license is included in the APK and credited in [NOTICE](NOTICE).
 
 See [Android emulator testing](docs/testing.md) for the on-device suite and local setup, and the [onboarding walk](docs/testing.md#onboarding-walk) for a Playwright run through a new parent's first steps in the web dashboard.
 

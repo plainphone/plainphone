@@ -53,8 +53,8 @@ at 18:00.
 - **Push** that opens the summary page (`/summary?week=<id>`) in the dashboard or the parent app.
 - **Summary page** in the dashboard and the parent app with the last 8 weeks.
 
-The mail and the summary page are available in English, Danish, Swedish, Norwegian Bokmål and
-German. Alert pushes and mails are in all five languages too.
+The mail and the summary page are available in English, Danish, Swedish, Norwegian Bokmål,
+German and French. Alert pushes and mails are in all six languages too.
 
 ## Alert policy
 
@@ -98,7 +98,7 @@ Design principle 1: the phone says what parents can see. When `weeklySummaryEnab
 can my parents see?" on the child's phone adds that once a week the parents get a summary of screen
 time per day, the most used apps, requests, rule changes and times the phone was out of contact, and
 never messages, calls or what the child does inside apps. The notice is shown on child phones only
-and in all five languages. Screenshots: `docs/screenshots/weekly-summary/sharing-*.png`.
+and in all six languages. Screenshots: `docs/screenshots/weekly-summary/sharing-*.png`.
 
 ## API
 

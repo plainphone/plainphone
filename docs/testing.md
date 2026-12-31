@@ -407,7 +407,7 @@ button and heading texts come from `packages/i18n`, so a changed text does not b
 fails on a broken step, a console error, a failed request (an error status or no answer at all; a
 request the page cancels itself is a note), a page wider than the window, dashboard tabs cut off at
 the window's edge or a translation key shown as text. The phone-width runs also measure the tabs in
-all five languages, at 360 px and at the run's own width. Steps slower than 2 seconds are marked
+all six languages, at 360 px and at the run's own width. Steps slower than 2 seconds are marked
 `SLOW`; the first step of the first run includes the Vite dev server compiling the app. Before
 sign-in the dashboard asks `/api/session` whether there is a session. It answers 200 either way, so
 a 401 or console error anywhere in the walk is a failure.

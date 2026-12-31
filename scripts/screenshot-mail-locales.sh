@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Renders the server mails in all five languages, light and dark, into
+# Renders the server mails in all six languages, light and dark, into
 # docs/screenshots/mail-locales/<lang>-<light|dark>.png. Needs Google Chrome or Chromium.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -11,7 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
 chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
 (cd server && pnpm exec tsx scripts/render-mail-locales.ts "$tmp")
 mkdir -p "$dest"
-for lang in en da sv nb de; do
+for lang in en da sv nb de fr; do
   # preferredColorScheme: 0 = dark, 1 = light in this Chrome build. A throw-away profile keeps the run clean.
   for scheme in light dark; do
     n=1; [ "$scheme" = dark ] && n=0

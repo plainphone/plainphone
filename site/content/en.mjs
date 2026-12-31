@@ -201,7 +201,7 @@ export default {
     description:
       "What Plainphone stores about you and the phones you manage, for how long, who else is involved, and how to ask us to correct or delete it.",
     h1: "Privacy policy",
-    updated: "Last updated 27 December 2026",
+    updated: "Last updated 31 December 2026",
     lead:
       "Plainphone keeps as little as it can, for as short a time as it can. This page says what that means in practice. It is written to be read, not to hide things.",
     status:
@@ -241,7 +241,7 @@ export default {
           "You sign in with your email address and a link we send you. There is no password. We store:",
           {
             list: [
-              "your email address and your language (English, Danish, Swedish, Norwegian Bokmål or German)",
+              "your email address and your language (English, Danish, Swedish, Norwegian Bokmål, German or French)",
               "the sign-in link you asked for: your email address, an expiry time and a hash of the link. It is deleted about a day after it expires, also when no account exists for that address",
               "your session: a hash of the key your browser holds and when it ends (60 days at most, or when you log out). We do not store your IP address or your device",
               "your household: its name, who is in it, and the invitations you have sent, with the invited email address and expiry date. An invitation is deleted when it is accepted, and a day after it expires",

@@ -19,7 +19,7 @@ General rules for every video (from the policy pages, read 22 November 2026):
 - use a test household and invented names only. No real child, no real numbers.
 
 The in-app disclosure texts below are drafts in English. Before they ship they need Danish,
-Swedish, Norwegian and German versions in `values-*/strings.xml`, and they are product changes
+Swedish, Norwegian, German and French versions in `values-*/strings.xml`, and they are product changes
 (not part of this documentation change).
 
 ## Accessibility service

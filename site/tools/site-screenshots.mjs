@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dev-only: regenerates the real screenshots on the front page (`pnpm site:screenshots` in the repo root).
 //   1. Android: the Robolectric test SiteScreenshotTest renders the home screen, the stop screen and
-//      "What can my parents see?" (fictional child, fixed dates) in five languages, light and dark.
+//      "What can my parents see?" (fictional child, fixed dates) in six languages, light and dark.
 //   2. Web: the Vite dev server serves web/screenshots/site.html, which renders the real dashboard
 //      components with fixtures. Playwright shoots them. No network, no production data.
 //   3. WebP at 1x and 2x into site/src/img/, plus manifest.json with the 1x size of every picture.
@@ -18,7 +18,7 @@ const root = resolve(here, "../..");
 const out = join(root, "site/src/img");
 const tmp = join(root, "site/.screenshots-tmp");
 const androidShots = join(root, "android/app/build/site-screenshots");
-const langs = ["en", "da", "sv", "nb", "de"];
+const langs = ["en", "da", "sv", "nb", "de", "fr"];
 const schemes = ["light", "dark"];
 const skipAndroid = process.argv.includes("--skip-android");
 const skipWeb = process.argv.includes("--skip-web");

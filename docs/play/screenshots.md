@@ -24,7 +24,7 @@ The Android renders under [`docs/screenshots/`](../screenshots/) are 1179 × 255
 1. **Render again at 1080 × 1920** (preferred). The renders come from the Robolectric screenshot
    tests (for example `ChildNextActionScreenshotTest`, qualifiers `w393dp-h852dp-xxhdpi`). A run
    with `w360dp-h640dp-xxhdpi` gives 1080 × 1920: the same screens at the right ratio, in all
-   five languages, light and dark, without new code in the app.
+   six languages, light and dark, without new code in the app.
 2. **Crop** a 1179 × 2096 window from the existing files. That cuts the bottom of most screens
    (the Phone and Messages buttons and SOS on the home screen), so it only works for a few.
 
@@ -48,16 +48,16 @@ show the earlier green palette.
 | 7 | Ring the phone ("I'm here") | `brand-rollout-switch/android-ring-en-light-after.png` | |
 | 8 | Dark mode or large text, any of the above | `brand-rollout-switch/android-home-dark-school-after.png`, `phone-messages-redesign/*-large-after.png` | Shows readability |
 
-Per language: en-US from the `-en-` renders, da-DK from `-da-`, sv-SE, nb-NO and de-DE from the
+Per language: en-US from the `-en-` renders, da-DK from `-da-`, sv-SE, nb-NO, de-DE and fr-FR from the
 matching renders where they exist (`phone-messages-redesign/` has all five for several screens);
-the home, bedtime and ring screens need new renders in sv, nb and de.
+the home, bedtime and ring screens need new renders in sv, nb, de and fr.
 
 ## Parent app
 
 The only parent-app captures (`brand-rollout-switch/expo-*-after.png`, 780 × 1688) are in Danish
 and show a demo phone in strong mode with "App-version 1.0". They are fine as a reference for the
 da-DK listing after cropping, but a proper set needs new captures from the Expo app on an Android
-emulator, 1080 × 1920, in all five languages, light and dark:
+emulator, 1080 × 1920, in all six languages, light and dark:
 
 | # | Screen | Existing reference |
 |---|---|---|

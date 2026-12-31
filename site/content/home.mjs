@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Front page copy that belongs to the "Switch" design: the switch panel in the hero,
 // what is always on and what you choose, who decides, what the child sees, the two
-// setup modes and the closing call to action. Keep the five languages in step.
+// setup modes and the closing call to action. Keep the six languages in step.
 // Rows are [label, on] or [label, detail, on]; `on` is 1 for on and 0 for off.
 // `shots` is the alt text and caption of every picture from `pnpm site:screenshots` (real screens, a fictional
 // child called Sam). `panel` is no longer shown on the page; the share images still use it.
@@ -411,4 +411,85 @@ export const home = {
       body: "Richten Sie es gemeinsam ein, probieren Sie einen Anruf und die Apps aus, die Sie brauchen, und passen Sie die Regeln nach und nach an.",
     },
   },
+  fr: {
+    nav: { how: "Comment ça marche", apps: "Applis", language: "Langue" },
+    note: "Gratuit et open source. Vous pouvez faire tourner votre propre serveur.",
+    panel: {
+      caption: "Exemple : le téléphone de Sam",
+      rows: [["Appels", 1], ["Messages", 1], ["Appareil photo", 1], ["Cartes", 1], ["Réseaux sociaux", 0], ["Store", 0]],
+      on: "activé",
+      off: "désactivé",
+      foot: "Vous décidez ce qui est activé. Sam le voit.",
+    },
+    switches: {
+      title: "Tout est un interrupteur",
+      lead: "Vous choisissez ce qui est activé. Le téléphone montre les mêmes choix à la personne qui l’utilise, pour que rien ne se passe dans son dos.",
+      alwaysTitle: "Toujours activé",
+      alwaysBody: "Personne ne peut les désactiver, ni pendant le temps scolaire ni la nuit.",
+      always: [
+        ["112 et numéros d’urgence", "Android place l’appel."],
+        ["Appels avec les parents", "Un enfant peut toujours appeler ses parents, et les parents peuvent toujours appeler l’enfant."],
+      ],
+      alwaysOn: "toujours activé",
+      chooseTitle: "Vous choisissez",
+      chooseBody: "Chacun part d’un réglage raisonnable, et vous pouvez le changer à tout moment.",
+      choose: [
+        ["Applications", "Choisissez des applis dans le catalogue. Les autres restent masquées jusqu’à ce que vous les autorisiez."],
+        ["Limites de temps", "Un temps quotidien pour les jeux ou une seule appli. Le téléphone donne un avis discret 5 minutes avant, et votre enfant peut demander plus."],
+        ["Temps scolaire et coucher", "Choisissez quelles applis fonctionnent, et quand."],
+        ["Filtre web", "Bloque les catégories que vous choisissez. Il ne détecte pas tout."],
+        ["Contacts", "Appels et SMS avec les personnes que vous approuvez."],
+        ["Localisation", "Désactivée, seulement quand vous demandez, ou activée un moment. Le téléphone indique quand elle est partagée."],
+      ],
+    },
+    decide: {
+      title: "Qui décide",
+      body: [
+        "Pour un enfant, ce sont les parents qui décident, idéalement avec l’enfant. Définissez les règles dans le tableau de bord parent, et changez-les à mesure que votre enfant grandit.",
+        "Sur votre propre téléphone, c’est vous qui décidez. Assouplir une règle peut attendre un délai ou l’accord d’une personne de confiance, et vous pouvez toujours annuler.",
+      ],
+    },
+    sees: {
+      title: "L’enfant le voit",
+      extra: "Sur le téléphone, « Que peuvent voir mes parents ? » explique les règles actuelles et liste chaque envoi de position.",
+    },
+    shots: {
+      note: "Captures du vrai tableau de bord et de l’appli téléphone, avec un enfant fictif.",
+      dashboard: { alt: "Le tableau de bord parent pour le téléphone de Sam. Temps scolaire, filtre web et demande de plus de temps sont activés. Localisation et résumé hebdomadaire sont désactivés.", caption: "Le tableau de bord parent" },
+      requests: { alt: "Le tableau de bord parent montre que le téléphone de Sam demande plus de temps sur Cartes. Le parent peut répondre 15 minutes, 1 heure, reste de la journée, ou non.", caption: "Une demande du téléphone" },
+      home: { alt: "L’écran d’accueil de l’enfant pendant le temps scolaire : l’heure 10:32, « Temps scolaire jusqu’à 14:00 », quatre applis, et les boutons Téléphone, Messages et SOS.", caption: "Écran d’accueil en temps scolaire" },
+      blocked: { alt: "L’écran d’arrêt du téléphone quand le temps pour Musique est épuisé. Il y a un bouton pour demander plus de temps, un pour appeler ou écrire à un parent, et un pour revenir au début.", caption: "Quand le temps est écoulé" },
+      sharing: { alt: "La page du téléphone « Que peuvent voir mes parents ? ». Elle dit quand les parents reçoivent la position et liste chaque envoi.", caption: "« Que peuvent voir mes parents ? »" },
+    },
+    modes: {
+      title: "Deux façons de configurer",
+      caption: "Mode fort et mode léger comparés",
+      corner: "Différence",
+      rows: [
+        ["Le téléphone", "Neuf ou réinitialisé", "Déjà en usage"],
+        ["Ce qu’il contient", "Effacé par la réinitialisation", "Conservé"],
+        ["Contourner les règles", "Plus difficile. Les réglages Android et les installations d’applis sont protégés.", "Plus facile. Les autorisations peuvent être retirées."],
+      ],
+    },
+    free: "Gratuit et ouvert",
+    alpha: {
+      title: "Alpha : essayez-le, mais ne vous y fiez pas encore",
+      body: [
+        "Plainphone est une alpha. L’appli téléphone, le tableau de bord parent, le serveur et le filtre web fonctionnent ensemble. Les fonctions changent encore, et des choses peuvent casser.",
+        "Il n’y a pas eu d’audit de sécurité externe. Installez Plainphone sur un téléphone de rechange que vous êtes prêt·e à réinitialiser, et ne vous y fiez pas encore pour le téléphone d’un enfant.",
+      ],
+      nextTitle: "Ce que vous pouvez faire maintenant",
+      next: {
+        guide: "Lire le guide de configuration et l’essayer sur un téléphone de rechange",
+        star: "Mettre une étoile ou suivre le projet sur GitHub",
+        releases: "Suivre les nouvelles versions",
+        feedback: "Nous dire sur GitHub ce qui marche et ce qui ne marche pas",
+        mail: "Ou écrire à",
+      },
+    },
+    closing: {
+      title: "Commencez avec un téléphone.",
+      body: "Configurez-le ensemble, essayez un appel et les applis dont vous avez besoin, et changez les règles au fur et à mesure.",
+    },
+  }
 };

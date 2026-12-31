@@ -2,7 +2,7 @@
 // The terms of the hosted test service (/terms/ and its language equivalents, issue #244).
 // Keep them short and in step with the privacy policy (`privacy` in content/*.mjs), the price
 // section and the README status block. Promise nothing the test service cannot keep.
-// The Swedish, Norwegian and German text was written without a native speaker (see docs/translations.md).
+// The Swedish, Norwegian, German and French text was written without a native speaker (see docs/translations.md).
 const GITHUB = "https://github.com/plainphone/plainphone";
 const ANNOUNCEMENTS = `${GITHUB}/discussions/categories/announcements`;
 const mail = (a) => `<a href="mailto:${a}">${a}</a>`;
@@ -363,4 +363,75 @@ export const terms = {
       },
     ],
   },
+  fr: {
+    path: "/fr/terms/",
+    title: "Conditions du service de test : Plainphone",
+    description: "Les conditions courtes du service de test hébergé de Plainphone : une alpha, gratuit, fourni en l’état, et jamais effacé sans préavis de 30 jours.",
+    h1: "Conditions du service de test",
+    updated: "Dernière mise à jour le 22 novembre 2026",
+    lead: "Ces conditions couvrent le service de test hébergé : le tableau de bord parent sur app.plainphone.org, l’appli Plainphone Parent quand elle utilise ce service, et le filtre web sur dns.plainphone.org. Elles sont courtes volontairement.",
+    tocLabel: "Sur cette page",
+    sections: [
+      {
+        id: "provider",
+        title: "Qui le fournit",
+        body: [
+          `Le service de test est fourni par <a href="https://mahoje.dk">Mahoje</a> (CVR 39413892) au Danemark, qui maintient Plainphone. Les questions vont à ${mail("support@plainphone.org")}. Les questions sur vos données vont à ${mail("privacy@plainphone.org")}.`,
+          "Le droit danois s’applique. Cela ne retire aucune protection que vous avez selon le droit du pays où vous vivez.",
+        ],
+      },
+      {
+        id: "alpha",
+        title: "C’est une alpha",
+        body: [
+          "Plainphone est en alpha. Il a été peu testé sur de vrais téléphones et n’a pas eu d’audit de sécurité externe. Les choses changeront, et certaines casseront. Essayez-le sur un téléphone de rechange, et n’en faites pas le seul téléphone sur lequel un enfant s’appuie.",
+        ],
+      },
+      {
+        id: "as-is",
+        title: "Fourni en l’état",
+        body: [
+          "Nous fournissons le service de test en l’état, sans aucune garantie. Nous travaillons à le faire tourner et à le garder sûr, mais nous ne pouvons pas promettre qu’il est toujours disponible, qu’il fonctionne sur votre téléphone ou qu’il est sans erreur. Il ne remplace pas le fait de parler avec votre enfant et de garder un œil vous-même.",
+          "Dans la mesure où la loi le permet, Mahoje n’est pas responsable des pertes liées à l’utilisation du service de test. Cela ne limite pas les droits que la loi vous donne et auxquels on ne peut renoncer.",
+        ],
+      },
+      {
+        id: "free",
+        title: "Il est gratuit",
+        body: [
+          "Le service de test est gratuit. Il n’y a rien à payer, et il n’accepte aucun paiement pendant l’alpha. Si cela change, nous vous le dirons bien à l’avance et modifierons d’abord ces conditions. Faire tourner Plainphone sur votre propre serveur et garder un téléphone entièrement protégé sur le service hébergé restent gratuits.",
+        ],
+      },
+      {
+        id: "data",
+        title: "Vos données",
+        body: [
+          `Nous conservons les données du service de test pendant l’alpha. Nous ne les effaçons jamais sans vous prévenir au moins 30 jours avant, par e-mail à toutes les personnes ayant un compte et dans <a href="${ANNOUNCEMENTS}">Discussions → Announcements</a> sur GitHub. L’avis dit ce qui arrive à vos téléphones et comment sortir. La <a href="/fr/privacy/">politique de confidentialité</a> dit ce que nous stockons et combien de temps.`,
+        ],
+      },
+      {
+        id: "use",
+        title: "Quand vous l’utilisez",
+        body: [
+          "Utilisez le service de test pour des téléphones dont vous êtes responsables : le téléphone de votre enfant ou le vôtre. Dites à votre enfant ce que Plainphone fait sur son téléphone.",
+          `N’essayez pas de forcer l’accès au service ou à d’autres foyers. Si vous trouvez un problème de sécurité, signalez-le en privé comme décrit dans <a href="${GITHUB}/blob/main/SECURITY.md">SECURITY.md</a>.`,
+          "Vous pouvez supprimer votre compte à tout moment sous Réglages. Nous pouvons fermer un compte utilisé pour abuser du service ou nuire à autrui, et nous disons au titulaire pourquoi. Si le service de test ferme, vous avez le même préavis de 30 jours.",
+        ],
+      },
+      {
+        id: "software",
+        title: "Le logiciel",
+        body: [
+          `Le logiciel Plainphone est open source sous la <a href="${GITHUB}/blob/main/LICENSE">Apache License 2.0</a>. Ces conditions ne couvrent que le service de test hébergé, pas le code. Si vous faites tourner Plainphone sur votre propre serveur, ces conditions ne s’y appliquent pas, et vous êtes responsable de ce serveur. Le nom et le logo sont couverts par la <a href="${GITHUB}/blob/main/TRADEMARK.md">politique de marque</a>.`,
+        ],
+      },
+      {
+        id: "changes",
+        title: "Modifications de ces conditions",
+        body: [
+          `Si nous modifions ces conditions, nous changeons cette page et la date en haut avant que la modification prenne effet. Chaque changement est visible dans son <a href="${GITHUB}/commits/main/site/content/terms.mjs">historique sur GitHub</a>.`,
+        ],
+      },
+    ],
+  }
 };

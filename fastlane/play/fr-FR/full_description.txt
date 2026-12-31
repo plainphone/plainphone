@@ -1,0 +1,26 @@
+Plainphone transforme un téléphone Android en un téléphone calme pour un enfant : appels, messages et les applications que votre famille choisit. Les règles sont visibles sur le téléphone, pour que l’enfant sache ce qui est activé et pourquoi.
+
+Ceci est une version alpha. Elle fonctionne, mais elle est nouvelle et changera. Essayez-la sur un téléphone avec lequel vous pouvez tester, avant de vous y fier.
+
+Comment ça marche
+• Un parent installe Plainphone sur le téléphone de l’enfant et l’associe à l’appli parent Plainphone ou au tableau de bord parent.
+• Le parent choisit quelles applications s’ouvrent, qui peut appeler et écrire, et quand commencent le temps scolaire et le coucher.
+• L’enfant voit les règles : le temps restant, quand commence le coucher, et comment demander plus de temps ou une nouvelle application.
+• Le 112, les numéros d’urgence et les parents restent toujours joignables. Cela ne peut pas être désactivé.
+• Tout le reste peut être activé ou désactivé pour chaque téléphone.
+
+Ce que voient les parents
+Plainphone est fait pour les parents et leurs enfants. Les parents voient quelles applications sont installées, les minutes dans les applications avec limite de temps (et un résumé hebdomadaire s’ils l’activent), les demandes de l’enfant, si la protection Plainphone est active, la batterie et, si la localisation est activée, où se trouve le téléphone quand ils demandent. La liste des applications installées et les minutes ne sont partagées qu’après un oui sur le téléphone, et cela peut être retiré. L’enfant voit un avis à chaque fois que la localisation est demandée. Les appels, SMS et le journal d’appels restent sur le téléphone.
+
+Ce que Plainphone utilise sur le téléphone
+• Appli Téléphone et SMS par défaut : Plainphone devient l’appli téléphone et messages, pour bloquer les appels et SMS des personnes que les parents n’ont pas approuvées.
+• Service d’accessibilité (protection Plainphone) : voit quelle application est ouverte et ferme celles qui ne sont pas autorisées ou dont le temps est écoulé. Il lit aussi le texte de certaines pages de réglages Android, uniquement sur le téléphone, pour que Plainphone ne puisse pas être désactivé sans un parent.
+• VPN : un VPN local envoie seulement les recherches de noms de sites au filtre web de Plainphone, qui bloque les catégories choisies par les parents. Rien d’autre ne passe par là, et aucune liste de sites visités n’est conservée.
+• Localisation, facultatif : pour répondre quand un parent appuie sur Localiser, même si Plainphone n’est pas ouvert.
+• Accès aux données d’utilisation : pour compter le temps dans les applications avec une limite quotidienne.
+
+Ce qu’il ne peut pas faire
+Plainphone ajoute de la friction. Ce n’est pas un verrou et cela ne rend pas un téléphone sûr. Une réinitialisation d’usine ou le mode sans échec le retire, et les parents sont informés quand une protection disparaît. Le filtre web ne détecte pas tout.
+
+Open source et gratuit
+Plainphone est open source (Apache-2.0) et gratuit, sans publicité ni statistiques, et rien n’est envoyé ailleurs pour d’autres usages. Vous pouvez faire tourner votre propre serveur. Plus d’infos sur plainphone.org.

@@ -2,9 +2,7 @@
 // Links to plainphone.org in the language of the dashboard.
 import { APP_DEFAULT_SERVER_URL } from "./provisioning";
 
-// French still uses the English website until those pages are published.
-const siteLocale = (locale: string) => (locale === "fr" ? "en" : locale);
-const site = (locale: string, page: string) => `https://plainphone.org${siteLocale(locale) === "en" ? "" : `/${siteLocale(locale)}`}/${page}/`;
+const site = (locale: string, page: string) => `https://plainphone.org${locale === "en" ? "" : `/${locale}`}/${page}/`;
 
 /** The privacy policy on the website. */
 export const privacyUrl = (locale: string) => site(locale, "privacy");

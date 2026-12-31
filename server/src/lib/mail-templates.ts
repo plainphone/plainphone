@@ -29,11 +29,10 @@ const privacyUrl = {
   sv: "https://plainphone.org/sv/privacy/",
   nb: "https://plainphone.org/nb/privacy/",
   de: "https://plainphone.org/de/privacy/",
-  // The French website is not published yet, so French mails use the English pages.
-  fr: "https://plainphone.org/privacy/",
+  fr: "https://plainphone.org/fr/privacy/",
 } as const;
 const privacyLabel = { en: "Privacy", da: "Privatliv", sv: "Integritet", nb: "Personvern", de: "Datenschutz", fr: "Confidentialité" } as const;
-const siteUrl = (locale: Locale) => `https://plainphone.org${locale === "en" || locale === "fr" ? "/" : `/${locale}/`}`;
+const siteUrl = (locale: Locale) => `https://plainphone.org${locale === "en" ? "/" : `/${locale}/`}`;
 
 interface LayoutInput {
   publicUrl: string;

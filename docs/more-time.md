@@ -144,9 +144,9 @@ Contract: [`server/openapi.yaml`](../server/openapi.yaml). Server code: `service
 ## Notes for self-hosters
 
 - The new migrations are additive. Nothing to configure. Android parent apps get a quiet "Updates" notification channel for the receipt.
-- The "more time" notification text and its buttons are in English, Danish, Swedish, Norwegian
-  and German (the parent's language). All other alerts and mails are too (`server/src/lib/push-text.ts`), and
-  fall back to English only when the language is unknown. The parent app and the dashboard show all five languages
+- The "more time" notification text and its buttons are in English, Danish, Swedish, Norwegian,
+  German and French (the parent's language). All other alerts and mails are too (`server/src/lib/push-text.ts`), and
+  fall back to English only when the language is unknown. The parent app and the dashboard show all six languages
   once opened.
 - Without Web Push, FCM or APNs configured ([push setup](push-setup.md)) the request still shows
   in the dashboard and the parent app; there is just no notification.

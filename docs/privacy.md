@@ -25,7 +25,7 @@ what happens to the phones and how to get out:
   mode, **Switch Plainphone off** in light mode), or **Pair with a parent** for a new account.
   Otherwise a recovery reset, as in the [help pages](https://plainphone.org/help/#recovery).
 
-The [terms of the test service](https://plainphone.org/terms/) say the same, in all five
+The [terms of the test service](https://plainphone.org/terms/) say the same, in all six
 languages (`site/content/terms.mjs`). Change the two together.
 
 End-to-end encryption is under development. The hosted service is a test

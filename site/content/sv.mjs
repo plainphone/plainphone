@@ -201,7 +201,7 @@ export default {
     description:
       "Vad Plainphone lagrar om dig och de telefoner du hanterar, hur länge, vilka mer som är inblandade och hur man ber oss korrigera eller radera det.",
     h1: "Integritetspolicy",
-    updated: "Senast uppdaterad 27 december 2026",
+    updated: "Senast uppdaterad 31 december 2026",
     lead:
       "Plainphone håller så lite den kan, under så kort tid som den kan. Den här sidan säger vad det betyder i praktiken. Den är skriven för att läsas, inte för att dölja saker.",
     status:
@@ -241,7 +241,7 @@ export default {
           "Du loggar in med din e-postadress och en länk vi skickar till dig. Det finns inget lösenord. Vi lagrar:",
           {
             list: [
-              "din e-postadress och ditt språk (svenska, engelska, danska, norska eller tyska)",
+              "din e-postadress och ditt språk (svenska, engelska, danska, norska, tyska eller franska)",
               "inloggningslänken du bad om: din e-postadress, en utgångstid och en hash av länken. Den raderas ungefär en dag efter att den löper ut, även när det inte finns något konto för den adressen",
               "din session: en hash av nyckeln som din webbläsare har och när den slutar (max 60 dagar, eller när du loggar ut). Vi lagrar inte din IP-adress eller din enhet",
               "ditt hushåll: dess namn, vem som finns i det och de inbjudningar du har skickat, med den inbjudna e-postadressen och utgångsdatum. En inbjudan raderas när den accepteras och en dag efter att den löper ut",

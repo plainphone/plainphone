@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The press kit page (/press/ and its language equivalents). Keep the five languages in step,
+// The press kit page (/press/ and its language equivalents). Keep the six languages in step,
 // and keep the facts in line with the README: alpha, Android only, no external audit.
 // The Swedish, Norwegian and German text was written without a native speaker (see docs/translations.md).
 export const press = {
@@ -43,7 +43,7 @@ export const press = {
     ogTitle: "Share image",
     ogAlt: "The share image in English",
     zip: "Download every file as a zip",
-    zipNote: "Logos, marks and the app icon (SVG and PNG), the share images and the screenshots in all five languages.",
+    zipNote: "Logos, marks and the app icon (SVG and PNG), the share images and the screenshots in all six languages.",
     coloursTitle: "Brand colours",
     colours: [
       ["Graphite", "#141414", "Text, buttons and the logo"],
@@ -96,7 +96,7 @@ export const press = {
     ogTitle: "Delingsbillede",
     ogAlt: "Delingsbilledet på dansk",
     zip: "Hent alle filer som zip",
-    zipNote: "Logoer, symboler og appikonet (SVG og PNG), delingsbillederne og skærmbillederne på alle fem sprog.",
+    zipNote: "Logoer, symboler og appikonet (SVG og PNG), delingsbillederne og skærmbillederne på alle seks sprog.",
     coloursTitle: "Brandfarver",
     colours: [
       ["Grafit", "#141414", "Tekst, knapper og logoet"],
@@ -149,7 +149,7 @@ export const press = {
     ogTitle: "Delningsbild",
     ogAlt: "Delningsbilden på svenska",
     zip: "Ladda ner alla filer som zip",
-    zipNote: "Logotyper, symboler och appikonen (SVG och PNG), delningsbilderna och skärmbilderna på alla fem språk.",
+    zipNote: "Logotyper, symboler och appikonen (SVG och PNG), delningsbilderna och skärmbilderna på alla sex språk.",
     coloursTitle: "Varumärkesfärger",
     colours: [
       ["Grafit", "#141414", "Text, knappar och logotypen"],
@@ -202,7 +202,7 @@ export const press = {
     ogTitle: "Delingsbilde",
     ogAlt: "Delingsbildet på norsk",
     zip: "Last ned alle filene som zip",
-    zipNote: "Logoer, symboler og appikonet (SVG og PNG), delingsbildene og skjermbildene på alle fem språk.",
+    zipNote: "Logoer, symboler og appikonet (SVG og PNG), delingsbildene og skjermbildene på alle seks språk.",
     coloursTitle: "Merkevarefarger",
     colours: [
       ["Grafitt", "#141414", "Tekst, knapper og logoen"],
@@ -255,7 +255,7 @@ export const press = {
     ogTitle: "Vorschaubild",
     ogAlt: "Das Vorschaubild auf Deutsch",
     zip: "Alle Dateien als Zip herunterladen",
-    zipNote: "Logos, Bildmarken und das App-Symbol (SVG und PNG), die Vorschaubilder und die Screenshots in allen fünf Sprachen.",
+    zipNote: "Logos, Bildmarken und das App-Symbol (SVG und PNG), die Vorschaubilder und die Screenshots in allen sechs Sprachen.",
     coloursTitle: "Markenfarben",
     colours: [
       ["Graphit", "#141414", "Text, Schaltflächen und das Logo"],
@@ -268,4 +268,57 @@ export const press = {
     contactTitle: "Kontakt",
     contact: "Fragen zu Plainphone:",
   },
+  fr: {
+    path: "/fr/press/",
+    title: "Kit presse : Plainphone",
+    description: "Descriptions, faits, logos, l’icône de l’appli, captures d’écran et couleurs de marque pour écrire sur Plainphone, avec un zip de tous les fichiers.",
+    h1: "Kit presse",
+    lead: "Tout ce qu’il vous faut pour écrire sur Plainphone. Vous pouvez utiliser les textes, logos et captures pour parler du projet.",
+    shortTitle: "En trois phrases",
+    short: "Plainphone transforme un téléphone Android ordinaire en un téléphone calme avec appels, SMS et les applis qu’une famille choisit. Les parents définissent les règles dans un tableau de bord web, et l’enfant voit sur le téléphone ce que les parents peuvent voir. C’est gratuit, open source sous Apache-2.0, et ça peut tourner sur votre propre serveur.",
+    longTitle: "En un paragraphe",
+    long: "Plainphone est un projet open source de Mahoje au Danemark. Il transforme un téléphone Android en un téléphone avec appels, SMS et seulement les applis que vous choisissez, pour le premier téléphone d’un enfant ou pour un adulte qui veut moins de distractions. Tout est un interrupteur : les parents choisissent applis, limites de temps, temps scolaire, coucher, filtre web et contacts approuvés, tandis que le 112 et les appels avec les parents ne peuvent jamais être désactivés. L’enfant voit les règles sur le téléphone et chaque fois que sa position a été envoyée. Plainphone est une alpha : testé sur un téléphone, sans audit de sécurité externe. C’est gratuit, sous licence Apache-2.0, et ça peut tourner sur votre propre serveur.",
+    factsTitle: "Faits",
+    facts: [
+      ["Nom", "Plainphone, un seul mot avec un P majuscule"],
+      ["Ce que c’est", "Une appli Android et un tableau de bord parent qui font d’un téléphone un téléphone avec appels, SMS et applis choisies"],
+      ["Pour", "Le premier téléphone d’un enfant, ou le téléphone d’un adulte (Moi-même)"],
+      ["État", "Alpha. Testé sur un téléphone, un OnePlus 5T sous Android 10. Pas d’audit de sécurité externe"],
+      ["Plateforme", "Android 10 ou plus récent. Le support iPhone est prévu"],
+      ["Licence", "Open source, Apache-2.0"],
+      ["Prix", "Gratuit aujourd’hui. L’auto-hébergement et un téléphone entièrement protégé sur le service hébergé resteront gratuits"],
+      ["Auto-hébergement", "Oui : Docker, PostgreSQL et une adresse HTTPS"],
+      ["Langues", "Anglais, danois, suédois, norvégien bokmål, allemand et français"],
+      ["Développé par", "Mahoje, Danemark (CVR 39413892)"],
+    ],
+    links: { code: "Code source", releases: "Versions" },
+    assetsTitle: "Logo et icône",
+    assetsLead: "Utilisez le logo sur fond clair et la version sombre sur fond sombre. Ne le déformez pas, ne le recolorez pas et n’ajoutez pas d’effets.",
+    assets: {
+      logo: "Logo",
+      logoDark: "Logo pour fond sombre",
+      mark: "Picto",
+      markDark: "Picto pour fond sombre",
+      icon: "Icône de l’appli",
+    },
+    shotsTitle: "Captures d’écran",
+    shotsLead: "Vrais écrans du tableau de bord parent et de l’appli téléphone, avec un enfant fictif appelé Sam. Chaque image existe en clair et en sombre.",
+    light: "Clair",
+    dark: "Sombre",
+    ogTitle: "Image de partage",
+    ogAlt: "L’image de partage en français",
+    zip: "Télécharger tous les fichiers en zip",
+    zipNote: "Logos, pictos et l’icône de l’appli (SVG et PNG), les images de partage et les captures dans toutes les langues.",
+    coloursTitle: "Couleurs de marque",
+    colours: [
+      ["Graphite", "#141414", "Texte, boutons et le logo"],
+      ["Papier", "#f5f5f3", "Arrière-plan"],
+      ["Blanc", "#ffffff", "Cartes"],
+      ["Vert signal", "#c5f04a", "Seulement pour « activé » : interrupteurs et le picto"],
+      ["Nuit", "#0f0f0f", "Arrière-plan en mode sombre"],
+    ],
+    fonts: "Polices : Schibsted Grotesk et IBM Plex Mono, toutes deux sous la SIL Open Font License.",
+    contactTitle: "Contact",
+    contact: "Questions sur Plainphone :",
+  }
 };

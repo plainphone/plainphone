@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // The terms of the test service (content/terms.mjs, issue #244) and the data policy in the privacy
-// policy (issue #239) must say the same things in all five languages.
+// policy (issue #239) must say the same things in all six languages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { terms } from "../content/terms.mjs";
 import en from "../content/en.mjs";
 import da from "../content/da.mjs";
 import de from "../content/de.mjs";
+import fr from "../content/fr.mjs";
 import nb from "../content/nb.mjs";
 import sv from "../content/sv.mjs";
 
-const LANGS = { en, da, sv, nb, de };
+const LANGS = { en, da, sv, nb, de, fr };
 const ANNOUNCEMENTS = "https://github.com/plainphone/plainphone/discussions/categories/announcements";
 
 test("the terms exist in every language with the same sections", () => {

@@ -299,4 +299,61 @@ export const deleteAccount = {
       },
     ],
   },
+  fr: {
+    path: "/fr/delete-account/",
+    title: "Supprimer votre compte : Plainphone",
+    description:
+      "Comment supprimer votre compte Plainphone et les données sur les téléphones de votre famille, dans l’appli ou par e-mail, et ce qui est supprimé quand.",
+    h1: "Supprimer votre compte Plainphone",
+    lead:
+      "Vous pouvez supprimer votre compte Plainphone à tout moment : dans l’appli parent Plainphone, dans le tableau de bord sur app.plainphone.org, ou par e-mail si vous n’avez plus l’appli. Plainphone est développé par Mahoje au Danemark.",
+    footer: "Supprimer le compte",
+    privacyNote: "Pour supprimer votre compte, voir <a href=\"{LINK}\">Supprimer votre compte Plainphone</a>.",
+    sections: [
+      {
+        id: "in-the-app",
+        title: "Dans l’appli ou le tableau de bord",
+        body: [
+          {
+            steps: [
+              "Ouvrez <strong>Réglages</strong>.",
+              "Choisissez <strong>Supprimer mon compte</strong>.",
+              "Saisissez votre adresse e-mail pour confirmer, et choisissez <strong>Supprimer définitivement</strong>.",
+            ],
+          },
+          "Dans un foyer auquel vous seul·e appartenez, le téléphone propre d’un adulte a une clé. Retirez d’abord ce téléphone via sa clé, puis supprimez le compte. Cela évite que supprimer le compte contourne la clé.",
+        ],
+      },
+      {
+        id: "without-the-app",
+        title: "Sans l’appli",
+        body: [
+          `Écrivez à ${MAIL} depuis l’adresse e-mail avec laquelle vous vous connectez, et demandez-nous de supprimer votre compte. Nous vérifions que vous contrôlez l’adresse avant de supprimer quoi que ce soit, et nous visons une réponse sous un mois.`,
+        ],
+      },
+      {
+        id: "what",
+        title: "Ce qui est supprimé",
+        body: [
+          {
+            list: [
+              "votre compte : votre adresse e-mail, votre langue et vos connexions",
+              "chaque foyer auquel vous seul·e appartenez, avec ses téléphones et tout ce qui est stocké à leur sujet : règles, applis, contacts, horaires, réglages du filtre web, la dernière position, demandes et messages",
+              "vos enregistrements de notifications, invitations à votre adresse et vos liens de connexion",
+            ],
+          },
+          "Le filtre web est invité à oublier chaque téléphone retiré, et on lui redemande jusqu’à confirmation. Les téléphones gardent leur verrouillage et leurs dernières règles jusqu’à une nouvelle configuration.",
+          "Ce qui reste : un foyer que vous partagez avec un autre parent reste avec lui, avec ses téléphones. Si vous avez payé quelque chose, l’enregistrement d’achat est conservé pour la comptabilité, comme la loi l’exige, sans lien avec votre compte.",
+        ],
+      },
+      {
+        id: "when",
+        title: "À quelle vitesse",
+        body: [
+          "La suppression dans l’appli ou le tableau de bord est immédiate et irréversible. Les sauvegardes de la base conservent encore les données supprimées jusqu’à leur rotation, au plus 30 jours plus tard. Les sauvegardes des réglages du filtre web tournent après 14 jours.",
+          "Toutes les règles sont dans la <a href=\"{PRIVACY}\">politique de confidentialité</a>.",
+        ],
+      },
+    ],
+  }
 };

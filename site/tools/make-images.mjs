@@ -12,6 +12,7 @@ import da from "../content/da.mjs";
 import sv from "../content/sv.mjs";
 import nb from "../content/nb.mjs";
 import de from "../content/de.mjs";
+import fr from "../content/fr.mjs";
 import { home } from "../content/home.mjs";
 
 const require = createRequire(import.meta.url);
@@ -80,7 +81,7 @@ svg{width:${width}px;height:${height}px;display:block}</style></head><body>${bra
   process.exit(0);
 }
 
-for (const t of [en, da, sv, nb, de]) {
+for (const t of [en, da, sv, nb, de, fr]) {
   await page.setViewportSize({ width: 1200, height: 630 });
   await page.setContent(og(t));
   await page.evaluate(() => document.fonts.ready);
@@ -98,4 +99,4 @@ for (const [name, file, size] of [["favicon-32.png", "favicon.svg", 32], ["apple
   writeFileSync(join(src, name), await page.screenshot({ type: "png", omitBackground: true }));
 }
 await browser.close();
-console.log("Wrote five OG images and two icons");
+console.log("Wrote six OG images and two icons");

@@ -45,7 +45,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The phone pictures on plainphone.org: the home screen in school time, the stop screen with
- * "Ask for more time", and "What can my parents see?", in the five site languages, light and dark.
+ * "Ask for more time", and "What can my parents see?", in the six site languages, light and dark.
  * Fixed fixtures only (a fictional child, fixed dates), so the output does not change from day to day.
  * PNGs land in `app/build/site-screenshots/`; `site/tools/site-screenshots.mjs` turns them into the
  * WebP files the site serves. Run it with `pnpm site:screenshots`.
@@ -139,6 +139,7 @@ class SiteScreenshotTest(private val screen: String, private val lang: String, p
             "sv" to Words("Torsdag 19 november", "Kartor", "Musik", "Kamera", "Klocka"),
             "nb" to Words("Torsdag 19. november", "Kart", "Musikk", "Kamera", "Klokke"),
             "de" to Words("Donnerstag, 19. November", "Karten", "Musik", "Kamera", "Uhr"),
+            "fr" to Words("Jeudi 19 novembre", "Cartes", "Musique", "Appareil photo", "Horloge"),
         )
 
         @JvmStatic

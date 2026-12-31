@@ -101,7 +101,7 @@ parent-app/modules/plainphone-screentime/
       ScreenTimeApplier.swift  # the ScreenTimeApplying seam and FakeScreenTime
       FamilyControlsApplier.swift  # the real one (FamilyControls, ManagedSettings, DeviceActivity)
       ScreenTimeEngine.swift   # one sync: check, compile, apply, save, receipt
-      ShieldCopy.swift         # the shield's words in da, en, sv, nb, de
+      ShieldCopy.swift         # the shield's words in da, en, sv, nb, de, fr
   targets/
     activity-monitor/          # DeviceActivityMonitor subclass, reads the compiled plan
     shield-configuration/

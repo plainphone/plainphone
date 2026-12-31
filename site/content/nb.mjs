@@ -201,7 +201,7 @@ export default {
     description:
       "Hva Plainphone lagrer om deg og telefonene du administrerer, hvor lenge, hvem andre er involvert, og hvordan du kan be oss om å rette eller slette det.",
     h1: "Personvernerklæring",
-    updated: "Sist oppdatert 27. desember 2026",
+    updated: "Sist oppdatert 31. desember 2026",
     lead:
       "Plainphone holder så lite den kan, så kort tid den kan. Denne siden sier hva det betyr i praksis. Den er skrevet for å leses, ikke for å skjule ting.",
     status:
@@ -241,7 +241,7 @@ export default {
           "Du logger på med e-postadressen din og en lenke vi sender deg. Det er ikke noe passord. Vi lagrer:",
           {
             list: [
-              "din e-postadresse og ditt språk (norsk bokmål, engelsk, dansk, svensk eller tysk)",
+              "din e-postadresse og ditt språk (norsk bokmål, engelsk, dansk, svensk, tysk eller fransk)",
               "påloggingslenken du ba om: e-postadressen din, en utløpstid og en hash av lenken. Den slettes omtrent en dag etter at den utløper, også når det ikke finnes noen konto for den adressen",
               "økten din: en hash av nøkkelen nettleseren din har og når den avsluttes (maks 60 dager, eller når du logger ut). Vi lagrer ikke din IP-adresse eller enheten din",
               "husstanden din: dens navn, hvem som er i den, og invitasjonene du har sendt, med den inviterte e-postadressen og utløpsdatoen. En invitasjon slettes når den er akseptert, og en dag etter at den utløper",

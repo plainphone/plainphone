@@ -19,6 +19,10 @@
     "de": {
       "width": 480,
       "height": 693
+    },
+    "fr": {
+      "width": 480,
+      "height": 671
     }
   },
   "requests": {
@@ -41,6 +45,10 @@
     "de": {
       "width": 480,
       "height": 385
+    },
+    "fr": {
+      "width": 480,
+      "height": 465
     }
   },
   "home": {
@@ -61,6 +69,10 @@
       "height": 520
     },
     "de": {
+      "width": 240,
+      "height": 520
+    },
+    "fr": {
       "width": 240,
       "height": 520
     }
@@ -85,6 +97,10 @@
     "de": {
       "width": 240,
       "height": 520
+    },
+    "fr": {
+      "width": 240,
+      "height": 520
     }
   },
   "sharing": {
@@ -105,6 +121,10 @@
       "height": 520
     },
     "de": {
+      "width": 240,
+      "height": 520
+    },
+    "fr": {
       "width": 240,
       "height": 520
     }

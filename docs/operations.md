@@ -339,7 +339,7 @@ What people see at the cap:
 
 - **Sign-in**: `POST /api/auth/request` answers `503` with `code: "mail_unavailable"`, `retryAt`
   (the end of the full hour or day) and a `Retry-After` header. The dashboard and the parent app
-  say "We can't send mail right now. Try again in a little while." in all five languages. No link
+  say "We can't send mail right now. Try again in a little while." in all six languages. No link
   is kept, so the attempt takes no place under the [daily cap](#daily-cap-on-new-households) and
   does not count towards the address's 5 links an hour. The mail and the sign-up place are taken
   together in one transaction, so when several new addresses race for the last mail, the ones

@@ -3,7 +3,7 @@
 // Fixture page for the dashboard pictures on plainphone.org (site/tools/site-screenshots.mjs).
 // It renders the real dashboard components with a fictional family: one child phone called
 // "Sam's phone", fixed dates, no network. Only the dev server serves it; `vite build` ignores it.
-//   /screenshots/site.html?scene=switches|requests|appUpdates&lang=en|da|sv|nb|de
+//   /screenshots/site.html?scene=switches|requests|appUpdates&lang=en|da|sv|nb|de|fr
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Mark } from "../src/components/Mark";
@@ -30,10 +30,11 @@ const PHONE_NAME: Record<string, string> = {
   sv: "Sams telefon",
   nb: "Sams telefon",
   de: "Sams Handy",
+  fr: "Le téléphone de Sam",
 };
 const phoneName = PHONE_NAME[lang] ?? PHONE_NAME.en;
 /** Matches the app name in the home-screen picture (SiteScreenshotTest WORDS). */
-const MAPS_LABEL: Record<string, string> = { en: "Maps", da: "Kort", sv: "Kartor", nb: "Kart", de: "Karten" };
+const MAPS_LABEL: Record<string, string> = { en: "Maps", da: "Kort", sv: "Kartor", nb: "Kart", de: "Karten", fr: "Cartes" };
 
 const phone = {
   lastSeenAt: new Date(FIXTURE_NOW - 2 * 60_000).toISOString(),
