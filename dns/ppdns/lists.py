@@ -43,7 +43,7 @@ _HEADER = "! Rewritten by Plainphone ppdns: every rule applies only to clients t
 
 _FORMAT_VERSION = 1
 
-HAGEZI = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock"
+HAGEZI = "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock"
 
 
 @dataclasses.dataclass(frozen=True)
