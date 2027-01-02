@@ -119,7 +119,7 @@ The phone app (`android/`, `org.plainphone.app`) has no store links yet, and the
 ```sh
 cd parent-app
 pnpm install
-npx expo prebuild --platform android
+npx expo prebuild --platform android --clean
 cd android
 ./gradlew assembleRelease \
   -Pandroid.injected.signing.store.file=/path/to/upload.jks \
@@ -130,6 +130,12 @@ cd android
 ```
 
 Needs JDK 21 and the Android SDK (`ANDROID_HOME`); Gradle downloads the NDK and CMake it needs on the first build.
+
+`plugins/with-purchase-return.js` changes `MainActivity` from Expo's `singleTask` to `singleTop`. With `singleTask`, a parent who leaves to approve a payment in their bank's app and comes back by the app icon may find the purchase cancelled ([RevenueCat](https://www.revenuecat.com/docs/getting-started/installation/reactnative)). The plugin also closes a second copy of the app and hands its link to the open one. Prebuild with `--clean`: Expo's link scheme step only finds a `singleTask` activity. Check on a real phone, after a change here or an Expo update:
+
+1. Buy with a card that is approved in another app. Come back both from Recents and by the app icon: the purchase sheet is still there.
+2. Open a sign-in or pairing link from a mail app, a messaging app and the browser, with the app closed, in the background and open. Recents shows one Plainphone, and the link works once.
+3. Tap a notification in the same three states.
 
 ### iOS (needs a Mac)
 
