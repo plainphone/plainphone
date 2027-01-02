@@ -72,10 +72,10 @@ fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: Home
     val chosen = r.favourites.filter { it in installed || it.any { c -> c in ":@/" } }
     // Folders, second copies and work apps are added on the home screen itself, but can be taken off here.
     val look = remember(r) { LookStore(context).read() }
-    chosen.filter { it !in installed }.forEach { id -> key(id) {
+    if (apps.isNotEmpty()) chosen.filter { it !in installed }.forEach { id -> key(id) {
         val pkg = id.substringBefore('@').substringBefore('/')
         val name = look.folders.find { it.key == id }?.name ?: look.names[id] ?: apps.find { it.pkg == pkg }?.name ?: pkg
-        Toggle(name, true) { save(r.copy(favourites = chosen - id)) }
+        Toggle(name, true) { save(r.copy(favourites = r.favourites - id)) }
     } }
     var search by rememberSaveable { mutableStateOf("") }
     SearchField(search, { search = it })

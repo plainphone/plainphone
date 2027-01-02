@@ -87,14 +87,6 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
         display = Settings.canDrawOverlays(context)
         if (explanation == R.string.usage && usage || explanation == R.string.overlay && display) explanation = 0
     }
-    LaunchedEffect(list) {
-        val apps = list ?: return@LaunchedEffect
-        if (!rules.setup && step == 0 && !context.getSharedPreferences("solo", 0).contains("rules")) {
-            rules = rules.copy(picked = apps.filter { it.pkg in Social.defaults && !it.essential }.map { it.pkg }.toSet())
-            store.save(rules)
-        }
-    }
-
     fun save(new: Rules) {
         if (rules.enabled && new.enabled && !store.read().enabled) {
             rules = store.read()

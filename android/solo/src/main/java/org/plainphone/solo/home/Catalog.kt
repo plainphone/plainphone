@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.plainphone.solo.R
 import org.plainphone.solo.rules.neverPause
@@ -21,8 +22,10 @@ import org.plainphone.solo.time.recentUse
 import org.plainphone.solo.ui.App
 import org.plainphone.solo.ui.tryStart
 
+private const val RETRY = 3_000L
+
 /** The last list, so the home screen can draw its apps in the first picture after a return. */
-@Volatile private var last: List<App>? = null
+@Volatile internal var last: List<App>? = null
 
 private fun Context.launcherApps() = getSystemService(LauncherApps::class.java)!!
 
@@ -68,7 +71,7 @@ fun Context.showInfo(app: App) {
 
 /** Null until the apps are read the first time. */
 @Composable
-fun homeApps(refresh: Int, names: Map<String, String>): List<App>? {
+fun homeApps(refresh: Int, names: Map<String, String>, read: (Context) -> List<App> = Context::catalog): List<App>? {
     val context = LocalContext.current
     var revision by remember { mutableIntStateOf(0) }
     DisposableEffect(context) {
@@ -83,8 +86,16 @@ fun homeApps(refresh: Int, names: Map<String, String>): List<App>? {
         onDispose { context.launcherApps().unregisterCallback(callback) }
     }
     val list by produceState(last, revision) {
-        // A home screen must outlive one bad answer from Android, so the last list stays.
-        value = withContext(Dispatchers.IO) { runCatching { context.catalog() }.getOrNull() }?.also { last = it } ?: value
+        while (true) {
+            // A home screen must outlive one bad answer from Android, so the last list stays meanwhile.
+            val read = withContext(Dispatchers.IO) { runCatching { read(context) }.getOrNull() }
+            if (read != null) {
+                last = read
+                value = read
+            }
+            if (value != null) break
+            delay(RETRY)
+        }
     }
     val used by produceState(emptyMap<String, Long>(), refresh, revision) {
         value = withContext(Dispatchers.IO) { context.recentUse() }

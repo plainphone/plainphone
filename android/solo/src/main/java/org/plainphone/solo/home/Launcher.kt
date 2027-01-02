@@ -52,6 +52,7 @@ const val FRONT_MAX = 8
 private const val APPS = "apps"
 private const val APP = "app:"
 private const val EDIT = "edit:"
+internal var process = UUID.randomUUID().toString()
 private const val WIDGET = "widget:"
 
 class HomeActions(
@@ -74,9 +75,14 @@ fun Launcher(
 ) {
     val query = remember(homePress) { mutableStateOf("") }
     var places by rememberSaveable(homePress) { mutableStateOf(if (homePress == 0) start else emptyList()) }
+    var seenIn by rememberSaveable { mutableStateOf(process) }
+    if (seenIn != process) {
+        places = emptyList()
+        seenIn = process
+    }
     fun go(place: String) { places = places + place }
     fun back() { places = places.dropLast(1) }
-    BackHandler { back() }
+    BackHandler { if (query.value.isNotEmpty() && places.isEmpty()) query.value = "" else back() }
     val seen = remember(apps, look.hidden) { apps.filter { it.id !in look.hidden } }
     val place = places.lastOrNull()
     val app = place?.takeIf { it.startsWith(APP) }?.removePrefix(APP)?.let { id -> apps.find { it.id == id } }

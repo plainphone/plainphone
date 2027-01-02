@@ -226,6 +226,47 @@ class LauncherTest {
         assertEquals("next", opened)
     }
 
+    @Test fun takingAFolderOffKeepsTheOtherFavourites() {
+        val store = LookStore(app)
+        store.save(Look(folders = listOf(Folder("f", "Familie"))))
+        var saved by mutableStateOf(Rules(favourites = listOf("maps", "folder:f", "news")))
+        var list by mutableStateOf(emptyList<App>())
+        compose.setContent { SoloTheme { Page { HomeSettings(list, saved, { saved = it }) } } }
+        compose.onNodeWithText("Familie").assertDoesNotExist()
+        compose.runOnIdle { list = listOf(App("maps", "Maps"), App("news", "News")) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Familie").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf("maps", "news"), saved.favourites) }
+        store.save(Look())
+    }
+
+    @Test fun aFailedFirstReadIsTriedAgain() {
+        last = null
+        var tries = 0
+        var seen: List<App>? = null
+        compose.setContent {
+            seen = homeApps(0, emptyMap()) { if (++tries == 1) error("not now") else listOf(App("maps", "Maps")) }
+        }
+        compose.waitUntil(15000) {
+            compose.mainClock.advanceTimeBy(500)
+            seen != null
+        }
+        assertEquals("Maps", seen?.single()?.name)
+        last = null
+    }
+
+    @Test fun aNewProcessStartsOnTheFrontButATurnDoesNot() {
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        restore.setContent { LookTheme(look) { Launcher(apps, rules, look, now, null, actions) } }
+        compose.onNodeWithText("All apps").performClick()
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("Daynest").assertIsDisplayed()
+        process = "new"
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("Daynest").assertDoesNotExist()
+        compose.onNodeWithText("All apps").assertIsDisplayed()
+    }
+
     @Test fun everyPaletteIsReadable() {
         fun light(c: androidx.compose.ui.graphics.Color) = androidx.core.graphics.ColorUtils.calculateLuminance(
             android.graphics.Color.rgb((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt()))

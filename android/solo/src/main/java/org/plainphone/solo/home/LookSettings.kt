@@ -26,6 +26,12 @@ fun LookSettings(apps: List<App>) {
         val stop = store.observe { look = it }
         onDispose(stop)
     }
+    Link(stringResource(R.string.old_home)) {
+        val rules = Store(context)
+        val off = rules.read().copy(home = false)
+        rules.save(off)
+        context.syncHome(off)
+    }
     LookChoices(look, apps) { store.save(it(store.read())) }
     val widgets = remember { Widgets(context) }
     var on by remember(look.widgets) { mutableStateOf(!HomeGuard.widgetsOff(context)) }
@@ -33,12 +39,6 @@ fun LookSettings(apps: List<App>) {
         HomeGuard.allowWidgets(context)
         on = true
     }) { context.tryStart(Intent(context, WidgetActivity::class.java)) }
-    Link(stringResource(R.string.old_home)) {
-        val rules = Store(context)
-        val off = rules.read().copy(home = false)
-        rules.save(off)
-        context.syncHome(off)
-    }
 }
 
 @Composable
