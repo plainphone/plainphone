@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Plainphone Solo</string>
     <string name="intro">Take a moment before opening the apps you choose. You can always switch Solo off. Solo cannot lock apps.</string>
     <string name="active">Plainphone Solo is on</string>
@@ -117,4 +117,14 @@
     <string name="time_info">Android records app use and screen unlocks on this phone, where the numbers stay.</string>
     <string name="no_lock">Without a screen lock, unlocks may show zero.</string>
     <string name="options">App options</string>
+    <!-- A limit is never less than 5 minutes, so limit_used needs no singular. -->
+    <string name="time_limits">Time limits</string>
+    <string name="limit_info">Solo tells you when the time is used. You can always take 5 more minutes.</string>
+    <string name="no_limit">None</string>
+    <string name="limit_used" tools:ignore="PluralsCandidate">You have used your %1$d minutes in %2$s today</string>
+    <string name="five_more">5 more minutes</string>
+    <plurals name="limit_soon">
+        <item quantity="one">%1$d minute left in %2$s today</item>
+        <item quantity="other">%1$d minutes left in %2$s today</item>
+    </plurals>
 </resources>

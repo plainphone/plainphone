@@ -56,6 +56,11 @@ class ScreenshotTest {
                         "setup" -> SettingsScreen(0)
                         "main" -> Page { Dashboard(rules, true, true, false, {}, {}, {}, report.days[report.today]) }
                         "pause" -> Pause("News", rules, 3, true, {}) {}
+                        "limit" -> Pause("News", rules, 3, true, {}, limit = 30) {}
+                        "limits" -> Page {
+                            PageTitle(stringResource(R.string.time_limits)) {}
+                            LimitPicker(apps, rules.copy(limits = mapOf("maps" to 30)), {})
+                        }
                         "time" -> Page {
                             PageTitle(stringResource(R.string.time)) {}
                             TimeScreen(report)
@@ -68,7 +73,7 @@ class ScreenshotTest {
         }
         val dir = File("build/screenshots").apply { mkdirs() }
         for (theme in listOf("light", "dark", "large")) {
-            for (name in listOf("setup", "main", "pause", "time", "home")) {
+            for (name in listOf("setup", "main", "pause", "limit", "limits", "time", "home")) {
                 compose.runOnIdle {
                     dark = theme == "dark"
                     scale = if (theme == "large") 2f else 1f

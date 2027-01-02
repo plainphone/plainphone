@@ -60,6 +60,21 @@ fun Context.notice(active: Boolean, stopped: Boolean = false): Notification {
     return builder.build()
 }
 
+/** A quiet notification that leaves by itself when the time is used. */
+fun Context.limitNotice(name: String, left: Int) {
+    val manager = getSystemService(NotificationManager::class.java)!!
+    manager.createNotificationChannel(
+        NotificationChannel("limit", getString(R.string.time_limits), NotificationManager.IMPORTANCE_LOW)
+            .apply { setShowBadge(false) },
+    )
+    val intent = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    val title = resources.getQuantityString(R.plurals.limit_soon, left, left, name)
+    runCatching {
+        manager.notify(3, Notification.Builder(this, "limit").setSmallIcon(R.drawable.ic_notification)
+            .setContentIntent(intent).setAutoCancel(true).setTimeoutAfter(left * 60_000L).setContentTitle(title).build())
+    }
+}
+
 fun Context.stoppedNotice() {
     val manager = getSystemService(NotificationManager::class.java)!!
     if (manager.areNotificationsEnabled()) runCatching { manager.notify(2, notice(false, stopped = true)) }
@@ -68,7 +83,7 @@ fun Context.stoppedNotice() {
 fun Context.syncSolo(rules: Rules = Store(this).read()) {
     syncHome(rules)
     val service = Intent(this, PauseService::class.java)
-    val wanted = rules.enabled && rules.picked.isNotEmpty()
+    val wanted = rules.active
     val manager = getSystemService(NotificationManager::class.java)!!
     if (wanted && access()) {
         if (runCatching { startForegroundService(service) }.getOrNull() == null) stoppedNotice()

@@ -112,7 +112,7 @@ class LayoutTest {
                 tap(R.string.done)
             }
             checkText()
-            for (id in listOf(R.string.paused, R.string.schedule, R.string.pause, R.string.time,
+            for (id in listOf(R.string.paused, R.string.schedule, R.string.pause, R.string.time, R.string.time_limits,
                 R.string.home, R.string.message, R.string.about)) {
                 tap(id)
                 if (id == R.string.schedule) tap(R.string.times)

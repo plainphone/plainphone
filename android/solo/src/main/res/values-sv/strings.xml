@@ -117,4 +117,13 @@
     <string name="time_info">Android registrerar appanvändning och upplåsningar på telefonen, där siffrorna stannar.</string>
     <string name="no_lock">Utan skärmlås kan antalet upplåsningar visas som noll.</string>
     <string name="options">Appalternativ</string>
+    <string name="time_limits">Tidsgränser</string>
+    <string name="limit_info">Solo säger till när tiden är slut. Du kan alltid ta 5 minuter till.</string>
+    <string name="no_limit">Ingen</string>
+    <string name="limit_used">Du har använt dina %1$d minuter i %2$s i dag</string>
+    <string name="five_more">5 minuter till</string>
+    <plurals name="limit_soon">
+        <item quantity="one">Du har %1$d minut kvar i %2$s i dag</item>
+        <item quantity="other">Du har %1$d minuter kvar i %2$s i dag</item>
+    </plurals>
 </resources>
