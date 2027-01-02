@@ -16,6 +16,8 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.TimeZone
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -26,6 +28,7 @@ import org.plainphone.solo.rules.Store
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSettings
 import org.robolectric.shadows.ShadowSystemClock
@@ -55,11 +58,22 @@ class ReturnTest {
         .addEvent(ShadowUsageStatsManager.EventBuilder.buildEvent().setPackage(pkg).setClass("Main")
             .setTimeStamp(System.currentTimeMillis() - ago).setEventType(Event.ACTIVITY_RESUMED).build())
 
+    private lateinit var worker: ExecutorService
+
+    private fun watch(): ServiceController<PauseService> = Robolectric.buildService(PauseService::class.java).create().also {
+        worker = PauseService::class.java.getDeclaredField("worker").apply { isAccessible = true }.get(it.get()) as ExecutorService
+    }
+
+    /** Half a second at a time. Waits for the service's own thread, so a slow machine sees the same as a fast one. */
     private fun tick(times: Int = 8, done: () -> Boolean = { false }): Boolean {
         repeat(times) {
+            // A pause takes two turns: one to see the app and one to confirm it.
+            repeat(2) {
+                main.idle()
+                worker.submit { }.get(30, TimeUnit.SECONDS)
+            }
             main.idle()
             if (done()) return true
-            Thread.sleep(10)
             main.idleFor(Duration.ofMillis(500))
         }
         return done()
@@ -72,7 +86,7 @@ class ReturnTest {
         store.save(Rules(true, setOf("news"), setup = true))
         store.open("news", 5)
         front("news")
-        val service = Robolectric.buildService(PauseService::class.java).create()
+        val service = watch()
         try {
             service.startCommand(0, 1)
             tick { PauseService.running }
@@ -108,7 +122,7 @@ class ReturnTest {
         store.save(Rules(true, setOf("news"), setup = true))
         store.open("news", 5)
         front("news")
-        val service = Robolectric.buildService(PauseService::class.java).create()
+        val service = watch()
         try {
             service.startCommand(0, 1)
             assertFalse(tick { paused() })
@@ -141,7 +155,7 @@ class ReturnTest {
         store.save(rules)
         store.open("news", 5, extra = true)
         front("news", ago = 3_600_000)
-        val service = Robolectric.buildService(PauseService::class.java).create()
+        val service = watch()
         try {
             service.startCommand(0, 1)
             assertFalse(tick(20) { paused() })
