@@ -53,8 +53,8 @@ Everything chosen (paused apps, times, limits, favourites, folders, names, hidde
 suggestions for the pause, the line to remember, widgets and look) and the daily totals stay in the app's
 private storage and are gone when the app is removed. A copy saved to a file holds the choices, with apps by
 package name, small errands and the user's own suggestions. It does not hold screen time, widgets or the text
-of the line to remember, and it stays where the user put it. Switching the line off hides its text but does
-not delete it. Widgets belong to their own apps and may use the internet.
+of the line to remember, and it stays where the user put it. Ticking it off deletes the text. Switching the
+line off only hides it. Widgets belong to their own apps and may use the internet.
 
 On iPhone the Screen Time numbers are drawn by
 Apple's report extension and never reach the app, and the choices can be part of the user's own device
