@@ -39,7 +39,8 @@ Plainphone Solo (Android, `org.plainphone.solo`) and the Myself role on iPhone h
 server and no internet code. Android's `INTERNET` permission is not in Solo's manifest. The chosen
 apps, times and settings, and on Android the daily minutes and unlocks (30 days), stay in the
 app's private storage and are gone when the app is removed. On iPhone the Screen Time numbers are
-drawn by Apple's report extension and never reach the app. A message to support is sent by the
+drawn by Apple's report extension and never reach the app. The choices on iPhone can be part of
+the user's own device backup. A message to support is sent by the
 user's own mail app.
 
 ## Server and parent app (`app.plainphone.org`)

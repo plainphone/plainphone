@@ -349,12 +349,12 @@ export default {
       },
       {
         id: "solo",
-        title: "Dein eigenes Handy: Plainphone Solo und Plainphone auf dem iPhone",
+        title: "Ihr eigenes Handy: Plainphone Solo und Plainphone auf dem iPhone",
         body: [
-          "Plainphone Solo für Android und Plainphone auf dem iPhone, wenn du es für dich selbst nutzt, funktionieren ohne Konto. Sie enthalten keinen Internet-Code und senden daher nichts an uns oder andere.",
-          "Deine Auswahl bleibt auf dem Handy: die Apps, die du pausierst, die Zeiten und deine Einstellungen. Das gilt auch für die Nutzungsminuten und die Zahl der Entsperrungen oder Aktivierungen. Unter Android sieht Solo, welche App geöffnet ist, um die Pause zu zeigen, und speichert die Tageswerte 30 Tage lang. Auf dem iPhone zeigt Apples Bildschirmzeit die Zahlen, und Plainphone kann sie nicht auslesen.",
-          "Wenn du uns aus der App schreibst, sendet deine eigene Mail-App die Nachricht. Du siehst vorher alles, was darin steht: deinen Text, die App-Version, die Systemversion und das Handymodell. Wir bewahren sie nur so lange auf, wie wir sie zum Antworten und Beheben des Fehlers brauchen.",
-          "Löschst du die App, wird auch alles gelöscht, was sie auf dem Handy gespeichert hat.",
+          "Plainphone Solo für Android und Plainphone auf dem iPhone, wenn Sie es für sich selbst nutzen, funktionieren ohne Konto. Sie enthalten keinen Internet-Code und senden daher nichts an uns oder andere.",
+          "Ihre Auswahl bleibt auf dem Handy: die Apps, die Sie pausieren, die Zeiten und Ihre Einstellungen. Das gilt auch für die Nutzungsminuten und die Zahl der Entsperrungen oder Aktivierungen. Unter Android nutzt Solo den Zugriff auf Nutzungsdaten, um zu sehen, welche Apps wann geöffnet werden. So kann es die Pause zeigen sowie Bildschirmzeit und Entsperrungen zählen. Die Tageswerte speichert es 30 Tage lang. Auf dem iPhone zeigt Apples Bildschirmzeit die Zahlen, und Plainphone kann sie nicht auslesen. Ihre Auswahl auf dem iPhone kann in Ihrer eigenen Sicherung des Handys enthalten sein.",
+          "Wenn Sie uns aus der App schreiben, sendet Ihre eigene Mail-App die Nachricht. Sie sehen vorher alles, was darin steht: Ihren Text, die App-Version, die Systemversion und das Handymodell. Wir bewahren sie nur so lange auf, wie wir sie zum Antworten und Beheben des Fehlers brauchen.",
+          "Löschen Sie die App, wird auch alles gelöscht, was sie auf dem Handy gespeichert hat.",
         ],
       },
       {

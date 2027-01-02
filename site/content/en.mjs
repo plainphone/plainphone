@@ -353,7 +353,7 @@ export default {
         title: "Your own phone: Plainphone Solo and Plainphone on iPhone",
         body: [
           "Plainphone Solo for Android, and Plainphone on iPhone when you use it for yourself, work without an account. They have no internet code, so they send nothing to us or to anyone else.",
-          "Your choices stay on your phone: the apps you pause, the times, and your settings. So do the minutes of use and the number of unlocks or pickups. On Android, Solo sees which app is open so it can show the pause, and keeps the daily totals for 30 days. On iPhone, Apple’s Screen Time shows the numbers, and Plainphone cannot read them out.",
+          "Your choices stay on your phone: the apps you pause, the times, and your settings. So do the minutes of use and the number of unlocks or pickups. On Android, Solo uses usage access to see which apps are opened and when. It does this to show the pause and to count screen time and unlocks, and it keeps the daily totals for 30 days. On iPhone, Apple’s Screen Time shows the numbers, and Plainphone cannot read them out. Your choices on iPhone can be part of your own backup of the phone.",
           "If you write to us from the app, your own mail app sends the message. You see everything in it first: your text, the app version, the system version and the phone model. We keep it only as long as we need it to answer and fix the problem.",
           "Delete the app, and everything it stored on the phone is deleted too.",
         ],

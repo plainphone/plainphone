@@ -826,6 +826,11 @@ writeFileSync(
 /.well-known/security.txt
   Content-Type: text/plain; charset=utf-8
 
+/media/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; media-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'
+  Cache-Control: public, max-age=86400
+
 /fonts/*
   Cache-Control: public, max-age=604800
 

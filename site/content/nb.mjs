@@ -352,7 +352,7 @@ export default {
         title: "Din egen telefon: Plainphone Solo og Plainphone på iPhone",
         body: [
           "Plainphone Solo for Android, og Plainphone på iPhone når du bruker den for deg selv, virker uten konto. De har ingen kode som bruker internett, så de sender ingenting til oss eller andre.",
-          "Valgene dine blir på telefonen: appene du setter på pause, tidene og innstillingene dine. Det samme gjelder minuttene og antallet opplåsinger eller ganger telefonen er tatt opp. På Android ser Solo hvilken app som er åpen, slik at den kan vise pausen, og lagrer tallene for hver dag i 30 dager. På iPhone viser Apples Skjermtid tallene, og Plainphone kan ikke hente dem ut.",
+          "Valgene dine blir på telefonen: appene du setter på pause, tidene og innstillingene dine. Det samme gjelder minuttene og antallet opplåsinger eller ganger telefonen er tatt opp. På Android bruker Solo tilgangen til bruksdata til å se hvilke apper som åpnes og når. Det gjør den for å vise pausen og telle skjermtid og opplåsinger, og den lagrer tallene for hver dag i 30 dager. På iPhone viser Apples Skjermtid tallene, og Plainphone kan ikke hente dem ut. Valgene dine på iPhone kan være med i din egen sikkerhetskopi av telefonen.",
           "Skriver du til oss fra appen, er det din egen e-postapp som sender meldingen. Du ser først alt som står i den: teksten din, appversjonen, systemversjonen og telefonmodellen. Vi lagrer den bare så lenge vi trenger den for å svare og rette feilen.",
           "Sletter du appen, blir også alt den har lagret på telefonen, slettet.",
         ],
