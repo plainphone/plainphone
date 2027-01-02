@@ -39,7 +39,9 @@ fun Context.catalog(): List<App> {
     val users = getSystemService(UserManager::class.java)
     return launcherApps().profiles.flatMap { user ->
         val profile = if (user == Process.myUserHandle()) null else users?.getSerialNumberForUser(user)
-        val activities = runCatching { launcherApps().getActivityList(null, user) }.getOrNull().orEmpty()
+        val activities = runCatching { launcherApps().getActivityList(null, user) }
+            // Without the phone's own apps the list is no answer, and the caller tries again.
+            .getOrElse { if (profile == null) throw it else emptyList() }
         activities.groupBy { it.componentName.packageName }.flatMap { (pkg, list) ->
             // Some packages hold two apps, such as Phone and Contacts. The main one keeps the plain package name.
             val main = if (list.size == 1 || profile != null) list.first().name
@@ -92,8 +94,8 @@ fun homeApps(refresh: Int, names: Map<String, String>, read: (Context) -> List<A
             if (read != null) {
                 last = read
                 value = read
+                break
             }
-            if (value != null) break
             delay(RETRY)
         }
     }

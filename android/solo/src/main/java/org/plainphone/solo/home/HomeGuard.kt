@@ -23,7 +23,9 @@ object HomeGuard {
     @SuppressLint("ApplySharedPref") // Must be on disk before a crash in the same start can lose it.
     fun starting(context: Context, now: Long = System.currentTimeMillis()): Boolean {
         val recent = now - prefs(context).getLong("started", 0) in 0..CLOSE
-        if (!recent) settled(context)
+        // Android stops the home screen to replace it. That is no crash, and a new version gets a fresh chance.
+        val installed = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        if (!recent || installed != prefs(context).getLong("installed", 0)) settled(context)
         val failed = prefs(context).getInt("starts", 0)
         if (failed >= MAX) {
             val store = Store(context)
@@ -33,7 +35,7 @@ object HomeGuard {
             prefs(context).edit(commit = true) { putInt("starts", 0).putBoolean("gave_up", true) }
             return false
         }
-        prefs(context).edit(commit = true) { putInt("starts", failed + 1).putLong("started", now) }
+        prefs(context).edit(commit = true) { putInt("starts", failed + 1).putLong("started", now).putLong("installed", installed) }
         return true
     }
 

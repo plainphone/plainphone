@@ -27,7 +27,7 @@ Run `./gradlew --no-daemon --max-workers=4 :solo:testDebugUnitTest --tests '*Sto
 
 ## Getting started
 
-Plainphone is a voluntary pause for an adult’s own phone running Android 10 or later. Pick apps, choose a schedule and grant usage and display access. The initial suggestions include installed social media apps. YouTube is offered separately from the preselection. Messaging apps are never preselected.
+Plainphone Launcher is a calm home screen for an adult’s own phone running Android 10 or later. Setup offers the home screen first. Pauses are optional: pick apps, choose a schedule and grant usage and display access. Nothing is picked beforehand.
 
 ## How a pause works
 
