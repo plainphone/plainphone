@@ -16,6 +16,13 @@ public struct Settings: Codable, Equatable {
   public var waitSeconds = 10
   public var openMinutes = 5
   public init() {}
+
+  // A shield action can identify an individual member of a selected category.
+  func covers(_ token: Pick) -> Bool {
+    if picks.contains(token) { return true }
+    if case .category = token { return false }
+    return picks.contains { if case .category = $0 { return true }; return false }
+  }
 }
 
 public struct Plan: Equatable {
@@ -46,8 +53,8 @@ public struct PauseState: Codable {
     guard Settings.waits.contains(settings.waitSeconds),
           Settings.durations.contains(settings.openMinutes),
           Set(settings.windows.map(\.id)).count == settings.windows.count,
-          state.attempts.keys.allSatisfy(settings.picks.contains),
-          state.deadlines.keys.allSatisfy(settings.picks.contains) else { throw Failure.corrupt }
+          state.attempts.keys.allSatisfy(settings.covers),
+          state.deadlines.keys.allSatisfy(settings.covers) else { throw Failure.corrupt }
     _ = try Window.compile(settings.windows)
     return state
   }
@@ -66,11 +73,15 @@ public struct PauseState: Codable {
     unreadable = false
   }
 
+  public var activeTokens: Set<Pick> {
+    settings.picks.union(attempts.keys).union(deadlines.keys)
+  }
+
   public func waiting(for pick: Pick) -> Bool { attempts[pick] != nil }
   public mutating func cancel(_ pick: Pick) { attempts[pick] = nil }
 
   public mutating func press(_ pick: Pick, at now: Date) -> Response {
-    guard settings.enabled, settings.picks.contains(pick), !unreadable else { return .close }
+    guard settings.enabled, settings.covers(pick), !unreadable else { return .close }
     if let end = deadlines[pick], end > now { return .opened }
     guard let first = attempts[pick], first <= now else {
       attempts[pick] = now
@@ -93,8 +104,8 @@ public struct PauseState: Codable {
       return
     }
 
-    attempts = attempts.filter { settings.picks.contains($0.key) && $0.value <= now }
-    deadlines = deadlines.filter { settings.picks.contains($0.key) && $0.value > now }
+    attempts = attempts.filter { settings.covers($0.key) && $0.value <= now }
+    deadlines = deadlines.filter { settings.covers($0.key) && $0.value > now }
     var plan = Plan.empty
     plan.nextDeadline = deadlines.values.min()
     if !settings.always { plan.windows = try Window.compile(settings.windows) }

@@ -125,6 +125,20 @@ final class PauseTests: XCTestCase {
     XCTAssertNil(api.alarm)
   }
 
+  func testIndividualCallbackInsideCategoryOnlyExceptsThatApp() throws {
+    state.settings.picks = [category]
+    XCTAssertEqual(state.press(app, at: monday), .waiting)
+    XCTAssertEqual(state.press(app, at: monday.addingTimeInterval(11)), .opened)
+    state = try PauseState.decode(JSONEncoder().encode(state))
+    try check(20)
+    XCTAssertEqual(api.exceptions, [app])
+    XCTAssertEqual(api.shields, [category])
+    state.settings.picks = [site]
+    try check(21)
+    XCTAssertNil(api.alarm)
+    XCTAssertEqual(state.press(app, at: monday), .close)
+  }
+
   func testChangeWindowDoesNotCancelOpening() throws {
     _ = state.press(category, at: monday)
     _ = state.press(category, at: monday.addingTimeInterval(10))

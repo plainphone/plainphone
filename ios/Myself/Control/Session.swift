@@ -11,9 +11,10 @@ struct ScreenTime: ScreenTimeApplying {
   func apply(_ plan: Plan) throws {
     if plan == .empty {
       store.clearAllSettings()
-      DeviceActivityCenter().stopMonitoring()
+      Monitoring.stop()
       return
     }
+    try Monitoring.schedule(plan)
     let chosen = try Pick.selection(plan.shields)
     let open = try Pick.selection(plan.exceptions)
     store.shield.applications = chosen.applicationTokens.isEmpty ? nil : chosen.applicationTokens
@@ -37,7 +38,7 @@ enum Session {
     } catch CocoaError.fileReadNoSuchFile {
       return PauseState()
     }
-    guard (try? Pick.selection(state.settings.picks)) != nil else {
+    guard (try? Pick.selection(state.activeTokens)) != nil else {
       return PauseState.restore(Data())
     }
     return state
