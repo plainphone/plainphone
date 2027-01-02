@@ -196,6 +196,12 @@ See [parent build settings](../parent-app/README.md#plus).
 
 The child's Play edition reads `PLAINPHONE_REVENUECAT_ANDROID_KEY` from CI.
 The parent can buy or restore from Maintenance after entering a non-default PIN.
+When the parent leaves Google Play's purchase sheet, for example for the bank's app, Plainphone's icon
+returns to the sheet if it is still in front in the icon's own task (`PurchaseSheet`). In every other case
+the icon opens Home, as it does without a purchase. Maintenance closes when it leaves the screen during a
+purchase, so the PIN is needed again when the sheet is gone. This is tried on an emulator with another
+screen in place of the sheet ([testing](testing.md#android-emulator)), not with a real purchase or a bank's
+app. The Phone icon and notifications can still cover or close the sheet.
 At first startup an existing pairing marks the installation as exempt. Neither a
 keyless debug build nor the GitHub/F-Droid flavor offers purchases. Play release
 tasks require the key. GitHub/F-Droid never link the SDK.
