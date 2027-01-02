@@ -14,6 +14,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -75,12 +78,17 @@ fun List<App>.search(query: String): List<App> {
 }
 
 @Composable
-fun SearchField(value: String, change: (String) -> Unit, submit: () -> Unit = {}) {
+fun SearchField(value: String, change: (String) -> Unit, submit: (() -> Unit)? = null) {
     OutlinedTextField(value, change, Modifier.fillMaxWidth(), singleLine = true,
         label = { Text(stringResource(R.string.search)) },
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { submit() }))
+        keyboardActions = KeyboardActions(onSearch = {
+            if (submit != null) submit() else defaultKeyboardAction(ImeAction.Done)
+        }))
 }
+
+@Composable
+fun NoMatch() = Text(stringResource(R.string.no_match), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 
 @Composable
 fun AppIcon(pkg: String) {

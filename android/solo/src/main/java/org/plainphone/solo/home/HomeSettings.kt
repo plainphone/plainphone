@@ -71,12 +71,13 @@ fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: Home
     SearchField(search, { search = it })
     val searching = search.isNotBlank()
     val shown = remember(apps, search) { if (searching) apps.search(search) else apps }
-    if (searching && shown.isEmpty()) Text(stringResource(R.string.no_match))
+    if (searching && shown.isEmpty() && apps.isNotEmpty()) NoMatch()
     shown.forEach { app ->
         val checked = app.pkg in r.favourites
-        if (checked || chosen.size < 8) {
+        val open = checked || chosen.size < 8
+        if (open || searching) {
             key(app.pkg) {
-                Toggle(app.name, checked, app.pkg.takeIf { searching }) {
+                Toggle(app.name, checked, app.pkg.takeIf { searching }, open) {
                     save(r.copy(favourites = if (it) chosen + app.pkg else chosen - app.pkg))
                 }
             }

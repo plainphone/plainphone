@@ -29,7 +29,7 @@ import java.time.format.DateTimeFormatter
 import android.text.format.DateFormat
 import java.time.ZoneId
 import java.util.Date
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -59,7 +59,7 @@ class HomeActivity : ComponentActivity() {
                     onDispose(stop)
                 }
                 val rules = remember(refresh) { store.read() }
-                val list = installedApps().orEmpty()
+                val list = installedApps(refresh = refresh).orEmpty()
                 var now by remember { mutableStateOf(LocalDateTime.now()) }
                 LaunchedEffect(Unit) {
                     while (true) {
@@ -125,8 +125,8 @@ fun HomeScreen(
         }
         val height = LocalWindowInfo.current.containerSize.height
         val limit = with(LocalDensity.current) { (height * 0.45f).toDp() }
-        Column(Modifier.fillMaxWidth().heightIn(max = limit).verticalScroll(rememberScrollState())) {
-            if (search.isNotBlank() && matches.isEmpty()) Text(stringResource(R.string.no_match))
+        Column(Modifier.fillMaxWidth().heightIn(max = limit).verticalScroll(remember(search) { ScrollState(0) })) {
+            if (search.isNotBlank() && matches.isEmpty() && apps.isNotEmpty()) NoMatch()
             matches.forEach { app -> key(app.pkg) {
                 var menu by remember(app.pkg) { mutableStateOf(false) }
                 Box {
@@ -153,7 +153,8 @@ fun HomeScreen(
         }
     }, bottom = {
         SearchField(search, { search = it }) {
-            if (search.isNotBlank()) matches.singleOrNull()?.let { open(it) }
+            // Opening a guess from a misspelling needs a tap.
+            if (search.isNotBlank()) matches.singleOrNull()?.takeIf { fit(search, it.name) != Fit.TYPO }?.let { open(it) }
         }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton({ start(Intent(ACTION_DIAL)) }) { Text(stringResource(R.string.phone)) }

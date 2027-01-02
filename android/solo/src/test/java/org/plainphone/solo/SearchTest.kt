@@ -2,7 +2,16 @@
 // Copyright 2027 The Plainphone authors
 package org.plainphone.solo
 
+import android.app.AppOpsManager
+import android.app.Application
+import android.app.usage.UsageStatsManager
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Process
 import androidx.compose.runtime.*
+import androidx.test.core.app.ApplicationProvider
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import java.time.LocalDateTime
@@ -14,8 +23,10 @@ import org.plainphone.solo.home.*
 import org.plainphone.solo.rules.*
 import org.plainphone.solo.ui.*
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowUsageStatsManager
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -93,6 +104,55 @@ class SearchTest {
         compose.onNode(hasSetTextAction()).performScrollTo().performTextInput("calndar")
         compose.onNode(hasText("Google Calendar") and isToggleable()).performScrollTo().performClick()
         assertEquals(listOf("calendar"), rules.favourites)
+    }
+
+    @Test fun eightFavouritesStillGiveAnAnswerWhileSearching() {
+        val eight = (1..8).map { "chosen$it" }
+        val list = eight.map { App(it, "Chosen $it") } + App("maps", "Maps")
+        compose.setContent { SoloTheme { Page { HomeSettings(list, Rules(favourites = eight), {}) } } }
+        compose.onNode(hasSetTextAction()).performScrollTo().performTextInput("maps")
+        compose.onNode(hasText("Maps") and isToggleable()).assertExists().assertIsNotEnabled()
+    }
+
+    @Test fun useIsReadAgainWhenTheUserReturns() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        for (pkg in listOf("news.a", "news.b")) shadowOf(app.packageManager).run {
+            val component = ComponentName(pkg, "Main")
+            addActivityIfNotPresent(component)
+            addIntentFilterForActivity(component, IntentFilter(launcher.action).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+        }
+        var refresh by mutableIntStateOf(0)
+        var list: List<App>? = null
+        compose.setContent {
+            // The access granted below belongs to the application context.
+            CompositionLocalProvider(LocalContext provides app) { list = installedApps(refresh = refresh) }
+        }
+        fun used(pkg: String) = list?.find { it.pkg == pkg }?.used
+        compose.waitUntil(10000) { used("news.b") == 0L }
+        shadowOf(app.getSystemService(AppOpsManager::class.java)!!).setMode(
+            AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName, AppOpsManager.MODE_ALLOWED)
+        val now = System.currentTimeMillis()
+        shadowOf(app.getSystemService(UsageStatsManager::class.java)!!).addUsageStats(UsageStatsManager.INTERVAL_BEST,
+            ShadowUsageStatsManager.UsageStatsBuilder.newBuilder().setPackageName("news.b")
+                .setFirstTimeStamp(now - 60_000).setLastTimeStamp(now).setTotalTimeInForeground(5000).build())
+        compose.runOnIdle { refresh++ }
+        compose.waitUntil(10000) { used("news.b") == 5000L }
+        assertEquals(0L, used("news.a"))
+    }
+
+    @Test fun enterNeverOpensAGuess() {
+        var opened = ""
+        compose.setContent {
+            SoloTheme { HomeScreen(apps, emptyList(), LocalDateTime.now(), null, { opened = it.pkg }, {}) }
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("instgram")
+        compose.onNodeWithText("Instagram").assertExists()
+        compose.onNode(hasSetTextAction()).performImeAction()
+        assertEquals("", opened)
+        compose.onNode(hasSetTextAction()).performTextReplacement("instagram")
+        compose.onNode(hasSetTextAction()).performImeAction()
+        assertEquals("com.instagram.android", opened)
     }
 
     @Test fun homeSuggestsInOrderAndOneTapOpens() {

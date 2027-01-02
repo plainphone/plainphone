@@ -32,7 +32,7 @@ data class App(val pkg: String, val name: String, val essential: Boolean = false
     val used: Long = 0)
 
 @Composable
-fun installedApps(forPicker: Boolean = false): List<App>? {
+fun installedApps(forPicker: Boolean = false, refresh: Int = 0): List<App>? {
     val context = LocalContext.current
     var revision by remember { mutableIntStateOf(0) }
     DisposableEffect(context) {
@@ -42,30 +42,34 @@ fun installedApps(forPicker: Boolean = false): List<App>? {
         context.watchPackages(receiver)
         onDispose { context.unregisterReceiver(receiver) }
     }
-    return produceState<List<App>?>(null, revision, forPicker) {
+    val list by produceState<List<App>?>(null, revision, forPicker) {
         value = withContext(Dispatchers.IO) { context.apps(forPicker) }
-    }.value
+    }
+    // Use changes far more often than the installed apps, so it is read again on every return.
+    val used by produceState(emptyMap<String, Long>(), refresh, revision) {
+        value = withContext(Dispatchers.IO) { context.recentUse() }
+    }
+    return remember(list, used) { list?.map { it.copy(used = used[it.pkg] ?: 0) } }
 }
 
 private fun Context.apps(forPicker: Boolean): List<App> {
     val never = if (forPicker) neverPause() else NeverPause()
-    val used = recentUse()
     return packageManager.queryIntentActivities(
         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0,
     ).distinctBy { it.activityInfo.packageName }.map {
         val pkg = it.activityInfo.packageName
-        App(pkg, it.loadLabel(packageManager).toString(), pkg in never, forPicker && usedForCalls(pkg),
-            used[pkg] ?: 0)
+        App(pkg, it.loadLabel(packageManager).toString(), pkg in never, forPicker && usedForCalls(pkg))
     }.sortedBy { it.name.lowercase() }
 }
 
 @Composable
-fun Toggle(text: String, selected: Boolean, icon: String? = null, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(selected, role = Role.Checkbox,
+fun Toggle(text: String, selected: Boolean, icon: String? = null, enabled: Boolean = true,
+           change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(selected, enabled, role = Role.Checkbox,
         onValueChange = change), verticalAlignment = Alignment.CenterVertically) {
         icon?.let { AppIcon(it) }
         Text(text, Modifier.weight(1f))
-        Checkbox(checked = selected, onCheckedChange = null)
+        Checkbox(checked = selected, onCheckedChange = null, enabled = enabled)
     }
 }
 
@@ -90,7 +94,7 @@ fun Picker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
     SearchField(search, { search = it })
     if (search.isNotBlank()) {
         val found = remember(choices, search) { choices.search(search) }
-        if (found.isEmpty()) Text(stringResource(R.string.no_match))
+        if (found.isEmpty() && list.isNotEmpty()) NoMatch()
         found.forEach { key(it.pkg) { Choice(it, it.pkg) } }
         return
     }
