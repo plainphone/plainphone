@@ -20,9 +20,10 @@ class ManifestTest {
 
     @Test fun limitedPermissionsAndComponents() {
         val allowed = setOf("PACKAGE_USAGE_STATS", "SYSTEM_ALERT_WINDOW", "FOREGROUND_SERVICE",
-            "FOREGROUND_SERVICE_SPECIAL_USE", "POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED")
+            "FOREGROUND_SERVICE_SPECIAL_USE", "POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "EXPAND_STATUS_BAR")
         manifest.children().filter { it.tagName.startsWith("uses-permission") }.forEach {
-            assertTrue(it.name(), it.name() in allowed.map { name -> "android.permission.$name" })
+            assertTrue(it.name(), it.name() in allowed.map { name -> "android.permission.$name" } +
+                "com.android.alarm.permission.SET_ALARM")
         }
         val app = manifest.children().single { it.tagName == "application" }
         assertEquals("false", app.getAttribute("android:allowBackup"))
@@ -31,7 +32,7 @@ class ManifestTest {
         assertEquals("specialUse", service.getAttribute("android:foregroundServiceType"))
         val subtype = service.children().single { it.tagName == "property" }
         assertEquals("android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE", subtype.name())
-        assertEquals("Shows a pause screen when the user opens an app they chose to pause",
+        assertEquals("Shows a pause screen when the user opens an app they chose to pause or reaches a daily time limit they set",
             subtype.getAttribute("android:value"))
         val alias = app.children().single { it.tagName == "activity-alias" }
         assertEquals("false", alias.getAttribute("android:enabled"))

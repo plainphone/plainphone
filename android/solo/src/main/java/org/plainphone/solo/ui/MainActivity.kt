@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { SoloTheme { SettingsScreen(refresh, intent.getBooleanExtra("choose", false)) } }
+        setContent { SoloTheme { SettingsScreen(refresh, intent.getBooleanExtra("choose", false), intent.getBooleanExtra("time", false)) } }
     }
 
     override fun onResume() {
@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun SettingsScreen(refresh: Int, choose: Boolean = false) {
+fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false) {
     val context = LocalContext.current
     val store = remember { Store(context) }
     var rules by remember { mutableStateOf(store.read()) }
@@ -72,7 +72,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false) {
         val stop = store.observe { rules = it }
         onDispose(stop)
     }
-    var page by rememberSaveable { mutableIntStateOf(if (choose) R.string.home else 0) }
+    var page by rememberSaveable { mutableIntStateOf(if (choose) R.string.home else if (time) R.string.time else 0) }
     var step by rememberSaveable { mutableIntStateOf(if (rules.setup) -1 else 0) }
     val list = installedApps(forPicker = true, refresh = refresh)
     var usage by remember { mutableStateOf(false) }
@@ -87,14 +87,6 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false) {
         display = Settings.canDrawOverlays(context)
         if (explanation == R.string.usage && usage || explanation == R.string.overlay && display) explanation = 0
     }
-    LaunchedEffect(list) {
-        val apps = list ?: return@LaunchedEffect
-        if (!rules.setup && step == 0 && !context.getSharedPreferences("solo", 0).contains("rules")) {
-            rules = rules.copy(picked = apps.filter { it.pkg in Social.defaults && !it.essential }.map { it.pkg }.toSet())
-            store.save(rules)
-        }
-    }
-
     fun save(new: Rules) {
         if (rules.enabled && new.enabled && !store.read().enabled) {
             rules = store.read()
@@ -122,7 +114,18 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false) {
 
     BackHandler(page != 0 || step > 0 || explanation != 0) { back() }
     key(page, step, explanation) {
-        Page {
+        val steps: (@Composable ColumnScope.() -> Unit)? = if (step < 0 || step in 3..4 || explanation != 0) null else ({
+            Primary(stringResource(if (step == 6) R.string.done else R.string.next), list != null) {
+                val previous = step
+                if (step == 6) {
+                    save(rules.copy(setup = true, enabled = true))
+                    step = -1
+                } else step++
+                if (previous == 5 && Build.VERSION.SDK_INT >= 33) request.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            if (step == 5) TextButton({ step++ }) { Text(stringResource(R.string.not_now)) }
+        })
+        Page(steps) {
             val permission = when {
                 explanation != 0 -> explanation
                 step == 3 -> R.string.usage
@@ -155,21 +158,16 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false) {
                     R.string.overlay, R.string.notifications, R.string.done)
                 if (step == 0) Title(stringResource(titles[step])) else PageTitle(stringResource(titles[step]), ::back)
                 when (step) {
-                    0 -> Text(stringResource(R.string.intro))
+                    0 -> {
+                        Text(stringResource(R.string.intro))
+                        Text(stringResource(R.string.list_info), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Toggle(stringResource(R.string.home_first), rules.home) { save(rules.copy(home = it)) }
+                    }
                     1 -> Picker(list.orEmpty(), rules, ::save)
                     2 -> Schedule(rules, ::save)
                     5 -> Text(stringResource(R.string.notification_info))
                     6 -> Text(stringResource(R.string.ready))
                 }
-                Primary(stringResource(if (step == 6) R.string.done else R.string.next), list != null) {
-                    val previous = step
-                    if (step == 6) {
-                        save(rules.copy(setup = true, enabled = true))
-                        step = -1
-                    } else step++
-                    if (previous == 5 && Build.VERSION.SDK_INT >= 33) request.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-                if (step == 5) TextButton({ step++ }) { Text(stringResource(R.string.not_now)) }
             } else if (page == 0) {
                 val optimised = !context.getSystemService(PowerManager::class.java)!!
                     .isIgnoringBatteryOptimizations(context.packageName)
@@ -188,6 +186,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false) {
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
                         }
                     }
+                    R.string.time_limits -> LimitPicker(list.orEmpty(), rules, ::save)
                     R.string.time -> if (usage) {
                         currentReport(refresh)?.let { TimeScreen(it) }
                     } else Link(stringResource(R.string.tap_setup)) { explain(true) }
@@ -252,7 +251,7 @@ fun Dashboard(
         !usage || !display -> Primary(stringResource(if (!usage) R.string.need_usage else R.string.need_display)) {
             grant(!usage)
         }
-        count == 0 -> Link(stringResource(R.string.empty)) { visit(R.string.paused) }
+        count == 0 && rules.limits.isEmpty() -> Link(stringResource(R.string.empty)) { visit(R.string.paused) }
         rules.enabled && !running -> {
             Text(stringResource(R.string.stopped))
             Primary(stringResource(R.string.retry)) { context.syncSolo() }
@@ -268,6 +267,7 @@ fun Dashboard(
         R.string.paused to pluralStringResource(R.plurals.app_count, count, count),
         R.string.schedule to schedule,
         R.string.pause to stringResource(R.string.pause_summary, rules.seconds, rules.minutes),
+        R.string.time_limits to pluralStringResource(R.plurals.app_count, rules.limits.size, rules.limits.size),
         R.string.home to stringResource(if (rules.enabled && rules.home) R.string.on else R.string.off),
         R.string.message to null, R.string.about to null,
     )

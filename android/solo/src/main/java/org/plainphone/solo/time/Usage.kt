@@ -25,6 +25,35 @@ object Usage {
     private var cached: Report? = null
     private var expires = 0L
 
+    private fun read(context: Context, start: Long, now: ZonedDateTime): Report? {
+        val end = now.toInstant().toEpochMilli()
+        val stream = context.getSystemService(UsageStatsManager::class.java)!!.queryEvents(start, end)
+            ?: return null
+        val raw = AndroidEvent()
+        val events = buildList {
+            while (stream.getNextEvent(raw)) {
+                val kind = when (raw.eventType) {
+                    AndroidEvent.ACTIVITY_RESUMED -> Kind.RESUME
+                    AndroidEvent.ACTIVITY_PAUSED -> Kind.PAUSE
+                    AndroidEvent.ACTIVITY_STOPPED -> Kind.STOP
+                    AndroidEvent.KEYGUARD_HIDDEN -> Kind.UNLOCK
+                    AndroidEvent.SCREEN_NON_INTERACTIVE, AndroidEvent.KEYGUARD_SHOWN,
+                    AndroidEvent.DEVICE_SHUTDOWN, AndroidEvent.DEVICE_STARTUP -> Kind.CUT
+                    else -> continue
+                }
+                add(Event(raw.timeStamp, kind, raw.packageName.orEmpty(), raw.className.orEmpty()))
+            }
+        }
+        return timeline(events, start, end, now.zone, context.homes() + context.packageName + "com.android.systemui")
+    }
+
+    /** Today's use for the limits. Like the screen-time page it reads from a day early, for apps open at midnight. */
+    fun today(context: Context): Report? = runCatching {
+        if (!context.usageAccess()) return null
+        val now = ZonedDateTime.now()
+        read(context, now.toLocalDate().minusDays(1).atStartOfDay(now.zone).toInstant().toEpochMilli(), now)
+    }.getOrNull()
+
     @Synchronized
     fun load(context: Context, fresh: Boolean = false): Report {
         val now = ZonedDateTime.now()
@@ -47,25 +76,7 @@ object Usage {
         val result = runCatching {
             val seeded = prefs.getString("seeded", null) in listOf(today.toString(), today.minusDays(1).toString())
             val start = today.minusDays(if (seeded) 1 else 7).atStartOfDay(now.zone).toInstant().toEpochMilli()
-            val end = now.toInstant().toEpochMilli()
-            val stream = context.getSystemService(UsageStatsManager::class.java)!!.queryEvents(start, end)
-                ?: return@runCatching empty
-            val raw = AndroidEvent()
-            val events = buildList {
-                while (stream.getNextEvent(raw)) {
-                    val kind = when (raw.eventType) {
-                        AndroidEvent.ACTIVITY_RESUMED -> Kind.RESUME
-                        AndroidEvent.ACTIVITY_PAUSED -> Kind.PAUSE
-                        AndroidEvent.ACTIVITY_STOPPED -> Kind.STOP
-                        AndroidEvent.KEYGUARD_HIDDEN -> Kind.UNLOCK
-                        AndroidEvent.SCREEN_NON_INTERACTIVE, AndroidEvent.KEYGUARD_SHOWN,
-                        AndroidEvent.DEVICE_SHUTDOWN, AndroidEvent.DEVICE_STARTUP -> Kind.CUT
-                        else -> continue
-                    }
-                    add(Event(raw.timeStamp, kind, raw.packageName.orEmpty(), raw.className.orEmpty()))
-                }
-            }
-            timeline(events, start, end, now.zone, context.homes() + context.packageName + "com.android.systemui")
+            read(context, start, now) ?: empty
         }.getOrDefault(empty)
         // The extra day seeds intervals across the first displayed midnight.
         val history = combine(saved, result.days.filterKeys { it >= today.minusDays(6) }, today)

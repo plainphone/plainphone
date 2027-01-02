@@ -18,7 +18,7 @@ import org.plainphone.solo.BuildConfig
 import org.plainphone.solo.R
 
 fun mailIntent(idea: Boolean, body: String): Intent {
-    val subject = if (idea) "Solo: idea" else "Solo: bug"
+    val subject = if (idea) "Plainphone: idea" else "Plainphone: bug"
     val address = "mailto:support@plainphone.org?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}"
     return Intent(Intent.ACTION_SENDTO, address.toUri())
         .putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body)

@@ -18,7 +18,7 @@ import org.plainphone.solo.rules.Store
 class SoloWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val rules = Store(context).read()
-        if (rules.enabled && rules.picked.isNotEmpty() && !PauseService.running && context.access()) {
+        if (rules.active && !PauseService.running && context.access()) {
             context.syncSolo(rules)
         }
         val pending = goAsync()

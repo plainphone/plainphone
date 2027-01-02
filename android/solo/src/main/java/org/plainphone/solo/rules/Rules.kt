@@ -21,6 +21,7 @@ data class Window(val start: Int, val end: Int, val days: Set<DayOfWeek>) {
 
 data class Opening(val boot: Int, val start: Long, val minutes: Int) {
     init { require(start >= 0 && minutes in listOf(5, 10, 15)) }
+    val end get() = start + minutes * 60_000L
     fun active(currentBoot: Int, elapsed: Long) =
         boot >= 0 && currentBoot == boot && elapsed >= start && elapsed - start < minutes * 60_000L
 }
@@ -38,11 +39,15 @@ data class Rules(
     val favourites: List<String> = emptyList(),
     val showTime: Boolean = true,
     val tipDismissed: Boolean = false,
+    val limits: Map<String, Int> = emptyMap(),
 ) {
     init {
         require(seconds in listOf(5, 10, 20, 30) && minutes in listOf(5, 10, 15))
-        require(favourites.size <= 8)
+        require(favourites.size <= 8 && limits.values.all { it in LIMITS })
     }
+
+    /** Whether there is anything to watch for. */
+    val active get() = enabled && (picked.isNotEmpty() || limits.isNotEmpty())
 
     fun inSchedule(now: ZonedDateTime) = mode == Mode.ALWAYS || windows.any { it.contains(now) }
 

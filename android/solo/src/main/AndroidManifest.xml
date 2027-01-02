@@ -13,6 +13,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- The home screen: a tap on the clock shows the alarms, and a swipe down opens the notifications. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -50,7 +54,7 @@
         <service android:name=".watch.PauseService" android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Shows a pause screen when the user opens an app they chose to pause" />
+                android:value="Shows a pause screen when the user opens an app they chose to pause or reaches a daily time limit they set" />
         </service>
         <!-- Read only. The provider itself refuses every caller but Plainphone Browser with the same signature. -->
         <provider android:name=".rules.RulesProvider" android:authorities="org.plainphone.solo.rules"
@@ -71,6 +75,7 @@
         <activity android:name=".home.HomeActivity" android:exported="false"
             android:launchMode="singleTask" android:excludeFromRecents="true"
             android:taskAffinity="org.plainphone.solo.home" />
+        <activity android:name=".home.WidgetActivity" android:exported="false" />
         <activity-alias android:name=".home.CalmHome" android:targetActivity=".home.HomeActivity"
             android:enabled="false" android:exported="true">
             <intent-filter>

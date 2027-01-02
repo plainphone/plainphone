@@ -13,12 +13,14 @@ import android.media.AudioPlaybackConfiguration
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.concurrent.Executors
 import android.app.NotificationManager
 import org.plainphone.solo.pause.*
 import org.plainphone.solo.rules.*
 import org.plainphone.solo.time.SoloWidget
+import org.plainphone.solo.time.Usage
 
 class PauseService : Service() {
     companion object {
@@ -30,9 +32,17 @@ class PauseService : Service() {
             private set
         var title = ""
             private set
+        /** The minutes that are used today, or null for an ordinary pause. */
+        var limit: Int? = null
+            private set
+        private var meter = Meter()
         private var token = 0L
         fun valid(id: Long) = id == token && requested != null
         fun blocked(mode: Int) = watch.call(mode != 0, SystemClock.elapsedRealtime())
+
+        fun limitUsed(rules: Rules, pkg: String, now: ZonedDateTime) = meter.left(rules, pkg, now.toLocalDate()) == 0
+
+        fun justBack(pkg: String) = watch.grace.quiet(pkg, SystemClock.elapsedRealtime())
 
         fun closed(pkg: String, opening: Boolean = false) {
             if (requested != pkg) return
@@ -56,6 +66,7 @@ class PauseService : Service() {
     private var nextWidget = 0L
     private var lastRead = 0L
     private var locked = false
+    private var measure = false
     private val tick = Runnable { poll() }
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -89,18 +100,19 @@ class PauseService : Service() {
                 startForeground(WATCH_ID, notice(true), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
             } else startForeground(WATCH_ID, notice(true))
         } catch (_: RuntimeException) {
-            if (rules.enabled && rules.picked.isNotEmpty()) {
+            if (rules.active) {
                 if (access()) stoppedNotice() else syncSolo(rules)
             }
             stopSelf()
             return START_NOT_STICKY
         }
-        if (!rules.enabled || rules.picked.isEmpty() || !access()) {
+        if (!rules.active || !access()) {
             syncSolo(rules)
             stopSelf()
             return START_NOT_STICKY
         }
         running = true
+        measure = meter.stale(rules, LocalDate.now(), SystemClock.elapsedRealtime())
         getSystemService(NotificationManager::class.java)!!.cancel(2)
         restart(true)
         return START_STICKY
@@ -111,13 +123,20 @@ class PauseService : Service() {
         main.removeCallbacks(tick)
         if (!on) {
             dismiss()
+            leave()
             locked = true
             watch.reset(System.currentTimeMillis())
         } else main.post(tick)
     }
 
+    private fun leave() {
+        meter.leave()
+        watch.grace.tick(null, null, SystemClock.elapsedRealtime())
+    }
+
     private fun waitForUnlock() {
         dismiss()
+        leave()
         // Reset once per lock. The front app resumes before the keyguard is gone,
         // so a later reset would drop the event that should bring the pause.
         if (!locked) watch.reset(System.currentTimeMillis())
@@ -159,36 +178,43 @@ class PauseService : Service() {
             lastRead = 0
         }
         val from = if (lastRead == 0L) now - 86_400_000 else lastRead - 12_000
+        val measuring = measure
         worker.execute {
             if (!awake()) {
                 main.post { if (id == generation) waitForUnlock() }
                 return@execute
             }
             val events = runCatching { if (access()) read(from, now) else null }.getOrNull()
+            val use = if (measuring && events != null) Usage.today(this) else null
             val audio = audioMode()
             main.post {
                 if (id != generation) return@post
                 if (!awake()) return@post waitForUnlock()
                 locked = false
-                if (events != null) lastRead = now
+                if (events != null) {
+                    lastRead = now
+                    if (measuring) meter.update(use, SystemClock.elapsedRealtime())
+                }
                 if (SystemClock.elapsedRealtime() >= nextWidget && events != null) {
                     nextWidget = SystemClock.elapsedRealtime() + 300_000
                     SoloWidget.refresh(applicationContext)
                 }
                 val rules = store.read()
                 val time = ZonedDateTime.now()
-                val enabled = rules.enabled && rules.picked.isNotEmpty()
+                val enabled = rules.active
+                val soon = (rules.picked.isNotEmpty() && rules.inSchedule(time)) ||
+                    meter.anyUsed(rules, time.toLocalDate())
                 val granted = access()
                 if (PauseActivity.current != null) overlay.hide()
                 if (events == null && enabled && granted) {
                     watch.reset(System.currentTimeMillis())
                     dismiss()
-                    main.postDelayed(tick, if (rules.inSchedule(time)) 500 else 5000)
+                    main.postDelayed(tick, if (soon) 500 else 5000)
                     return@post
                 }
                 val action = watch.decide(events.orEmpty(), SystemClock.elapsedRealtime(), enabled,
                     granted, true, audio, overlay.visible || PauseActivity.current != null, overlay.visible) { pkg ->
-                    rules.isPaused(pkg, time) && !store.isOpen(pkg)
+                    store.pauses(rules, pkg, time)
                 }
                 when (action) {
                     Action.STOP -> {
@@ -199,9 +225,33 @@ class PauseService : Service() {
                     Action.LAUNCH, Action.OVERLAY -> watch.top?.let { confirm(id, it, action) }
                     Action.NONE -> Unit
                 }
-                watch.interval(enabled, granted, true, rules.inSchedule(time))?.let {
+                val front = watch.top?.takeIf(watch::eligible)
+                meter.tick(front, SystemClock.elapsedRealtime())
+                watch.grace.tick(front, front?.let { store.openUntil(it) }, SystemClock.elapsedRealtime())
+                measure = meter.stale(rules, time.toLocalDate(), SystemClock.elapsedRealtime())
+                if (front != null && !overlay.visible && warnable(rules, front, time)) warn(id, front)
+                watch.interval(enabled, granted, true, soon)?.let {
                     main.postDelayed(tick, it)
                 }
+            }
+        }
+    }
+
+    private fun warnable(rules: Rules, pkg: String, now: ZonedDateTime) =
+        (rules.limits[pkg] ?: 0) > WARNING && meter.left(rules, pkg, now.toLocalDate()) in 1..WARNING &&
+            !store.warned(pkg, now.toLocalDate())
+
+    private fun warn(id: Int, pkg: String) {
+        worker.execute {
+            if (pkg in neverPause()) return@execute
+            val name = label(pkg)
+            main.post {
+                val rules = store.read()
+                val now = ZonedDateTime.now()
+                if (generation != id || !awake() || !access() || blocked(audioMode()) || watch.top != pkg ||
+                    !warnable(rules, pkg, now)) return@post
+                store.markWarned(pkg, now.toLocalDate())
+                limitNotice(name, (meter.guess(rules, pkg) ?: return@post).coerceAtLeast(1))
             }
         }
     }
@@ -223,6 +273,8 @@ class PauseService : Service() {
                     return@post
                 }
                 title = name
+                val rules = store.read()
+                limit = rules.limits[pkg].takeIf { limitUsed(rules, pkg, ZonedDateTime.now()) }
                 requested = pkg
                 token++
                 if (action == Action.OVERLAY) {
@@ -245,6 +297,8 @@ class PauseService : Service() {
     override fun onDestroy() {
         restart(false)
         watch = Watch()
+        meter = Meter()
+        limit = null
         running = false
         getSystemService(AudioManager::class.java)!!.unregisterAudioPlaybackCallback(playback)
         stopAudioListener?.invoke()
