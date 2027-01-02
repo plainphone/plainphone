@@ -38,6 +38,16 @@ class HomeGuardTest {
         assertTrue(Store(app).read().home)
     }
 
+    @Test fun anUpdateGetsAFreshChance() {
+        val info = org.robolectric.Shadows.shadowOf(app.packageManager).getInternalMutablePackageInfo(app.packageName)
+        for (update in 1L..6L) {
+            info.lastUpdateTime = update
+            assertFalse(start().get().isFinishing)
+        }
+        repeat(HomeGuard.MAX - 1) { assertFalse(start().get().isFinishing) }
+        assertTrue(start().get().isFinishing)
+    }
+
     @Test fun leavingForAnAppIsNoCrash() {
         repeat(HomeGuard.MAX * 2) { start().pause().stop() }
         assertTrue(Store(app).read().home)
