@@ -107,6 +107,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
     fun back() {
         when {
             explanation != 0 -> explanation = 0
+            step == 6 && !rules.watching -> step = 1
             step > 0 -> step--
             page == R.string.errands -> page = R.string.home
             else -> page = 0
@@ -121,7 +122,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
                 if (step == 6) {
                     save(rules.copy(setup = true, enabled = true))
                     step = -1
-                } else step++
+                } else if (step == 1 && !rules.watching) step = 6 else step++
                 if (previous == 5 && Build.VERSION.SDK_INT >= 33) request.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             if (step == 5) TextButton({ step++ }) { Text(stringResource(R.string.not_now)) }
@@ -145,7 +146,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
                     attempted = 0
                     if (explanation != 0) explanation = 0 else step++
                 }
-                Primary(stringResource(R.string.next)) {
+                Primary(stringResource(if (granted) R.string.next else R.string.agree)) {
                     if (granted) advance() else {
                         attempted = permission
                         context.tryStart(if (needUsage) Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
@@ -254,10 +255,10 @@ fun Dashboard(
         }
     }
     when {
-        !usage || !display -> Primary(stringResource(if (!usage) R.string.need_usage else R.string.need_display)) {
+        rules.watching && (!usage || !display) -> Primary(stringResource(if (!usage) R.string.need_usage else R.string.need_display)) {
             grant(!usage)
         }
-        count == 0 && rules.limited.isEmpty() -> Link(stringResource(R.string.empty)) { visit(R.string.paused) }
+        !rules.watching -> Link(stringResource(R.string.empty)) { visit(R.string.paused) }
         rules.enabled && !running -> {
             Text(stringResource(R.string.stopped))
             Primary(stringResource(R.string.retry)) { context.syncSolo() }

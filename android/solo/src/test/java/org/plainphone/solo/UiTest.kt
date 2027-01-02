@@ -47,6 +47,7 @@ class UiTest {
 
     @Test fun setupCanSkipEveryGrantAndTurnOff() {
         val store = Store(ApplicationProvider.getApplicationContext<Context>())
+        store.save(Rules(picked = setOf("news")))
         compose.setContent { SoloTheme { SettingsScreen(0) } }
         compose.waitUntil(10000) {
             compose.onAllNodes(hasText("Continue") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
@@ -123,7 +124,7 @@ class UiTest {
 
     @Test fun usageIsExplainedEveryTimeFromDashboardAndTimePage() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        Store(app).save(Rules(setup = true))
+        Store(app).save(Rules(picked = setOf("news"), setup = true))
         compose.setContent { SoloTheme { SettingsScreen(0) } }
         fun tap(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
         tap("Allow usage access to continue")
@@ -133,16 +134,37 @@ class UiTest {
         tap("Screen time")
         tap("Tap to set up")
         assertNull(shadowOf(app).nextStartedActivity)
-        tap("Continue")
+        tap("Agree and continue")
         assertEquals(Settings.ACTION_USAGE_ACCESS_SETTINGS, shadowOf(app).nextStartedActivity.action)
     }
 
-    @Test fun setupWaitsForPermissionResult() {
+    @Test fun onlyAHomeScreenAsksForNoAccess() {
+        val store = Store(ApplicationProvider.getApplicationContext<Context>())
         compose.setContent { SoloTheme { SettingsScreen(0) } }
         compose.waitUntil(10000) {
             compose.onAllNodes(hasText("Continue") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
-        repeat(4) { compose.onNodeWithText("Continue").reach().performClick() }
+        repeat(2) { compose.onNodeWithText("Continue").reach().performClick() }
+        compose.onNodeWithText("You can change your choices at any time.").assertExists()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Paused apps").assertExists()
+        compose.onNodeWithText("Continue").reach().performClick()
+        compose.onNode(hasText("Done") and hasClickAction()).performClick()
+        assertTrue(store.read().setup)
+        compose.onNodeWithText("Allow usage access to continue").assertDoesNotExist()
+        // The first app with a limit brings the question.
+        compose.runOnIdle { store.save(store.read().copy(limits = mapOf("news" to 15))) }
+        compose.onNodeWithText("Allow usage access to continue").assertExists()
+    }
+
+    @Test fun setupWaitsForPermissionResult() {
+        Store(ApplicationProvider.getApplicationContext<Context>()).save(Rules(picked = setOf("news")))
+        compose.setContent { SoloTheme { SettingsScreen(0) } }
+        compose.waitUntil(10000) {
+            compose.onAllNodes(hasText("Continue") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        repeat(3) { compose.onNodeWithText("Continue").reach().performClick() }
+        compose.onNodeWithText("Agree and continue").reach().performClick()
         compose.onNodeWithText("Usage access").assertExists()
         compose.onNodeWithText("Not now").reach().performClick()
         compose.onNodeWithText("Display over other apps").assertExists()

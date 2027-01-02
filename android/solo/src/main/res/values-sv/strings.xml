@@ -40,12 +40,13 @@
     <string name="duration">Öppna i så här många minuter</string>
     <string name="ask">Fråga mig varför</string>
     <string name="usage">Åtkomst till användningsdata</string>
-    <string name="usage_info">Plainphone använder användningsdata för att se vilken app som är öppen, visa din paus, hålla dina tidsgränser och räkna skärmtid och upplåsningar, även när Plainphone är stängd. Uppgifterna stannar på telefonen. Plainphone saknar internetåtkomst. Apparna du använder mest visas också överst när du söker.</string>
+    <string name="usage_info">Plainphone använder användningsdata för att se vilken app som är öppen, visa din paus, hålla dina tidsgränser och räkna skärmtid och upplåsningar, även när Plainphone är stängd. Uppgifterna stannar på telefonen, och dagens summor sparas i upp till 30 dagar. Plainphone saknar internetåtkomst. Apparna du använder mest visas också överst när du söker.</string>
     <string name="overlay">Visa ovanpå andra appar</string>
-    <string name="overlay_info">Plainphone behöver behörigheten för att visa pausen när du öppnar en app du har valt.</string>
+    <string name="overlay_info">Plainphone behöver behörigheten för att visa pausen när du öppnar en app du har valt och för att säga till när dagens tid i den är slut.</string>
     <string name="notifications">Aviseringar</string>
     <string name="notification_info">Visa en tyst avisering där du kan stänga av Plainphone. Det är valfritt.</string>
     <string name="next">Fortsätt</string>
+    <string name="agree">Godkänn och fortsätt</string>
     <string name="done">Klar</string>
     <string name="ready">Du kan ändra dina val när som helst.</string>
     <string name="back">Tillbaka</string>

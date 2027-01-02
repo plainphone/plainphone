@@ -102,7 +102,7 @@ class LayoutTest {
         }
         for (size in listOf(1f, 2f)) {
             compose.runOnIdle {
-                Store(ctx).save(Rules())
+                Store(ctx).save(Rules(picked = setOf("news")))
                 screen = 0
                 scale = size
             }

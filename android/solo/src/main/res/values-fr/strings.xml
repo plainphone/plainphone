@@ -42,12 +42,13 @@
     <string name="duration">Durée d’ouverture en minutes</string>
     <string name="ask">Me demander pourquoi</string>
     <string name="usage">Accès aux données d’utilisation</string>
-    <string name="usage_info">Plainphone utilise les données d’utilisation pour identifier l’appli ouverte, afficher votre pause, suivre vos limites et compter le temps d’écran et les déverrouillages, même quand Plainphone est fermée. Les données restent sur ce téléphone. Plainphone n’a pas accès à Internet. Les applis que vous utilisez le plus apparaissent aussi en premier dans la recherche.</string>
+    <string name="usage_info">Plainphone utilise les données d’utilisation pour identifier l’appli ouverte, afficher votre pause, suivre vos limites et compter le temps d’écran et les déverrouillages, même quand Plainphone est fermée. Les données restent sur ce téléphone, et les totaux du jour sont gardés 30 jours au maximum. Plainphone n’a pas accès à Internet. Les applis que vous utilisez le plus apparaissent aussi en premier dans la recherche.</string>
     <string name="overlay">Afficher par-dessus les autres applis</string>
-    <string name="overlay_info">Cette autorisation permet à Plainphone d’afficher la pause quand vous ouvrez une appli choisie.</string>
+    <string name="overlay_info">Cette autorisation permet à Plainphone d’afficher la pause quand vous ouvrez une appli choisie et de vous prévenir quand son temps du jour est écoulé.</string>
     <string name="notifications">Notifications</string>
     <string name="notification_info">Afficher une notification silencieuse pour désactiver Plainphone. C’est facultatif.</string>
     <string name="next">Continuer</string>
+    <string name="agree">Accepter et continuer</string>
     <string name="done">Terminé</string>
     <string name="ready">Vous pouvez modifier vos choix à tout moment.</string>
     <string name="back">Retour</string>
