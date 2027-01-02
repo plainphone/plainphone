@@ -80,11 +80,14 @@ class Store(private val context: Context) {
         prefs.edit { putString("open.$pkg", json.toString()) }
     }
 
-    fun isOpen(pkg: String, extra: Boolean = false): Boolean = runCatching {
-        val json = JSONObject(prefs.getString("open.$pkg", null) ?: return false)
-        (!extra || json.optBoolean("extra")) && Opening(json.getInt("boot"), json.getLong("start"), json.getInt("minutes"))
-            .active(boot(), SystemClock.elapsedRealtime())
-    }.getOrDefault(false)
+    fun isOpen(pkg: String, extra: Boolean = false) = openUntil(pkg, extra) != null
+
+    /** When the running opening ends in elapsed time, or null without one. */
+    fun openUntil(pkg: String, extra: Boolean = false): Long? = runCatching {
+        val json = JSONObject(prefs.getString("open.$pkg", null) ?: return null)
+        Opening(json.getInt("boot"), json.getLong("start"), json.getInt("minutes"))
+            .takeIf { (!extra || json.optBoolean("extra")) && it.active(boot(), SystemClock.elapsedRealtime()) }?.end
+    }.getOrNull()
 
     private fun warnings(date: LocalDate) = if (prefs.getString("warned.day", null) != date.toString()) emptySet()
         else prefs.getStringSet("warned", null).orEmpty()

@@ -42,6 +42,8 @@ class PauseService : Service() {
 
         fun limitUsed(rules: Rules, pkg: String, now: ZonedDateTime) = meter.left(rules, pkg, now.toLocalDate()) == 0
 
+        fun justBack(pkg: String) = watch.grace.quiet(pkg, SystemClock.elapsedRealtime())
+
         fun closed(pkg: String, opening: Boolean = false) {
             if (requested != pkg) return
             requested = null
@@ -121,15 +123,20 @@ class PauseService : Service() {
         main.removeCallbacks(tick)
         if (!on) {
             dismiss()
-            meter.leave()
+            leave()
             locked = true
             watch.reset(System.currentTimeMillis())
         } else main.post(tick)
     }
 
+    private fun leave() {
+        meter.leave()
+        watch.grace.tick(null, null, SystemClock.elapsedRealtime())
+    }
+
     private fun waitForUnlock() {
         dismiss()
-        meter.leave()
+        leave()
         // Reset once per lock. The front app resumes before the keyguard is gone,
         // so a later reset would drop the event that should bring the pause.
         if (!locked) watch.reset(System.currentTimeMillis())
@@ -220,6 +227,7 @@ class PauseService : Service() {
                 }
                 val front = watch.top?.takeIf(watch::eligible)
                 meter.tick(front, SystemClock.elapsedRealtime())
+                watch.grace.tick(front, front?.let { store.openUntil(it) }, SystemClock.elapsedRealtime())
                 measure = meter.stale(rules, time.toLocalDate(), SystemClock.elapsedRealtime())
                 if (front != null && !overlay.visible && warnable(rules, front, time)) warn(id, front)
                 watch.interval(enabled, granted, true, soon)?.let {
