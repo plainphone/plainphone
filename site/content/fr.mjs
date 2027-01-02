@@ -350,12 +350,14 @@ export default {
       },
       {
         id: "solo",
-        title: "Votre propre téléphone : Plainphone Solo et Plainphone sur iPhone",
+        title: "Votre propre téléphone : Plainphone Launcher et Plainphone sur iPhone",
         body: [
-          "Plainphone Solo pour Android, et Plainphone sur iPhone lorsque vous l’utilisez pour vous-même, fonctionnent sans compte. Ils ne contiennent aucun code utilisant Internet et n’envoient donc rien, ni à nous ni à d’autres.",
-          "Vos choix restent sur votre téléphone : les applications mises en pause, les horaires et vos réglages. Il en va de même pour les minutes d’utilisation et le nombre de déverrouillages ou d’activations. Sur Android, Solo utilise l’accès aux données d’utilisation pour voir quelles applications sont ouvertes et quand. Il s’en sert pour afficher la pause et compter le temps d’écran et les déverrouillages, et conserve les totaux quotidiens pendant 30 jours. Sur iPhone, c’est Temps d’écran d’Apple qui affiche les chiffres, et Plainphone ne peut pas les extraire. Vos choix sur iPhone peuvent figurer dans votre propre sauvegarde du téléphone.",
+          "Plainphone Launcher pour Android (anciennement Plainphone Solo), et Plainphone sur iPhone lorsque vous l’utilisez pour vous-même, fonctionnent sans compte. Ils ne contiennent aucun code utilisant Internet et n’envoient donc rien, ni à nous ni à d’autres.",
+          "Plainphone Launcher lit la liste de vos applications pour les afficher, les rechercher et les ouvrir, y compris les applications professionnelles et les applications en double. Si vous donnez accès aux données d’utilisation, il voit quelles applications sont ouvertes et quand. Cela sert aux pauses, aux limites de temps, au temps d’écran et aux déverrouillages, et à proposer d’abord les applications que vous utilisez le plus dans la recherche. Il conserve les totaux de chaque jour pendant 30 jours au maximum. Il voit aussi si un appel est en cours, pour que la pause attende, mais pas avec qui vous parlez.",
+          "Tous vos choix restent sur votre téléphone : applications en pause, horaires, limites de temps, favoris, dossiers, noms, applications masquées et apparence. Sur iPhone, c’est Temps d’écran d’Apple qui affiche les chiffres, et Plainphone ne peut pas les extraire. Vos choix sur iPhone peuvent figurer dans votre propre sauvegarde du téléphone.",
+          "Dans Plainphone Launcher, vous pouvez enregistrer une copie de vos choix dans un fichier. Il contient les noms des applications choisies et reste là où vous le placez. Les widgets d’autres applications suivent les règles de ces applications.",
           "Si vous nous écrivez depuis l’application, c’est votre propre application de messagerie qui envoie le message. Vous voyez d’abord tout son contenu : votre texte, la version de l’application, celle du système et le modèle du téléphone. Nous ne le conservons que le temps nécessaire pour répondre et corriger le problème.",
-          "Si vous supprimez l’application, tout ce qu’elle a enregistré sur le téléphone est également supprimé.",
+          "Si vous supprimez l’application, tout ce qu’elle a enregistré sur le téléphone est également supprimé. Une copie que vous avez enregistrée dans un fichier est à supprimer vous-même.",
         ],
       },
       {

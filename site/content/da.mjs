@@ -350,12 +350,14 @@ export default {
       },
       {
         id: "solo",
-        title: "Din egen telefon: Plainphone Solo og Plainphone på iPhone",
+        title: "Din egen telefon: Plainphone Launcher og Plainphone på iPhone",
         body: [
-          "Plainphone Solo til Android, og Plainphone på iPhone, når du bruger den til dig selv, virker uden konto. De har ingen kode, der bruger internettet, så de sender intet til os eller andre.",
-          "Dine valg bliver på telefonen: de apps, du sætter på pause, tiderne og dine indstillinger. Det samme gør minutterne og antallet af oplåsninger eller gange, telefonen er taget op. På Android bruger Solo adgangen til brugsdata til at se, hvilke apps der åbnes og hvornår. Det gør den for at vise pausen og tælle skærmtid og oplåsninger, og den gemmer tallene for hver dag i 30 dage. På iPhone viser Apples Skærmtid tallene, og Plainphone kan ikke hente dem ud. Dine valg på iPhone kan være med i din egen sikkerhedskopi af telefonen.",
+          "Plainphone Launcher til Android (tidligere Plainphone Solo), og Plainphone på iPhone, når du bruger den til dig selv, virker uden konto. De har ingen kode, der bruger internettet, så de sender intet til os eller andre.",
+          "Plainphone Launcher læser listen over dine apps for at vise, søge i og åbne dem. Det gælder også arbejdsapps og dobbelte apps. Giver du adgang til brugsdata, ser den, hvilke apps der åbnes og hvornår. Det bruges til pauser, tidsgrænser, skærmtid og oplåsninger og til at vise de apps, du bruger mest, først i søgningen. Den gemmer de samlede tal for hver dag i op til 30 dage. Den ser også, om der er et opkald i gang, så pausen kan vente, men ikke, hvem du taler med.",
+          "Alle dine valg bliver på telefonen: apps med pause, tider, tidsgrænser, favoritter, mapper, navne, skjulte apps og udseende. På iPhone viser Apples Skærmtid tallene, og Plainphone kan ikke hente dem ud. Dine valg på iPhone kan være med i din egen sikkerhedskopi af telefonen.",
+          "I Plainphone Launcher kan du gemme en kopi af dine valg i en fil. Den indeholder navnene på de apps, du har valgt, og ligger der, hvor du lægger den. Widgets fra andre apps følger de apps’ egne regler.",
           "Skriver du til os fra appen, er det din egen mailapp, der sender beskeden. Du ser først alt, hvad der står i den: din tekst, appens version, systemets version og telefonens model. Vi gemmer den kun, så længe vi skal bruge den til at svare og rette fejlen.",
-          "Sletter du appen, bliver alt, den har gemt på telefonen, også slettet.",
+          "Sletter du appen, bliver alt, den har gemt på telefonen, også slettet. En kopi, du selv har gemt i en fil, skal du selv slette.",
         ],
       },
       {

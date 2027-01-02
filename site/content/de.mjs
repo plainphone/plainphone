@@ -349,12 +349,14 @@ export default {
       },
       {
         id: "solo",
-        title: "Ihr eigenes Handy: Plainphone Solo und Plainphone auf dem iPhone",
+        title: "Ihr eigenes Handy: Plainphone Launcher und Plainphone auf dem iPhone",
         body: [
-          "Plainphone Solo für Android und Plainphone auf dem iPhone, wenn Sie es für sich selbst nutzen, funktionieren ohne Konto. Sie enthalten keinen Internet-Code und senden daher nichts an uns oder andere.",
-          "Ihre Auswahl bleibt auf dem Handy: die Apps, die Sie pausieren, die Zeiten und Ihre Einstellungen. Das gilt auch für die Nutzungsminuten und die Zahl der Entsperrungen oder Aktivierungen. Unter Android nutzt Solo den Zugriff auf Nutzungsdaten, um zu sehen, welche Apps wann geöffnet werden. So kann es die Pause zeigen sowie Bildschirmzeit und Entsperrungen zählen. Die Tageswerte speichert es 30 Tage lang. Auf dem iPhone zeigt Apples Bildschirmzeit die Zahlen, und Plainphone kann sie nicht auslesen. Ihre Auswahl auf dem iPhone kann in Ihrer eigenen Sicherung des Handys enthalten sein.",
+          "Plainphone Launcher für Android (früher Plainphone Solo) und Plainphone auf dem iPhone, wenn Sie es für sich selbst nutzen, funktionieren ohne Konto. Sie enthalten keinen Internet-Code und senden daher nichts an uns oder andere.",
+          "Plainphone Launcher liest die Liste Ihrer Apps, um sie anzuzeigen, zu durchsuchen und zu öffnen. Das gilt auch für Arbeits-Apps und doppelte Apps. Wenn Sie den Zugriff auf Nutzungsdaten erlauben, sieht er, welche Apps wann geöffnet werden. Das dient den Pausen, Zeitlimits, der Bildschirmzeit und den Entsperrungen und dazu, die meistgenutzten Apps in der Suche zuerst zu zeigen. Die Tageswerte speichert er bis zu 30 Tage lang. Er sieht auch, ob gerade ein Anruf läuft, damit die Pause warten kann, aber nicht, mit wem Sie sprechen.",
+          "Ihre gesamte Auswahl bleibt auf dem Handy: Apps mit Pause, Zeiten, Zeitlimits, Favoriten, Ordner, Namen, ausgeblendete Apps und Aussehen. Auf dem iPhone zeigt Apples Bildschirmzeit die Zahlen, und Plainphone kann sie nicht auslesen. Ihre Auswahl auf dem iPhone kann in Ihrer eigenen Sicherung des Handys enthalten sein.",
+          "In Plainphone Launcher können Sie eine Kopie Ihrer Auswahl in einer Datei speichern. Sie enthält die Namen der gewählten Apps und bleibt dort, wo Sie sie ablegen. Für Widgets aus anderen Apps gelten die Regeln dieser Apps.",
           "Wenn Sie uns aus der App schreiben, sendet Ihre eigene Mail-App die Nachricht. Sie sehen vorher alles, was darin steht: Ihren Text, die App-Version, die Systemversion und das Handymodell. Wir bewahren sie nur so lange auf, wie wir sie zum Antworten und Beheben des Fehlers brauchen.",
-          "Löschen Sie die App, wird auch alles gelöscht, was sie auf dem Handy gespeichert hat.",
+          "Löschen Sie die App, wird auch alles gelöscht, was sie auf dem Handy gespeichert hat. Eine Kopie, die Sie selbst in einer Datei gespeichert haben, müssen Sie selbst löschen.",
         ],
       },
       {
