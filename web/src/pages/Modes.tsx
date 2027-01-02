@@ -3,6 +3,7 @@ import { type FormEvent, useId, useState } from "react";
 import { Link } from "react-router";
 import { Field, LoadGate, PageTitle, Switch, errorMessage, useLoad } from "../components/ui";
 import { useI18n } from "../i18n/I18n";
+import { callsUnfiltered } from "@plainphone/shared/call-filter";
 import type { MessageKey, T } from "@plainphone/i18n/translate";
 import {
   type App,
@@ -102,6 +103,8 @@ function Enabled({ state, apps, reload }: { state: ModesState; apps: App[]; relo
   const { phone, notify } = usePhone();
   const [editing, setEditing] = useState<Mode | "new" | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
+  // Nobody filters calls on such a phone, so a mode says nothing about who can call.
+  const unfiltered = callsUnfiltered(phone);
   const defaultMode = state.modes.find((m) => m.isDefault);
   const current = state.current ? state.modes.find((m) => m.id === state.current!.modeId) : undefined;
 
@@ -130,7 +133,7 @@ function Enabled({ state, apps, reload }: { state: ModesState; apps: App[]; relo
         : t("modes.summary.groups", {
             groups: formatList(CONTACT_GROUPS.filter((g) => m.contactGroups.includes(g)).map((g) => t(`group.${g}` as MessageKey)), locale),
           });
-    return `${apps_}. ${groups}`;
+    return unfiltered ? `${apps_}.` : `${apps_}. ${groups}`;
   }
 
   return (
@@ -142,7 +145,8 @@ function Enabled({ state, apps, reload }: { state: ModesState; apps: App[]; relo
             : t("modes.now", { mode: modeName(current, t) })}
         </p>
       )}
-      {!state.parentsMarked && (
+      {unfiltered && <p className="notice notice-warn">{t("callFilter.modes")}</p>}
+      {!state.parentsMarked && !unfiltered && (
         <aside className="notice notice-warn">
           <p>
             {t("modes.noParents")} <Link to={`/phones/${phone.id}/contacts`}>{t("modes.goToContacts")}</Link>
@@ -240,7 +244,7 @@ function Enabled({ state, apps, reload }: { state: ModesState; apps: App[]; relo
         slots={state.slots}
         reload={reload}
       />
-      <p className="help">{t("modes.olderPhone")}</p>
+      {!unfiltered && <p className="help">{t("modes.olderPhone")}</p>}
     </>
   );
 }
@@ -347,7 +351,7 @@ function ModeEditor({ initial, apps, onDone }: { initial?: Mode; apps: App[]; on
               </div>
             </fieldset>
           )}
-          <fieldset className="checks">
+          {!callsUnfiltered(phone) && <fieldset className="checks">
             <legend>{t("modes.contacts")}</legend>
             <p className="help">{t("modes.contactsHelp")}</p>
             <div className="check-grid">
@@ -358,8 +362,8 @@ function ModeEditor({ initial, apps, onDone }: { initial?: Mode; apps: App[]; on
                 </label>
               ))}
             </div>
-          </fieldset>
-          <Switch checked={quiet} onChange={setQuiet} label={t("modes.quiet")} description={t("modes.quietHelp")} />
+          </fieldset>}
+          <Switch checked={quiet} onChange={setQuiet} label={t("modes.quiet")} description={t(callsUnfiltered(phone) ? "callFilter.bedtime" : "modes.quietHelp")} />
         </>
       )}
       <div className="actions">

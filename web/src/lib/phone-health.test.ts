@@ -44,6 +44,17 @@ describe("phone health", () => {
     }
   });
 
+  it("says that calls and texts are not filtered instead of asking for the phone and SMS roles", () => {
+    const status = { ...phone.status, protections: { accessibility: true }, distribution: "play" as const };
+    const rows = healthRows({ ...phone, callsAndTextsFiltered: false, status }, now, "en", t);
+    expect(rows.find((row) => row.key === "callFilter")).toMatchObject({ action: false, detail: t("callFilter.health") });
+    expect(rows.some((row) => row.key === "dialer" || row.key === "smsRole")).toBe(false);
+    // A phone that does not say so keeps both rows.
+    const usual = healthRows({ ...phone, status }, now, "en", t);
+    expect(usual.some((row) => row.key === "callFilter")).toBe(false);
+    expect(usual.filter((row) => row.key === "dialer" || row.key === "smsRole")).toHaveLength(2);
+  });
+
   it("keeps the Always-on VPN row hidden for a Private DNS phone whose report went stale", () => {
     const status = { ...phone.status, reportedAt: at(60 * 24), filterMethod: "privateDns" as const };
     const rows = healthRows({ ...phone, status }, now, "en", t);

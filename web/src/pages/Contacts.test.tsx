@@ -60,3 +60,19 @@ it("shows Apple's honest line instead of Android-only contact switches on an iPh
   expect(render()).not.toContain(en["contacts.restrictScheduled"]);
   expect(render()).toContain(iosLine);
 });
+
+it("promises no filter on a phone that filters neither calls nor texts", async () => {
+  vi.stubGlobal("localStorage", { getItem: () => "en" });
+  vi.stubGlobal("navigator", { languages: ["en"] });
+  const { en } = await import("@plainphone/i18n/en");
+  const render = () => renderToStaticMarkup(<I18nProvider><ContactsPage /></I18nProvider>);
+  const promises = ["contacts.otherApps", "contacts.lightRestrict", "contacts.suggestFromPhone", "group.help", "sos.mark"] as const;
+  state.data.contacts = [{ id: "contact", name: "Alex", number: "+4512345678" }];
+  state.phone = { id: "phone", mode: "light", profile: "child", callsAndTextsFiltered: false };
+  const html = render();
+  for (const key of ["callFilter.line", "callFilter.contacts", "callFilter.sosMark"] as const) expect(html).toContain(en[key]);
+  for (const key of promises) expect(html).not.toContain(en[key]);
+  state.phone = { id: "phone", mode: "light", profile: "child" };
+  expect(render()).not.toContain(en["callFilter.line"]);
+  for (const key of promises) expect(render()).toContain(en[key]);
+});

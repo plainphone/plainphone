@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { type FormEvent, useState } from "react";
+import { CallFilterNotice } from "../components/CallFilterNotice";
 import { Field, LoadGate, PageTitle, useLoad } from "../components/ui";
 import { useI18n } from "../i18n/I18n";
 import type { MessageKey } from "@plainphone/i18n/translate";
 import { api, ApiError, type ChangeResult, CONTACT_GROUPS, type Contact, type ContactGroup, setContactGroup } from "../lib/api";
 import { ContactSuggestions } from "./ContactSuggestions";
+import { callsUnfiltered } from "@plainphone/shared/call-filter";
 import { isIphone } from "@plainphone/shared/platform";
 import { usePhone } from "./Phone";
 
@@ -25,7 +27,9 @@ export function ContactsPage() {
   const self = phone.profile === "self";
   // An iPhone is light but has no Android contact restriction (docs/ios/architecture.md).
   const iphone = isIphone(phone);
-  const lightChild = !self && phone.mode === "light" && !iphone;
+  // Not the phone app and no access to the address book: the list is for SOS only (docs/play/play-edition.md).
+  const unfiltered = callsUnfiltered(phone);
+  const lightChild = !self && phone.mode === "light" && !iphone && !unfiltered;
   const res = useLoad(() => api.get<ChildContactSettings & { contacts: Contact[]; selfScheduleContacts?: boolean | null }>(
     `/phones/${phone.id}/contacts`,
   ), [phone.id]);
@@ -148,15 +152,16 @@ export function ContactsPage() {
 
   return (
     <>
-      <PageTitle sub={self || lightChild ? undefined : t("contacts.intro")}>{t(self ? "contacts.favourites" : "contacts.title")}</PageTitle>
+      <PageTitle sub={self || lightChild || unfiltered ? undefined : t("contacts.intro")}>{t(self ? "contacts.favourites" : "contacts.title")}</PageTitle>
       {sosError && <p role="alert">{t("sos.error")}</p>}
       {groupFailed && <p role="alert">{t("modes.saveFailed")}</p>}
-      {!self && <p className="help">{t("contacts.otherApps")}</p>}
+      {!self && !unfiltered && <p className="help">{t("contacts.otherApps")}</p>}
+      <CallFilterNotice phone={phone} page="contacts" />
 
       <LoadGate res={res}>
         {({ contacts: list, selfScheduleContacts, suggestDeviceContacts, lightContactRestriction }) => (
           <>
-            {!self && (
+            {!self && !unfiltered && (
               <>
                 {settingsFailed && <p role="alert">{t("contacts.settingsError")}</p>}
                 <div role="status">{settingsSummary}</div>
@@ -210,10 +215,10 @@ export function ContactsPage() {
             )}
             {waitingSchedule && <p className="help" role="status">{t("pending.waitingTag")}</p>}
             {list.length === 0 && waitingAdds.length === 0 ? (
-                <p className="empty-inline">{t(self ? "contacts.noFavourites" : lightChild && !lightContactRestriction ? "contacts.emptyUnrestricted" : "contacts.empty")}</p>
+                <p className="empty-inline">{t(self ? "contacts.noFavourites" : unfiltered || (lightChild && !lightContactRestriction) ? "contacts.emptyUnrestricted" : "contacts.empty")}</p>
               ) : (
                 <>
-                {!self && <p className="help">{t("group.help")}</p>}
+                {!self && !unfiltered && <p className="help">{t("group.help")}</p>}
                 <ul className="list contacts-list">
                   {list.map((c) => (
                     <li key={c.id} className="item">
@@ -222,9 +227,9 @@ export function ContactsPage() {
                         <p className="row-meta number">{c.number}</p>
                         {!self && <label>
                           <input type="checkbox" checked={Boolean(c.sosParent)} disabled={marking} onChange={() => void markParent(c)} />
-                          {t("sos.mark")}
+                          {t(unfiltered ? "callFilter.sosMark" : "sos.mark")}
                         </label>}
-                        {!self && (c.sosParent ? (
+                        {!self && !unfiltered && (c.sosParent ? (
                           <p className="help">{t("group.family")}. {t("group.parentFixed")}</p>
                         ) : (
                           <label>

@@ -11,6 +11,7 @@ import { signupCapFr } from "./signup-cap";
 import { antiAbuseFr } from "./anti-abuse";
 import { statusFr } from "./status";
 import { appDataFr } from "./app-data";
+import { callFilterFr } from "./call-filter";
 
 const filterSummary = "Le filtre web réduit la chance que le téléphone affiche des sites dans les catégories que vous choisissez, mais certains peuvent encore passer.";
 const filterLimits = "Des sites utiles peuvent aussi être bloqués. Les lignes d’écoute et certains sites d’information santé restent toujours accessibles.";
@@ -20,6 +21,7 @@ const changeTiming = `Prend effet ${nextOnline}`;
 export const fr: Messages = {
   ...statusFr,
   ...appDataFr,
+  ...callFilterFr,
   ...appUpdatesFr,
   ...ageFr,
   ...billingFr,

@@ -37,7 +37,9 @@ import { MoreTimeSection } from "../components/MoreTimeSection";
 import { PhoneStateHint, PhoneStateTitle } from "../components/PhoneState";
 import { PhoneAppVersion } from "./PhoneAppVersion";
 import { appUpdateLines, appUpdateReceiptLine } from "@plainphone/shared/app-updates";
+import { callsUnfiltered } from "@plainphone/shared/call-filter";
 import { AppDataNotice } from "../components/AppDataNotice";
+import { CallFilterNotice } from "../components/CallFilterNotice";
 import { healthRows, receiptText } from "@plainphone/shared/phone-health";
 import { AlertSpeed } from "../components/AlertSpeed";
 import { isIphone, platformLine, ruleRowUnavailable } from "@plainphone/shared/platform";
@@ -429,6 +431,7 @@ export function PhoneStatusBlock({ phone, now }: { phone: Phone; now: number }) 
       {s?.parallelAppsRemoved && <p className="notice notice-info" role="status">{t("phone.parallelAppsRemoved")}</p>}
       {s?.lateGoogleAccount && <p className="notice notice-warn" role="status">{t("phone.lateGoogleAccount")}</p>}
       {s?.clockMoved && <p className="notice notice-info" role="status">{t("phone.clockMoved")}</p>}
+      <CallFilterNotice phone={phone} page="phone" />
       <AppDataNotice phone={phone} page="phone" />
       {lifted && (
         <p className={lifted.overdue ? "notice notice-warn" : "notice notice-info"} role="status">
@@ -535,7 +538,7 @@ export function PhoneOverview() {
       title: t("phone.rulesPeople"),
       items: [
         { to: "apps", label: t("phone.apps"), hint: t("phone.appsHint") },
-        { to: "contacts", label: t("phone.contacts"), hint: t("phone.contactsHint") },
+        { to: "contacts", label: t("phone.contacts"), hint: t(callsUnfiltered(phone) ? "callFilter.contactsHint" : "phone.contactsHint") },
         { to: "filter", label: t("phone.filter"), hint: t("phone.filterHint") },
       ],
     },
@@ -812,8 +815,10 @@ function LightModeSection({ phone }: { phone: Phone }) {
   const { t, locale } = useI18n();
   const p = phone.status?.protections;
   const play = phone.status?.distribution === "play";
+  const unfiltered = callsUnfiltered(phone);
   const rows = p
     ? PROTECTIONS.filter((k) => k !== "deviceOwner" && !(play && k === "deviceAdmin") &&
+        !(unfiltered && (k === "phoneRole" || k === "smsRole")) &&
         !(phone.status?.filterMethod === "privateDns" && (k === "vpn" || k === "alwaysOnVpn" || k === "privateDnsOk")) && (LIGHT_REQUIRED.includes(k) || p[k] === false || p[k] === true)).map(
         (k) => ({ key: k, ok: p[k] === true, required: LIGHT_REQUIRED.includes(k) }),
       )
@@ -853,7 +858,7 @@ function LightModeSection({ phone }: { phone: Phone }) {
       <h3 className="h3 light-sub">{t("light.weakerTitle")}</h3>
       <ul className="weaker">
         {(["1", "2", "3", "4", "5", "6", "7"] as const).map((n) => (
-          <li key={n}>{t(n === "4" && play ? "light.weaker4Play" : `light.weaker${n}` as MessageKey)}</li>
+          <li key={n}>{t(n === "4" && play ? "light.weaker4Play" : n === "6" && unfiltered ? "callFilter.health" : `light.weaker${n}` as MessageKey)}</li>
         ))}
       </ul>
     </section>

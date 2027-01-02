@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { MessageKey, T } from "@plainphone/i18n/translate";
 import type { Locale } from "./models";
+import { callsUnfiltered } from "./call-filter";
 import { formatRelative } from "./format";
 import { filterStatusKey } from "./filter-status";
 import { phoneState, type PhoneStateInput } from "./phone-state";
@@ -14,6 +15,8 @@ type PhoneHealth = PhoneStateInput & {
   dnsConfigured?: boolean;
   dnsReady?: boolean;
   rulesDnsReady?: boolean;
+  /** False: Plainphone is not the phone and SMS app there, on purpose (call-filter.ts). */
+  callsAndTextsFiltered?: boolean;
   status?: {
     reportedAt: string;
     lockIntact: boolean;
@@ -107,6 +110,12 @@ export function healthRows(phone: PhoneHealth, now: number, locale: Locale, t: T
       detail: lastContact(phone, seen, now, locale, t),
     },
   ];
+  const unfiltered = callsUnfiltered(phone);
+  if (unfiltered) {
+    // Nothing to fix on the phone: this edition is never the phone app, so the row says what that means.
+    rows.splice(rows.findIndex((r) => r.key === "dialer"), 1,
+      { key: "callFilter", label: t("callFilter.label"), detail: t("callFilter.health"), action: false });
+  }
   if (phone.platform === "ios") {
     // An iPhone has no phone app role or light-mode protections: its lock is Apple's
     // Screen Time permission for Plainphone (docs/ios/architecture.md).
@@ -125,6 +134,7 @@ export function healthRows(phone: PhoneHealth, now: number, locale: Locale, t: T
       // Private DNS does not use the VPN, so Always-on VPN advice would only confuse.
       if (key === "alwaysOnVpn" && phone.status?.filterMethod === "privateDns") continue;
       if (key === "deviceAdmin" && phone.status?.distribution === "play") continue;
+      if (key === "smsRole" && unfiltered) continue;
       const protections = status?.protections;
       const value = key === "usageAccess" ? protections?.usageAccessGranted : protections?.[key];
       const usageNotRequired = key === "usageAccess" && protections?.usageAccess === true;

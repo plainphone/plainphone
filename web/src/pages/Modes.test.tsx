@@ -67,6 +67,19 @@ function type(el: HTMLInputElement | HTMLSelectElement, value: string) {
 }
 
 describe("modes page", () => {
+  it("does not offer to limit calls on a phone that does not filter them", async () => {
+    mockGet(state({ parentsMarked: false }));
+    phoneRef.phone = { ...phoneRef.phone, callsAndTextsFiltered: false };
+    const m = await mount();
+    expect(m.container.textContent).toContain(t("callFilter.modes"));
+    expect(m.container.textContent).not.toContain(t("modes.noParents"));
+    expect(m.container.textContent).not.toContain(t("modes.summary.onlyParents"));
+    await act(async () => m.button(t("modes.add")).click());
+    expect(m.container.textContent).not.toContain(t("modes.contacts"));
+    expect(m.container.textContent).toContain(t("callFilter.bedtime"));
+    await m.unmount();
+  });
+
   it("shows only the switch and intro while modes are off", async () => {
     phoneRef.phone = { id: "p1", name: "Alma", profile: "child", modesEnabled: false } as unknown as Phone;
     const get = mockGet(state({ enabled: false }));
