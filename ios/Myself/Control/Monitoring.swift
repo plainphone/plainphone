@@ -44,8 +44,8 @@ enum Monitoring {
     }
 
     guard let deadline = plan.nextDeadline, let alarm else { return }
-    if existing.contains(alarm),
-       ReturnAlarm.matches(center.schedule(for: alarm)?.nextInterval?.start, deadline: deadline) { return }
+    if ReturnAlarm.matches(center.schedule(for: alarm)?.nextInterval?.start,
+                           listed: existing.contains(alarm), deadline: deadline) { return }
     do {
       try ReturnAlarm.install(at: deadline) { local in
         let start = ReturnAlarm.start(deadline: deadline, now: Date())
@@ -60,7 +60,7 @@ enum Monitoring {
                                               intervalEnd: parts(start.addingTimeInterval(16 * 60)),
                                               repeats: false)
         try center.startMonitoring(alarm, during: schedule)
-        return center.schedule(for: alarm)?.nextInterval?.start
+        return (center.schedule(for: alarm)?.nextInterval?.start, center.activities.contains(alarm))
       }
     } catch {
       center.stopMonitoring([alarm])

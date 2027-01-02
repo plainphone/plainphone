@@ -27,10 +27,17 @@ final class ActionExtension: ShieldActionDelegate {
     }
     do {
       var result = ShieldActionResponse.close
+      var error: Session.OpeningError?
       _ = try Session.change { state, now in
         if opening {
-          switch state.press(pick, at: now) {
+          let hint = Session.shieldContext
+          let individual = hint?.token.sameKind(as: pick) == true ? hint?.individual : nil
+          let matched = hint?.token == pick ? hint?.matched : nil
+          switch state.press(pick, at: now, individual: individual, matched: matched) {
           case .waiting: result = .defer
+          case .retry:
+            error = .unavailable
+            result = .defer
           case .opened: result = .none
           case .close: result = .close
           }
@@ -38,7 +45,7 @@ final class ActionExtension: ShieldActionDelegate {
           state.cancel(pick)
         }
       }
-      Session.openingError = nil
+      Session.openingError = error
       return result
     } catch PauseState.Failure.limit {
       Session.openingError = opening ? .limit : nil

@@ -66,7 +66,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecte-toi à iCloud dans Réglages, puis réessaie."
+            "value": "Connectez-vous à iCloud dans Réglages, puis réessayez."
           }
         },
         "nb": {
@@ -124,6 +124,47 @@
         }
       }
     },
+    "allApps": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvis iOS ikke genkender appen, åbner du alle enkeltvalgte apps."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkennt iOS die App nicht, öffnest du alle einzeln ausgewählten Apps."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If iOS can’t identify this app, you’ll open all individually selected apps."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si iOS ne reconnaît pas cette app, vous ouvrez toutes les apps choisies individuellement."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvis iOS ikke gjenkjenner appen, åpner du alle appene du har valgt enkeltvis."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om iOS inte känner igen appen öppnar du alla appar du valt enskilt."
+          }
+        }
+      }
+    },
     "allCategories": {
       "extractionState": "manual",
       "localizations": {
@@ -148,7 +189,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu ouvres toutes les catégories choisies."
+            "value": "Vous ouvrez toutes les catégories choisies."
           }
         },
         "nb": {
@@ -161,6 +202,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du öppnar alla valda kategorier."
+          }
+        }
+      }
+    },
+    "allSites": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvis iOS ikke genkender hjemmesiden, åbner du alle enkeltvalgte hjemmesider."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkennt iOS die Website nicht, öffnest du alle einzeln ausgewählten Websites."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If iOS can’t identify this site, you’ll open all individually selected sites."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si iOS ne reconnaît pas ce site, vous ouvrez tous les sites choisis individuellement."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvis iOS ikke gjenkjenner nettstedet, åpner du alle nettstedene du har valgt enkeltvis."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om iOS inte känner igen webbplatsen öppnar du alla webbplatser du valt enskilt."
           }
         }
       }
@@ -312,7 +394,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger ou d’enregistrer tes choix. Réessaie."
+            "value": "Impossible de charger ou d’enregistrer vos choix. Réessayez."
           }
         },
         "nb": {
@@ -353,7 +435,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS n’a pas pu vérifier l’accès à Temps d’écran. Réessaie."
+            "value": "iOS n’a pas pu vérifier l’accès à Temps d’écran. Réessayez."
           }
         },
         "nb": {
@@ -517,7 +599,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu as annulé la demande. Tu peux réessayer."
+            "value": "Vous avez annulé la demande. Vous pouvez réessayer."
           }
         },
         "nb": {
@@ -558,7 +640,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu ouvres toute la catégorie. Si iOS ne la reconnaît pas, tu ouvres toutes les catégories choisies."
+            "value": "Vous ouvrez toute la catégorie. Si iOS ne la reconnaît pas, vous ouvrez toutes les catégories choisies."
           }
         },
         "nb": {
@@ -599,7 +681,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir une catégorie ouvre toutes ses apps et tous ses sites à la fois. Si iOS ne reconnaît pas la catégorie, toutes les catégories choisies s’ouvrent. Choisis les apps une par une pour n’en ouvrir qu’une."
+            "value": "Ouvrir une catégorie ouvre toutes ses apps et tous ses sites à la fois. Si iOS ne reconnaît pas la catégorie, toutes les catégories choisies s’ouvrent. Choisissez les apps une par une pour n’en ouvrir qu’une."
           }
         },
         "nb": {
@@ -722,7 +804,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une autre app gère Temps d’écran. Vérifie son accès dans Réglages."
+            "value": "Une autre app gère Temps d’écran. Vérifiez son accès dans Réglages."
           }
         },
         "nb": {
@@ -886,7 +968,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu peux ouvrir jusqu’à 50 apps et 50 sites à la fois. Réessaie quand l’un d’eux se ferme."
+            "value": "Vous pouvez ouvrir jusqu’à 50 apps et 50 sites à la fois. Réessayez quand l’un d’eux se ferme."
           }
         },
         "nb": {
@@ -1214,7 +1296,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisis jusqu’à 50 apps, 50 sites et 50 catégories."
+            "value": "Choisissez jusqu’à 50 apps, 50 sites et 50 catégories."
           }
         },
         "nb": {
@@ -1460,7 +1542,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecte-toi à Internet pour qu’iOS puisse vérifier l’autorisation."
+            "value": "Connectez-vous à Internet pour qu’iOS puisse vérifier l’autorisation."
           }
         },
         "nb": {
@@ -1606,7 +1688,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pauserne kan slå til igen. Frigør plads, og slå dem fra igen."
+            "value": "Pauserne kan blive slået til igen. Frigør plads, og slå dem fra igen."
           }
         },
         "de": {
@@ -1624,7 +1706,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les pauses peuvent se réactiver. Libère de l’espace et désactive-les à nouveau."
+            "value": "Les pauses peuvent se réactiver. Libérez de l’espace et désactivez-les à nouveau."
           }
         },
         "nb": {
@@ -1700,13 +1782,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not open, try again."
+            "value": "Couldn’t open. Try again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’ouvrir. Réessaie."
+            "value": "Impossible d’ouvrir. Réessayez."
           }
         },
         "nb": {
@@ -1788,7 +1870,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisis les jours où la pause commence. Elle peut finir le lendemain. Des heures identiques indiquent une journée entière. Les périodes qui se chevauchent sont regroupées."
+            "value": "Choisissez les jours où la pause commence. Elle peut finir le lendemain. Des heures identiques indiquent une journée entière. Les périodes qui se chevauchent sont regroupées."
           }
         },
         "nb": {
@@ -1829,7 +1911,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Définis un code sur ton iPhone, puis réessaie."
+            "value": "Définissez un code sur votre iPhone, puis réessayez."
           }
         },
         "nb": {
@@ -1952,7 +2034,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les pauses sont désactivées. Active-les sur l’écran principal."
+            "value": "Les pauses sont désactivées. Activez-les sur l’écran principal."
           }
         },
         "nb": {
@@ -1993,7 +2075,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plainphone a besoin de ton autorisation. Réessaie ou autorise l’accès dans Réglages › Temps d’écran."
+            "value": "Plainphone a besoin de votre autorisation. Réessayez ou autorisez l’accès dans Réglages › Temps d’écran."
           }
         },
         "nb": {
@@ -2034,7 +2116,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temps d’écran te permet de choisir des apps et des sites, d’ajouter une pause et de consulter ton activité."
+            "value": "Temps d’écran vous permet de choisir des apps et des sites, d’ajouter une pause et de consulter votre activité."
           }
         },
         "nb": {
@@ -2075,7 +2157,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’iPhone compte les prises en main même sans déverrouillage. Si tu partages Temps d’écran entre appareils, d’autres iPhone peuvent être inclus."
+            "value": "L’iPhone compte les prises en main même sans déverrouillage. Si vous partagez Temps d’écran entre appareils, d’autres iPhone peuvent être inclus."
           }
         },
         "nb": {
@@ -2444,7 +2526,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifie les restrictions dans Réglages › Temps d’écran."
+            "value": "Vérifiez les restrictions dans Réglages › Temps d’écran."
           }
         },
         "nb": {
@@ -2789,6 +2871,47 @@
         }
       }
     },
+    "storeNotice": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS har endnu ikke bekræftet alle pauser."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS hat noch nicht alle Pausen bestätigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS hasn’t confirmed all pauses yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS n’a pas encore confirmé toutes les pauses."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS har ikke bekreftet alle pausene ennå."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS har inte bekräftat alla pauser än."
+          }
+        }
+      }
+    },
     "suggest": {
       "extractionState": "manual",
       "localizations": {
@@ -2813,7 +2936,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commence par choisir des apps ou des sites un par un. Une catégorie peut inclure Messages."
+            "value": "Commencez par choisir des apps ou des sites un par un. Une catégorie peut inclure Messages."
           }
         },
         "nb": {
@@ -3387,7 +3510,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu ouvres toute la catégorie."
+            "value": "Vous ouvrez toute la catégorie."
           }
         },
         "nb": {

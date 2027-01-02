@@ -17,7 +17,9 @@ accounts, the passcode, the clock or app removal.
 2. Start with individual apps or websites. A category can include Messages. The named
    store `myself` shields selected items and category members. The limits are 50 apps,
    50 websites and 50 categories, with up to 50 app and 50 website exceptions. The app
-   rejects larger selections and checks the store after writing. There is no allowlist or launcher.
+   rejects larger selections. If the store differs after writing, the app checks again
+   in the background after half a second. A persistent difference shows a note without
+   undoing the change. There is no allowlist or launcher.
 3. Choose **Always** or a set of times. Save to start. The main switch turns off the store,
    pending waits, openings and all Myself activities while keeping the choices. Switching on
    restores those choices. An empty selection leaves the switch unchanged.
@@ -28,9 +30,13 @@ accounts, the passcode, the clock or app removal.
    After 60 seconds the next press starts a new wait.
 
 An exact app or website token opens just that item and exempts it from selected categories.
-If iOS supplies an unfamiliar app or website token, Plainphone adds it as an exception
-without guessing which individual selection it represents. This cannot remove an unrelated
-explicit shield. For a category token the entire category opens, including its websites.
+For an unfamiliar token on an individual shield, Plainphone compares bundle identifiers
+or domains when available. Only opaque tokens pass between extensions. If there is no
+match, **all individually selected apps or all individually selected sites** open for
+the chosen duration. The shield warns about this before the first press. An individual
+callback for a category member adds just that exception. With mixed selections, if the
+shield context is missing or expired, Plainphone requests a redraw before opening.
+For a category token the entire category opens, including its websites.
 If the category token matches none of the selections, **all selected categories open**.
 Separately selected apps and sites stay paused. Unrecognized tokens share one pending wait
 so the shield and action can find it even when iOS sends different tokens.
@@ -50,10 +56,12 @@ when the merged plan exceeds that budget.
 Openings use absolute deadlines. A single nonrepeating 16-minute schedule starts at the
 earliest deadline rounded up to a second, plus two seconds to accommodate early callbacks
 and registration delays. Plainphone reads the registered schedule's next interval back.
-If its start is missing or differs by more than a minute, it retries with local components
-instead of UTC. If both attempts fail, the shield stays and asks the user to retry.
+An activity listed by iOS is accepted even if the next interval is unavailable. If registration
+fails, the activity is missing or the start differs by more than a minute, Plainphone retries
+with local time instead of UTC. If both attempts fail, the shield stays.
 
-A start callback restores expired shields and schedules the next deadline. Every monitor
+A start callback restores expired shields before scheduling the next deadline. If the
+next alarm cannot be registered, the remaining openings close too. Every monitor
 callback and return to the app checks actual time again. A clock change can shorten or
 extend real elapsed time. Deadlines more than 15 minutes away are discarded. iOS can delay
 or miss callbacks, so reopening Plainphone may be necessary.
@@ -93,7 +101,8 @@ bundle IDs. The simulator cannot establish these behaviours.
 - [ ] Start fresh, skip permission, deny it, grant in Settings and revoke while enabled.
       Confirm the switch stays on through a cold start and a reboot. Restore permission
       without toggling the switch. Try a device without a passcode and test both retry paths.
-- [ ] Select one app, one category and one domain. Check Safari, category members and
+- [ ] Try one app alone, then several apps and sites without categories. Check the warning
+      and which items open. Add a category. Check Safari, category members and
       individually selected items. Check Phone, Messages, unrelated apps and app removal.
       Try each set at 50 and 51 items and check that a rejected edit keeps the prior choices.
 - [ ] Try **Not now**, an early second press and an on-time second press. Check the

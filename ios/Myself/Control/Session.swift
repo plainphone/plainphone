@@ -4,8 +4,9 @@ import Foundation
 import ManagedSettings
 import PlainphoneMyselfCore
 
-struct ScreenTime: ScreenTimeApplying {
+final class ScreenTime: ScreenTimeApplying {
   private let store = ManagedSettingsStore(named: .init("myself"))
+  private(set) var matchesStore: () -> Bool = { true }
 
   func prepare(_ plan: Plan) throws {
     try Monitoring.schedule(plan)
@@ -19,6 +20,7 @@ struct ScreenTime: ScreenTimeApplying {
   func apply(_ plan: Plan) throws {
     if plan == .empty {
       store.clearAllSettings()
+      matchesStore = { true }
       return
     }
     let chosen = try TokenSets(plan.shields)
@@ -34,14 +36,15 @@ struct ScreenTime: ScreenTimeApplying {
     store.shield.webDomains = domains
     store.shield.applicationCategories = appPolicy
     store.shield.webDomainCategories = webPolicy
-    guard store.shield.applications == apps, store.shield.webDomains == domains,
-          store.shield.applicationCategories == appPolicy,
-          store.shield.webDomainCategories == webPolicy else { throw Session.Failure.store }
+    matchesStore = { [store] in
+      store.shield.applications == apps && store.shield.webDomains == domains &&
+        store.shield.applicationCategories == appPolicy && store.shield.webDomainCategories == webPolicy
+    }
   }
 }
 
 enum Session {
-  enum Failure: Error { case rejected(Settings), overLimit(Settings), unavailable, busy, store, marker }
+  enum Failure: Error { case rejected(Settings), overLimit(Settings), unavailable, busy, marker }
 
   private static let group = "group.org.plainphone.app"
   private static let savedKey = "myself.saved"
@@ -49,6 +52,7 @@ enum Session {
   private static let deniedKey = "myself.denied"
   private static let failedKey = "myself.openFailed"
   private static let limitKey = "myself.exceptionLimit"
+  private static let contextKey = "myself.shieldContext"
   private static let markerLock = NSLock()
   private static let defaults = UserDefaults(suiteName: group)
 
@@ -58,6 +62,27 @@ enum Session {
 
   static var offMarker: String? { defaults?.string(forKey: offKey) }
   static var blocked: Bool { offMarker != nil || defaults?.bool(forKey: deniedKey) != false }
+
+  // Pass only opaque tokens to the action extension, never a bundle ID or domain.
+  struct ShieldContext: Codable {
+    let token: Pick
+    let individual: Bool
+    let matched: Pick?
+    let shown: Date
+  }
+
+  static var shieldContext: ShieldContext? {
+    get {
+      guard let data = defaults?.data(forKey: contextKey),
+            let hint = try? JSONDecoder().decode(ShieldContext.self, from: data),
+            (0..<60).contains(Date().timeIntervalSince(hint.shown)) else { return nil }
+      return hint
+    }
+    set {
+      if let newValue { defaults?.set(try? JSONEncoder().encode(newValue), forKey: contextKey) }
+      else { defaults?.removeObject(forKey: contextKey) }
+    }
+  }
 
   enum OpeningError { case unavailable, limit }
 
@@ -138,9 +163,8 @@ enum Session {
 
   // Extensions rely on the app's last definite authorization decision.
   static func change(permission: PermissionState? = nil, resumeMarker: String? = nil,
-                     editing: Bool = false,
+                     editing: Bool = false, using api: ScreenTime = ScreenTime(),
                      _ edit: (inout PauseState, Date) -> Void = { _, _ in }) throws -> PauseState {
-    let api = ScreenTime()
     guard let defaults else { throw Failure.unavailable }
     if let permission, permission != .unknown {
       defaults.set(permission == .denied, forKey: deniedKey)

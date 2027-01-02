@@ -83,12 +83,14 @@ final class Model {
     let resume = next?.enabled == true && !settings.enabled ? Session.offMarker : nil
     let previous = settings
     if let next, next.setupComplete == settings.setupComplete { settings = next }
-    queue.async {
+    queue.async { [queue] in
       // Clear independently of older work, then serialize the file update.
       stop?.1.wait()
       let markerFailed = stop.map { !Session.confirmOff($0.0) } ?? false
+      let api = ScreenTime()
       let result = Result {
-        try Session.change(permission: status, resumeMarker: resume, editing: next != nil || stop != nil) { state, _ in
+        try Session.change(permission: status, resumeMarker: resume, editing: next != nil || stop != nil,
+                           using: api) { state, _ in
           if stop != nil { state.turnOff() }
           else if let next { state.update(next) }
         }
@@ -119,6 +121,17 @@ final class Model {
         }
         if markerFailed { self.notice = words("offError") }
         self.ready = true
+      }
+      // The store can lag behind a successful write. Never delay the UI or an extension.
+      if case .success(let state) = result, !api.matchesStore() {
+        queue.asyncAfter(deadline: .now() + 0.5) {
+          guard !api.matchesStore(), !Session.blocked, let folder = Session.directory,
+                (try? Session.read(folder)) == state else { return }
+          DispatchQueue.main.async {
+            guard self.revision == ticket, self.notice == nil else { return }
+            self.notice = words("storeNotice")
+          }
+        }
       }
     }
   }

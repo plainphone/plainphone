@@ -7,7 +7,8 @@ import UIKit
 
 final class ConfigurationExtension: ShieldConfigurationDataSource {
   override func configuration(shielding application: Application) -> ShieldConfiguration {
-    shield(application.localizedDisplayName, application.token.flatMap { try? .app(Pick.encoded($0)) })
+    shield(application.localizedDisplayName, application.token.flatMap { try? .app(Pick.encoded($0)) },
+           identifier: application.bundleIdentifier, warning: words("allApps"))
   }
 
   override func configuration(shielding application: Application, in category: ActivityCategory) -> ShieldConfiguration {
@@ -15,14 +16,16 @@ final class ConfigurationExtension: ShieldConfigurationDataSource {
   }
 
   override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
-    shield(webDomain.domain, webDomain.token.flatMap { try? .domain(Pick.encoded($0)) })
+    shield(webDomain.domain, webDomain.token.flatMap { try? .domain(Pick.encoded($0)) },
+           identifier: webDomain.domain, warning: words("allSites"))
   }
 
   override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration {
     shield(webDomain.domain, webDomain.token.flatMap { try? .domain(Pick.encoded($0)) }, category)
   }
 
-  private func shield(_ name: String?, _ pick: Pick?, _ category: ActivityCategory? = nil) -> ShieldConfiguration {
+  private func shield(_ name: String?, _ pick: Pick?, _ category: ActivityCategory? = nil,
+                      identifier: String? = nil, warning: String? = nil) -> ShieldConfiguration {
     let state = Session.blocked ? nil : Session.directory.flatMap { try? Session.read($0) }
     let settings = state.flatMap { $0.unreadable || !$0.settings.enabled ? nil : $0.settings }
     let group: Pick? = category?.token.flatMap { try? .category(Pick.encoded($0)) }
@@ -33,6 +36,11 @@ final class ConfigurationExtension: ShieldConfigurationDataSource {
     let error = Session.openingError
     if error != nil || settings == nil { message = words("openError") }
     if error == .limit { message = words("exceptionLimit") }
+    if let warning { message += " " + warning }
+    Session.shieldContext = pick.map { token in
+      let matched = settings?.matchingPick(for: token, identifier: identifier) { $0.identifier }
+      return Session.ShieldContext(token: token, individual: category == nil, matched: matched, shown: now)
+    }
     if let settings, category != nil {
       let multiple = settings.categories.count > 1
       let matched = group.map { settings.picks.contains($0) } ?? false

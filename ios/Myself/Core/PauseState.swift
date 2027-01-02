@@ -3,6 +3,13 @@ import Foundation
 
 public enum Pick: Hashable, Codable {
   case app(Data), category(Data), domain(Data)
+
+  public func sameKind(as other: Pick) -> Bool {
+    switch (self, other) {
+    case (.app, .app), (.domain, .domain), (.category, .category): return true
+    default: return false
+    }
+  }
 }
 
 public struct Settings: Codable, Equatable {
@@ -32,6 +39,12 @@ public struct Settings: Codable, Equatable {
   public var categories: Set<Pick> {
     picks.filter { if case .category = $0 { return true }; return false }
   }
+
+  public func matchingPick(for pick: Pick, identifier: String?, lookup: (Pick) -> String?) -> Pick? {
+    if picks.contains(pick) { return pick }
+    guard let identifier, !identifier.isEmpty else { return nil }
+    return picks.first { pick.sameKind(as: $0) && lookup($0)?.lowercased() == identifier.lowercased() }
+  }
 }
 
 public enum PermissionState { case unknown, approved, denied }
@@ -44,14 +57,16 @@ public enum ReturnAlarm {
     Date(timeIntervalSince1970: ceil(max(deadline, now).timeIntervalSince1970) + 2)
   }
 
-  public static func matches(_ start: Date?, deadline: Date) -> Bool {
-    guard let start else { return false }
+  public static func matches(_ start: Date?, listed: Bool, deadline: Date) -> Bool {
+    guard listed else { return false }
+    guard let start else { return true }
     return abs(start.timeIntervalSince(deadline)) <= 60
   }
 
-  public static func install(at deadline: Date, register: (Bool) throws -> Date?) throws {
+  public static func install(at deadline: Date, register: (Bool) throws -> (start: Date?, listed: Bool)) throws {
     for local in [false, true] {
-      if let start = try? register(local), matches(start, deadline: deadline) { return }
+      if let result = try? register(local),
+         matches(result.start, listed: result.listed, deadline: deadline) { return }
     }
     throw Failure.unverified
   }
@@ -70,7 +85,7 @@ public protocol ScreenTimeApplying {
   func apply(_ plan: Plan) throws
 }
 
-public struct PauseState: Codable {
+public struct PauseState: Codable, Equatable {
   public var settings = Settings()
   public private(set) var unreadable = false
   private var attempts = [Pick: Date]()
@@ -78,7 +93,7 @@ public struct PauseState: Codable {
   private var deadlines = [Pick: Date]()
   public init() {}
 
-  public enum Response { case waiting, opened, close }
+  public enum Response { case waiting, opened, close, retry }
   public enum Failure: Error { case corrupt, limit }
 
   public static func decode(_ data: Data) throws -> Self {
@@ -146,12 +161,32 @@ public struct PauseState: Codable {
     if attempts.removeValue(forKey: pick) == nil { unknownAttempt = nil }
   }
 
-  public mutating func press(_ pick: Pick, at now: Date) -> Response {
+  public mutating func press(_ pick: Pick, at now: Date, individual: Bool? = nil, matched: Pick? = nil) -> Response {
     guard settings.enabled, !unreadable else { return .close }
-    if let end = deadlines[pick], end > now, end.timeIntervalSince(now) <= 900 {
-      return .opened
-    }
     let exact = settings.picks.contains(pick)
+    let targets: Set<Pick>
+    if exact {
+      targets = [pick]
+    } else if case .category = pick {
+      targets = settings.categories
+    } else if individual == true || settings.categories.isEmpty {
+      let candidates = settings.picks.filter { pick.sameKind(as: $0) }
+      if let matched, candidates.contains(matched) { targets = [matched] }
+      else { targets = candidates }
+    } else if individual == nil && settings.picks.contains(where: { pick.sameKind(as: $0) }) {
+      // With mixed selections, ask iOS to redraw before guessing the shield's scope.
+      if waiting(for: pick, at: now) { return .retry }
+      unknownAttempt = now
+      return .waiting
+    } else {
+      // An individual callback for a category member needs only an exception.
+      targets = [pick]
+    }
+    guard !targets.isEmpty else { return .close }
+    if targets.allSatisfy({ token in
+      guard let end = deadlines[token] else { return false }
+      return end > now && end.timeIntervalSince(now) <= 900
+    }) { return .opened }
     if let first = attempts[pick], !valid(first, at: now) { attempts[pick] = nil }
     guard let first = attempts[pick] ?? unknownAttempt, valid(first, at: now) else {
       if exact { attempts[pick] = now } else { unknownAttempt = now }
@@ -160,11 +195,7 @@ public struct PauseState: Codable {
     guard now.timeIntervalSince(first) >= Double(settings.waitSeconds) else { return .waiting }
     cancel(pick)
     let end = now.addingTimeInterval(Double(settings.openMinutes * 60))
-    if case .category = pick, !exact {
-      for category in settings.categories { deadlines[category] = end }
-    } else {
-      deadlines[pick] = end
-    }
+    for token in targets { deadlines[token] = end }
     return .opened
   }
 
@@ -182,45 +213,66 @@ public struct PauseState: Codable {
     }
     var previous = self
     let fallback = try? previous.plan(at: now, calendar: calendar, permission: permission)
+    // Restore expired shields before scheduling can retire the old alarm.
+    if let fallback, previous.deadlines != deadlines || fallback == plan {
+      try api.apply(fallback)
+    }
     do {
       try api.prepare(plan)
     } catch {
-      if let fallback { try api.prepare(fallback) }
+      if let fallback {
+        try previous.restoreMonitoring(fallback, failed: plan, using: api, persist: persist)
+        self = previous
+      }
       return false
     }
     do {
       try persist(candidate)
     } catch {
-      if let fallback {
-        try? api.prepare(fallback)
-        // Even a full disk must allow an expired opening to close.
-        if !fallback.shields.isEmpty && deadlines.values.contains(where: { $0 <= now }) {
-          try? api.apply(fallback)
-        }
+      if let fallback, fallback != plan {
+        try previous.restoreMonitoring(fallback, using: api, persist: persist)
+        self = previous
       }
       throw error
     }
     do {
-      try api.apply(plan)
+      if fallback != plan { try api.apply(plan) }
       self = candidate
       return true
     } catch {
-      let rollback = Result { try persist(self) }
+      let rollback = Result { try persist(previous) }
       if let fallback {
-        let monitoring = Result { try api.prepare(fallback) }
-        try api.apply(fallback)
-        try monitoring.get()
+        try previous.restoreMonitoring(fallback, using: api, persist: persist)
+        self = previous
       }
       try rollback.get()
       return false
     }
   }
 
+  private mutating func restoreMonitoring(_ fallback: Plan, failed: Plan? = nil,
+                                          using api: ScreenTimeApplying, persist: (Self) throws -> Void) throws {
+    if fallback != failed, (try? api.prepare(fallback)) != nil {
+      try api.apply(fallback)
+      return
+    }
+    // A surviving opening without a return alarm could last indefinitely.
+    var closed = fallback
+    if !closed.exceptions.isEmpty { closed.shields = settings.picks }
+    closed.exceptions.removeAll()
+    closed.nextDeadline = nil
+    try api.apply(closed)
+    if !deadlines.isEmpty {
+      deadlines.removeAll()
+      try persist(self)
+      try? api.prepare(closed)
+    }
+  }
+
   public mutating func refresh(at now: Date, calendar: Calendar, permission: PermissionState,
                                using api: ScreenTimeApplying) throws {
-    guard let plan = try plan(at: now, calendar: calendar, permission: permission) else { return }
-    try api.prepare(plan)
-    try api.apply(plan)
+    let accepted = try applyChange(at: now, calendar: calendar, permission: permission, using: api) { _ in }
+    if !accepted { throw ReturnAlarm.Failure.unverified }
   }
 
   /// Callbacks are prompts to read the clock, never instructions to flip the shield.
