@@ -2,6 +2,8 @@
 // Copyright 2027 The Plainphone authors
 package org.plainphone.solo.home
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -30,6 +32,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -89,11 +92,12 @@ fun Launcher(
     used: Map<String, Long> = emptyMap(), loaded: Boolean = true,
     widgets: FrontWidgets? = null, widgetsOn: Boolean = true,
 ) {
-    val query = remember(homePress) { mutableStateOf("") }
+    val query = rememberSaveable(homePress) { mutableStateOf("") }
     var places by rememberSaveable(homePress) { mutableStateOf(if (homePress == 0) start else emptyList()) }
     var seenIn by rememberSaveable { mutableStateOf(process) }
     if (seenIn != process) {
         places = emptyList()
+        query.value = ""
         seenIn = process
     }
     fun go(place: String) { places = places + place }
@@ -132,7 +136,7 @@ fun Launcher(
             PageTitle(widgets.title(widget), ::back)
             WidgetChoices(widget, look, actions.look, widgets::remove)
         }
-        else -> Box(Modifier.fillMaxSize().swipes(
+        else -> Box(Modifier.fillMaxSize().dragHidesKeyboard().swipes(
             up = { if (query.value.isBlank()) go(APPS) }, down = { if (query.value.isBlank()) actions.shade() },
             left = { actions.gesture(look.left) }, right = { actions.gesture(look.right) },
         ).pointerInput(Unit) { detectTapGestures(onLongPress = { actions.settings() }) }) {
@@ -247,7 +251,9 @@ private fun NoteField(note: String, write: (String) -> Unit, close: () -> Unit) 
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     OutlinedTextField(text, {
-        text = it.copy(it.text.short(Look.NOTE))
+        val next = text.text.typed(it.text, Look.NOTE)
+        // A refused change keeps the cursor where it was.
+        if (next != text.text || it.text == next) text = it.copy(next)
         write(text.text)
     }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
         label = { Text(stringResource(R.string.one_line)) },
@@ -259,7 +265,9 @@ private fun App.letter() = name.trim().firstOrNull()?.uppercaseChar()?.takeIf { 
 
 @Composable
 private fun AllApps(apps: List<App>, launch: (App) -> Unit, edit: (App) -> Unit, settings: () -> Unit, back: () -> Unit) {
-    var search by remember { mutableStateOf("") }
+    var search by rememberSaveable { mutableStateOf("") }
+    var listed by rememberSaveable { mutableStateOf("") }
+    val focus = LocalFocusManager.current
     val locale = LocalConfiguration.current.locales[0]
     val sorted = remember(apps, locale) {
         val order = java.text.Collator.getInstance(locale)
@@ -267,10 +275,14 @@ private fun AllApps(apps: List<App>, launch: (App) -> Unit, edit: (App) -> Unit,
     }
     val shown = remember(sorted, search) { if (search.isBlank()) sorted else sorted.search(search) }
     val list = rememberLazyListState()
-    LaunchedEffect(search) { list.scrollToItem(0) }
+    LaunchedEffect(search) {
+        // A turn of the phone is not a new search, so the list stays where it was.
+        if (search != listed) list.scrollToItem(0)
+        listed = search
+    }
     val hand = LocalHand.current
     val left = hand == Hand.LEFT
-    Column(Modifier.fillMaxSize().padding(start = if (left) 10.dp else 22.dp, end = if (left) 22.dp else 10.dp,
+    Column(Modifier.fillMaxSize().dragHidesKeyboard().padding(start = if (left) 10.dp else 22.dp, end = if (left) 22.dp else 10.dp,
         top = 8.dp, bottom = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { PageTitle(stringResource(R.string.all_apps), back) }
@@ -289,7 +301,10 @@ private fun AllApps(apps: List<App>, launch: (App) -> Unit, edit: (App) -> Unit,
                     AppRow(app, { launch(app) }, { edit(app) }, icon = search.isNotBlank())
                 }
             }
-            if (search.isBlank()) Letters(sorted) { index -> list.scrollToItem(index) }
+            if (search.isBlank()) Letters(sorted) { index ->
+                focus.clearFocus()
+                list.scrollToItem(index)
+            }
         }
         Box(Modifier.padding(start = if (left) 12.dp else 0.dp, end = if (left) 0.dp else 12.dp, top = 8.dp)) {
             SearchField(search, { search = it }) {
@@ -309,11 +324,17 @@ private fun Letters(apps: List<App>, jump: suspend (Int) -> Unit) {
         val letter = letters.getOrNull((y / height * letters.size).toInt().coerceIn(0, maxOf(0, letters.lastIndex))) ?: return
         scope.launch { jump(current.indexOfFirst { it.letter() == letter }.coerceAtLeast(0)) }
     }
-    Column(Modifier.width(36.dp).fillMaxHeight().clearAndSetSemantics { }
+    var height by remember { mutableIntStateOf(0) }
+    // With the keyboard up or the phone on its side there is not room for every letter. All of them can still be reached.
+    val step = with(LocalDensity.current) {
+        val room = (height / 18.sp.toPx()).toInt().coerceAtLeast(1)
+        if (height == 0) 1 else (letters.size + room - 1) / room
+    }
+    Column(Modifier.width(36.dp).fillMaxHeight().onSizeChanged { height = it.height }.clearAndSetSemantics { }
         .pointerInput(letters) { detectTapGestures { at(it.y, size.height) } }
         .pointerInput(letters) { detectVerticalDragGestures { change, _ -> at(change.position.y, size.height) } },
         verticalArrangement = Arrangement.SpaceEvenly, horizontalAlignment = Alignment.CenterHorizontally) {
-        letters.forEach {
+        letters.filterIndexed { i, _ -> i % step == 0 }.forEach {
             Text(it.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium)
         }

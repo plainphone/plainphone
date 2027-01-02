@@ -272,7 +272,13 @@ fun HomeScreen(
     }
     val locale = LocalConfiguration.current.locales[0]
     val date = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    SpreadPage(top = {
+    val searching = search.isNotBlank()
+    val window = LocalWindowInfo.current.containerSize.height
+    // On a low window or with large text the results need the room more than the clock does. This is measured
+    // without the keyboard, so nothing moves when it goes away.
+    val low = with(LocalDensity.current) { window.toDp() / fontScale } < 700.dp
+    SpreadPage(fill = searching, top = {
+        if (searching && low) return@SpreadPage
         val instant = Date.from(now.atZone(ZoneId.systemDefault()).toInstant())
         Column {
             Text(evenDigits(DateFormat.getTimeFormat(context).format(instant)),
@@ -294,9 +300,8 @@ fun HomeScreen(
                 context.start(Intent(context, MainActivity::class.java).putExtra("choose", true))
             }
         }
-        val height = LocalWindowInfo.current.containerSize.height
-        val limit = with(LocalDensity.current) { (height * 0.5f).toDp() }
-        Column(Modifier.fillMaxWidth().heightIn(max = limit).verticalScroll(remember(search) { ScrollState(0) })) {
+        val limit = with(LocalDensity.current) { (window * 0.5f).toDp() }
+        Column(Modifier.fillMaxWidth().then(if (searching) Modifier.weight(1f) else Modifier.heightIn(max = limit)).verticalScroll(remember(search) { ScrollState(0) })) {
             if (search.isNotBlank()) {
                 if (found.isEmpty() && apps.isNotEmpty()) NoMatch()
                 found.forEach { app -> key(app.id) { AppRow(app, { open(app) }, { edit(app) }, icon = true) } }
@@ -319,7 +324,7 @@ fun HomeScreen(
             // Opening a guess from a misspelling needs a tap.
             if (search.isNotBlank()) found.singleOrNull()?.takeIf { fit(search, it.name) != Fit.TYPO }?.let { open(it) }
         }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        if (!searching || !low) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             for ((button, label) in listOf(Gesture.PHONE to R.string.phone, Gesture.MESSAGES to R.string.messages,
                 Gesture.CAMERA to R.string.camera)) {
                 TextButton({ act(button) }) {

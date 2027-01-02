@@ -126,7 +126,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
             }
             if (step == 5) TextButton({ step++ }) { Text(stringResource(R.string.not_now)) }
         })
-        Page(steps) {
+        Page(steps, writing = page == R.string.message) {
             val permission = when {
                 explanation != 0 -> explanation
                 step == 3 -> R.string.usage

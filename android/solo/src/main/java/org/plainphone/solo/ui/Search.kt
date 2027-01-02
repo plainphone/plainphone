@@ -2,6 +2,12 @@
 // Copyright 2027 The Plainphone authors
 package org.plainphone.solo.ui
 
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.composed
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
@@ -36,6 +42,19 @@ fun List<App>.search(query: String): List<App> {
         { it.second == Fit.INSIDE }, { it.first.pkg !in Social.offered }, { -it.first.used },
         { it.second }, { it.first.name.lowercase() },
     )).map { it.first }
+}
+
+/** A drag through a list puts the keyboard away. What was typed stays. */
+fun Modifier.dragHidesKeyboard(): Modifier = composed {
+    val focus = LocalFocusManager.current
+    nestedScroll(remember(focus) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y != 0f) focus.clearFocus()
+                return Offset.Zero
+            }
+        }
+    })
 }
 
 @Composable

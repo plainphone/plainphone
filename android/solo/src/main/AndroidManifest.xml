@@ -41,7 +41,8 @@
         android:dataExtractionRules="@xml/no_backup" android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher" android:supportsRtl="true"
         android:theme="@style/Theme.Solo">
-        <activity android:name=".ui.MainActivity" android:exported="true">
+        <activity android:name=".ui.MainActivity" android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -50,7 +51,7 @@
         <activity android:name=".pause.PauseActivity" android:exported="false"
             android:excludeFromRecents="true" android:launchMode="singleInstance"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboard|keyboardHidden|density|fontScale"
-            android:taskAffinity="org.plainphone.solo.pause" />
+            android:taskAffinity="org.plainphone.solo.pause" android:windowSoftInputMode="adjustResize" />
         <service android:name=".watch.PauseService" android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -74,8 +75,9 @@
         </receiver>
         <activity android:name=".home.HomeActivity" android:exported="false"
             android:launchMode="singleTask" android:excludeFromRecents="true"
-            android:taskAffinity="org.plainphone.solo.home" />
-        <activity android:name=".home.WidgetActivity" android:exported="false" />
+            android:taskAffinity="org.plainphone.solo.home" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".home.WidgetActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity-alias android:name=".home.CalmHome" android:targetActivity=".home.HomeActivity"
             android:enabled="false" android:exported="true">
             <intent-filter>

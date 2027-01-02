@@ -55,8 +55,9 @@ fun SoloTheme(dark: Boolean = isSystemInDarkTheme(), palette: Palette = Palette.
 }
 
 @Composable
-fun Page(bottom: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize()) {
+fun Page(bottom: (@Composable ColumnScope.() -> Unit)? = null, writing: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    // A page for writing keeps the keyboard while the text itself is moved.
+    Column(Modifier.fillMaxSize().then(if (writing) Modifier else Modifier.dragHidesKeyboard())) {
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp, vertical = 18.dp),
@@ -88,11 +89,14 @@ fun PageTitle(value: String, back: () -> Unit) {
 
 @Composable
 fun SpreadPage(top: @Composable ColumnScope.() -> Unit, middle: @Composable ColumnScope.() -> Unit,
-               bottom: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.SpaceBetween) {
+               fill: Boolean = false, bottom: @Composable ColumnScope.() -> Unit) {
+    val scroll = rememberScrollState()
+    // When it fills, the page stands still and the middle takes, and scrolls in, the room that is left.
+    Column(Modifier.fillMaxSize().then(if (fill) Modifier else Modifier.verticalScroll(scroll))
+        .padding(horizontal = 22.dp, vertical = 16.dp), verticalArrangement = Arrangement.SpaceBetween) {
         for (section in listOf(top, middle, bottom)) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp), content = section)
+            Column(Modifier.fillMaxWidth().then(if (fill && section === middle) Modifier.weight(1f) else Modifier),
+                verticalArrangement = Arrangement.spacedBy(10.dp), content = section)
         }
     }
 }
