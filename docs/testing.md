@@ -28,7 +28,9 @@ later and restarts again. Then `scripts/e2e-play-app-data.py` pairs made-up phon
 runner and checks what they really send: nothing about apps or minutes before a yes, after **Not now**,
 after an update from 0.1.22, after a restart or after the yes is taken back. It also asks for more time
 for a made-up app: its name is sent only after a yes to that ask, also when the ask waited on the phone
-without a connection and through a restart. Its screenshots, of made-up data, are uploaded when it passes.
+without a connection and through a restart. Last, it taps Plainphone's icon during a purchase, with one of
+Android's settings screens in place of Google Play's sheet: the icon returns to the sheet only when that is
+in front in its own task, and otherwise opens Home. Its screenshots, of made-up data, are uploaded when it passes.
 
 ### Run locally
 

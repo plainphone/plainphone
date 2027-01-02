@@ -84,6 +84,10 @@ object Stores {
         }
     }
 
+    fun watchPurchases(app: android.app.Application) = app.registerActivityLifecycleCallbacks(PurchaseSheet)
+
+    fun purchaseInFrontOf(icon: Activity) = PurchaseSheet.isInFrontOf(icon)
+
     /** Only reached after a parent entered a non-default PIN. Never prompt on the child's home screen. */
     fun showPlan(activity: Activity, column: LinearLayout): Job? {
         val key = BuildConfig.REVENUECAT_KEY

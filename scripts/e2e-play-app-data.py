@@ -84,6 +84,16 @@ def seed(name):
         raise SystemExit(out)
 
 
+def purchase_icon():
+    """Plainphone's icon during a purchase, in Android's real tasks (PurchaseReturnFlow)."""
+    out = shell(f"am instrument -w -e class {APP}.billing.PurchaseReturnFlow {APP}.test/androidx.test.runner.AndroidJUnitRunner",
+                timeout=400)
+    if "OK (1 test)" not in out:
+        guard.capture("purchase-icon-failure")
+        raise SystemExit(out)
+    step("the icon returns to a purchase sheet in front, and opens Home in every other case")
+
+
 def open_screen(name, extra=""):
     shell(f"am start -W -f 0x10008000 -n {APP}/{name} {extra}")
     time.sleep(2)
@@ -281,6 +291,7 @@ def main():
     leaks = [(m, p, n) for m, p, b in quiet for n in names if n != APP and n in b]
     if leaks:
         raise SystemExit(f"An app was named without a yes: {leaks}")
+    purchase_icon()
     step(f"none of {len(quiet)} requests without a yes names any of the {len(names)} apps")
     (guard.OUT / "requests.json").write_text(json.dumps([(m, p) for m, p, _ in requests], indent=1))
 

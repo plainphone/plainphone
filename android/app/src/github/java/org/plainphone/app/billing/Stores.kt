@@ -9,6 +9,8 @@ import android.content.Context
 object Stores {
     fun participates(context: Context, server: String) = false
     fun rememberInstallation(context: Context) = Unit
+    fun watchPurchases(app: android.app.Application) = Unit
+    fun purchaseInFrontOf(icon: android.app.Activity) = false
     fun showPlan(activity: android.app.Activity, column: android.widget.LinearLayout): kotlinx.coroutines.Job? = null
 
     const val available = false
