@@ -199,4 +199,8 @@
     <string name="instead_title">Etwas anderes tun</string>
     <string name="instead_info">Schreib bis zu fünf Dinge auf, die du lieber tun möchtest. Die Pause zeigt jeweils eins.</string>
     <string name="suggestion">Vorschlag %1$d</string>
+    <string name="hand">Rechte oder linke Hand</string>
+    <string name="hand_both">Beide</string>
+    <string name="hand_left">Links</string>
+    <string name="hand_right">Rechts</string>
 </resources>

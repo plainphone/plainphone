@@ -52,7 +52,7 @@ fun SearchField(value: String, change: (String) -> Unit, submit: (() -> Unit)? =
 fun NoMatch() = Text(stringResource(R.string.no_match), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 
 @Composable
-fun AppIcon(pkg: String) {
+fun AppIcon(pkg: String, gap: PaddingValues = PaddingValues(end = 12.dp)) {
     val context = LocalContext.current
     val size = with(LocalDensity.current) { 32.dp.roundToPx() }
     val icon by produceState<ImageBitmap?>(null, pkg, size) {
@@ -60,7 +60,7 @@ fun AppIcon(pkg: String) {
             runCatching { context.packageManager.getApplicationIcon(pkg).toBitmap(size, size).asImageBitmap() }.getOrNull()
         }
     }
-    Box(Modifier.padding(end = 12.dp).size(32.dp)) {
+    Box(Modifier.padding(gap).size(32.dp)) {
         icon?.let { Image(it, null, Modifier.fillMaxSize()) }
     }
 }

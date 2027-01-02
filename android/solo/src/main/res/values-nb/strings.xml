@@ -199,4 +199,8 @@
     <string name="instead_title">Gjør noe annet</string>
     <string name="instead_info">Skriv opptil fem ting du heller vil gjøre. Pausen viser én om gangen.</string>
     <string name="suggestion">Forslag %1$d</string>
+    <string name="hand">Høyre eller venstre hånd</string>
+    <string name="hand_both">Begge</string>
+    <string name="hand_left">Venstre</string>
+    <string name="hand_right">Høyre</string>
 </resources>

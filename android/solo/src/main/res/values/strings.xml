@@ -200,4 +200,8 @@
     <string name="instead_title">Do something else</string>
     <string name="instead_info">Write up to five things you would rather do. The pause shows one at a time.</string>
     <string name="suggestion">Suggestion %1$d</string>
+    <string name="hand">Right or left hand</string>
+    <string name="hand_both">Both</string>
+    <string name="hand_left">Left</string>
+    <string name="hand_right">Right</string>
 </resources>

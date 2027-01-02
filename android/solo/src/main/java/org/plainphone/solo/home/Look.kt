@@ -11,6 +11,9 @@ import org.plainphone.solo.ui.Palette
 
 enum class Shade { SYSTEM, LIGHT, DARK }
 
+/** The hand that holds the phone. */
+enum class Hand { BOTH, LEFT, RIGHT }
+
 enum class Gesture { NONE, PHONE, MESSAGES, CAMERA, TIME }
 
 data class Folder(val id: String, val name: String, val apps: List<String> = emptyList()) {
@@ -49,6 +52,7 @@ data class Look(
     val remember: Boolean = false,
     val note: String = "",
     val instead: List<String> = emptyList(),
+    val hand: Hand = Hand.BOTH,
 ) {
     /** The apps that never pause. A copy in another profile does not free the one in this profile. */
     val free get() = errands.filter { '@' !in it }.mapTo(HashSet()) { it.substringBefore('/') }
@@ -80,7 +84,7 @@ data class Look(
         })).put("left", left.name).put("right", right.name).put("search", search)
         .put("widgets", JSONArray(widgets.map { JSONObject().put("id", it.id).put("height", it.height) }))
         .put("errands", JSONArray(errands)).put("remember", remember).put("note", note)
-        .put("instead", JSONArray(instead))
+        .put("instead", JSONArray(instead)).put("hand", hand.name)
 
     companion object {
         val scales = listOf(100, 120, 140)
@@ -123,6 +127,7 @@ data class Look(
                 remember = field(d.remember) { o.getBoolean("remember") },
                 note = field(d.note) { o.getString("note").short(NOTE) },
                 instead = field(d.instead) { d.suggest(o.getJSONArray("instead").strings()).instead },
+                hand = field(d.hand) { Hand.valueOf(o.getString("hand")) },
             )
         }
     }

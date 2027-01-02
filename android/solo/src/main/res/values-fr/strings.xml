@@ -207,4 +207,8 @@
     <string name="instead_title">Faire autre chose</string>
     <string name="instead_info">Notez jusqu’à cinq choses que vous préférez faire. La pause en montre une à la fois.</string>
     <string name="suggestion">Idée %1$d</string>
+    <string name="hand">Main droite ou gauche</string>
+    <string name="hand_both">Les deux</string>
+    <string name="hand_left">Gauche</string>
+    <string name="hand_right">Droite</string>
 </resources>

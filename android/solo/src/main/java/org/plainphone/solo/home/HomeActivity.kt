@@ -199,13 +199,15 @@ fun Look.dark() = when (shade) {
     Shade.DARK -> true
 }
 
+val LocalHand = staticCompositionLocalOf { Hand.BOTH }
+
 @Composable
 fun LookTheme(look: Look, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val scaled = remember(density, look.scale) {
         androidx.compose.ui.unit.Density(density.density, density.fontScale * look.scale / 100f)
     }
-    CompositionLocalProvider(LocalDensity provides scaled) {
+    CompositionLocalProvider(LocalDensity provides scaled, LocalHand provides look.hand) {
         SoloTheme(look.dark(), look.palette, content)
     }
 }

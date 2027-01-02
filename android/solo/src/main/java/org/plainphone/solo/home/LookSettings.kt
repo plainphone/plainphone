@@ -70,6 +70,8 @@ fun LookChoices(look: Look, apps: List<App>, change: ((Look) -> Look) -> Unit) {
         Gesture.MESSAGES to R.string.messages, Gesture.CAMERA to R.string.camera, Gesture.TIME to R.string.time)
     Chips(R.string.swipe_left, gestures, look.left) { v -> change { it.copy(left = v) } }
     Chips(R.string.swipe_right, gestures, look.right) { v -> change { it.copy(right = v) } }
+    Chips(R.string.hand, listOf(Hand.BOTH to R.string.hand_both, Hand.LEFT to R.string.hand_left,
+        Hand.RIGHT to R.string.hand_right), look.hand) { v -> change { it.copy(hand = v) } }
     Toggle(stringResource(R.string.show_search), look.search) { on -> change { it.copy(search = on) } }
     Toggle(stringResource(R.string.show_remember), look.remember) { on -> change { it.copy(remember = on) } }
     if (look.hidden.isNotEmpty()) {

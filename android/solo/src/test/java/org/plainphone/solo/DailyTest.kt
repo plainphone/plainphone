@@ -6,8 +6,12 @@ import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import java.time.LocalDateTime
@@ -177,6 +181,69 @@ class DailyTest {
         compose.runOnIdle { assertEquals(listOf("read", "tea", "call", "nap"), LookStore(app).read().instead) }
     }
 
+    @Test fun theHandIsReadWithCare() {
+        for (hand in Hand.entries) assertEquals(hand, Look.parse(Look(hand = hand).json().toString()).hand)
+        assertEquals(Look(search = false), Look.parse(Look(search = false).json().put("hand", "FOOT").toString()))
+        assertEquals(Hand.LEFT, Backup.read(Backup.write(Rules(), Look(hand = Hand.LEFT)), Rules())?.second?.hand)
+    }
+
+    private fun gap(text: String): Float {
+        val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.runOnIdle { node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts) }
+        return compose.onRoot().fetchSemanticsNode().size.width - node.positionInRoot.x - layouts.single().getLineRight(0)
+    }
+
+    /** What a screen reader meets, in its order: the order set in the code, then down the page and from the left. */
+    private fun read() = compose.onAllNodes(hasClickAction() or isHeading()).fetchSemanticsNodes()
+        .sortedWith(compareBy({ it.boundsInRoot.center.y }, { it.config.getOrNull(SemanticsProperties.TraversalIndex) ?: 0f },
+            { it.boundsInRoot.left }))
+        .map { it.config.getOrNull(SemanticsProperties.Text).orEmpty() + it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+
+    @Test fun theRightHandMovesTheRowsButNotTheOrder() {
+        rules = rules.copy(limits = mapOf("example.brinlo" to 30))
+        look = full
+        show(used = mapOf("example.brinlo" to 18 * 60_000L))
+        val before = read()
+        assertTrue("$before", before.indexOfFirst { "Tick off" in it.toString() } < before.indexOfFirst { "Køb" in it.toString() })
+        assertTrue(gap("Mossly") > 400)
+        compose.runOnIdle { look = look.copy(hand = Hand.RIGHT) }
+        compose.waitForIdle()
+        assertEquals(before, read())
+        for (name in listOf("Brinlo", "Mossly", "Small errands", "All apps")) assertTrue(name, gap(name) in 40f..50f)
+        assertTrue(gap("12 min left") > 400)
+        compose.runOnIdle { look = look.copy(hand = Hand.LEFT) }
+        compose.waitForIdle()
+        assertEquals(before, read())
+        assertTrue(gap("Mossly") > 400)
+    }
+
+    @Test fun theAlphabetFollowsTheHand() {
+        show(listOf("apps"))
+        val before = read()
+        fun left() = compose.onNodeWithText("Daynest").fetchSemanticsNode().boundsInRoot.left
+        assertEquals(44f, left())
+        compose.runOnIdle { look = Look(hand = Hand.RIGHT) }
+        compose.waitForIdle()
+        assertEquals(before, read())
+        assertEquals(44f, left())
+        // The names end where the alphabet begins.
+        assertTrue(gap("Daynest") in 90f..94f)
+        compose.runOnIdle { look = Look(hand = Hand.LEFT) }
+        compose.waitForIdle()
+        assertEquals(before, read())
+        assertEquals(92f, left())
+    }
+
+    @Test fun theAlphabetStillJumpsFromTheLeftEdge() {
+        look = Look(hand = Hand.LEFT)
+        val many = ('A'..'Z').flatMap { c -> List(4) { App("example.$c$it", "$c$it") } }
+        compose.setContent { LookTheme(look) { Launcher(many, rules, look, now, null, actions, 0, listOf("apps")) } }
+        compose.onNodeWithText("Z3").assertDoesNotExist()
+        compose.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(56f, height * .88f)) }
+        compose.onNodeWithText("Z3").assertIsDisplayed()
+    }
+
     @Test fun errandsFromTheSettingsSaveAndLeaveThePickers() {
         LookStore(app).save(Look(errands = listOf("chat@12")))
         var told = 0
@@ -204,17 +271,20 @@ class DailyTest {
             androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(2f, 2f)) {
             key(place) { LookTheme(look) { Place(place) } }
         } }
-        for (next in places) {
-            compose.runOnIdle { place = next }
-            compose.checkText(next)
-            if (next == "front") shoot("stor-${app.resources.configuration.locales[0].language}")
+        for (hand in Hand.entries) for (next in places) {
+            compose.runOnIdle {
+                look = full.copy(hand = hand)
+                place = next
+            }
+            compose.checkText("$next $hand")
+            if (next == "front" && hand == Hand.RIGHT) shoot("stor-${app.resources.configuration.locales[0].language}")
         }
     }
 
     private val full get() = Look(errands = listOf(apps[7].id, apps[9].id), remember = true,
         note = "Køb mælk, hent pakken og ring til tandlægen om en ny tid til kontrol i næste uge, helst om formiddagen")
         .suggest(listOf("læs to sider i den bog, der har ligget på natbordet siden maj"))
-    private val places = listOf("front", "folder:errands", "edit:errands", "look", "pause", "instead")
+    private val places = listOf("front", "apps", "folder:errands", "edit:errands", "look", "pause", "instead")
 
     @Composable
     private fun Place(place: String) = when (place) {
@@ -246,5 +316,10 @@ class DailyTest {
         ("2-husk-tom" to "front") to Look(remember = true),
         ("2-husk-skriv" to "note") to Look(remember = true, note = "Ring til tandlægen før kl. 12"),
         ("3-pause" to "pause") to Look().suggest(listOf("læs to sider")),
+        ("4-hoejre-forside" to "front") to full.copy(hand = Hand.RIGHT, note = "Ring til tandlægen før kl. 12"),
+        ("4-hoejre-alle-apps" to "apps") to Look(hand = Hand.RIGHT),
+        ("4-venstre-alle-apps" to "apps") to Look(hand = Hand.LEFT),
+        ("5-tilpas" to "look") to Look(remember = true, hand = Hand.RIGHT),
+        ("5-pausen" to "instead") to Look(),
     )
 }

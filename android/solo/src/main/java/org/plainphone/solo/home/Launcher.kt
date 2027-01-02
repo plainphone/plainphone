@@ -36,12 +36,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import java.time.LocalDateTime
@@ -184,16 +189,34 @@ private fun Modifier.swipes(up: () -> Unit, down: () -> Unit, left: () -> Unit, 
 fun AppRow(app: App, open: () -> Unit, edit: () -> Unit, icon: Boolean = false, left: Int? = null) =
     HomeRow(app.name, open, edit, left?.let {
         if (it == 0) stringResource(R.string.time_used) else pluralStringResource(R.plurals.minutes_left, it, it)
-    }, quiet = left == 0) { if (icon) AppIcon(app.pkg) }
+    }, quiet = left == 0) {
+        if (icon) AppIcon(app.pkg, if (LocalHand.current == Hand.RIGHT) PaddingValues(start = 12.dp) else PaddingValues(end = 12.dp))
+    }
+
+/** Places a row from the other edge. The order for screen readers follows the code and stays the same. */
+private object Flipped : Arrangement.Horizontal {
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) {
+        var x = totalSize
+        sizes.forEachIndexed { i, size ->
+            x -= size
+            outPositions[i] = x
+        }
+    }
+}
+
+private fun flip(on: Boolean) = if (on) Flipped else Arrangement.Start
+private fun align(right: Boolean) = if (right) TextAlign.Right else TextAlign.Start
 
 @Composable
 fun HomeRow(name: String, open: () -> Unit, edit: () -> Unit, note: String? = null, quiet: Boolean = false,
             before: @Composable () -> Unit = {}) {
+    val right = LocalHand.current == Hand.RIGHT
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).combinedClickable(
         role = Role.Button, onLongClickLabel = stringResource(R.string.options), onClick = open, onLongClick = edit,
-    ), verticalAlignment = Alignment.CenterVertically) {
+    ), flip(right), Alignment.CenterVertically) {
         before()
-        Text(name, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge,
+        Text(name, Modifier.weight(1f), textAlign = align(right), maxLines = 2, overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.titleLarge,
             color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else androidx.compose.ui.graphics.Color.Unspecified)
         note?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
@@ -203,12 +226,17 @@ fun HomeRow(name: String, open: () -> Unit, edit: () -> Unit, note: String? = nu
 @Composable
 fun NoteRow(note: String, write: () -> Unit, done: () -> Unit) {
     if (note.isBlank()) return HomeRow(stringResource(R.string.remember), write, write, quiet = true)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val right = LocalHand.current == Hand.RIGHT
+    // Two targets on one line are read from the left, so their order is set here.
+    Row(Modifier.fillMaxWidth().semantics { isTraversalGroup = true }, flip(right), Alignment.CenterVertically) {
         val label = stringResource(R.string.tick_off)
-        Checkbox(false, { done() }, Modifier.semantics { contentDescription = label })
+        Checkbox(false, { done() }, Modifier.semantics {
+            contentDescription = label
+            traversalIndex = -1f
+        })
         Box(Modifier.weight(1f).heightIn(min = 48.dp).clickable(role = Role.Button, onClick = write),
             contentAlignment = Alignment.CenterStart) {
-            Text(note, Modifier.fillMaxWidth())
+            Text(note, Modifier.fillMaxWidth(), textAlign = align(right))
         }
     }
 }
@@ -240,18 +268,22 @@ private fun AllApps(apps: List<App>, launch: (App) -> Unit, edit: (App) -> Unit,
     val shown = remember(sorted, search) { if (search.isBlank()) sorted else sorted.search(search) }
     val list = rememberLazyListState()
     LaunchedEffect(search) { list.scrollToItem(0) }
-    Column(Modifier.fillMaxSize().padding(start = 22.dp, end = 10.dp, top = 8.dp, bottom = 16.dp)) {
+    val hand = LocalHand.current
+    val left = hand == Hand.LEFT
+    Column(Modifier.fillMaxSize().padding(start = if (left) 10.dp else 22.dp, end = if (left) 22.dp else 10.dp,
+        top = 8.dp, bottom = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { PageTitle(stringResource(R.string.all_apps), back) }
             TextButton(settings) { Text(stringResource(R.string.adjust)) }
         }
-        Row(Modifier.weight(1f)) {
+        Row(Modifier.weight(1f), flip(left)) {
             LazyColumn(Modifier.weight(1f).fillMaxHeight(), list) {
                 if (shown.isEmpty() && search.isNotBlank()) item { NoMatch() }
                 itemsIndexed(shown, { _, app -> app.id }) { index, app ->
                     val letter = app.letter()
                     if (search.isBlank() && (index == 0 || shown[index - 1].letter() != letter)) {
-                        Text(letter.toString(), Modifier.padding(top = 14.dp).semantics { heading() },
+                        Text(letter.toString(), Modifier.fillMaxWidth().padding(top = 14.dp).semantics { heading() },
+                            textAlign = align(hand == Hand.RIGHT),
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     AppRow(app, { launch(app) }, { edit(app) }, icon = search.isNotBlank())
@@ -259,7 +291,7 @@ private fun AllApps(apps: List<App>, launch: (App) -> Unit, edit: (App) -> Unit,
             }
             if (search.isBlank()) Letters(sorted) { index -> list.scrollToItem(index) }
         }
-        Box(Modifier.padding(end = 12.dp, top = 8.dp)) {
+        Box(Modifier.padding(start = if (left) 12.dp else 0.dp, end = if (left) 0.dp else 12.dp, top = 8.dp)) {
             SearchField(search, { search = it }) {
                 if (search.isNotBlank()) shown.singleOrNull()?.takeIf { fit(search, it.name) != Fit.TYPO }?.let(launch)
             }
