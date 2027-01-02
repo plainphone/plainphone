@@ -45,9 +45,9 @@ fun Context.declinePause(pkg: String) {
     }
 }
 
-/** A used limit counts at any hour and ends an ordinary opening, but not the extra minutes. */
+/** A used limit counts at any hour and ends an ordinary opening and its quiet minute, but not the extra minutes. */
 fun Store.pauses(rules: Rules, pkg: String, now: ZonedDateTime) =
-    (rules.isPaused(pkg, now) && !isOpen(pkg)) ||
+    (rules.isPaused(pkg, now) && !isOpen(pkg) && !PauseService.justBack(pkg)) ||
         (PauseService.limitUsed(rules, pkg, now) && !isOpen(pkg, extra = true))
 
 /** The extra minutes are always the same and need no reason. */

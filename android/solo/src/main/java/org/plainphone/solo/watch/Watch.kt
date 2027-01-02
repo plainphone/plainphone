@@ -13,6 +13,7 @@ private val callWord = Regex(
 fun callScreen(activity: String) = callWord.containsMatchIn(activity.substringAfterLast('.'))
 
 class Watch {
+    val grace = Grace()
     private var resumed: Resume? = null
     val top get() = resumed?.pkg
     private var latest = Long.MIN_VALUE
@@ -47,6 +48,7 @@ class Watch {
         // An overlay leaves its app resumed. Keep that evidence only for an opening.
         if (!opening) {
             closedThrough[pkg] = time
+            grace.forget(pkg)
             if (top == pkg) resumed = null
         }
         interrupt()
@@ -61,6 +63,7 @@ class Watch {
 
     fun call(active: Boolean, elapsed: Long): Boolean {
         if (inCall && !active) quietUntil = elapsed + 5000
+        if (inCall != active) grace.call(active, elapsed)
         inCall = active
         return active || elapsed < quietUntil
     }
