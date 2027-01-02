@@ -118,6 +118,8 @@ export interface Phone {
   name: string;
   profile: Profile;
   mode: "strong" | "light";
+  /** False: the phone does not filter calls and texts (Play edition). Missing on every other phone. */
+  callsAndTextsFiltered?: boolean;
   /** Every app is allowed except the block list. Missing on old servers. */
   openMode?: boolean;
   timezone: string;

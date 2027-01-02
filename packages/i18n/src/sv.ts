@@ -12,10 +12,12 @@ import { signupCapSv } from "./signup-cap";
 import { antiAbuseSv } from "./anti-abuse";
 import { statusEn } from "./status";
 import { appDataSv } from "./app-data";
+import { callFilterSv } from "./call-filter";
 
 export const sv: Messages = {
   ...statusEn, // English until translated
   ...appDataSv,
+  ...callFilterSv,
   ...appUpdatesSv,
   ...ageSv,
   ...billingSv,

@@ -270,6 +270,21 @@ it("does not ask a light Play phone for a device admin", () => {
   expect(github).toContain(t("light.weaker4"));
 });
 
+it.each(["en", "da", "sv", "nb", "de", "fr"] as const)("says that anyone can call and text, and how the phone itself may block numbers, in %s", (locale) => {
+  const t = makeT(locale);
+  const protections = { accessibility: true, usageAccess: true, vpn: true };
+  const light = { ...phone, mode: "light" as const, status: { ...phone.status, mode: "light" as const, distribution: "play" as const, failedPolicies: [], protections } };
+  const render = (over: object) => renderPhone({ ...light, ...over }, "", locale).replaceAll("&#x27;", "'").replaceAll("&quot;", '"');
+  const html = render({ callsAndTextsFiltered: false });
+  for (const key of ["callFilter.line", "callFilter.phone", "callFilter.block1", "callFilter.block4", "callFilter.blockNote", "callFilter.contactsHint", "light.allOk"] as const) {
+    expect(html).toContain(t(key));
+  }
+  for (const key of ["prot.phoneRole.missing", "prot.smsRole.missing", "light.weaker6", "phone.contactsHint"] as const) expect(html).not.toContain(t(key));
+  const usual = render({});
+  expect(usual).not.toContain(t("callFilter.line"));
+  for (const key of ["prot.phoneRole.missing", "prot.smsRole.missing", "light.weaker6", "phone.contactsHint"] as const) expect(usual).toContain(t(key));
+});
+
 it("replaces a legacy battery update error with the fix text", () => {
   const detail = "Could not open and relock the install session";
   const html = renderPhone({

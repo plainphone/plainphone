@@ -1573,6 +1573,7 @@ components:
           type: boolean
           description: Whether Android system language changes are blocked on a strong Child phone.
         openMode: { type: boolean, description: Every app is allowed except the block list. }
+        callsAndTextsFiltered: { type: boolean, description: "`false` on a phone that says it does not filter calls and texts (the Play edition). Missing on every other phone." }
         timezone: { type: string }
         locationEnabled: { type: boolean }
         locationMode: { $ref: "#/components/schemas/LocationMode" }
@@ -1704,7 +1705,7 @@ components:
         deviceOwner: { type: boolean, description: Plainphone is the device owner of this phone. }
         lockIntact:
           type: boolean
-          description: Every lock policy was applied and no maintenance unlock is running. In light mode also deviceAdmin (not with distribution play), accessibility, usageAccess, vpn, phoneRole and smsRole must be on; for a phone paired as light or a report with mode light, the server stores false when `protections` is missing, one of them is off or missing, a policy failed or maintenance runs.
+          description: Every lock policy was applied and no maintenance unlock is running. In light mode also deviceAdmin (not with distribution play), accessibility, usageAccess, vpn, phoneRole and smsRole must be on (the two roles not when a play phone reports callsAndTextsFiltered false); for a phone paired as light or a report with mode light, the server stores false when `protections` is missing, one of them is off or missing, a policy failed or maintenance runs.
         maintenance: { type: boolean, description: A PIN maintenance unlock is running on the phone. }
         pushProvider: { enum: [none, fcm, unifiedpush] }
         failedPolicies:
@@ -1739,6 +1740,9 @@ components:
         appDataShared:
           type: boolean
           description: "Play edition only: whether the child has said yes on the phone to sharing the list of apps and `timeUsed`. `false` means neither is sent, also when the child has not answered; missing means the phone does not ask."
+        callsAndTextsFiltered:
+          type: boolean
+          description: "`false` from a `play` phone: Plainphone is not the phone and SMS app there, so calls and texts are not filtered, and light mode's `lockIntact` does not need `phoneRole` and `smsRole`. Ignored from any other phone; missing means the phone filters as before."
         rulesAppliedAt:
           type: [string, "null"]
           format: date-time
@@ -3102,6 +3106,7 @@ paths:
                   additionalProperties: { type: string, maxLength: 200 }
                   maxProperties: 20
                   examples: [{ model: "Galaxy A15", android: "15" }]
+                  description: "`callsAndTexts` with the value `unfiltered` says that the phone does not filter calls and texts, so the parent is told before the phone is added."
       responses:
         "201":
           description: Show `code` and a QR code of `qrUrl`; keep `pollSecret` private.
@@ -4684,6 +4689,7 @@ paths:
                   profile: { enum: [child, self, null] }
                   mode: { enum: [strong, light] }
                   platform: { enum: [android, ios] }
+                  callsAndTextsFiltered: { type: boolean, description: "`false` when the phone says it does not filter calls and texts, so the parent is told before adding it. Otherwise missing." }
         "404": { description: "Code not found or expired" }
         "429": { $ref: "#/components/responses/Error" }
 

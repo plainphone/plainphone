@@ -5,6 +5,7 @@ import { Platform } from "react-native";
 import { ApiError, client, unwrap } from "../api/client";
 import type { Phone, Profile } from "../api/models";
 import { PhoneLimit, usePhoneLimit } from "../components/PhoneLimit";
+import { CallFilterNotice } from "../components/CallFilterNotice";
 import { AgePicker, AgreementFields, type AgreementDraft, agreementProblems, ReviewPicker } from "../components/AgeControls";
 import { RequireAuth } from "../components/RequireAuth";
 import { useActiveHousehold } from "../lib/session";
@@ -29,7 +30,7 @@ function PairForm() {
   const [name, setName] = useState("");
   const [profile, setProfile] = useState<Profile>(() => params.profile === "self" ? "self" : "child");
   const [privateDns, setPrivateDns] = useState(false);
-  const [lookup, setLookup] = useState<{ code: string; profile?: Profile; light?: boolean; iphone?: boolean; done: boolean }>({ code, done: false });
+  const [lookup, setLookup] = useState<{ code: string; profile?: Profile; light?: boolean; iphone?: boolean; callsAndTextsFiltered?: boolean; done: boolean }>({ code, done: false });
   const [awaitingPhone, setAwaitingPhone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ code?: string; name?: string }>({});
@@ -59,17 +60,19 @@ function PairForm() {
       let found: Profile | undefined;
       let light = false;
       let iphone = false;
+      let callsAndTextsFiltered: boolean | undefined;
       try {
         const { data } = await client.POST("/phones/pairing-profile", { body: { code } });
         found = data?.profile ?? undefined;
         light = data?.mode === "light";
         iphone = data?.platform === "ios";
+        callsAndTextsFiltered = data?.callsAndTextsFiltered;
       } catch {
         // The claim endpoint checks the profile again.
       }
       if (!current) return;
       if (found) setProfile(found);
-      setLookup({ code, profile: found, light, iphone, done: true });
+      setLookup({ code, profile: found, light, iphone, callsAndTextsFiltered, done: true });
     }
     void lookupProfile();
     return () => { current = false; };
@@ -231,6 +234,7 @@ function PairForm() {
         />
       </Stack>
       <Button kind="secondary" title={t("phoneLanguage.strong")} onPress={() => router.push("/strong-setup")} />
+      {lookup.code === code ? <CallFilterNotice phone={lookup} page="pair" /> : null}
       {lookup.iphone && lookup.code === code ? <Text variant="muted">{t("platform.iphone.pairNote")}</Text> : null}
       {lookup.light && !lookup.iphone && profile === "self" ? (
         <Switch label={t("filter.otherVpn")} value={privateDns} onValueChange={setPrivateDns}

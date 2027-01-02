@@ -10,6 +10,7 @@ import { PhoneGate, usePhone } from "../../../components/PhoneContext";
 import { Button, Card, Choice, errorMessage, Field, LoadGate, Notice, PageTitle, Row, Screen, Stack as VStack, Text, useLoad } from "../../../components/ui";
 import { useI18n } from "../../../i18n/I18n";
 import { space } from "../../../lib/theme";
+import { callsUnfiltered } from "@plainphone/shared/call-filter";
 import { crossesMidnight, hhmmToMinutes, minutesToHHMM, weekdayName } from "@plainphone/shared/format";
 import { formatDays, formatWindow, kindLabel } from "@plainphone/shared/ops";
 
@@ -64,7 +65,7 @@ function SchedulesList() {
       ) : null}
       <SleepOutsideTip />
       <Card>
-        <PhoneSwitch field="silentBedtime" label={t("bedtime.silent")} help={t("bedtime.silentHelp")} />
+        <PhoneSwitch field="silentBedtime" label={t("bedtime.silent")} help={t(callsUnfiltered(phone) ? "callFilter.bedtime" : "bedtime.silentHelp")} />
       </Card>
       <LoadGate res={res}>
         {({ schedules, apps }) => (

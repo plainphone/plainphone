@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { callsUnfiltered } from "@plainphone/shared/call-filter";
 import { isIphone } from "@plainphone/shared/platform";
+import { CallFilterNotice } from "../../../components/CallFilterNotice";
 import { useState } from "react";
 import { ApiError, client, unwrap } from "../../../api/client";
 import { View } from "react-native";
@@ -23,7 +25,9 @@ function ContactsList() {
   const self = phone.profile === "self";
   // An iPhone is light but has no Android contact restriction (docs/ios/architecture.md).
   const iphone = isIphone(phone);
-  const lightChild = !self && phone.mode === "light" && !iphone;
+  // Not the phone app and no access to the address book: the list is for SOS only (docs/play/play-edition.md).
+  const unfiltered = callsUnfiltered(phone);
+  const lightChild = !self && phone.mode === "light" && !iphone && !unfiltered;
   const res = useLoad(
     () => unwrap<{ contacts: Contact[]; selfScheduleContacts?: boolean | null; suggestDeviceContacts?: boolean; lightContactRestriction?: boolean }>(
       client.GET("/phones/{pid}/contacts", { params: { path: { pid: phone.id } } }),
@@ -31,7 +35,7 @@ function ContactsList() {
     [phone.id],
   );
   // Suggestions come from the phone's address book, which only Android shares.
-  const sharing = !self && !iphone && res.data?.suggestDeviceContacts === true;
+  const sharing = !self && !iphone && !unfiltered && res.data?.suggestDeviceContacts === true;
   const suggestions = useLoad(() => sharing ? loadContactSuggestions(phone.id) : Promise.resolve([]), [phone.id, sharing]);
   const addLabel = t(self ? "contacts.addFavourite" : "contacts.add");
   // Limiting calls during schedules is an Android mechanism; on an iPhone, Apple decides.
@@ -151,10 +155,11 @@ function ContactsList() {
       onRefresh={() => void Promise.all([res.reload(), suggestions.reload()])}
       refreshing={(res.loading && res.data !== undefined) || (!self && suggestions.loading && suggestions.data !== undefined)}
     >
-      <PageTitle sub={self ? selfIntro : lightChild ? undefined : t("contacts.intro")}>{t(self ? "contacts.favourites" : "contacts.title")}</PageTitle>
-      {!self && <Notice tone="info" text={t("contacts.otherApps")} />}
+      <PageTitle sub={self ? selfIntro : lightChild || unfiltered ? undefined : t("contacts.intro")}>{t(self ? "contacts.favourites" : "contacts.title")}</PageTitle>
+      {!self && !unfiltered && <Notice tone="info" text={t("contacts.otherApps")} />}
+      <CallFilterNotice phone={phone} page="contacts" />
 
-      {!self && res.data && (
+      {!self && !unfiltered && res.data && (
         <VStack gap={space.sm}>
           {lightChild && (
             <Switch testID="light-contact-restriction" label={t("contacts.lightRestrict")}
@@ -179,13 +184,13 @@ function ContactsList() {
       <LoadGate res={res}>
         {({ contacts: list }) =>
           list.length === 0 && waitingAdds.length === 0 ? (
-            <Text variant="muted">{t(self ? "contacts.noFavourites" : lightChild && !res.data?.lightContactRestriction ? "contacts.emptyUnrestricted" : "contacts.empty")}</Text>
+            <Text variant="muted">{t(self ? "contacts.noFavourites" : unfiltered || (lightChild && !res.data?.lightContactRestriction) ? "contacts.emptyUnrestricted" : "contacts.empty")}</Text>
           ) : (
             <VStack gap={space.sm}>
-              {!self && <Text variant="small">{t("group.help")}</Text>}
+              {!self && !unfiltered && <Text variant="small">{t("group.help")}</Text>}
               {list.map((c) => (
                 <ItemRow key={c.id} testID={`contact-${c.id}`} title={c.name} meta={c.number} mono>
-                  {!self && (c.sosParent ? (
+                  {!self && !unfiltered && (c.sosParent ? (
                     <View testID={`group-fixed-${c.id}`} accessible accessibilityLabel={`${t("group.label")}: ${t("group.family")}. ${t("group.parentFixed")}`} style={{ gap: 2 }}>
                       <Text variant="label">{`${t("group.label")}: ${t("group.family")}`}</Text>
                       <Text variant="small">{t("group.parentFixed")}</Text>
@@ -200,7 +205,7 @@ function ContactsList() {
                     />
                   ))}
                   {!self && <Button kind="plain"
-                    title={t(c.sosParent ? "sos.unmark" : "sos.mark")}
+                    title={t(unfiltered ? (c.sosParent ? "callFilter.sosUnmark" : "callFilter.sosMark") : c.sosParent ? "sos.unmark" : "sos.mark")}
                     disabled={marking}
                     onPress={() => void markParent(c)} />}
                   <Button

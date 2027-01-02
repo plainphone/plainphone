@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { CallFilterNotice } from "../components/CallFilterNotice";
 import { errorNotice, Field, LiveStatus, type Notice, PageTitle, Switch } from "../components/ui";
 import { useI18n } from "../i18n/I18n";
 import { api, ApiError, type Phone, type Profile } from "../lib/api";
@@ -19,6 +20,7 @@ export function PairPage() {
   const [privateDns, setPrivateDns] = useState(false);
   const [light, setLight] = useState(false);
   const [iphone, setIphone] = useState(false);
+  const [callFilter, setCallFilter] = useState<{ callsAndTextsFiltered?: boolean }>({});
   const [hint, setHint] = useState<Profile | null>(null);
   const [lookupPending, setLookupPending] = useState(false);
   const [awaitingPhone, setAwaitingPhone] = useState(false);
@@ -38,17 +40,19 @@ export function PairPage() {
     setHint(null);
     setLight(false);
     setIphone(false);
+    setCallFilter({});
     if (code.replace(/-/g, "").length !== 8) {
       setLookupPending(false);
       return;
     }
     let current = true;
     setLookupPending(true);
-    api.post<{ profile: Profile | null; mode?: "light" | "strong"; platform?: "android" | "ios" }>("/phones/pairing-profile", { code }).then(({ profile: suggested, mode, platform }) => {
+    api.post<{ profile: Profile | null; mode?: "light" | "strong"; platform?: "android" | "ios"; callsAndTextsFiltered?: boolean }>("/phones/pairing-profile", { code }).then(({ profile: suggested, mode, platform, callsAndTextsFiltered }) => {
       if (!current) return;
       setHint(suggested);
       setLight(mode === "light");
       setIphone(platform === "ios");
+      setCallFilter({ callsAndTextsFiltered });
       if (suggested) setProfile(suggested);
     }).catch(() => {
       // Claim still validates the code and selected profile on the server.
@@ -127,6 +131,7 @@ export function PairPage() {
             </label>
           ))}
         </fieldset>
+        <CallFilterNotice phone={callFilter} page="pair" />
         {iphone && <p className="notice notice-info">{t("platform.iphone.pairNote")}</p>}
         {light && !iphone && profile === "self" && (
           <Switch label={t("filter.otherVpn")} checked={privateDns} onChange={setPrivateDns}

@@ -191,6 +191,8 @@ export interface DeviceStatus {
   timeUsed?: Record<string, number>;
   /** Play edition: the child's answer to sharing the list of apps and timeUsed. Missing where nobody is asked. */
   appDataShared?: boolean;
+  /** False from a Play phone that is not the phone and SMS app: nobody filters calls and texts. */
+  callsAndTextsFiltered?: boolean;
   /** The last app update window in strong mode (docs/policies.md, "App updates"). */
   appUpdates?: AppUpdateWindowReport;
 }

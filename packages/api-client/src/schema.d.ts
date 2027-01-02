@@ -5170,6 +5170,8 @@ export interface components {
             lockSystemLanguage?: boolean;
             /** @description Every app is allowed except the block list. */
             openMode?: boolean;
+            /** @description `false` on a phone that says it does not filter calls and texts (the Play edition). Missing on every other phone. */
+            callsAndTextsFiltered?: boolean;
             timezone?: string;
             locationEnabled?: boolean;
             locationMode?: components["schemas"]["LocationMode"];
@@ -5320,7 +5322,7 @@ export interface components {
             charging: boolean | null;
             /** @description Plainphone is the device owner of this phone. */
             deviceOwner: boolean;
-            /** @description Every lock policy was applied and no maintenance unlock is running. In light mode also deviceAdmin (not with distribution play), accessibility, usageAccess, vpn, phoneRole and smsRole must be on; for a phone paired as light or a report with mode light, the server stores false when `protections` is missing, one of them is off or missing, a policy failed or maintenance runs. */
+            /** @description Every lock policy was applied and no maintenance unlock is running. In light mode also deviceAdmin (not with distribution play), accessibility, usageAccess, vpn, phoneRole and smsRole must be on (the two roles not when a play phone reports callsAndTextsFiltered false); for a phone paired as light or a report with mode light, the server stores false when `protections` is missing, one of them is off or missing, a policy failed or maintenance runs. */
             lockIntact: boolean;
             /** @description A PIN maintenance unlock is running on the phone. */
             maintenance: boolean;
@@ -5344,6 +5346,8 @@ export interface components {
             webFilterActive?: boolean | null;
             /** @description Play edition only: whether the child has said yes on the phone to sharing the list of apps and `timeUsed`. `false` means neither is sent, also when the child has not answered; missing means the phone does not ask. */
             appDataShared?: boolean;
+            /** @description `false` from a `play` phone: Plainphone is not the phone and SMS app there, so calls and texts are not filtered, and light mode's `lockIntact` does not need `phoneRole` and `smsRole`. Ignored from any other phone; missing means the phone filters as before. */
+            callsAndTextsFiltered?: boolean;
             /**
              * Format: date-time
              * @description When the phone applied those rules. Must carry a time zone. Clock skew does not invalidate the report.
@@ -7619,6 +7623,7 @@ export interface operations {
                     /** @default false */
                     confirmOnPhone?: boolean;
                     /**
+                     * @description `callsAndTexts` with the value `unfiltered` says that the phone does not filter calls and texts, so the parent is told before the phone is added.
                      * @example {
                      *       "model": "Galaxy A15",
                      *       "android": "15"
@@ -9898,6 +9903,8 @@ export interface operations {
                         mode?: "strong" | "light";
                         /** @enum {unknown} */
                         platform?: "android" | "ios";
+                        /** @description `false` when the phone says it does not filter calls and texts, so the parent is told before adding it. Otherwise missing. */
+                        callsAndTextsFiltered?: boolean;
                     };
                 };
             };

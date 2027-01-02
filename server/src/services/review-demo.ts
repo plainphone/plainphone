@@ -95,9 +95,11 @@ async function checkIn(ctx: Ctx, device: Api, parent: Api, phoneId: string) {
     lockIntact: true,
     maintenance: false,
     mode: "light",
-    // The Play edition, as a Play reviewer would install it: no device admin and no "Update now".
+    // The Play edition, as a Play reviewer would install it: no device admin, no
+    // phone and SMS roles and no "Update now".
     distribution: "play",
-    protections: { accessibility: true, usageAccess: true, vpn: true, phoneRole: true, smsRole: true },
+    protections: { accessibility: true, usageAccess: true, vpn: true },
+    callsAndTextsFiltered: false,
     filterMethod: "vpn",
     filterWorking: true,
     webFilterActive: true,

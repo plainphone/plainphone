@@ -67,6 +67,7 @@ import { invalidateEnrollments, issueEnrollment } from "../services/enrollment.j
 import { parentIosSelectionRoutes } from "./ios-selection.js";
 import { IOS_PAIRING_NOT_YET } from "../lib/ios.js";
 import { createPhone, loadPhoneSettings, nextRulesRevision, phoneSummaries, phoneSummary, wakePhone } from "../services/phones.js";
+import { pairsUnfiltered } from "../services/call-filter.js";
 import { mountServerMoveRoutes } from "./server-move.js";
 import { phoneCatalogRoutes } from "./catalog.js";
 import { DEVICE_PREFIX } from "./device.js";
@@ -668,10 +669,11 @@ export function parentRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
       throw new HTTPException(429, { message: "too many attempts; wait a few minutes" });
     }
     const { code } = await body(c, z.object({ code: z.string().max(20).transform(normalizePairingCode) }));
-    const [p] = await ctx.db.select({ profile: pairings.profileHint, mode: pairings.mode, platform: pairings.platform }).from(pairings)
+    const [p] = await ctx.db.select({ profile: pairings.profileHint, mode: pairings.mode, platform: pairings.platform, deviceInfo: pairings.deviceInfo }).from(pairings)
       .where(and(eq(pairings.codeHash, sha256(code)), isNull(pairings.claimedAt), gt(pairings.expiresAt, ctx.now())));
     if (!p) return c.json({ error: "code not found" }, 404);
-    return c.json(p);
+    const { deviceInfo, ...profile } = p;
+    return c.json({ ...profile, ...(pairsUnfiltered(deviceInfo) && { callsAndTextsFiltered: false }) });
   });
 
   app.post("/phones/claim", async (c) => {

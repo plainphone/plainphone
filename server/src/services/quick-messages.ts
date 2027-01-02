@@ -4,6 +4,7 @@ import { and, asc, count, eq, gt, lt } from "drizzle-orm";
 import { householdMembers, notificationMutes, phones, quickMessageSends, quickMessages } from "../db/schema.js";
 import type { Ctx } from "./context.js";
 import { callbackEnabled } from "./callback-requests.js";
+import { reportsUnfiltered } from "./call-filter.js";
 import { inboxSwitches, markDelivered, recordChildMessage, sweepFamilyMessages } from "./family-inbox.js";
 import { publishLive } from "./live-events.js";
 import { notifyUsers } from "./notifications.js";
@@ -176,7 +177,8 @@ export async function sendQuickMessage(
   }
   await ctx.db.update(quickMessageSends).set({ notified }).where(row);
   if (inThread && notified !== NOTIFY_LIMITED) {
-    await markDelivered(ctx, phone.id, input.id, notified);
+    // The thread shows 0 as "sent as SMS". A phone without the SMS role sends none, so it stays "sent".
+    if (notified > 0 || !reportsUnfiltered(phone.deviceStatus ?? {})) await markDelivered(ctx, phone.id, input.id, notified);
     live();
   }
   return sendAnswer(notified);

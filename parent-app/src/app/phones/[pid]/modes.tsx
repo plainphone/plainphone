@@ -13,6 +13,7 @@ import { Button, Card, Choice, errorMessage, Field, LoadGate, Notice, PageTitle,
 import { type Key, type TFn, useI18n } from "../../../i18n/I18n";
 import { planOverlaps } from "../../../lib/modePlan";
 import { space, useColors } from "../../../lib/theme";
+import { callsUnfiltered } from "@plainphone/shared/call-filter";
 import { formatList, hhmmToMinutes, minutesToHHMM, weekdayName } from "@plainphone/shared/format";
 
 const GROUPS: ContactGroup[] = ["family", "friends", "others"];
@@ -41,14 +42,15 @@ const modeName = (m: Mode, t: TFn) => m.name ?? t(`modes.preset.${m.preset}` as 
 const toggled = <T,>(set: T[], v: T): T[] => (set.includes(v) ? set.filter((x) => x !== v) : [...set, v]);
 const planOf = (slots: ModeSlot[]): Draft[] => slots.map((s) => ({ key: s.id, modeId: s.modeId, days: s.days, startMinute: s.startMinute, endMinute: s.endMinute }));
 
-function summary(m: Mode, t: TFn, locale: Parameters<typeof formatList>[1]): string {
+function summary(m: Mode, t: TFn, locale: Parameters<typeof formatList>[1], unfiltered: boolean): string {
   const parts: string[] = [];
   if (m.isDefault) {
     parts.push(t("modes.summary.allApps"));
   } else {
     const n = m.allowedPackages.length;
     parts.push(m.allApps ? t("modes.summary.allApps") : n === 0 ? t("modes.summary.noApps") : n === 1 ? t("modes.summary.app") : t("modes.summary.apps", { n }));
-    parts.push(
+    // Nobody filters calls on such a phone, so a mode says nothing about who can call.
+    if (!unfiltered) parts.push(
       m.contactGroups.length === 0
         ? t("modes.summary.onlyParents")
         : t("modes.summary.groups", { groups: formatList(GROUPS.filter((g) => m.contactGroups.includes(g)).map((g) => t(`group.${g}` as Key)), locale) }),
@@ -112,6 +114,7 @@ function ModesPage() {
 
 function ModesBody({ data, reload, toContacts, locale }: { data: Data; reload: () => Promise<unknown>; toContacts: () => void; locale: Parameters<typeof formatList>[1] }) {
   const { t } = useI18n();
+  const { phone } = usePhone();
   const [editing, setEditing] = useState<Mode | "new" | null>(null);
   const def = data.modes.find((m) => m.isDefault);
   const current = data.current ? data.modes.find((m) => m.id === data.current!.modeId) : undefined;
@@ -128,7 +131,8 @@ function ModesBody({ data, reload, toContacts, locale }: { data: Data; reload: (
           </Text>
         </Card>
       ) : null}
-      {!data.parentsMarked ? (
+      {callsUnfiltered(phone) ? <Notice tone="warn" text={t("callFilter.modes")} /> : null}
+      {!data.parentsMarked && !callsUnfiltered(phone) ? (
         <Notice tone="warn" text={t("modes.noParents")}>
           <Button testID="modes-to-contacts" kind="secondary" title={t("modes.goToContacts")} onPress={toContacts} />
         </Notice>
@@ -150,7 +154,7 @@ function ModesBody({ data, reload, toContacts, locale }: { data: Data; reload: (
           ) : (
             <Card key={m.id} testID={`mode-${m.id}`} style={{ gap: space.xs }}>
               <Text variant="label">{modeName(m, t)}</Text>
-              {m.isDefault ? <Text variant="small">{t("modes.default")}</Text> : <Text variant="small">{summary(m, t, locale)}</Text>}
+              {m.isDefault ? <Text variant="small">{t("modes.default")}</Text> : <Text variant="small">{summary(m, t, locale, callsUnfiltered(phone))}</Text>}
               <Row>
                 <Button
                   testID={`mode-edit-${m.id}`}
@@ -178,7 +182,7 @@ function ModesBody({ data, reload, toContacts, locale }: { data: Data; reload: (
       </VStack>
 
       <Plan key={JSON.stringify([data.modes.map((m) => m.id), data.slots])} data={data} defaultName={def ? modeName(def, t) : t("modes.preset.free")} reload={reload} />
-      <Text variant="small">{t("modes.olderPhone")}</Text>
+      {callsUnfiltered(phone) ? null : <Text variant="small">{t("modes.olderPhone")}</Text>}
     </>
   );
 }
@@ -292,14 +296,14 @@ function ModeEditor({ initial, apps, onDone }: { initial?: Mode; apps: App[]; on
               ))}
             </View>
           )}
-          <View style={{ gap: space.xs }}>
+          {callsUnfiltered(phone) ? null : <View style={{ gap: space.xs }}>
             <Text variant="label">{t("modes.contacts")}</Text>
             <Text variant="small">{t("modes.contactsHelp")}</Text>
             {GROUPS.map((g) => (
               <CheckRow key={g} testID={`mode-group-${g}`} label={t(`group.${g}` as Key)} checked={groups.includes(g)} onToggle={() => setGroups(toggled(groups, g))} />
             ))}
-          </View>
-          <Switch testID="mode-quiet" label={t("modes.quiet")} help={t("modes.quietHelp")} value={quiet} onValueChange={setQuiet} />
+          </View>}
+          <Switch testID="mode-quiet" label={t("modes.quiet")} help={t(callsUnfiltered(phone) ? "callFilter.bedtime" : "modes.quietHelp")} value={quiet} onValueChange={setQuiet} />
         </>
       )}
       {failed ? (

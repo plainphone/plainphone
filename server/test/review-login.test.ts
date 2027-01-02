@@ -153,6 +153,7 @@ describe("review sign-in switched on", () => {
     expect(phone.status.lockIntact).toBe(true);
     expect(phone.status.distribution).toBe("play");
     expect(phone.status.protections.deviceAdmin).toBeUndefined();
+    expect(phone.callsAndTextsFiltered).toBe(false);
 
     const apps = await c.get(`/api/phones/${phone.id}/apps`);
     expect(apps.json.apps.length).toBeGreaterThan(5);

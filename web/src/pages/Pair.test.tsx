@@ -77,3 +77,25 @@ it("explains the server's phone cap in the parent's language", async () => {
     container.remove();
   }
 });
+
+it.each([[false, true], [undefined, false]])("says before the phone is added that anyone can call and text (%s)", async (callsAndTextsFiltered, shown) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  localStorage.setItem("pp.locale", "da");
+  const post = vi.spyOn(api, "post").mockResolvedValue({ profile: "child", mode: "light", platform: "android", callsAndTextsFiltered } as never);
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  const t = makeT("da");
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={["/pair?code=ABCD-EFGH"]}><I18nProvider><PairPage /></I18nProvider></MemoryRouter>,
+    ));
+    await act(async () => undefined);
+    expect(container.textContent!.includes(t("callFilter.line"))).toBe(shown);
+    expect(container.textContent!.includes(t("callFilter.blockNote"))).toBe(shown);
+    expect(post.mock.calls.map(([path]) => path)).toEqual(["/phones/pairing-profile"]);
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});

@@ -12,10 +12,12 @@ import { signupCapDe } from "./signup-cap";
 import { antiAbuseDe } from "./anti-abuse";
 import { statusEn } from "./status";
 import { appDataDe } from "./app-data";
+import { callFilterDe } from "./call-filter";
 
 export const de: Messages = {
   ...statusEn, // English until translated
   ...appDataDe,
+  ...callFilterDe,
   ...appUpdatesDe,
   ...ageDe,
   ...billingDe,

@@ -5,6 +5,7 @@ import { PhoneSwitch, SleepOutsideTip } from "../components/BedtimeSettings";
 import { Field, LoadGate, PageTitle, useLoad } from "../components/ui";
 import { useI18n } from "../i18n/I18n";
 import { api, ApiError, type App, type ChangeResult, type Schedule, type ScheduleInput, type ScheduleKind } from "../lib/api";
+import { callsUnfiltered } from "@plainphone/shared/call-filter";
 import { crossesMidnight, hhmmToMinutes, minutesToHHMM, weekdayName } from "@plainphone/shared/format";
 import { formatDays, formatWindow, kindLabel } from "@plainphone/shared/ops";
 import { usePhone } from "./Phone";
@@ -49,7 +50,7 @@ export function SchedulesPage() {
       )}
       <SleepOutsideTip />
       <section className="section" aria-label={t("bedtime.silent")}>
-        <PhoneSwitch phone={phone} field="silentBedtime" label={t("bedtime.silent")} help={t("bedtime.silentHelp")} setPhone={setPhone} notify={notify} />
+        <PhoneSwitch phone={phone} field="silentBedtime" label={t("bedtime.silent")} help={t(callsUnfiltered(phone) ? "callFilter.bedtime" : "bedtime.silentHelp")} setPhone={setPhone} notify={notify} />
       </section>
       <LoadGate res={res}>
         {({ schedules, apps }) => (
