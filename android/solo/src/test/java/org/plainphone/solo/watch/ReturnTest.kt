@@ -68,9 +68,8 @@ class ReturnTest {
     private fun paused() = PauseService.requested == "news"
 
     /** Opens news, leaves it with about [left] seconds to go and comes back [away] seconds later. */
-    private fun trip(away: Long, left: Long = 20, rules: Rules = Rules(true, setOf("news"), setup = true),
-                     meanwhile: () -> Unit = {}, back: () -> Unit) {
-        store.save(rules)
+    private fun trip(away: Long, left: Long = 20, meanwhile: () -> Unit = {}, back: () -> Unit) {
+        store.save(Rules(true, setOf("news"), setup = true))
         store.open("news", 5)
         front("news")
         val service = Robolectric.buildService(PauseService::class.java).create()
@@ -78,7 +77,7 @@ class ReturnTest {
             service.startCommand(0, 1)
             tick { PauseService.running }
             assertFalse(tick { paused() })
-            ShadowSystemClock.advanceBy(Duration.ofSeconds(300 - left - 8))
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(292 - left))
             assertFalse(tick(4) { paused() })
             front("notes")
             tick(4)
@@ -97,12 +96,34 @@ class ReturnTest {
         assertTrue("The pause still comes", tick(40) { paused() })
     }
 
-    @Test fun longTripBringsThePause() = trip(90) { assertTrue(tick(40) { paused() }) }
+    // Back within a minute of expiry, but away for longer than one.
+    @Test fun longTripBringsThePause() = trip(80, left = 50) { assertTrue(tick(40) { paused() }) }
 
-    @Test fun lockedPhoneStillRemembersAShortTrip() = trip(30, meanwhile = {
-        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF))
-        app.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT))
-    }) { assertFalse(tick(20) { paused() }) }
+    @Test fun shortLockInTheAppIsQuiet() = lock(30) { assertFalse(tick(20) { paused() }) }
+
+    @Test fun longLockInTheAppIsNot() = lock(80, left = 50) { assertTrue(tick(40) { paused() }) }
+
+    /** Locks the phone with news in front and about [left] seconds to go. Android reports news a moment after unlock. */
+    private fun lock(away: Long, left: Long = 20, back: () -> Unit) {
+        store.save(Rules(true, setOf("news"), setup = true))
+        store.open("news", 5)
+        front("news")
+        val service = Robolectric.buildService(PauseService::class.java).create()
+        try {
+            service.startCommand(0, 1)
+            assertFalse(tick { paused() })
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(292 - left))
+            tick(4)
+            assertTrue(store.isOpen("news"))
+            app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF))
+            main.idle()
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(away))
+            app.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT))
+            assertFalse(tick(4) { paused() })
+            front("news")
+            back()
+        } finally { service.destroy() }
+    }
 
     @Test fun longCallIsQuietFromItsEnd() {
         val audio = app.getSystemService(AudioManager::class.java)!!
