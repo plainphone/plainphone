@@ -135,7 +135,7 @@ fun LimitPicker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
         }, verticalAlignment = Alignment.CenterVertically) {
             icon?.let { AppIcon(it) }
             Text(app.name, Modifier.weight(1f).padding(end = 12.dp))
-            if (limit != null) Text(durationText(limit.toLong()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (limit != null) Text("$limit ${stringResource(R.string.minutes)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (chosen != app.pkg) return
         LimitChips(limit) { n -> save(r.copy(limits = if (n == null) r.limits - app.pkg else r.limits + (app.pkg to n))) }

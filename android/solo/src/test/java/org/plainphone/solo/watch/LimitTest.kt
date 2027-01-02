@@ -186,9 +186,9 @@ class LimitTest {
         compose.onNodeWithText("Maps").assertDoesNotExist()
         compose.onNode(hasText("News") and hasClickAction()).performClick()
         compose.onNode(hasText("None") and isSelectable()).assertIsSelected()
-        compose.onNode(hasText("1 h 30 min") and isSelectable()).performScrollTo().performClick()
+        compose.onNode(hasText("90 min") and isSelectable()).performScrollTo().performClick()
         assertEquals(mapOf("news" to 90), saved.limits)
-        compose.onNode(hasText("News") and hasText("1 h 30 min")).assertExists()
+        compose.onNode(hasText("News") and hasText("90 min")).assertExists()
         compose.onNode(hasText("None") and isSelectable()).performScrollTo().performClick()
         assertEquals(emptyMap<String, Int>(), saved.limits)
     }
