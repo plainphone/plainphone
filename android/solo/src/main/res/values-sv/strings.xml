@@ -98,6 +98,11 @@
     <string name="denied">Åtkomst saknas</string>
     <string name="open_in">Öppna om %1$d s</string>
     <string name="off_summary">Av. Inga appar är pausade.</string>
+    <string name="on_waiting">På. Ingen paus just nu.</string>
+    <plurals name="unlock_count">
+        <item quantity="one">%1$d upplåsning</item>
+        <item quantity="other">%1$d upplåsningar</item>
+    </plurals>
     <plurals name="on_summary">
         <item quantity="one">På. %1$d app är pausad.</item>
         <item quantity="other">På. %1$d appar är pausade.</item>

@@ -233,15 +233,18 @@ fun Dashboard(
                 checkedThumbColor = t.onBrand, checkedBorderColor = t.ink))
         }
         val active = if (usage && display && running && rules.inSchedule(java.time.ZonedDateTime.now())) count else 0
-        Text(if (rules.enabled) pluralStringResource(R.plurals.on_summary, active, active)
-            else stringResource(R.string.off_summary), color = quiet)
+        Text(when {
+            !rules.enabled -> stringResource(R.string.off_summary)
+            active == 0 -> stringResource(R.string.on_waiting)
+            else -> pluralStringResource(R.plurals.on_summary, active, active)
+        }, color = quiet)
     }
     Column(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button) { visit(R.string.time) }) {
         Text(stringResource(R.string.time))
         if (day == null) Text(stringResource(R.string.no_data), color = quiet)
         else FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             Text(durationText(day.minutes), fontFamily = mono, style = MaterialTheme.typography.titleLarge)
-            Text("${day.unlocks} ${stringResource(R.string.unlocks)}", fontFamily = mono,
+            Text(pluralStringResource(R.plurals.unlock_count, day.unlocks, day.unlocks), fontFamily = mono,
                 style = MaterialTheme.typography.titleLarge)
         }
     }

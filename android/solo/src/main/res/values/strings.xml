@@ -98,6 +98,11 @@
     <string name="denied">Access not granted</string>
     <string name="open_in">Open in %1$d s</string>
     <string name="off_summary">Off. Nothing is paused.</string>
+    <string name="on_waiting">On. No pause right now.</string>
+    <plurals name="unlock_count">
+        <item quantity="one">%1$d unlock</item>
+        <item quantity="other">%1$d unlocks</item>
+    </plurals>
     <plurals name="on_summary">
         <item quantity="one">On. %1$d app is paused.</item>
         <item quantity="other">On. %1$d apps are paused.</item>

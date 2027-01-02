@@ -53,7 +53,7 @@ fun TimeScreen(report: Report) {
     if (today == null) Text(noData) else {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             Text(durationText(today.minutes), fontFamily = mono, style = MaterialTheme.typography.titleLarge)
-            Text("${today.unlocks} $unlocks", fontFamily = mono, style = MaterialTheme.typography.titleLarge)
+            Text(androidx.compose.ui.res.pluralStringResource(R.plurals.unlock_count, today.unlocks, today.unlocks), fontFamily = mono, style = MaterialTheme.typography.titleLarge)
         }
     }
     Chart(report, stringResource(R.string.time), true) { it.minutes }

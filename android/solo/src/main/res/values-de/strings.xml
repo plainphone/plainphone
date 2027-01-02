@@ -98,6 +98,11 @@
     <string name="denied">Zugriff fehlt</string>
     <string name="open_in">Öffnen in %1$d s</string>
     <string name="off_summary">Aus. Keine App pausiert.</string>
+    <string name="on_waiting">Ein. Gerade keine Pause.</string>
+    <plurals name="unlock_count">
+        <item quantity="one">%1$d Entsperrung</item>
+        <item quantity="other">%1$d Entsperrungen</item>
+    </plurals>
     <plurals name="on_summary">
         <item quantity="one">Ein. %1$d App pausiert.</item>
         <item quantity="other">Ein. %1$d Apps pausiert.</item>
