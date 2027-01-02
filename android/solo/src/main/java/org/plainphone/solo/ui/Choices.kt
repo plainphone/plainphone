@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.plainphone.solo.R
 import org.plainphone.solo.rules.*
+import org.plainphone.solo.time.durationText
 import org.plainphone.solo.time.recentUse
 
 data class App(val pkg: String, val name: String, val essential: Boolean = false, val calls: Boolean = false,
@@ -107,6 +108,50 @@ fun Picker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
         if (group.isEmpty()) continue
         Text(stringResource(if (social) R.string.social else R.string.other), style = MaterialTheme.typography.titleLarge)
         group.forEach { Choice(it) }
+    }
+}
+
+@Composable
+fun LimitPicker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
+    val choices = list.filterNot { it.essential }
+    var search by rememberSaveable { mutableStateOf("") }
+    var chosen by rememberSaveable { mutableStateOf("") }
+    // Fixed while the page is open, so a new limit does not move the app away from the finger.
+    val first = remember { r.limits.keys }
+    @Composable fun Choice(app: App, icon: String? = null) {
+        val limit = r.limits[app.pkg]
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) {
+            chosen = if (chosen == app.pkg) "" else app.pkg
+        }, verticalAlignment = Alignment.CenterVertically) {
+            icon?.let { AppIcon(it) }
+            Text(app.name, Modifier.weight(1f).padding(end = 12.dp))
+            if (limit != null) Text(durationText(limit.toLong()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (chosen != app.pkg) return
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(null, 15, 30, 45, 60, 90, 120).forEach { n ->
+                FilterChip(limit == n, {
+                    save(r.copy(limits = if (n == null) r.limits - app.pkg else r.limits + (app.pkg to n)))
+                }, { Text(if (n == null) stringResource(R.string.no_limit) else durationText(n.toLong())) })
+            }
+        }
+        if (app.calls) Text(stringResource(R.string.call_warning), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Text(stringResource(R.string.limit_info), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SearchField(search, { search = it })
+    if (search.isNotBlank()) {
+        val found = remember(choices, search) { choices.search(search) }
+        if (found.isEmpty() && list.isNotEmpty()) NoMatch()
+        found.forEach { key(it.pkg) { Choice(it, it.pkg) } }
+        return
+    }
+    val (limited, rest) = choices.partition { it.pkg in first }
+    limited.forEach { key(it.pkg) { Choice(it) } }
+    for (social in listOf(true, false)) {
+        val group = rest.filter { (it.pkg in Social.offered) == social }
+        if (group.isEmpty()) continue
+        Text(stringResource(if (social) R.string.social else R.string.other), style = MaterialTheme.typography.titleLarge)
+        group.forEach { key(it.pkg) { Choice(it) } }
     }
 }
 

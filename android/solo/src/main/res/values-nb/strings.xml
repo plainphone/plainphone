@@ -154,4 +154,13 @@
     <string name="show_again">Vis %1$s igjen</string>
     <string name="old_home">Gå tilbake til telefonens egen startskjerm</string>
     <string name="home_gave_up">Den rolige startskjermen kunne ikke vises, så telefonens egen startskjerm tok over. Du kan slå den på igjen.</string>
+    <string name="time_limits">Tidsgrenser</string>
+    <string name="limit_info">Solo sier fra når tiden er brukt opp. Du kan alltid ta 5 minutter til.</string>
+    <string name="no_limit">Ingen</string>
+    <string name="limit_used">Du har brukt dine %1$d minutter i %2$s i dag</string>
+    <string name="five_more">5 minutter til</string>
+    <plurals name="limit_soon">
+        <item quantity="one">Du har %1$d minutt igjen i %2$s i dag</item>
+        <item quantity="other">Du har %1$d minutter igjen i %2$s i dag</item>
+    </plurals>
 </resources>

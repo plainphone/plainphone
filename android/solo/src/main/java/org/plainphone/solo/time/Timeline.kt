@@ -9,7 +9,9 @@ import java.time.ZoneId
 enum class Kind { RESUME, PAUSE, UNLOCK, STOP, CUT }
 data class Event(val at: Long, val kind: Kind, val pkg: String = "", val activity: String = "")
 data class Day(val minutes: Long, val unlocks: Int)
-data class Report(val today: LocalDate, val days: Map<LocalDate, Day>, val top: List<Pair<String, Long>>)
+data class Report(val today: LocalDate, val days: Map<LocalDate, Day>, val top: List<Pair<String, Long>>,
+    /** Today's time in front in milliseconds. */
+    val apps: Map<String, Long> = emptyMap())
 
 fun combine(saved: Map<LocalDate, Day>, fresh: Map<LocalDate, Day>, today: LocalDate): Map<LocalDate, Day> {
     val days = saved.filterKeys { it >= today.minusDays(30) && it < today }.toMutableMap()
@@ -81,5 +83,5 @@ fun timeline(events: List<Event>, start: Long, end: Long, zone: ZoneId, excluded
     }
     advance(end)
     return Report(today, used.mapValues { (date, ms) -> Day(ms / 60_000, unlocks[date] ?: 0) },
-        apps.entries.sortedByDescending { it.value }.take(5).map { it.key to it.value / 60_000 })
+        apps.entries.sortedByDescending { it.value }.take(5).map { it.key to it.value / 60_000 }, apps)
 }

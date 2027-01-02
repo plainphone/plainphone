@@ -37,11 +37,15 @@ data class Rules(
     val favourites: List<String> = emptyList(),
     val showTime: Boolean = true,
     val tipDismissed: Boolean = false,
+    val limits: Map<String, Int> = emptyMap(),
 ) {
     init {
         require(seconds in listOf(5, 10, 20, 30) && minutes in listOf(5, 10, 15))
-        require(favourites.size <= 8)
+        require(favourites.size <= 8 && limits.values.all { it in LIMITS })
     }
+
+    /** Whether there is anything to watch for. */
+    val active get() = enabled && (picked.isNotEmpty() || limits.isNotEmpty())
 
     fun inSchedule(now: ZonedDateTime) = mode == Mode.ALWAYS || windows.any { it.contains(now) }
     fun isPaused(pkg: String, now: ZonedDateTime, never: NeverPause = NeverPause()) =

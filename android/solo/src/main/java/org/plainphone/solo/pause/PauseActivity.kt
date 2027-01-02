@@ -45,10 +45,17 @@ fun Context.declinePause(pkg: String) {
     }
 }
 
+/** A used limit counts at any hour and ends an ordinary opening, but not the extra minutes. */
+fun Store.pauses(rules: Rules, pkg: String, now: ZonedDateTime) =
+    (rules.isPaused(pkg, now) && !isOpen(pkg)) ||
+        (PauseService.limitUsed(rules, pkg, now) && !isOpen(pkg, extra = true))
+
+/** The extra minutes are always the same and need no reason. */
+internal fun Rules.forPause(limit: Int?) = if (limit == null) this else copy(minutes = EXTRA, ask = false)
+
 fun Context.canPause(pkg: String): Boolean = runCatching {
     val store = Store(this)
-    awake() && access() && !store.isOpen(pkg) &&
-        store.read().isPaused(pkg, ZonedDateTime.now()) && !PauseService.blocked(audioMode())
+    awake() && access() && store.pauses(store.read(), pkg, ZonedDateTime.now()) && !PauseService.blocked(audioMode())
 }.getOrDefault(false)
 
 internal fun Context.openCount(count: Int) = if (count == 1) getString(R.string.first_time)
@@ -100,7 +107,8 @@ class PauseActivity : ComponentActivity() {
         }
         current = this
         val store = Store(this)
-        val rules = store.read()
+        val limit = PauseService.limit
+        val rules = store.read().forPause(limit)
         val motion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
         val title = PauseService.title
         val leave = { declinePause(pkg); finish() }
@@ -110,8 +118,8 @@ class PauseActivity : ComponentActivity() {
                 value = withContext(Dispatchers.IO) { runCatching { opens(pkg) }.getOrDefault(0) }
             }
             SoloTheme {
-                Pause(title, rules, count, motion, leave, state = waitState) {
-                    if (canPause(pkg)) store.open(pkg, rules.minutes)
+                Pause(title, rules, count, motion, leave, state = waitState, limit = limit) {
+                    if (canPause(pkg)) store.open(pkg, rules.minutes, extra = limit != null)
                     finish()
                 }
             }
@@ -130,7 +138,7 @@ class PauseActivity : ComponentActivity() {
 
 @Composable
 fun Pause(name: String, rules: Rules, count: Int, motion: Boolean, leave: () -> Unit,
-          state: WaitState = remember { WaitState() }, open: () -> Unit) {
+          state: WaitState = remember { WaitState() }, limit: Int? = null, open: () -> Unit) {
     var progress by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(rules.seconds) {
         val start = state.started ?: withFrameMillis { it }.also { state.started = it }
@@ -140,11 +148,17 @@ fun Pause(name: String, rules: Rules, count: Int, motion: Boolean, leave: () -> 
     }
     val seconds = kotlin.math.ceil((1 - progress) * rules.seconds).toInt()
     val waiting = stringResource(R.string.open_in, seconds)
-    val ready = pluralStringResource(R.plurals.open_for, rules.minutes, rules.minutes)
+    val ready = if (limit != null) stringResource(R.string.five_more)
+        else pluralStringResource(R.plurals.open_for, rules.minutes, rules.minutes)
     SpreadPage(top = {}, middle = {
-        Text(name, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(R.string.moment), Modifier.fillMaxWidth().semantics { heading() },
-            textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineLarge)
+        if (limit != null) {
+            Text(stringResource(R.string.limit_used, limit, name), Modifier.fillMaxWidth().semantics { heading() },
+                textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+        } else {
+            Text(name, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.moment), Modifier.fillMaxWidth().semantics { heading() },
+                textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineLarge)
+        }
         Box(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 14.dp)
             .clearAndSetSemantics { contentDescription = if (seconds > 0) waiting else ready }, Alignment.Center) {
             if (motion) CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(124.dp))

@@ -154,4 +154,13 @@
     <string name="show_again">%1$s wieder anzeigen</string>
     <string name="old_home">Zurück zum Startbildschirm des Telefons</string>
     <string name="home_gave_up">Der ruhige Startbildschirm konnte nicht angezeigt werden, deshalb hat der des Telefons übernommen. Du kannst ihn wieder einschalten.</string>
+    <string name="time_limits">Zeitlimits</string>
+    <string name="limit_info">Solo sagt dir Bescheid, wenn die Zeit um ist. Du kannst dir immer 5 Minuten mehr nehmen.</string>
+    <string name="no_limit">Keins</string>
+    <string name="limit_used">Du hast deine %1$d Minuten in %2$s heute genutzt</string>
+    <string name="five_more">5 Minuten mehr</string>
+    <plurals name="limit_soon">
+        <item quantity="one">Heute noch %1$d Minute in %2$s</item>
+        <item quantity="other">Heute noch %1$d Minuten in %2$s</item>
+    </plurals>
 </resources>

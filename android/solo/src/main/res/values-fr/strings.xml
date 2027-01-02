@@ -160,4 +160,14 @@
     <string name="show_again">Réafficher %1$s</string>
     <string name="old_home">Revenir à l’écran d’accueil du téléphone</string>
     <string name="home_gave_up">L’écran d’accueil calme n’a pas pu s’afficher, celui du téléphone a donc pris le relais. Vous pouvez le réactiver.</string>
+    <string name="time_limits">Limites de temps</string>
+    <string name="limit_info">Solo vous prévient quand le temps est écoulé. Vous pouvez toujours prendre 5 minutes de plus.</string>
+    <string name="no_limit">Aucune</string>
+    <string name="limit_used">Vous avez utilisé vos %1$d minutes dans %2$s aujourd’hui</string>
+    <string name="five_more">5 minutes de plus</string>
+    <plurals name="limit_soon">
+        <item quantity="one">Encore %1$d minute dans %2$s aujourd’hui</item>
+        <item quantity="many">Encore %1$d minutes dans %2$s aujourd’hui</item>
+        <item quantity="other">Encore %1$d minutes dans %2$s aujourd’hui</item>
+    </plurals>
 </resources>

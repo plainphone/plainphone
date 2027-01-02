@@ -37,7 +37,8 @@ class PauseOverlay(private val context: Context) {
     fun show(pkg: String) = with(context) {
         hide()
         val store = Store(this)
-        val rules = store.read()
+        val limit = PauseService.limit
+        val rules = store.read().forPause(limit)
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -54,7 +55,8 @@ class PauseOverlay(private val context: Context) {
             isAccessibilityHeading = true
             setTextColor(getColor(R.color.ink))
             textSize = 24f
-            text = listOf(PauseService.title, getString(R.string.moment)).joinToString("\n")
+            text = if (limit != null) getString(R.string.limit_used, limit, PauseService.title)
+                else listOf(PauseService.title, getString(R.string.moment)).joinToString("\n")
         })
         val motion = android.animation.ValueAnimator.areAnimatorsEnabled()
         val countdown = object : TextView(context) {
@@ -116,7 +118,7 @@ class PauseOverlay(private val context: Context) {
                     reason.error = getString(R.string.why)
                 } else {
                     val allowed = canPause(pkg)
-                    if (allowed) store.open(pkg, rules.minutes)
+                    if (allowed) store.open(pkg, rules.minutes, extra = limit != null)
                     PauseService.closed(pkg, opening = allowed)
                     hide()
                 }
@@ -167,7 +169,7 @@ class PauseOverlay(private val context: Context) {
                 countdown.progress = 1f
                 countdown.text = ""
                 open.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                open.text = resources.getQuantityString(R.plurals.open_for, rules.minutes, rules.minutes)
+                open.text = if (limit != null) getString(R.string.five_more) else resources.getQuantityString(R.plurals.open_for, rules.minutes, rules.minutes)
                 waited = true
                 updateButton()
             }
