@@ -45,9 +45,14 @@ time, unlocks and the order of search suggestions. Daily totals are kept for up 
 suggestions read the last 14 days each time and store nothing. It checks whether a call is in progress
 so the pause can wait, not who is calling.
 
-Everything chosen (paused apps, times, limits, favourites, folders, names, hidden apps and look) stays
-in the app's private storage and is gone when the app is removed. A copy saved to a file stays where
-the user put it. Widgets belong to their own apps. On iPhone the Screen Time numbers are drawn by
+For each app with a pause or limit it also stores the last opening after a pause and the last warning.
+The answer to "Why are you opening it?" is not stored. Old totals are only cleared while usage access is
+on.
+
+Everything chosen (paused apps, times, limits, favourites, folders, names, hidden apps, widgets and look)
+and the daily totals stay in the app's private storage and are gone when the app is removed. A copy saved
+to a file holds the choices, with apps by package name, but not screen time or widgets, and stays where
+the user put it. Widgets belong to their own apps and may use the internet. On iPhone the Screen Time numbers are drawn by
 Apple's report extension and never reach the app, and the choices can be part of the user's own device
 backup. A message to support is sent by the user's own mail app.
 
