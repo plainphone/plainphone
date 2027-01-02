@@ -21,12 +21,12 @@ import urllib.error
 import urllib.request
 from dataclasses import replace
 from http.server import ThreadingHTTPServer
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from ppdns import config, dot, lists, profiles  # noqa: E402
-from ppdns.server import Api  # noqa: E402
+from ppdns.server import Api, wait_for_adguard  # noqa: E402
 from ppdns import service as service_mod  # noqa: E402
 from ppdns.adguard import AdGuardError  # noqa: E402
 from ppdns.service import NotFound, Service  # noqa: E402
@@ -1042,6 +1042,22 @@ class JobsTest(unittest.TestCase):
             ag.refresh_filters = broken
             with self.assertLogs("ppdns", level="ERROR"):
                 self.assertFalse(jobs.reload_lists())
+
+
+class WaitForAdGuardTest(unittest.TestCase):
+    def test_waits_for_the_filter_routes_too(self):
+        adguard = Mock()
+        adguard.filters.side_effect = [AdGuardError(404, "404 page not found"), []]
+        with patch("ppdns.server.time.sleep") as sleep:
+            wait_for_adguard(adguard)
+        self.assertEqual(adguard.filters.call_count, 2)
+        sleep.assert_called_once()
+
+    def test_gives_up_after_the_time_limit(self):
+        adguard = Mock()
+        adguard.filters.side_effect = AdGuardError(404, "404 page not found")
+        with patch("ppdns.server.time.sleep"), self.assertRaises(AdGuardError):
+            wait_for_adguard(adguard, timeout=-1)
 
 
 class BackupTest(unittest.TestCase):
