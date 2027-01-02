@@ -29,11 +29,32 @@ object Sites {
 
     /** The sites to pause: those of the apps chosen in Solo, and the addresses added here. */
     fun paused(picked: Set<String>, own: Set<String>): List<Site> {
-        val fromApps = known.filter { site -> site.apps.any { it in picked } || site.domains.any { it in own } }
+        val fromApps = known.filter { it.chosen(picked, own) }
         val covered = fromApps.flatMap { it.domains }.toSet()
         return fromApps + (own - covered).sorted().map { Site(it, listOf(it), social = false) }
     }
+
+    /** The site at this address, if it is one that can have a pause. */
+    fun at(host: String, own: Set<String>): Site? =
+        if (neverPause(host)) null else paused(known.flatMap { it.apps }.toSet(), own).find { it.covers(host) }
+
+    /** Public services, identification, banks and payment. They never get a pause, whatever is on the list. */
+    private val never = Site("", listOf(
+        "mitid.dk", "nemlog-in.dk", "nemid.nu", "borger.dk", "digitalpost.dk", "e-boks.com", "e-boks.dk", "mit.dk",
+        "skat.dk", "virk.dk", "sundhed.dk", "politi.dk", "minretssag.dk",
+        "danskebank.dk", "danskebank.com", "nordea.dk", "nordea.com", "jyskebank.dk", "sydbank.dk", "nykredit.dk",
+        "al-bank.dk", "lunar.app", "lunar.dk", "spks.dk", "sparnord.dk", "sparkassendanmark.dk", "sparkron.dk",
+        "vestjyskbank.dk", "landbobanken.dk", "middelfartsparekasse.dk", "djurslandsbank.dk", "skjernbank.dk",
+        "lollandsbank.dk", "moensbank.dk", "kreditbanken.dk", "fynskebank.dk", "merkur.dk", "basisbank.dk",
+        "handelsbanken.dk", "saxobank.com", "home.saxo", "portalbank.dk", "revolut.com", "wise.com",
+        "mobilepay.dk", "mobilepay.com", "vippsmobilepay.com", "betaling.dk", "betalingsservice.dk", "nets.eu", "nets.dk",
+        "dankort.dk", "quickpay.net", "epay.dk", "onpay.io", "paypal.com", "klarna.com", "stripe.com",
+    ))
+    fun neverPause(host: String) = never.covers(host)
 }
+
+/** Whether it belongs to an app chosen in Solo, or was added here. */
+fun Site.chosen(picked: Set<String>, own: Set<String>) = apps.any { it in picked } || domains.any { it in own }
 
 fun Site.covers(host: String) = domains.any { host == it || host.endsWith(".$it") }
 
@@ -57,5 +78,10 @@ fun typedSite(text: String): String? {
     if (clean.any { it.isWhitespace() }) return null
     val host = host(clean)?.removePrefix("www.") ?: return null
     if (host.split('.').last().all { it.isDigit() }) return null
-    return host.takeIf { '.' in it }
+    return host.takeIf { '.' in it && !publicSuffix.matches(it) && !Sites.neverPause(it) }
 }
+
+/** Endings such as co.uk that are shared by many websites. */
+private val publicSuffix = Regex(
+    """(?:com?|net|org|gov|edu|ac|or|ne)\.[a-z]{2}|(?:me|ltd|plc|sch|nhs)\.uk|(?:go|gr|ad|ed|lg)\.jp|(?:go|re|pe)\.kr|(?:gouv|asso)\.fr""",
+)

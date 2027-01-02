@@ -2,6 +2,8 @@
 // Copyright 2027 The Plainphone authors
 package org.plainphone.browser
 
+import android.os.Build
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
 object Browsers {
@@ -14,6 +16,21 @@ object Browsers {
         SAMSUNG to listOf("location_bar_edit_text", "custom_tab_toolbar_url_bar_text"),
     )
     val all get() = fields.keys
+
+    /**
+     * The top of the window an event came from. Starting from the event means no other app's window is
+     * fetched. From Android 13 only the node and those above it are; older versions may add some around it.
+     */
+    fun top(event: AccessibilityEvent): AccessibilityNodeInfo? {
+        if (event.packageName?.toString() !in all) return null
+        var node = (if (Build.VERSION.SDK_INT >= 33) event.getSource(AccessibilityNodeInfo.FLAG_PREFETCH_ANCESTORS)
+            else event.source) ?: return null
+        repeat(200) {
+            node = (if (Build.VERSION.SDK_INT >= 33) node.getParent(AccessibilityNodeInfo.FLAG_PREFETCH_ANCESTORS)
+                else node.parent) ?: return node.takeIf { it.packageName?.toString() in all }
+        }
+        return null
+    }
 
     /**
      * What the address bar shows. Only the address field itself is read, never the page, and not while
@@ -33,7 +50,10 @@ object Browsers {
     private fun AccessibilityNodeInfo.find(tag: String, depth: Int): AccessibilityNodeInfo? {
         if (viewIdResourceName == tag) return this
         if (depth == 0) return null
-        for (i in 0 until childCount) getChild(i)?.find(tag, depth - 1)?.let { return it }
+        for (i in 0 until childCount) {
+            val child = if (Build.VERSION.SDK_INT >= 33) getChild(i, 0) else getChild(i)
+            child?.find(tag, depth - 1)?.let { return it }
+        }
         return null
     }
 }

@@ -44,6 +44,15 @@ class RulesTest {
         assertFalse(w.contains(fall.plusHours(2)))
     }
 
+    @Test fun knowsWhenTheNextTimeBegins() {
+        fun until(vararg windows: Window) = rules.copy(mode = Mode.TIMES, windows = windows.toList()).untilSchedule(now)
+        assertNull(rules.untilSchedule(now))
+        assertNull(until())
+        // 01:30 to 04:00 is ninety minutes on the night summer time begins.
+        assertEquals(90 * 60_000L, until(Window(240, 300, setOf(SUNDAY)), Window(300, 360, setOf(SUNDAY))))
+        assertEquals((7 * 24 - 1) * 3_600_000L - 30 * 60_000L, until(Window(60, 80, setOf(SUNDAY))))
+    }
+
     @Test fun openingIgnoresWallClockAndEndsOnReboot() {
         val o = Opening(2, 100, 5)
         assertTrue(o.active(2, 300099))

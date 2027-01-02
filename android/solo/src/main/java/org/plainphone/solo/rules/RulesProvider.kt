@@ -25,9 +25,11 @@ class RulesProvider : ContentProvider() {
         val context = context ?: return null
         if (method != "now" || !context.isBrowserApp(callingPackage)) return null
         val rules = Store(context).read()
+        val time = ZonedDateTime.now()
         return Bundle().apply {
             putBoolean("on", rules.enabled)
-            putBoolean("now", rules.enabled && rules.inSchedule(ZonedDateTime.now()))
+            putBoolean("now", rules.enabled && rules.inSchedule(time))
+            if (rules.enabled) rules.untilSchedule(time)?.let { putLong("next", it) }
             putStringArray("picked", rules.picked.toTypedArray())
             putInt("seconds", rules.seconds)
             putInt("minutes", rules.minutes)

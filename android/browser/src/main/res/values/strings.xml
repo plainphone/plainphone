@@ -5,9 +5,9 @@
     <string name="service_summary">Shows a pause on the websites you choose</string>
     <string name="service_info">Reads the address in Vivaldi, Chrome, Firefox and Samsung Internet to show a pause on the websites you choose. The address is not stored or sent. The app has no internet access.</string>
     <string name="consent_title">May this app read the address in your browser?</string>
-    <string name="consent_what">Plainphone Browser uses Android’s accessibility service to see which website is open in Vivaldi, Chrome, Firefox and Samsung Internet. Only the address bar is read, and only the name of the website is used, such as instagram.com.</string>
+    <string name="consent_what">Plainphone Browser uses Android’s accessibility service to see which website is open in Vivaldi, Chrome, Firefox and Samsung Internet. Android tells the app when something changes in these browsers, and may pass parts of the page along. The app only looks at the address bar and only uses the name of the website, such as instagram.com.</string>
     <string name="consent_why">It is used for one thing: to show your pause when you open a website you chose.</string>
-    <string name="consent_not">The address is compared on this phone and then forgotten. It is not stored, sent or shared. Pages, passwords and other apps are not read. The app has no internet access.</string>
+    <string name="consent_not">The address is compared on this phone and then forgotten. It is not stored, sent or shared. The app does not use pages or passwords, and it does not read other apps. The app has no internet access.</string>
     <string name="consent_yes">Yes, allow it</string>
     <string name="consent_no">No thanks</string>
     <string name="no_consent">You said no, so nothing is read.</string>
@@ -31,8 +31,9 @@
     <string name="add_site">Add %1$s</string>
     <string name="already">Already on the list.</string>
     <string name="type_address">Type a whole address, such as example.com.</string>
+    <string name="never">This website never gets a pause.</string>
     <string name="limits">What it cannot do</string>
-    <string name="limits_info">It only works in the four browsers. It does not see websites opened inside other apps, such as links in Facebook. If a browser hides its address bar, the pause may come later.</string>
+    <string name="limits_info">It only works in the four browsers. A link you open in another app only gets a pause if it opens in one of them. Apps such as Facebook can show websites themselves, and those are not seen. If a browser hides its address bar, the pause may come later.</string>
     <string name="moment">Take a short pause</string>
     <string name="why">Why are you opening this?</string>
     <string name="open_in">Open in %1$d s</string>

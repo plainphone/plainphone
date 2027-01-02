@@ -57,17 +57,8 @@ val robolectricArtifacts = Properties().apply {
 val robolectricVersion = requireNotNull(robolectricArtifacts.remove("robolectric"))
 val robolectricSdkVersions = robolectricArtifacts.stringPropertyNames().sorted()
     .map(robolectricArtifacts::getProperty)
-// Keep the restored cache available when clean and the tests run together.
+// Solo fills this. Two tasks writing to it would clash when both apps are tested together.
 val robolectricDependencyDir = rootProject.layout.projectDirectory.dir(".gradle/robolectric")
-val prepareRobolectricSdks = tasks.register<Sync>("prepareRobolectricSdks") {
-    // Separate configurations let Gradle resolve several versions of the same module.
-    from(robolectricSdkVersions.map { version ->
-        configurations.detachedConfiguration(
-            project.dependencies.create("org.robolectric:android-all-instrumented:$version")
-        ).apply { isTransitive = false }
-    })
-    into(robolectricDependencyDir)
-}
 val restoredRobolectricSdks = providers.environmentVariable("ROBOLECTRIC_SDK_CACHE_HIT").orNull == "true" &&
     robolectricSdkVersions.all { version ->
         robolectricDependencyDir.file("android-all-instrumented-$version.jar").asFile.isFile
@@ -76,7 +67,7 @@ val restoredRobolectricSdks = providers.environmentVariable("ROBOLECTRIC_SDK_CAC
 tasks.withType<Test>().configureEach {
     // Robolectric and Compose screenshot tests outgrow the 512 MB default test heap.
     maxHeapSize = "1536m"
-    if (!restoredRobolectricSdks) dependsOn(prepareRobolectricSdks)
+    if (!restoredRobolectricSdks) dependsOn(":solo:prepareRobolectricSdks")
     inputs.dir(robolectricDependencyDir).withPropertyName("robolectricSdks")
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", robolectricDependencyDir.asFile.absolutePath)

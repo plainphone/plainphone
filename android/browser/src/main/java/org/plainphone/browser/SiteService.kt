@@ -6,8 +6,10 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -27,35 +29,65 @@ class SiteService : AccessibilityService() {
     private val choices by lazy { Choices(this) }
     private var solo: Solo? = null
     private var soloRead = Long.MIN_VALUE
-    private var waiting: String? = null
+    private var window: AccessibilityNodeInfo? = null
+    private var stopListening: (() -> Unit)? = null
+    private var soon = false
     private val look = Runnable {
-        waiting?.let { pkg ->
-            waiting = null
-            check(pkg)
+        soon = false
+        check()
+    }
+
+    override fun onServiceConnected() {
+        running = this
+        stopListening?.invoke()
+        stopListening = onCallChange {
+            callBlocks()
+            planAfterCall()
         }
     }
 
-    override fun onServiceConnected() { running = this }
-
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        val pkg = event.packageName?.toString() ?: return
-        if (pkg !in Browsers.all || waiting != null) return
-        waiting = pkg
-        main.postDelayed(look, 150)
+        if (choices.consent != true || event.packageName?.toString() !in Browsers.all) return
+        if (window?.windowId != event.windowId) window = Browsers.top(event) ?: return
+        if (soon) return
+        plan(150)
+        soon = true
     }
 
-    private fun check(pkg: String) {
-        if (choices.consent != true || PauseActivity.showing) return
-        val root = rootInActiveWindow?.takeIf { it.packageName == pkg } ?: return
-        val host = Browsers.address(root, pkg)?.let(::host) ?: return
+    /** One look later, in place of any other. It waits while the phone sleeps and never wakes it. */
+    fun plan(millis: Long) {
+        if (soon) return
+        main.removeCallbacks(look)
+        main.postDelayed(look, millis)
+    }
+
+    private fun planAfterCall() = Calls.quietLeft().let { if (it > 0) plan(it) }
+
+    private fun check() {
+        val top = window ?: return
+        if (choices.consent != true || PauseActivity.showing || !getSystemService(PowerManager::class.java)!!.isInteractive) return
+        // Android refuses when the window is gone or no longer in front.
+        val pkg = if (top.refresh()) top.packageName?.toString() else null
+        val shown = pkg?.let { Browsers.address(top, it) }
+        if (shown == null) {
+            window = null
+            return
+        }
+        val host = host(shown) ?: return
         val own = choices.own
+        val site = Sites.at(host, own) ?: return
+        val open = Openings.left(site.name)
+        if (open > 0) return plan(open)
+        if (callBlocks()) return planAfterCall()
         // Solo is only asked when the address could matter.
-        if (own.none { host == it || host.endsWith(".$it") } && Sites.known.none { it.covers(host) }) return
         val rules = solo() ?: return
         // When the whole browser has a pause, Solo already shows it.
-        if (!rules.now || pkg in rules.picked) return
-        val site = Sites.paused(rules.picked, own).find { it.covers(host) } ?: return
-        if (Openings.isOpen(site.name) || inCall()) return
+        if (pkg in rules.picked || !site.chosen(rules.picked, own)) return
+        if (!rules.now) {
+            // No sooner than the next time Solo is asked.
+            if (rules.next > 0) plan(rules.next.coerceAtLeast(SOLO_MS))
+            return
+        }
         PauseActivity.request = PauseActivity.Request(site.name, rules)
         runCatching { startActivity(Intent(this, PauseActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
@@ -73,6 +105,10 @@ class SiteService : AccessibilityService() {
 
     private fun gone() {
         main.removeCallbacks(look)
+        soon = false
+        window = null
+        stopListening?.invoke()
+        stopListening = null
         if (running === this) running = null
     }
 

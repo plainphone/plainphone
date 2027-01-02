@@ -3,12 +3,7 @@
 package org.plainphone.browser
 
 import android.content.Intent
-import android.media.AudioManager
-import android.media.AudioPlaybackConfiguration
-import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -38,8 +33,6 @@ class PauseActivity : ComponentActivity() {
     data class Request(val site: String, val solo: Solo)
 
     companion object {
-        /** Time to pick another page or tab before the same site gets a pause again. */
-        const val SWITCH_MS = 20_000L
         var request: Request? = null
         var showing = false
             private set
@@ -56,9 +49,9 @@ class PauseActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val asked = request
-        if (asked == null || inCall()) return finish()
+        if (asked == null || callBlocks()) return finish()
         showing = true
-        listenForCalls()
+        stopListening = onCallChange { if (callBlocks()) finish() }
         val motion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
         val leave = {
             runCatching {
@@ -68,27 +61,19 @@ class PauseActivity : ComponentActivity() {
         }
         fun open(millis: Long) {
             Openings.open(asked.site, millis)
+            SiteService.running?.plan(millis)
             finish()
         }
+        val switch = {
+            Openings.switch(asked.site)
+            SiteService.running?.plan(Openings.SWITCH_MS)
+            finish()
+        }.takeIf { Openings.canSwitch(asked.site) }
         setContent {
             BackHandler(onBack = leave)
             BrowserTheme {
-                Pause(asked.site, asked.solo, motion, leave, { open(SWITCH_MS) }, state) { open(asked.solo.minutes * 60_000L) }
+                Pause(asked.site, asked.solo, motion, leave, switch, state) { open(asked.solo.minutes * 60_000L) }
             }
-        }
-    }
-
-    private fun listenForCalls() {
-        val audio = getSystemService(AudioManager::class.java) ?: return
-        val playback = object : AudioManager.AudioPlaybackCallback() {
-            override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) { if (inCall()) finish() }
-        }
-        audio.registerAudioPlaybackCallback(playback, Handler(Looper.getMainLooper()))
-        val mode = if (Build.VERSION.SDK_INT >= 31) AudioManager.OnModeChangedListener { if (inCall()) finish() }
-            .also { audio.addOnModeChangedListener(mainExecutor, it) } else null
-        stopListening = {
-            audio.unregisterAudioPlaybackCallback(playback)
-            if (Build.VERSION.SDK_INT >= 31 && mode != null) audio.removeOnModeChangedListener(mode)
         }
     }
 
@@ -105,7 +90,7 @@ class PauseActivity : ComponentActivity() {
 }
 
 @Composable
-fun Pause(site: String, solo: Solo, motion: Boolean, leave: () -> Unit, switch: () -> Unit,
+fun Pause(site: String, solo: Solo, motion: Boolean, leave: () -> Unit, switch: (() -> Unit)?,
           state: WaitState = remember { WaitState() }, open: () -> Unit) {
     var progress by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(solo.seconds) {
@@ -138,6 +123,6 @@ fun Pause(site: String, solo: Solo, motion: Boolean, leave: () -> Unit, switch: 
             Text(if (seconds == 0) ready else waiting)
         }
         Primary(stringResource(R.string.not_now), click = leave)
-        TextButton(switch, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.switch_page)) }
+        if (switch != null) TextButton(switch, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.switch_page)) }
     })
 }
