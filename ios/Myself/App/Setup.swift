@@ -48,8 +48,11 @@ struct Permission: View {
   @Environment(\.openURL) private var openURL
 
   var body: some View {
-    Note(words("permissionMissing"))
-    if model.denied {
+    if let error = model.permissionError { Note(error) }
+    if model.denied { Note(words("permissionMissing")) }
+    if model.denied || model.permissionError != nil {
+      Button(words("retry")) { Task { await model.request() } }
+        .buttonStyle(Pill()).disabled(model.requesting)
       Button(words("settings")) {
         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
       }.buttonStyle(Pill())
@@ -79,9 +82,17 @@ struct Choices: View {
           showing = true
         }
         .buttonStyle(Pill())
-        .familyActivityPicker(isPresented: $showing, selection: $selection)
-        .onChange(of: selection) { _, value in model.choose(value) }
+        .familyActivityPicker(isPresented: $showing, selection: Binding(
+          get: { selection },
+          set: { value in
+            model.choose(value)
+            if let saved = try? Pick.selection(model.settings.picks) { selection = saved }
+          }))
+        .onChange(of: model.settings.picks) {
+          if let saved = try? Pick.selection(model.settings.picks) { selection = saved }
+        }
         Text(model.summary).font(.headline)
+        if next == nil && !model.settings.enabled { Note(words("pausesOff")) }
         ForEach(Array(selection.categoryTokens), id: \.self) { Label($0) }
         ForEach(Array(selection.applicationTokens), id: \.self) { Label($0) }
         ForEach(Array(selection.webDomainTokens), id: \.self) { Label($0) }

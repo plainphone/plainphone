@@ -42,6 +42,47 @@
         }
       }
     },
+    "account": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log ind på iCloud i Indstillinger, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich in den Einstellungen bei iCloud an und versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to iCloud in Settings and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecte-toi à iCloud dans Réglages, puis réessaie."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logg på iCloud i Innstillinger og prøv igjen."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logga in på iCloud i Inställningar och försök igen."
+          }
+        }
+      }
+    },
     "add": {
       "extractionState": "manual",
       "localizations": {
@@ -79,6 +120,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lägg till en tid"
+          }
+        }
+      }
+    },
+    "allCategories": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du åbner alle de valgte kategorier."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du öffnest alle ausgewählten Kategorien."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This opens all selected categories."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu ouvres toutes les catégories choisies."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du åpner alle valgte kategorier."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du öppnar alla valda kategorier."
           }
         }
       }
@@ -212,37 +294,78 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pauserne kunne ikke starte. Intet er sat på pause. Prøv igen."
+            "value": "Dine valg kunne ikke hentes eller gemmes. Prøv igen."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pausen konnten nicht starten. Nichts ist pausiert. Versuche es erneut."
+            "value": "Deine Auswahl konnte nicht geladen oder gespeichert werden. Versuch es erneut."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pauses couldn’t start. Nothing is paused. Try again."
+            "value": "Couldn’t load or save your changes. Try again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de lancer les pauses. Rien n’est en pause. Réessayez."
+            "value": "Impossible de charger ou d’enregistrer tes choix. Réessaie."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pausene kunne ikke starte. Ingenting er satt på pause. Prøv igjen."
+            "value": "Kunne ikke hente eller lagre valgene dine. Prøv igjen."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pauserna kunde inte starta. Inget är pausat. Försök igen."
+            "value": "Det gick inte att läsa eller spara dina val. Försök igen."
+          }
+        }
+      }
+    },
+    "authError": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS kunne ikke tjekke adgangen til Skærmtid. Prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS konnte den Zugriff auf die Bildschirmzeit nicht prüfen. Versuch es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS couldn’t check access to Screen Time. Try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS n’a pas pu vérifier l’accès à Temps d’écran. Réessaie."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS kunne ikke sjekke tilgangen til Skjermtid. Prøv igjen."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS kunde inte kontrollera åtkomsten till Skärmtid. Försök igen."
           }
         }
       }
@@ -370,43 +493,125 @@
         }
       }
     },
+    "canceled": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du annullerede anmodningen. Du kan prøve igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast die Anfrage abgebrochen. Du kannst es erneut versuchen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You canceled the request. You can try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as annulé la demande. Tu peux réessayer."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du avbrøt forespørselen. Du kan prøve igjen."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du avbröt förfrågan. Du kan försöka igen."
+          }
+        }
+      }
+    },
+    "categoryFallback": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du åbner hele kategorien. Hvis iOS ikke genkender den, åbner du alle de valgte kategorier."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du öffnest die ganze Kategorie. Erkennt iOS sie nicht, öffnest du alle ausgewählten Kategorien."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This opens the whole category, or all selected categories if iOS can’t identify it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu ouvres toute la catégorie. Si iOS ne la reconnaît pas, tu ouvres toutes les catégories choisies."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du åpner hele kategorien. Hvis iOS ikke kjenner den igjen, åpner du alle valgte kategorier."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du öppnar hela kategorin. Om iOS inte känner igen den öppnar du alla valda kategorier."
+          }
+        }
+      }
+    },
     "categoryWarning": {
       "extractionState": "manual",
       "localizations": {
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hvis iOS angiver en kategori, kan du komme til at åbne hele kategorien på én gang. Vælg apps enkeltvis, hvis du kun vil åbne én."
+            "value": "Når du åbner en kategori, åbner du alle dens apps og hjemmesider på én gang. Hvis iOS ikke kan genkende kategorien, åbner du alle de valgte kategorier. Vælg apps enkeltvis, hvis du kun vil åbne én."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn iOS eine Kategorie angibt, kann die ganze Kategorie freigegeben werden. Wähle einzelne Apps für mehr Kontrolle."
+            "value": "Wenn du eine Kategorie öffnest, öffnest du alle Apps und Websites darin. Erkennt iOS die Kategorie nicht, öffnen sich alle ausgewählten Kategorien. Wähle Apps einzeln aus, wenn du nur eine öffnen möchtest."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If iOS gives us a category, opening one app may open the whole category. Pick individual apps for finer control."
+            "value": "Opening a category opens all its apps and websites at once. If iOS can’t identify the category, all selected categories open. Pick apps individually to open just one."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si iOS indique une catégorie, toute la catégorie peut s’ouvrir. Sélectionnez les apps séparément pour plus de précision."
+            "value": "Ouvrir une catégorie ouvre toutes ses apps et tous ses sites à la fois. Si iOS ne reconnaît pas la catégorie, toutes les catégories choisies s’ouvrent. Choisis les apps une par une pour n’en ouvrir qu’une."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hvis iOS oppgir en kategori, kan hele kategorien åpnes samtidig. Velg enkeltapper hvis du bare vil åpne én."
+            "value": "Når du åpner en kategori, åpner du alle appene og nettstedene i den samtidig. Hvis iOS ikke kjenner igjen kategorien, åpnes alle valgte kategorier. Velg appene enkeltvis hvis du bare vil åpne én."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om iOS anger en kategori kan hela kategorin öppnas samtidigt. Välj enskilda appar om du bara vill öppna en."
+            "value": "När du öppnar en kategori öppnas alla appar och webbplatser i den samtidigt. Om iOS inte känner igen kategorin öppnas alla valda kategorier. Välj appar en och en om du bara vill öppna en."
           }
         }
       }
@@ -489,6 +694,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Valda objekt · %ld"
+          }
+        }
+      }
+    },
+    "conflict": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En anden app styrer Skærmtid. Tjek dens adgang i Indstillinger."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine andere App verwaltet die Bildschirmzeit. Prüfe ihren Zugriff in den Einstellungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another app manages Screen Time. Check its access in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre app gère Temps d’écran. Vérifie son accès dans Réglages."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En annen app styrer Skjermtid. Sjekk tilgangen i Innstillinger."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En annan app styr Skärmtid. Kontrollera dess åtkomst i Inställningar."
           }
         }
       }
@@ -616,6 +862,47 @@
         }
       }
     },
+    "exceptionLimit": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kan åbne op til 50 apps og 50 hjemmesider ad gangen. Prøv igen, når en af dem lukker."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst höchstens 50 Apps und 50 Websites gleichzeitig öffnen. Versuch es erneut, sobald eine davon wieder geschlossen ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can open up to 50 apps and 50 websites at once. Try again when one closes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu peux ouvrir jusqu’à 50 apps et 50 sites à la fois. Réessaie quand l’un d’eux se ferme."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kan åpne opptil 50 apper og 50 nettsteder samtidig. Prøv igjen når en av dem lukkes."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kan öppna högst 50 appar och 50 webbplatser samtidigt. Försök igen när en av dem stängs."
+          }
+        }
+      }
+    },
     "freedom": {
       "extractionState": "manual",
       "localizations": {
@@ -628,7 +915,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plainphone legt eine Pause ein. Dein iPhone bleibt entsperrbar. Du kannst Plainphone jederzeit ausschalten oder löschen."
+            "value": "Plainphone fügt eine Pause ein. Die App kann dein iPhone nicht sperren. Du kannst sie jederzeit ausschalten oder löschen."
           }
         },
         "en": {
@@ -903,6 +1190,47 @@
         }
       }
     },
+    "limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kan vælge op til 50 apps, 50 hjemmesider og 50 kategorier."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle höchstens 50 Apps, 50 Websites und 50 Kategorien aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose up to 50 apps, 50 websites and 50 categories."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis jusqu’à 50 apps, 50 sites et 50 catégories."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velg opptil 50 apper, 50 nettsteder og 50 kategorier."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj högst 50 appar, 50 webbplatser och 50 kategorier."
+          }
+        }
+      }
+    },
     "limits": {
       "extractionState": "manual",
       "localizations": {
@@ -1108,6 +1436,47 @@
         }
       }
     },
+    "network": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opret forbindelse til internettet, så iOS kan tjekke tilladelsen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stelle eine Internetverbindung her, damit iOS die Berechtigung prüfen kann."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to the internet so iOS can check permission."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecte-toi à Internet pour qu’iOS puisse vérifier l’autorisation."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koble til internett slik at iOS kan sjekke tillatelsen."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anslut till internet så att iOS kan kontrollera behörigheten."
+          }
+        }
+      }
+    },
     "next": {
       "extractionState": "manual",
       "localizations": {
@@ -1231,6 +1600,47 @@
         }
       }
     },
+    "offError": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauserne kan slå til igen. Frigør plads, og slå dem fra igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausen können wieder aktiv werden. Gib Speicherplatz frei und schalte sie erneut aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauses may turn back on. Free up space and turn them off again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pauses peuvent se réactiver. Libère de l’espace et désactive-les à nouveau."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausene kan slå seg på igjen. Frigjør plass og slå dem av på nytt."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauserna kan slås på igen. Frigör utrymme och stäng av dem igen."
+          }
+        }
+      }
+    },
     "on": {
       "extractionState": "manual",
       "localizations": {
@@ -1268,6 +1678,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "På"
+          }
+        }
+      }
+    },
+    "openError": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke åbne. Prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen fehlgeschlagen. Versuch es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open, try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir. Réessaie."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke åpne. Prøv igjen."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte att öppna. Försök igen."
           }
         }
       }
@@ -1319,37 +1770,78 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vælg de dage, pausen starter. Den kan slutte næste dag. Tider, der overlapper, bliver slået sammen."
+            "value": "Vælg de dage, pausen starter. Den kan slutte næste dag. Vælger du samme start- og sluttid, varer pausen et døgn. Tider, der overlapper, bliver slået sammen."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle die Starttage. Die Pause kann am nächsten Tag enden. Überschneidungen werden zusammengefasst."
+            "value": "Wähle die Tage, an denen die Pause beginnt. Sie kann am nächsten Tag enden. Gleiche Anfangs- und Endzeiten bedeuten einen ganzen Tag. Überschneidungen werden zusammengefasst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the days each pause starts. It can end the next day. Overlapping times are merged."
+            "value": "Choose the days each pause starts. It can end the next day. Matching times mean a full day. Overlapping times are merged."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez les jours de début. La pause peut finir le lendemain. Les plages qui se chevauchent sont regroupées."
+            "value": "Choisis les jours où la pause commence. Elle peut finir le lendemain. Des heures identiques indiquent une journée entière. Les périodes qui se chevauchent sont regroupées."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Velg dagene pausen starter. Den kan slutte neste dag. Overlappende tider slås sammen."
+            "value": "Velg dagene pausen starter. Den kan slutte neste dag. Lik start- og sluttid betyr et helt døgn. Overlappende tider slås sammen."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Välj vilka dagar pausen börjar. Den kan sluta nästa dag. Överlappande tider slås ihop."
+            "value": "Välj vilka dagar pausen börjar. Den kan sluta nästa dag. Samma start- och sluttid betyder ett helt dygn. Överlappande tider slås ihop."
+          }
+        }
+      }
+    },
+    "passcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indstil en kode på din iPhone, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege einen Code für dein iPhone fest und versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a passcode on your iPhone, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Définis un code sur ton iPhone, puis réessaie."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velg en kode på iPhonen og prøv igjen."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ställ in en lösenkod på din iPhone och försök igen."
           }
         }
       }
@@ -1436,43 +1928,84 @@
         }
       }
     },
+    "pausesOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauserne er slået fra. Du kan slå dem til på forsiden."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausen sind aus. Du kannst sie auf der Startseite einschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauses are off. Turn them on from the main screen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pauses sont désactivées. Active-les sur l’écran principal."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausene er av. Slå dem på fra hovedsiden."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauserna är avstängda. Slå på dem på startsidan."
+          }
+        }
+      }
+    },
     "permissionMissing": {
       "extractionState": "manual",
       "localizations": {
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giv adgang til Skærmtid for at bruge pauser."
+            "value": "Plainphone mangler tilladelse. Prøv igen, eller giv adgang under Indstillinger › Skærmtid."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erlaube den Zugriff auf Bildschirmzeit für Pausen."
+            "value": "Plainphone fehlt die Berechtigung. Versuche es erneut oder erlaube den Zugriff unter Einstellungen › Bildschirmzeit."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow Screen Time access to use pauses."
+            "value": "Plainphone needs permission. Try again or allow access in Settings › Screen Time."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorisez l’accès à Temps d’écran pour utiliser les pauses."
+            "value": "Plainphone a besoin de ton autorisation. Réessaie ou autorise l’accès dans Réglages › Temps d’écran."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gi tilgang til Skjermtid for å bruke pauser."
+            "value": "Plainphone mangler tillatelse. Prøv igjen eller gi tilgang under Innstillinger › Skjermtid."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tillåt åtkomst till Skärmtid för att använda pauser."
+            "value": "Plainphone saknar behörighet. Försök igen eller tillåt åtkomst i Inställningar › Skärmtid."
           }
         }
       }
@@ -1483,37 +2016,37 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Med Skærmtid kan du vælge apps og hjemmesider, tilføje en pause og se dit forbrug på denne iPhone."
+            "value": "Med Skærmtid kan du vælge apps og hjemmesider, tilføje en pause og se dit forbrug."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Bildschirmzeit kannst du Apps und Websites auswählen, eine Pause einlegen und deine Nutzung auf diesem iPhone sehen."
+            "value": "Mit Bildschirmzeit kannst du Apps und Websites auswählen, eine Pause einlegen und deine Nutzung sehen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Screen Time lets you choose apps and websites, add a pause and see your usage on this iPhone."
+            "value": "Screen Time lets you choose apps and websites, add a pause and see your usage."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temps d’écran permet de choisir des apps et des sites, d’ajouter une pause et de voir votre utilisation sur cet iPhone."
+            "value": "Temps d’écran te permet de choisir des apps et des sites, d’ajouter une pause et de consulter ton activité."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Med Skjermtid kan du velge apper og nettsteder, legge inn en pause og se bruken på denne iPhonen."
+            "value": "Med Skjermtid kan du velge apper og nettsteder, legge inn en pause og se bruken din."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Med Skärmtid kan du välja appar och webbplatser, lägga till en paus och se din användning på denna iPhone."
+            "value": "Med Skärmtid kan du välja appar och webbplatser, lägga till en paus och se din användning."
           }
         }
       }
@@ -1524,37 +2057,37 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS tæller, hvor tit du tager din iPhone op, også uden at du låser den op."
+            "value": "Et løft tæller, selv om du ikke låser op. Deler du Skærmtid på tværs af enheder, kan andre iPhones tælle med."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS zählt, wie oft du dein iPhone in die Hand nimmst, auch ohne es zu entsperren."
+            "value": "Anhebungen zählen auch ohne Entsperren. Wenn du Bildschirmzeit geräteübergreifend teilst, können weitere iPhones enthalten sein."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS counts how often you pick up your iPhone, even without unlocking it."
+            "value": "Pickups count even without unlocking. If you share Screen Time across devices, other iPhones may be included."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS compte chaque prise en main de votre iPhone, même sans déverrouillage."
+            "value": "L’iPhone compte les prises en main même sans déverrouillage. Si tu partages Temps d’écran entre appareils, d’autres iPhone peuvent être inclus."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS teller hvor ofte du tar opp iPhonen, selv uten å låse den opp."
+            "value": "Løft telles selv om du ikke låser opp. Hvis du deler Skjermtid på tvers av enheter, kan andre iPhoner være med i tallene."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS räknar hur ofta du tar upp din iPhone, även utan att låsa upp den."
+            "value": "Lyft räknas även utan upplåsning. Om du delar Skärmtid mellan enheter kan andra iPhone-enheter räknas med."
           }
         }
       }
@@ -1596,6 +2129,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Upptagningar · %ld"
+          }
+        }
+      }
+    },
+    "policy": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privatlivspolitik"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personvernerklæring"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Integritetspolicy"
           }
         }
       }
@@ -1846,6 +2420,88 @@
         }
       }
     },
+    "restricted": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tjek begrænsningerne under Indstillinger › Skærmtid."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe die Beschränkungen unter Einstellungen › Bildschirmzeit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the restrictions in Settings › Screen Time."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifie les restrictions dans Réglages › Temps d’écran."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sjekk begrensningene under Innstillinger › Skjermtid."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrollera begränsningarna i Inställningar › Skärmtid."
+          }
+        }
+      }
+    },
+    "retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prøv igen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prøv igjen"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Försök igen"
+          }
+        }
+      }
+    },
     "review": {
       "extractionState": "manual",
       "localizations": {
@@ -2092,43 +2748,84 @@
         }
       }
     },
+    "source": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kildekode"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellcode"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code source"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kildekode"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Källkod"
+          }
+        }
+      }
+    },
     "suggest": {
       "extractionState": "manual",
       "localizations": {
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vælg apps, kategorier eller hjemmesider. Prøv først kategorien Sociale netværk."
+            "value": "Vælg først de enkelte apps eller hjemmesider, du vil sætte på pause. En kategori kan også omfatte Beskeder."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle Apps, Kategorien oder Websites. Probiere zuerst die Kategorie „Soziale Netze“."
+            "value": "Wähle zuerst einzelne Apps oder Websites aus. Eine Kategorie kann auch die App „Nachrichten“ enthalten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose apps, categories or websites. Try the Social category to start."
+            "value": "Start by picking individual apps or websites. A category can include Messages."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez des apps, catégories ou sites. Essayez d’abord la catégorie Réseaux sociaux."
+            "value": "Commence par choisir des apps ou des sites un par un. Une catégorie peut inclure Messages."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Velg apper, kategorier eller nettsteder. Prøv kategorien Sosialt først."
+            "value": "Velg enkeltapper eller nettsteder først. En kategori kan også omfatte Meldinger."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Välj appar, kategorier eller webbplatser. Börja gärna med kategorin Socialt."
+            "value": "Börja med att välja enskilda appar eller webbplatser. En kategori kan innehålla Meddelanden."
           }
         }
       }
@@ -2338,13 +3035,54 @@
         }
       }
     },
+    "turnOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå pauser fra"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausen ausschalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off pauses"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les pauses"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå av pauser"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng av pauser"
+          }
+        }
+      }
+    },
     "twoSteps": {
       "extractionState": "manual",
       "localizations": {
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tryk én gang, vent, og tryk igen for at åbne. Du kan altid vælge “Ikke nu”."
+            "value": "Tryk én gang, vent, og tryk igen for at åbne. Du kan altid vælge »Ikke nu«."
           }
         },
         "de": {
@@ -2631,37 +3369,37 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Det kan åbne hele kategorien."
+            "value": "Du åbner hele kategorien."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dies kann die ganze Kategorie öffnen."
+            "value": "Du öffnest die ganze Kategorie."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This may open the whole category."
+            "value": "This opens the whole category."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toute la catégorie peut s’ouvrir."
+            "value": "Tu ouvres toute la catégorie."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hele kategorien kan åpnes."
+            "value": "Du åpner hele kategorien."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hela kategorin kan öppnas."
+            "value": "Du öppnar hela kategorin."
           }
         }
       }

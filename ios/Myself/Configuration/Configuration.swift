@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import Foundation
 import ManagedSettings
 import ManagedSettingsUI
 import PlainphoneMyselfCore
@@ -22,11 +23,23 @@ final class ConfigurationExtension: ShieldConfigurationDataSource {
   }
 
   private func shield(_ name: String?, _ pick: Pick?, _ category: ActivityCategory? = nil) -> ShieldConfiguration {
-    let state = Session.directory.flatMap { try? Session.read($0) } ?? PauseState()
+    let state = Session.blocked ? nil : Session.directory.flatMap { try? Session.read($0) }
+    let settings = state.flatMap { $0.unreadable || !$0.settings.enabled ? nil : $0.settings }
     let group: Pick? = category?.token.flatMap { try? .category(Pick.encoded($0)) }
-    let waiting = [pick, group].compactMap { $0 }.contains(where: state.waiting)
-    var message = waiting ? words("breathe", state.settings.waitSeconds) : words("moment")
-    if category != nil { message += " " + words("wholeCategory") }
+    let now = Date()
+    let waiting = [pick, group].contains { state?.waiting(for: $0, at: now) == true }
+    var message = words("moment")
+    if let settings, waiting { message = words("breathe", settings.waitSeconds) }
+    let error = Session.openingError
+    if error != nil || settings == nil { message = words("openError") }
+    if error == .limit { message = words("exceptionLimit") }
+    if let settings, category != nil {
+      let multiple = settings.categories.count > 1
+      let matched = group.map { settings.picks.contains($0) } ?? false
+      if multiple && !matched { message += " " + words("allCategories") }
+      else if multiple { message += " " + words("categoryFallback") }
+      else { message += " " + words("wholeCategory") }
+    }
     return ShieldConfiguration(
       backgroundColor: Palette.paper,
       icon: UIImage(systemName: "pause.circle")?.withTintColor(Palette.ink, renderingMode: .alwaysOriginal),
@@ -34,6 +47,6 @@ final class ConfigurationExtension: ShieldConfigurationDataSource {
       subtitle: .init(text: message, color: Palette.pencil),
       primaryButtonLabel: .init(text: words("later"), color: Palette.paper),
       primaryButtonBackgroundColor: Palette.ink,
-      secondaryButtonLabel: .init(text: words("openFor", state.settings.openMinutes), color: Palette.ink))
+      secondaryButtonLabel: .init(text: settings.map { words("openFor", $0.openMinutes) } ?? words("retry"), color: Palette.ink))
   }
 }

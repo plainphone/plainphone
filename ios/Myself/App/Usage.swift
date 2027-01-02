@@ -16,23 +16,19 @@ struct Usage: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      Text(words("screenTime")).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-      Note(words("pickupNote"))
-      if !model.allowed {
-        Permission()
-      } else if model.preview != nil {
-        Note(words("empty"))
-      } else {
-        DeviceActivityReport(.init("Summary"), filter: filter)
-          .id(date)
-          .onChange(of: phase) { if phase == .active { date = Date() } }
+    if !model.allowed || model.preview != nil {
+      Page(words("screenTime")) {
+        Note(words("pickupNote"))
+        if model.allowed { Note(words("empty")) }
+        else { Permission() }
       }
-      Spacer(minLength: 0)
+    } else {
+      DeviceActivityReport(.init("Summary"), filter: filter)
+        .id(date)
+        .onChange(of: phase) { if phase == .active { date = Date() } }
+        .padding(.horizontal, 22)
+        .background(Color(Palette.paper))
+        .navigationBarTitleDisplayMode(.inline)
     }
-    .padding(.horizontal, 22)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Color(Palette.paper))
-    .navigationBarTitleDisplayMode(.inline)
   }
 }

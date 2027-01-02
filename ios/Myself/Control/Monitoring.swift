@@ -27,25 +27,44 @@ enum Monitoring {
         repeats: true)
     }
 
-    // Only the earliest expiry needs a slot. Its callback schedules the next one.
-    if let deadline = plan.nextDeadline {
-      let second = ceil(deadline.timeIntervalSince1970)
-      let start = Date(timeIntervalSince1970: second)
-      var calendar = Calendar(identifier: .gregorian)
-      calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-      func absolute(_ date: Date) -> DateComponents {
-        calendar.dateComponents([.calendar, .timeZone, .year, .month, .day, .hour, .minute, .second], from: date)
+    let existing = Set(owned(center))
+    var needed = Set(desired.keys)
+    let alarm = plan.nextDeadline.map {
+      DeviceActivityName(prefix + "return.\(ceil($0.timeIntervalSince1970))")
+    }
+    if let alarm { needed.insert(alarm) }
+    let retired = existing.subtracting(needed)
+    if !retired.isEmpty { center.stopMonitoring(Array(retired)) }
+
+    // Starting an ongoing interval can immediately call the monitor.
+    for (name, schedule) in desired {
+      if !existing.contains(name) || center.schedule(for: name) == nil {
+        try center.startMonitoring(name, during: schedule)
       }
-      desired[DeviceActivityName(prefix + "return.\(second)")] = DeviceActivitySchedule(
-        intervalStart: absolute(start), intervalEnd: absolute(start.addingTimeInterval(16 * 60)), repeats: false)
     }
 
-    // Starting a schedule can immediately call the monitor. Keep unchanged schedules alive.
-    let existing = Set(owned(center))
-    let retired = existing.subtracting(desired.keys)
-    if !retired.isEmpty { center.stopMonitoring(Array(retired)) }
-    for (name, schedule) in desired where !existing.contains(name) {
-      try center.startMonitoring(name, during: schedule)
+    guard let deadline = plan.nextDeadline, let alarm else { return }
+    if existing.contains(alarm),
+       ReturnAlarm.matches(center.schedule(for: alarm)?.nextInterval?.start, deadline: deadline) { return }
+    do {
+      try ReturnAlarm.install(at: deadline) { local in
+        let start = ReturnAlarm.start(deadline: deadline, now: Date())
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        func parts(_ date: Date) -> DateComponents {
+          let fields: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+          if local { return Calendar.current.dateComponents(fields, from: date) }
+          return utc.dateComponents(fields.union([.calendar, .timeZone]), from: date)
+        }
+        let schedule = DeviceActivitySchedule(intervalStart: parts(start),
+                                              intervalEnd: parts(start.addingTimeInterval(16 * 60)),
+                                              repeats: false)
+        try center.startMonitoring(alarm, during: schedule)
+        return center.schedule(for: alarm)?.nextInterval?.start
+      }
+    } catch {
+      center.stopMonitoring([alarm])
+      throw error
     }
   }
 }

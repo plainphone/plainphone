@@ -10,6 +10,13 @@ private final class FakeScreenTime: ScreenTimeApplying {
   var alarm: Date?
   var stopped = false
   var rejectNext = false
+  var rejectAlarm = false
+  var prepared = [Plan]()
+
+  func prepare(_ plan: Plan) throws {
+    prepared.append(plan)
+    if rejectAlarm && plan.nextDeadline != nil { throw ReturnAlarm.Failure.unverified }
+  }
 
   func apply(_ plan: Plan) throws {
     if rejectNext {
@@ -42,9 +49,9 @@ final class PauseTests: XCTestCase {
     state.settings.picks = [app, category, site]
   }
 
-  func check(_ seconds: Double = 0, authorized: Bool = true) throws {
+  func check(_ seconds: Double = 0, permission: PermissionState = .approved) throws {
     try state.refresh(at: monday.addingTimeInterval(seconds), calendar: calendar,
-                      authorized: authorized, using: api)
+                      permission: permission, using: api)
   }
 
   func testMidnightUsesStartingWeekdayAndExclusiveEnd() throws {
@@ -76,7 +83,7 @@ final class PauseTests: XCTestCase {
   }
 
   func testMinimumAndReserveOneActivityForReclosing() throws {
-    for end in [0, 14, 1440] {
+    for end in [14, 1440] {
       XCTAssertThrowsError(try Window.compile([Window(start: 0, end: end)]))
     }
     XCTAssertThrowsError(try Window.compile([Window(start: 0, end: 60, days: [])]))
@@ -100,10 +107,9 @@ final class PauseTests: XCTestCase {
     XCTAssertEqual(api.shields, state.settings.picks)
     try check(3600)
     XCTAssertTrue(api.shields.isEmpty)
-    try check(authorized: false)
+    try check(permission: .denied)
     XCTAssertTrue(api.stopped)
-    XCTAssertFalse(state.settings.enabled)
-    state.settings.enabled = true
+    XCTAssertTrue(state.settings.enabled)
     state.settings.picks = []
     try check()
     XCTAssertTrue(api.stopped)
@@ -138,10 +144,12 @@ final class PauseTests: XCTestCase {
     try check(20)
     XCTAssertEqual(api.exceptions, [app])
     XCTAssertEqual(api.shields, [category])
-    state.settings.picks = [site]
+    var changed = state.settings
+    changed.picks = [site]
+    state.update(changed)
     try check(21)
     XCTAssertNil(api.alarm)
-    XCTAssertEqual(state.press(app, at: monday), .close)
+    XCTAssertEqual(state.press(app, at: monday), .waiting)
   }
 
   func testChangeWindowDoesNotCancelOpening() throws {
@@ -171,12 +179,12 @@ final class PauseTests: XCTestCase {
     try check(11)
     api.rejectNext = true
     let now = monday.addingTimeInterval(30)
-    let accepted = try state.applyChange(at: now, calendar: calendar, authorized: true, using: api) {
+    let accepted = try state.applyChange(at: now, calendar: calendar, permission: .approved, using: api) {
       XCTAssertEqual($0.press(site, at: now), .opened)
     }
     XCTAssertFalse(accepted)
     XCTAssertEqual(api.shields, [site, category])
-    XCTAssertTrue(state.waiting(for: site))
+    XCTAssertTrue(state.waiting(for: site, at: now))
     XCTAssertEqual(api.alarm, monday.addingTimeInterval(310))
   }
 
@@ -198,7 +206,7 @@ final class PauseTests: XCTestCase {
     state.settings.enabled = false
     try check(12)
     XCTAssertTrue(api.stopped)
-    XCTAssertFalse(state.waiting(for: site))
+    XCTAssertFalse(state.waiting(for: site, at: monday.addingTimeInterval(12)))
     state.settings.enabled = true
     try check(13)
     XCTAssertEqual(api.shields, [app, site, category])
@@ -215,5 +223,249 @@ final class PauseTests: XCTestCase {
       XCTAssertTrue(api.stopped)
     }
     XCTAssertFalse(PauseState.restore(nil).unreadable)
+  }
+
+  func testAuthorizationChangesNeverChangeTheSwitch() throws {
+    _ = state.press(app, at: monday)
+    try check()
+    let count = api.prepared.count
+    try check(5, permission: .unknown)
+    XCTAssertEqual(api.prepared.count, count)
+    XCTAssertTrue(state.waiting(for: app, at: monday.addingTimeInterval(5)))
+    XCTAssertEqual(api.shields, state.settings.picks)
+    try check(6)
+    XCTAssertEqual(api.shields, state.settings.picks)
+    try check(7, permission: .denied)
+    XCTAssertTrue(api.stopped)
+    XCTAssertTrue(state.settings.enabled)
+    try check(8, permission: .unknown)
+    XCTAssertTrue(api.stopped)
+    try check(9)
+    XCTAssertEqual(api.shields, state.settings.picks)
+  }
+
+  func testOffMarkerWinsEvenWithUnknownPermissionAndStaleFile() throws {
+    _ = state.press(app, at: monday)
+    _ = state.press(app, at: monday.addingTimeInterval(10))
+    let stale = try JSONEncoder().encode(state)
+    state = try PauseState.decode(stale)
+    state.respectOffMarker("current", resuming: "earlier")
+    try check(11, permission: .unknown)
+    XCTAssertTrue(api.stopped)
+    XCTAssertFalse(state.settings.enabled)
+    state.settings.enabled = true
+    state.respectOffMarker("current", resuming: "current")
+    try check(12)
+    XCTAssertNil(api.alarm)
+    XCTAssertEqual(api.shields, [app, category, site])
+  }
+
+  func testExtensionReadingAnOffMarkerCannotReenable() throws {
+    let stale = try JSONEncoder().encode(state)
+    state = try PauseState.decode(stale)
+    state.respectOffMarker("off")
+    XCTAssertEqual(state.press(app, at: monday), .close)
+    try check()
+    XCTAssertTrue(api.stopped)
+    XCTAssertEqual(state.settings.picks, [app, category, site])
+  }
+
+  func testEmptySelectionDoesNotForgetOn() throws {
+    var next = state.settings
+    next.picks = []
+    state.update(next)
+    try check()
+    XCTAssertTrue(api.stopped)
+    XCTAssertTrue(state.settings.enabled)
+    state.settings.picks = [site]
+    try check()
+    XCTAssertEqual(api.shields, [site])
+  }
+
+  func testUnknownAttemptSharedAcrossExtensionsAndCategoryFallback() throws {
+    let second = Pick.category(Data([5]))
+    state.settings.picks.insert(second)
+    let foreign = Pick.category(Data([6]))
+    XCTAssertEqual(state.press(foreign, at: monday), .waiting)
+    state = try PauseState.decode(JSONEncoder().encode(state))
+    XCTAssertTrue(state.waiting(for: .category(Data([7])), at: monday))
+    XCTAssertTrue(state.waiting(for: category, at: monday))
+    XCTAssertEqual(state.press(.category(Data([8])), at: monday.addingTimeInterval(10)), .opened)
+    try check(11)
+    XCTAssertEqual(api.shields, [app, site])
+    XCTAssertEqual(api.exceptions, [category, second])
+    try check(310)
+    XCTAssertEqual(api.shields, state.settings.picks)
+    _ = state.press(category, at: monday.addingTimeInterval(320))
+    _ = state.press(category, at: monday.addingTimeInterval(330))
+    try check(331)
+    XCTAssertEqual(api.shields, [app, site, second])
+  }
+
+  func testUnknownMembersSurviveDecodeAndDoNotRemoveSelectedApps() throws {
+    for member in [Pick.app(Data([7])), .domain(Data([8]))] {
+      XCTAssertEqual(state.press(member, at: monday), .waiting)
+      state.cancel(.app(Data([77])))
+      XCTAssertFalse(state.waiting(for: member, at: monday))
+      _ = state.press(.domain(Data([77])), at: monday)
+      XCTAssertEqual(state.press(member, at: monday.addingTimeInterval(10)), .opened)
+    }
+    state = try PauseState.decode(JSONEncoder().encode(state))
+    try check(11)
+    XCTAssertEqual(api.shields, state.settings.picks)
+    XCTAssertEqual(api.exceptions, [.app(Data([7])), .domain(Data([8]))])
+    var next = state.settings
+    next.picks = [app]
+    state.update(next)
+    XCTAssertEqual(state.press(site, at: monday), .waiting)
+    _ = state.press(site, at: monday.addingTimeInterval(10))
+    state = try PauseState.decode(JSONEncoder().encode(state))
+    try check(11)
+    XCTAssertEqual(api.shields, [app])
+  }
+
+  func testAttemptExpiresAtSixtySecondsEvenWithoutRefresh() throws {
+    for token in [app, .domain(Data([12]))] {
+      _ = state.press(token, at: monday)
+      XCTAssertTrue(state.waiting(for: token, at: monday.addingTimeInterval(59)))
+      XCTAssertFalse(state.waiting(for: token, at: monday.addingTimeInterval(60)))
+      XCTAssertEqual(state.press(token, at: monday.addingTimeInterval(60)), .waiting)
+      try check(120)
+      XCTAssertFalse(state.waiting(for: token, at: monday.addingTimeInterval(61)))
+    }
+  }
+
+  func testBackwardClockDiscardsImpossibleDeadline() throws {
+    state.settings.openMinutes = 15
+    _ = state.press(site, at: monday)
+    _ = state.press(site, at: monday.addingTimeInterval(10))
+    try check(10)
+    XCTAssertNotNil(api.alarm)
+    try check(9)
+    XCTAssertNil(api.alarm)
+    XCTAssertEqual(api.shields, state.settings.picks)
+  }
+
+  func testLimitIsIndependentForEachSet() throws {
+    var picks = Set<Pick>()
+    for n in 0..<50 {
+      let data = Data([UInt8(n)])
+      picks.formUnion([.app(data), .domain(data), .category(data)])
+    }
+    XCTAssertTrue(Settings.fits(picks))
+    for extra in [Pick.app(Data([50])), .domain(Data([50])), .category(Data([50]))] {
+      XCTAssertFalse(Settings.fits(picks.union([extra])))
+    }
+  }
+
+  func testSaveFailureLeavesShieldAndPreviousMonitoringIntact() throws {
+    try check()
+    let now = monday.addingTimeInterval(10)
+    _ = state.press(site, at: monday)
+    XCTAssertThrowsError(try state.applyChange(at: now, calendar: calendar, permission: .approved,
+                                               using: api, persist: { _ in throw CocoaError(.fileWriteOutOfSpace) }) {
+      _ = $0.press(self.site, at: now)
+    })
+    XCTAssertEqual(api.shields, [app, site, category])
+    XCTAssertNil(api.prepared.last?.nextDeadline)
+    XCTAssertTrue(state.waiting(for: site, at: now))
+  }
+
+  func testFailedCleanupWriteStillRestoresExpiredShield() throws {
+    _ = state.press(app, at: monday)
+    _ = state.press(app, at: monday.addingTimeInterval(10))
+    try check(11)
+    XCTAssertFalse(api.shields.contains(app))
+    XCTAssertThrowsError(try state.applyChange(at: monday.addingTimeInterval(310), calendar: calendar,
+                                               permission: .approved, using: api,
+                                               persist: { _ in throw CocoaError(.fileWriteOutOfSpace) }) { _ in })
+    XCTAssertEqual(api.shields, [app, category, site])
+    XCTAssertNil(api.alarm)
+  }
+
+  func testUnrelatedSelectionEditKeepsExistingOpening() throws {
+    _ = state.press(app, at: monday)
+    _ = state.press(app, at: monday.addingTimeInterval(10))
+    var next = state.settings
+    next.picks.remove(site)
+    state.update(next)
+    try check(11)
+    XCTAssertEqual(api.shields, [category])
+    XCTAssertEqual(api.alarm, monday.addingTimeInterval(310))
+  }
+
+  func testLiveUnknownAttemptSurvivesExpiredExactAttempt() {
+    _ = state.press(app, at: monday)
+    _ = state.press(.domain(Data([77])), at: monday.addingTimeInterval(55))
+    let now = monday.addingTimeInterval(65)
+    XCTAssertTrue(state.waiting(for: nil, at: now))
+    XCTAssertTrue(state.waiting(for: app, at: now))
+    XCTAssertEqual(state.press(app, at: now), .opened)
+    XCTAssertFalse(state.waiting(for: nil, at: now))
+  }
+
+  func testUnverifiedAlarmNeverSavesOrOpens() throws {
+    try check()
+    _ = state.press(app, at: monday)
+    api.rejectAlarm = true
+    let now = monday.addingTimeInterval(10)
+    let accepted = try state.applyChange(at: now, calendar: calendar, permission: .approved,
+                                         using: api, persist: { _ in XCTFail("Unverified opening saved") }) {
+      XCTAssertEqual($0.press(self.app, at: now), .opened)
+    }
+    XCTAssertFalse(accepted)
+    XCTAssertEqual(api.shields, [app, site, category])
+    XCTAssertTrue(state.waiting(for: app, at: now))
+    XCTAssertNil(api.prepared.last?.nextDeadline)
+  }
+
+  func testOversizedSelectionAndExceptionsPreservePreviousShield() throws {
+    state.settings.picks = [category]
+    try check()
+    let apps = (0...50).map { Pick.app(Data([UInt8($0)])) }
+    XCTAssertThrowsError(try state.applyChange(at: monday, calendar: calendar, permission: .approved,
+                                               using: api) { $0.settings.picks = Set(apps) })
+    XCTAssertEqual(state.settings.picks, [category])
+    for member in apps {
+      _ = state.press(member, at: monday)
+      _ = state.press(member, at: monday.addingTimeInterval(10))
+    }
+    XCTAssertThrowsError(try check(11))
+    XCTAssertEqual(api.shields, [category])
+    XCTAssertTrue(api.exceptions.isEmpty)
+  }
+
+  func testReturnAlarmStartsAfterDeadlineEvenWhenRegistrationIsLate() {
+    XCTAssertEqual(ReturnAlarm.start(deadline: monday, now: monday.addingTimeInterval(-30)),
+                   monday.addingTimeInterval(2))
+    XCTAssertEqual(ReturnAlarm.start(deadline: monday, now: monday.addingTimeInterval(0.5)),
+                   monday.addingTimeInterval(3))
+  }
+
+  func testReturnAlarmRequiresVerifiedStartAndRetriesInLocalTime() throws {
+    let deadline = monday
+    var modes = [Bool]()
+    try ReturnAlarm.install(at: deadline) { local in
+      modes.append(local)
+      return local ? deadline.addingTimeInterval(60) : nil
+    }
+    XCTAssertEqual(modes, [false, true])
+    XCTAssertThrowsError(try ReturnAlarm.install(at: deadline) { local in
+      deadline.addingTimeInterval(local ? -61 : 3600)
+    })
+    modes.removeAll()
+    try ReturnAlarm.install(at: deadline) { local in
+      modes.append(local)
+      return deadline
+    }
+    XCTAssertEqual(modes, [false])
+  }
+
+  func testEqualTimesCoverOneDayStartingOnChosenWeekday() throws {
+    let day = Window(start: 0, end: 0, days: [2])
+    XCTAssertTrue(day.contains(monday, calendar))
+    XCTAssertFalse(day.contains(monday.addingTimeInterval(11 * 3600), calendar))
+    XCTAssertEqual(try Window.compile([day]), [Interval(start: 1440, end: 2880)])
+    XCTAssertEqual(try Window.compile([Window(start: 0, end: 0)]), [])
   }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import Combine
 import FamilyControls
 import SwiftUI
 
@@ -14,6 +15,13 @@ struct Plainphone: App {
       NavigationStack(path: $path) {
         Group {
           if !model.ready { ProgressView() }
+          else if model.loadFailed {
+            Page("Plainphone") {
+              if let notice = model.notice { Note(notice) }
+              Button(words("retry")) { model.load() }.buttonStyle(Pill())
+              Button(words("turnOff")) { model.stop() }.frame(minHeight: 44)
+            }
+          }
           else if model.settings.setupComplete { Home() }
           else { Setup() }
         }
@@ -31,6 +39,9 @@ struct Plainphone: App {
       .environment(model)
       .tint(Color(Palette.ink))
       .transaction { if reduceMotion { $0.disablesAnimations = true } }
+      .onReceive(AuthorizationCenter.shared.$authorizationStatus.dropFirst().receive(on: DispatchQueue.main)) { _ in
+        if phase == .active { model.load() }
+      }
       .onChange(of: phase, initial: true) {
         if phase == .active {
           let first = !model.ready
@@ -47,18 +58,30 @@ enum Route: String, Hashable { case choices, times, pause, usage, feedback, abou
 struct Home: View {
   @Environment(Model.self) private var model
   private var enabled: Binding<Bool> {
-    Binding(get: { model.settings.enabled }, set: { value in model.save { $0.enabled = value } })
+    Binding(get: { model.settings.enabled }, set: { value in
+      if value { model.save { $0.enabled = true } }
+      else { model.stop() }
+    })
   }
 
   var body: some View {
     Page("Plainphone") {
       Card {
-        Toggle(isOn: enabled) {
+        HStack {
           Text(model.settings.enabled ? words("on") : words("off")).font(.title.bold())
+            .accessibilityHidden(true)
+          Spacer()
+          Toggle(words("pauses"), isOn: enabled)
+            .labelsHidden()
+            .toggleStyle(SwitchToggleStyle(tint: Palette.signal))
+            .overlay {
+              if model.settings.enabled {
+                Capsule().stroke(Color(white: 0.08), lineWidth: 2).allowsHitTesting(false)
+              }
+            }
+            .frame(minHeight: 44)
         }
-        .toggleStyle(SwitchToggleStyle(tint: Palette.signal))
-        .accessibilityLabel(words("pauses"))
-        .disabled(!model.allowed || model.settings.picks.isEmpty)
+        .disabled(!model.settings.enabled && (!model.allowed || model.settings.picks.isEmpty))
         .padding(.vertical, 16)
       }
       if let notice = model.notice { Note(notice) }
@@ -90,8 +113,12 @@ struct About: View {
     Page(words("about")) {
       Text("Plainphone \(version)").font(.title2.bold())
       Note(words("license"))
+      Link(words("source"), destination: URL(string: "https://github.com/plainphone/plainphone")!)
+        .frame(minHeight: 44)
       Text(words("privacy")).font(.title2.bold())
       Note(words("private"))
+      Link(words("policy"), destination: URL(string: "https://plainphone.org/privacy/")!)
+        .frame(minHeight: 44)
       Text(words("limits")).font(.title2.bold())
       Note(words("freedom"))
     }

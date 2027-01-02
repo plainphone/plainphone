@@ -79,6 +79,8 @@ struct SummaryView: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
+        Text(words("screenTime")).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+        Text(words("pickupNote")).foregroundStyle(Color(Palette.pencil))
         totals(words("today"), usage.today)
         totals(words("week"), usage.week)
         if !usage.applications.isEmpty {

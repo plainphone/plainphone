@@ -201,7 +201,7 @@ targets:
   MyselfMonitor:
     type: app-extension
     platform: iOS
-    sources: [Myself/Monitor, Myself/Shared, Myself/Control]
+    sources: [Myself/Monitor, Myself/Control]
     dependencies:
       - target: PlainphoneMyselfCore
         embed: false
@@ -253,7 +253,7 @@ targets:
   MyselfAction:
     type: app-extension
     platform: iOS
-    sources: [Myself/Action, Myself/Shared, Myself/Control]
+    sources: [Myself/Action, Myself/Control]
     dependencies:
       - target: PlainphoneMyselfCore
         embed: false

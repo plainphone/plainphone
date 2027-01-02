@@ -44,6 +44,9 @@ iPhone, pick your team under Signing & Capabilities; the dev host uses bundle ID
 Store app. Use a test family, never a real child's Apple Account.
 
 The script checks the six-language string catalog and runs both schemes in sequence.
+The Myself tests exercise authorization transitions, token fallback, selection limits,
+failed writes and return-alarm verification. App Group locking, actual shield scope and
+callback timing still require the [real-device checks](../docs/ios/myself.md#test-on-a-real-iphone).
 To run just the Foundation tests from the repository root, use
 `cd ios/Myself && swift test --scratch-path ../build/core -j 2`.
 Run `python3 ios/scripts/check-myself-strings.py` from the repository root to check translations.

@@ -7,8 +7,9 @@
 four extensions and links `PlainphoneMyselfCore`. Its Foundation-only state machine can later
 be linked into a combined app. Individual authorization, selected tokens, local times and
 temporary openings belong to this role. There is no pairing, server, React Native runtime,
-push service or location extension in the first release. Its only handoff is a user-initiated
-mail or share action. Usage data stays inside the Device Activity Report extension.
+push service or location extension in the first release. Users can hand feedback to Mail
+or the share sheet and open the privacy policy and source code through the system URL handler.
+Usage data stays inside the Device Activity Report extension.
 
 ## Roadmap for Parent and Child
 

@@ -20,11 +20,15 @@ final class ActionExtension: ShieldActionDelegate {
   }
 
   private func respond(_ action: ShieldAction, _ pick: Pick?) -> ShieldActionResponse {
-    guard let pick else { return .close }
+    let opening = action == .secondaryButtonPressed
+    guard let pick else {
+      Session.openingError = opening ? .unavailable : nil
+      return opening ? .defer : .close
+    }
     do {
       var result = ShieldActionResponse.close
       _ = try Session.change { state, now in
-        if action == .secondaryButtonPressed {
+        if opening {
           switch state.press(pick, at: now) {
           case .waiting: result = .defer
           case .opened: result = .none
@@ -34,7 +38,14 @@ final class ActionExtension: ShieldActionDelegate {
           state.cancel(pick)
         }
       }
+      Session.openingError = nil
       return result
-    } catch { return .close }
+    } catch PauseState.Failure.limit {
+      Session.openingError = opening ? .limit : nil
+      return opening ? .defer : .close
+    } catch {
+      Session.openingError = opening ? .unavailable : nil
+      return opening ? .defer : .close
+    }
   }
 }

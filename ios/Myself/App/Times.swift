@@ -46,12 +46,11 @@ struct Times: View {
       }
       if let notice = model.notice { Note(notice) }
       Button(setup ? words("done") : words("save")) {
-        model.save {
+        model.save(completion: { if !setup { dismiss() } }) {
           $0.always = always
           if !always { $0.windows = windows }
           if setup { $0.enabled = true; $0.setupComplete = true }
         }
-        if !setup && model.notice == nil { dismiss() }
       }
       .buttonStyle(Pill()).disabled(error != nil).opacity(error == nil ? 1 : 0.45)
     }

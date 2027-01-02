@@ -46,7 +46,7 @@ public struct Window: Codable, Equatable, Identifiable {
     for window in windows {
       guard (0..<1440).contains(window.start), (0..<1440).contains(window.end),
             !window.days.isEmpty, window.days.isSubset(of: 1...7) else { throw Invalid.time }
-      let duration = (window.end - window.start + 1440) % 1440
+      let duration = window.end > window.start ? window.end - window.start : 1440 + window.end - window.start
       guard duration >= 15 else { throw Invalid.time }
       for day in window.days {
         let start = (day - 1) * 1440 + window.start
