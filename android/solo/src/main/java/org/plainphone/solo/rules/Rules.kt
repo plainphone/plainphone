@@ -3,6 +3,7 @@
 package org.plainphone.solo.rules
 
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.ZonedDateTime
 
 enum class Mode { ALWAYS, TIMES }
@@ -44,6 +45,13 @@ data class Rules(
     }
 
     fun inSchedule(now: ZonedDateTime) = mode == Mode.ALWAYS || windows.any { it.contains(now) }
+
+    /** Milliseconds until the next chosen time begins, or null without one. */
+    fun untilSchedule(now: ZonedDateTime): Long? = if (mode == Mode.ALWAYS) null else (0L..7L).flatMap { day ->
+        windows.filter { now.dayOfWeek.plus(day) in it.days }
+            .map { now.toLocalDate().plusDays(day).atTime(it.start / 60, it.start % 60).atZone(now.zone) }
+    }.map { Duration.between(now, it).toMillis() }.filter { it > 0 }.minOrNull()
+
     fun isPaused(pkg: String, now: ZonedDateTime, never: NeverPause = NeverPause()) =
         enabled && pkg in picked && pkg !in never && inSchedule(now)
 }

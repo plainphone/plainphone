@@ -48,11 +48,42 @@ class SitesTest {
         }
     }
 
+    @Test fun banksPublicServicesAndSharedEndingsCannotBeAdded() {
+        val never = listOf("mitid.dk", "www.nemlog-in.dk", "https://post.borger.dk/a", "skat.dk", "sundhed.dk", "e-boks.com",
+            "e-boks.dk", "danskebank.dk", "netbank.nordea.dk", "jyskebank.dk", "sydbank.dk", "nykredit.dk", "al-bank.dk",
+            "lunar.app", "spks.dk", "mit.sparnord.dk", "mobilepay.dk", "betaling.dk")
+        for (shown in never) {
+            assertNull(shown, typedSite(shown))
+            val host = requireNotNull(host(shown))
+            assertNull(shown, Sites.at(host, setOf(host, host.substringAfter('.'))))
+        }
+        for (shared in listOf("co.uk", "www.co.uk", "com.au", "co.jp", "org.uk", "gouv.fr")) assertNull(shared, typedSite(shared))
+        for (fine in listOf("bbc.co.uk", "abc.net.au", "notmitid.dk", "mitid.dk.example.com", "t.co"))
+            assertEquals(fine, typedSite(fine))
+    }
+
+    @Test fun goingElsewhereIsNotOfferedAgainRightAway() {
+        assertTrue(Openings.canSwitch("Tumblr", 1000))
+        Openings.switch("Tumblr", 1000)
+        assertEquals(20_000, Openings.left("Tumblr", 1000))
+        assertFalse(Openings.canSwitch("Tumblr", 21_000))
+        assertTrue(Openings.canSwitch("Imgur", 21_000))
+        assertTrue(Openings.canSwitch("Tumblr", 601_000))
+    }
+
+    @Test fun callsKeepFiveQuietSeconds() {
+        assertTrue(Calls.blocked(true, 1000))
+        assertTrue(Calls.blocked(false, 9000))
+        assertEquals(5000, Calls.quietLeft(9000))
+        assertTrue(Calls.blocked(false, 13_999))
+        assertFalse(Calls.blocked(false, 14_000))
+    }
+
     @Test fun openingsEnd() {
         Openings.open("X", 1000, now = 5000)
-        assertTrue(Openings.isOpen("X", 5999))
-        assertFalse(Openings.isOpen("X", 6000))
-        assertFalse(Openings.isOpen("Instagram", 5500))
+        assertEquals(1, Openings.left("X", 5999))
+        assertEquals(0, Openings.left("X", 6000))
+        assertTrue(Openings.left("Instagram", 5500) <= 0)
     }
 
     private fun xml(file: String) = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(file)).documentElement

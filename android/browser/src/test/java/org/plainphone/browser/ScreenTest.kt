@@ -2,13 +2,17 @@
 // Copyright 2027 The Plainphone authors
 package org.plainphone.browser
 
+import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.media.AudioManager
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,6 +21,22 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowAccessibilityService
+import org.robolectric.util.ReflectionHelpers
+
+@Implements(AccessibilityService::class)
+internal class FakeService : ShadowAccessibilityService() {
+    var disabled = 0
+    @Implementation fun disableSelf() { disabled++ }
+
+    /** The front window can belong to any app, so nothing may ask for it. */
+    var frontAsked = 0
+    @Implementation override fun getRootInActiveWindow(): AccessibilityNodeInfo? { frontAsked++; return null }
+    @Implementation(minSdk = 33) fun getRootInActiveWindow(@Suppress("UNUSED_PARAMETER") strategy: Int) = getRootInActiveWindow()
+}
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -32,6 +52,11 @@ class ScreenTest {
             var list by remember { mutableStateOf(own) }
             BrowserTheme { Home(solo, list, consent, running, { list = it; read(it) }, {}, off, settings) }
         }
+    }
+
+    @Before fun forgetCalls() {
+        Calls.blocked(true, -10_000)
+        Calls.blocked(false, -10_000)
     }
 
     @Test fun consentComesFirstAndNoIsRemembered() {
@@ -65,6 +90,33 @@ class ScreenTest {
         assertTrue(off)
     }
 
+    @Test @Config(shadows = [FakeService::class])
+    fun turnOffDisablesTheServiceButReadingDoesNot() {
+        Choices(context).consent = true
+        val service = Robolectric.buildService(SiteService::class.java).create()
+        ReflectionHelpers.callInstanceMethod<Unit>(service.get(), "onServiceConnected")
+        val shadow = Shadow.extract<FakeService>(service.get())
+        compose.setContent { BrowserTheme { Screen() } }
+        compose.onNodeWithText("What the app reads").performScrollTo().performClick()
+        compose.onNodeWithText("Back").performScrollTo().performClick()
+        assertEquals(0, shadow.disabled)
+        compose.onNodeWithText("Turn off").performScrollTo().performClick()
+        assertEquals(1, shadow.disabled)
+        assertEquals(true, Choices(context).consent)
+        service.destroy()
+    }
+
+    @Test fun goingElsewhereIsNotAlwaysOffered() {
+        var again by mutableStateOf(false)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { BrowserTheme { Pause("Instagram", solo, true, {}, if (again) null else ({})) {} } }
+        compose.onNodeWithText("Go to another page (20 seconds)").assertExists()
+        again = true
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Go to another page (20 seconds)").assertDoesNotExist()
+        compose.onNodeWithText("Not now").assertExists()
+    }
+
     @Test fun choicesFromSoloAreShownButNotChangedHere() {
         home()
         compose.onNode(hasText("Instagram") and isToggleable()).performScrollTo().assertIsOn().assertIsNotEnabled()
@@ -91,6 +143,33 @@ class ScreenTest {
         assertNull(Solo.read(context))
     }
 
+    @Test fun neverSaysOnWithoutSolo() {
+        home(solo = null, running = true)
+        compose.onNodeWithText("Off").assertExists()
+        compose.onNodeWithText("On").assertDoesNotExist()
+        compose.onNodeWithText("Turn off").assertExists()
+    }
+
+    @Test fun readingWhatTheAppReadsChangesNothing() {
+        Choices(context).consent = true
+        compose.setContent { BrowserTheme { Screen() } }
+        compose.onNodeWithText("What the app reads").performScrollTo().performClick()
+        compose.onNodeWithText("address bar", substring = true).assertExists()
+        compose.onNodeWithText("Yes, allow it").assertDoesNotExist()
+        assertEquals(true, Choices(context).consent)
+        compose.onNodeWithText("Back").performScrollTo().performClick()
+        compose.onNodeWithText("Turn on").assertExists()
+    }
+
+    @Test fun aBankIsRefusedWithAReason() {
+        var own = emptySet<String>()
+        home(read = { own = it })
+        compose.onNode(hasSetTextAction()).performScrollTo().performTextInput("www.danskebank.dk")
+        compose.onNodeWithText("This website never gets a pause.").performScrollTo().assertExists()
+        compose.onNodeWithText("Add danskebank.dk").assertDoesNotExist()
+        assertEquals(emptySet<String>(), own)
+    }
+
     @Test fun pauseWaitsBeforeOpening() {
         compose.mainClock.autoAdvance = false
         var opened = false
@@ -110,6 +189,9 @@ class ScreenTest {
         assertTrue(ringing.get().isFinishing)
         assertFalse(PauseActivity.showing)
         audio.mode = AudioManager.MODE_NORMAL
+        PauseActivity.request = PauseActivity.Request("Instagram", solo)
+        assertTrue(Robolectric.buildActivity(PauseActivity::class.java).setup().get().isFinishing)
+        SystemClock.setCurrentTimeMillis(SystemClock.uptimeMillis() + 5000)
         PauseActivity.request = PauseActivity.Request("Instagram", solo)
         val quiet = Robolectric.buildActivity(PauseActivity::class.java).setup()
         assertFalse(quiet.get().isFinishing)

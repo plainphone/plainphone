@@ -55,6 +55,12 @@ class RulesProviderTest {
             val answer = requireNotNull(ask(BROWSER, ours))
             assertFalse(answer.getBoolean("now"))
             assertEquals(rules.enabled, answer.getBoolean("on"))
+            assertFalse(answer.containsKey("next"))
         }
+        val later = java.time.ZonedDateTime.now().plusHours(2)
+        val start = later.hour * 60 + later.minute
+        Store(app).save(Rules(true, setOf("a"), mode = Mode.TIMES,
+            windows = listOf(Window(start, (start + 1) % 1440, setOf(later.dayOfWeek)))))
+        assertTrue(requireNotNull(ask(BROWSER, ours)).getLong("next") in 1..3 * 3_600_000L)
     }
 }

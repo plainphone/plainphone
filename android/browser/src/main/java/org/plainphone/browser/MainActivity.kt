@@ -73,11 +73,16 @@ fun Screen(refresh: Int = 0) {
 @Composable
 fun Consent(answer: (Boolean) -> Unit) = Page {
     Title(stringResource(R.string.consent_title))
+    ConsentText()
+    Primary(stringResource(R.string.consent_yes)) { answer(true) }
+    Secondary(stringResource(R.string.consent_no)) { answer(false) }
+}
+
+@Composable
+private fun ConsentText() {
     Text(stringResource(R.string.consent_what))
     Text(stringResource(R.string.consent_why))
     Text(stringResource(R.string.consent_not))
-    Primary(stringResource(R.string.consent_yes)) { answer(true) }
-    Secondary(stringResource(R.string.consent_no)) { answer(false) }
 }
 
 @Composable
@@ -89,6 +94,13 @@ fun Home(
     var guide by rememberSaveable { mutableStateOf(false) }
     BackHandler(guide) { guide = false }
     if (running) guide = false
+    var reading by rememberSaveable { mutableStateOf(false) }
+    BackHandler(reading) { reading = false }
+    if (reading) return Page {
+        Title(stringResource(R.string.read_consent))
+        ConsentText()
+        Secondary(stringResource(R.string.back)) { reading = false }
+    }
     if (guide) return Page {
         Title(stringResource(R.string.turn_on))
         Text(stringResource(R.string.guide))
@@ -98,7 +110,7 @@ fun Home(
     }
     Page {
         Text(stringResource(R.string.app_name), color = quiet, style = MaterialTheme.typography.labelLarge)
-        Title(stringResource(if (running && consent) R.string.on else R.string.off))
+        Title(stringResource(if (running && consent && solo != null) R.string.on else R.string.off))
         Text(stringResource(when {
             !consent -> R.string.no_consent
             solo == null -> R.string.no_solo
@@ -119,7 +131,7 @@ fun Home(
         HorizontalDivider()
         Section(stringResource(R.string.limits))
         Text(stringResource(R.string.limits_info))
-        if (consent) TextButton(ask) { Text(stringResource(R.string.read_consent)) }
+        if (consent) TextButton({ reading = true }) { Text(stringResource(R.string.read_consent)) }
         Text(BuildConfig.VERSION_NAME, color = quiet)
     }
 }
@@ -148,6 +160,7 @@ private fun Sites(solo: Solo?, own: Set<String>, save: (Set<String>) -> Unit) {
 
     Section(stringResource(R.string.sites))
     val address = typedSite(typed)
+    val never = host(typed)?.let(Sites::neverPause) == true
     val covered = address?.let { a -> Sites.known.find { it.covers(a) } }
     fun add() {
         val new = covered?.domains?.first() ?: address ?: return
@@ -167,8 +180,8 @@ private fun Sites(solo: Solo?, own: Set<String>, save: (Set<String>) -> Unit) {
         found.forEach { key(it.name) { Row(it) } }
         if (address != null && covered == null && address !in own) {
             Secondary(stringResource(R.string.add_site, address), ::add)
-        } else if (found.isEmpty()) {
-            Text(stringResource(if (address in own) R.string.already else R.string.type_address),
+        } else if (never || found.isEmpty()) {
+            Text(stringResource(if (never) R.string.never else if (address in own) R.string.already else R.string.type_address),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = quiet)
         }
         return

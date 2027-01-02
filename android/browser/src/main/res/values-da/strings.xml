@@ -5,9 +5,9 @@
     <string name="service_summary">Viser en pause på de hjemmesider, du vælger</string>
     <string name="service_info">Læser adressen i Vivaldi, Chrome, Firefox og Samsung Internet for at vise en pause på de hjemmesider, du vælger. Adressen bliver ikke gemt eller sendt. Appen har ikke adgang til internettet.</string>
     <string name="consent_title">Må appen læse adressen i din browser?</string>
-    <string name="consent_what">Plainphone Browser bruger Androids tilgængelighedstjeneste til at se, hvilken hjemmeside der er åben i Vivaldi, Chrome, Firefox og Samsung Internet. Den læser kun adresselinjen og bruger kun hjemmesidens navn, for eksempel instagram.com.</string>
+    <string name="consent_what">Plainphone Browser bruger Androids tilgængelighedstjeneste til at se, hvilken hjemmeside der er åben i Vivaldi, Chrome, Firefox og Samsung Internet. Android giver appen besked, når noget ændrer sig i de browsere, og kan sende dele af siden med. Appen ser kun på adresselinjen og bruger kun hjemmesidens navn, for eksempel instagram.com.</string>
     <string name="consent_why">Det bruges kun til én ting: at vise din pause, når du åbner en hjemmeside, du har valgt.</string>
-    <string name="consent_not">Adressen sammenlignes på telefonen og glemmes igen. Den bliver ikke gemt, sendt eller delt. Sider, adgangskoder og andre apps bliver ikke læst. Appen har ikke adgang til internettet.</string>
+    <string name="consent_not">Adressen sammenlignes på telefonen og glemmes igen. Den bliver ikke gemt, sendt eller delt. Appen bruger ikke sider eller adgangskoder, og den læser ikke andre apps. Appen har ikke adgang til internettet.</string>
     <string name="consent_yes">Ja, det må den</string>
     <string name="consent_no">Nej tak</string>
     <string name="no_consent">Du har sagt nej, så intet bliver læst.</string>
@@ -31,8 +31,9 @@
     <string name="add_site">Tilføj %1$s</string>
     <string name="already">Står allerede på listen.</string>
     <string name="type_address">Skriv en hel adresse, for eksempel eksempel.dk.</string>
+    <string name="never">Den hjemmeside får aldrig pause.</string>
     <string name="limits">Det kan den ikke</string>
-    <string name="limits_info">Den virker kun i de fire browsere. Den ser ikke hjemmesider, der åbnes inde i andre apps, for eksempel links i Facebook. Skjuler browseren adresselinjen, kan pausen komme senere.</string>
+    <string name="limits_info">Den virker kun i de fire browsere. Et link, du åbner i en anden app, får kun pause, hvis det åbner i en af dem. Apps som Facebook kan selv vise hjemmesider, og dem ser den ikke. Skjuler browseren adresselinjen, kan pausen komme senere.</string>
     <string name="moment">Tag en kort pause</string>
     <string name="why">Hvorfor åbner du den?</string>
     <string name="open_in">Åbn om %1$d sek.</string>
