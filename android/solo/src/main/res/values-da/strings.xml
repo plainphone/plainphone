@@ -195,4 +195,8 @@
     <string name="show_remember">En linje at huske på forsiden</string>
     <string name="one_line">Én linje</string>
     <string name="tick_off">Kryds af</string>
+    <string name="instead">I stedet: %1$s</string>
+    <string name="instead_title">Gør noget andet</string>
+    <string name="instead_info">Skriv op til fem ting, du hellere vil. Pausen viser én ad gangen.</string>
+    <string name="suggestion">Forslag %1$d</string>
 </resources>

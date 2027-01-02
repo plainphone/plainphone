@@ -182,6 +182,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
                     R.string.schedule -> Schedule(rules, ::save)
                     R.string.pause -> {
                         PauseSettings(rules, ::save)
+                        InsteadSettings()
                         Link(stringResource(R.string.notifications)) {
                             context.tryStart(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))

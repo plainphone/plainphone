@@ -59,6 +59,8 @@ The optional home screen can show up to two widgets from other apps, and none at
 
 **Remember** is one line of up to 120 characters on the optional home screen. It is off at first. Tap it to write and tick it off to remove it. The text stays on the phone and is never part of a saved copy.
 
+**Do something else** lets you write up to five short suggestions of your own under **The pause**. Each pause shows one of them, the next one every time. Nothing is shown until you write one.
+
 ## Checks on a phone
 
 1. Install a debug APK built using the [build instructions](#build). Skip each permission. Check that the dashboard and screen-time page explain usage access before opening Settings, then grant access. Check both choices for notifications. Open battery settings and Plainphone’s app settings from the battery tip. Some phones also need auto launch or background activity enabled.

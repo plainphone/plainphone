@@ -196,4 +196,8 @@
     <string name="show_remember">A line to remember on the front</string>
     <string name="one_line">One line</string>
     <string name="tick_off">Tick off</string>
+    <string name="instead">Instead: %1$s</string>
+    <string name="instead_title">Do something else</string>
+    <string name="instead_info">Write up to five things you would rather do. The pause shows one at a time.</string>
+    <string name="suggestion">Suggestion %1$d</string>
 </resources>

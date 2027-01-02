@@ -195,4 +195,8 @@
     <string name="show_remember">Eine Zeile zum Merken auf der ersten Seite</string>
     <string name="one_line">Eine Zeile</string>
     <string name="tick_off">Abhaken</string>
+    <string name="instead">Stattdessen: %1$s</string>
+    <string name="instead_title">Etwas anderes tun</string>
+    <string name="instead_info">Schreib bis zu fünf Dinge auf, die du lieber tun möchtest. Die Pause zeigt jeweils eins.</string>
+    <string name="suggestion">Vorschlag %1$d</string>
 </resources>

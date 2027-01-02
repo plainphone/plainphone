@@ -195,4 +195,8 @@
     <string name="show_remember">En rad att komma ihåg på framsidan</string>
     <string name="one_line">En rad</string>
     <string name="tick_off">Bocka av</string>
+    <string name="instead">I stället: %1$s</string>
+    <string name="instead_title">Gör något annat</string>
+    <string name="instead_info">Skriv upp till fem saker du hellre vill göra. Pausen visar en i taget.</string>
+    <string name="suggestion">Förslag %1$d</string>
 </resources>

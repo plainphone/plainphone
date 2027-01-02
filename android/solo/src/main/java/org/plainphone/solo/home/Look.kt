@@ -48,6 +48,7 @@ data class Look(
     val errands: List<String> = emptyList(),
     val remember: Boolean = false,
     val note: String = "",
+    val instead: List<String> = emptyList(),
 ) {
     /** The apps that never pause. A copy in another profile does not free the one in this profile. */
     val free get() = errands.filter { '@' !in it }.mapTo(HashSet()) { it.substringBefore('/') }
@@ -65,6 +66,9 @@ data class Look(
 
     fun write(text: String) = copy(note = text.short(NOTE))
 
+    fun suggest(list: List<String>) =
+        copy(instead = list.map { it.short(SUGGESTION).trim() }.filter { it.isNotEmpty() }.take(SUGGESTIONS))
+
     fun put(folder: Folder) = copy(folders = if (folders.any { it.id == folder.id }) {
         folders.map { if (it.id == folder.id) folder else it }
     } else folders + folder)
@@ -76,11 +80,14 @@ data class Look(
         })).put("left", left.name).put("right", right.name).put("search", search)
         .put("widgets", JSONArray(widgets.map { JSONObject().put("id", it.id).put("height", it.height) }))
         .put("errands", JSONArray(errands)).put("remember", remember).put("note", note)
+        .put("instead", JSONArray(instead))
 
     companion object {
         val scales = listOf(100, 120, 140)
         const val MOST = 500
         const val NOTE = 120
+        const val SUGGESTIONS = 5
+        const val SUGGESTION = 60
         private const val LONGEST = 100
 
         /** One unreadable value falls back to its default and leaves the rest alone. */
@@ -115,6 +122,7 @@ data class Look(
                 errands = field(d.errands) { o.getJSONArray("errands").strings().distinct() },
                 remember = field(d.remember) { o.getBoolean("remember") },
                 note = field(d.note) { o.getString("note").short(NOTE) },
+                instead = field(d.instead) { d.suggest(o.getJSONArray("instead").strings()).instead },
             )
         }
     }

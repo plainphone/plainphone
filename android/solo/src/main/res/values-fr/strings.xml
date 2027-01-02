@@ -203,4 +203,8 @@
     <string name="show_remember">Un pense-bête sur la première page</string>
     <string name="one_line">Une ligne</string>
     <string name="tick_off">Cocher</string>
+    <string name="instead">À la place : %1$s</string>
+    <string name="instead_title">Faire autre chose</string>
+    <string name="instead_info">Notez jusqu’à cinq choses que vous préférez faire. La pause en montre une à la fois.</string>
+    <string name="suggestion">Idée %1$d</string>
 </resources>

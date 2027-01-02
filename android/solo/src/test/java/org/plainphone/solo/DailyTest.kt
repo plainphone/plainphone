@@ -18,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.plainphone.solo.home.*
+import org.plainphone.solo.pause.*
 import org.plainphone.solo.rules.*
 import org.plainphone.solo.ui.*
 import org.robolectric.RobolectricTestRunner
@@ -149,6 +150,33 @@ class DailyTest {
         assertEquals("x".repeat(119), Look.parse(whole.json().put("note", "x".repeat(119) + "\uD83D\uDE00").toString()).note)
     }
 
+    @Test fun suggestionsTakeTurns() {
+        assertNull(app.suggestion())
+        LookStore(app).save(Look().suggest(listOf(" read ", "", "walk", "tea")))
+        assertEquals(listOf("read", "walk", "tea"), LookStore(app).read().instead)
+        val seen = List(6) { app.suggestion() }
+        assertEquals(setOf("read", "walk", "tea"), seen.take(3).toSet())
+        assertEquals(seen.take(3), seen.drop(3))
+    }
+
+    @Test fun suggestionsAreKeptShortAndReadWithCare() {
+        val whole = Look(search = false).suggest(List(7) { "$it".repeat(80) })
+        assertEquals(List(5) { "$it".repeat(60) }, whole.instead)
+        assertEquals(whole, Look.parse(whole.json().toString()))
+        assertEquals(whole.copy(instead = emptyList()), Look.parse(whole.json().put("instead", "no").toString()))
+        assertEquals(whole, Backup.read(Backup.write(Rules(), whole), Rules())?.second)
+    }
+
+    @Test fun suggestionsAreWrittenInTheSettings() {
+        compose.setContent { SoloTheme { Page { InsteadSettings() } } }
+        for ((i, text) in listOf("read", "walk", "tea", "call", "nap").withIndex()) {
+            compose.onNodeWithText("Suggestion ${i + 1}").performScrollTo().performTextInput(text)
+        }
+        compose.onNodeWithText("Suggestion 6").assertDoesNotExist()
+        compose.onNodeWithText("walk").performTextClearance()
+        compose.runOnIdle { assertEquals(listOf("read", "tea", "call", "nap"), LookStore(app).read().instead) }
+    }
+
     @Test fun errandsFromTheSettingsSaveAndLeaveThePickers() {
         LookStore(app).save(Look(errands = listOf("chat@12")))
         var told = 0
@@ -185,10 +213,13 @@ class DailyTest {
 
     private val full get() = Look(errands = listOf(apps[7].id, apps[9].id), remember = true,
         note = "Køb mælk, hent pakken og ring til tandlægen om en ny tid til kontrol i næste uge, helst om formiddagen")
-    private val places = listOf("front", "folder:errands", "edit:errands", "look")
+        .suggest(listOf("læs to sider i den bog, der har ligget på natbordet siden maj"))
+    private val places = listOf("front", "folder:errands", "edit:errands", "look", "pause", "instead")
 
     @Composable
     private fun Place(place: String) = when (place) {
+        "pause" -> Pause("Mossly", Rules(), 3, true, {}, instead = look.instead.first()) {}
+        "instead" -> Page { InsteadSettings() }
         "look" -> Page { LookChoices(look, apps) {} }
         else -> Launcher(apps, rules, look, now, null, actions, 0, if (place == "front") emptyList() else listOf(place))
     }
@@ -214,5 +245,6 @@ class DailyTest {
         ("2-husk" to "front") to Look(remember = true, note = "Ring til tandlægen før kl. 12"),
         ("2-husk-tom" to "front") to Look(remember = true),
         ("2-husk-skriv" to "note") to Look(remember = true, note = "Ring til tandlægen før kl. 12"),
+        ("3-pause" to "pause") to Look().suggest(listOf("læs to sider")),
     )
 }

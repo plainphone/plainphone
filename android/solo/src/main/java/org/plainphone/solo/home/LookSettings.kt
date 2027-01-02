@@ -5,6 +5,8 @@ package org.plainphone.solo.home
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -12,6 +14,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import org.plainphone.solo.R
 import org.plainphone.solo.rules.Store
@@ -74,6 +78,24 @@ fun LookChoices(look: Look, apps: List<App>, change: ((Look) -> Look) -> Unit) {
             val name = look.names[id] ?: apps.find { it.id == id || it.pkg == id.substringBefore('@').substringBefore('/') }?.name ?: id
             Link(stringResource(R.string.show_again, name)) { change { it.hide(id, false) } }
         }
+    }
+}
+
+/** What the pause suggests. There is always one empty field until all are used. */
+@Composable
+fun InsteadSettings() {
+    val context = LocalContext.current
+    val store = remember { LookStore(context) }
+    var lines by remember { mutableStateOf(store.read().instead) }
+    Text(stringResource(R.string.instead_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.instead_info), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val shown = if (lines.size < Look.SUGGESTIONS) lines + "" else lines
+    shown.forEachIndexed { i, line ->
+        OutlinedTextField(line, { text ->
+            lines = shown.toMutableList().apply { set(i, text.short(Look.SUGGESTION)) }.dropLastWhile { it.isEmpty() }
+            store.save(store.read().suggest(lines))
+        }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.suggestion, i + 1)) },
+            keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done))
     }
 }
 
