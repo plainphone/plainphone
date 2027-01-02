@@ -745,37 +745,37 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valgt i alt · %ld"
+            "value": "%ld valgt"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auswahl · %ld"
+            "value": "%ld ausgewählt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selected items · %ld"
+            "value": "%ld chosen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sélection · %ld"
+            "value": "Sélection : %ld"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valgt totalt · %ld"
+            "value": "%ld valgt"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valda objekt · %ld"
+            "value": "%ld valda"
           }
         }
       }
@@ -2180,37 +2180,37 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Løft · %ld"
+            "value": "Løft: %ld"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktivierungen · %ld"
+            "value": "Aktivierungen: %ld"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pickups · %ld"
+            "value": "Pickups: %ld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prises en main · %ld"
+            "value": "Prises en main : %ld"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Løft · %ld"
+            "value": "Løft: %ld"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upptagningar · %ld"
+            "value": "Upptagningar: %ld"
           }
         }
       }
@@ -2959,37 +2959,37 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vent %ld sek. · Åben i %ld min."
+            "value": "Vent %ld sek., åben i %ld min."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%ld s warten · %ld min offen"
+            "value": "%ld s warten, %ld min offen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%ld s wait · %ld min open"
+            "value": "%ld s wait, %ld min open"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attente de %ld s · Accès de %ld min"
+            "value": "Attente de %ld s, accès de %ld min"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vent %ld sek. · Åpen i %ld min"
+            "value": "Vent %ld sek., åpen i %ld min"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vänta %ld s · Öppet i %ld min"
+            "value": "Vänta %ld s, öppet i %ld min"
           }
         }
       }

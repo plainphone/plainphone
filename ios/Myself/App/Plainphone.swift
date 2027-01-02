@@ -73,12 +73,7 @@ struct Home: View {
           Spacer()
           Toggle(words("pauses"), isOn: enabled)
             .labelsHidden()
-            .toggleStyle(SwitchToggleStyle(tint: Palette.signal))
-            .overlay {
-              if model.settings.enabled {
-                Capsule().stroke(Color(white: 0.08), lineWidth: 2).allowsHitTesting(false)
-              }
-            }
+            .toggleStyle(PillToggle())
             .frame(minHeight: 44)
         }
         .disabled(!model.settings.enabled && (!model.allowed || model.settings.picks.isEmpty))
@@ -105,6 +100,33 @@ struct Home: View {
         NavigationLink(value: Route.about) { Row(title: words("about")) }
       }
     }.buttonStyle(.plain)
+  }
+}
+
+/// The switch from the app icon: dark knob and outline, so it stays readable on the signal colour.
+struct PillToggle: ToggleStyle {
+  @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  func makeBody(configuration: Configuration) -> some View {
+    Button {
+      withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { configuration.isOn.toggle() }
+    } label: {
+      let dark = Color(white: 0.08)
+      Capsule()
+        .fill(configuration.isOn ? Palette.signal : Color(Palette.paper))
+        .overlay { Capsule().strokeBorder(configuration.isOn ? dark : Color(Palette.ink), lineWidth: 2) }
+        .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+          Circle().fill(configuration.isOn ? dark : Color(Palette.ink)).padding(5)
+        }
+        .frame(width: 62, height: 34)
+        .contentShape(Rectangle().inset(by: -6))
+    }
+    .buttonStyle(.plain)
+    .opacity(isEnabled ? 1 : 0.4)
+    .accessibilityRepresentation {
+      Toggle(isOn: configuration.$isOn) { configuration.label }
+    }
   }
 }
 
