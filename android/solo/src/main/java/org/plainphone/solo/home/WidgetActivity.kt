@@ -129,7 +129,7 @@ fun WidgetPicker(choices: List<WidgetChoice>?, back: () -> Unit, pick: (AppWidge
         choices.orEmpty().search(search).sortedWith { a, b -> order.compare(a.label, b.label) }
             .groupBy { it.info.provider.packageName }.values.sortedWith { a, b -> order.compare(a[0].app, b[0].app) }
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
+    Column(Modifier.fillMaxSize().dragHidesKeyboard().padding(horizontal = 22.dp, vertical = 18.dp)) {
         PageTitle(stringResource(R.string.add_widget), back)
         SearchField(search, { search = it })
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {

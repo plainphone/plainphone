@@ -2,6 +2,16 @@
 // Copyright 2027 The Plainphone authors
 package org.plainphone.solo.ui
 
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.composed
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
@@ -38,6 +48,33 @@ fun List<App>.search(query: String): List<App> {
     )).map { it.first }
 }
 
+/**
+ * A drag through a list puts the keyboard away. What was typed stays. A page also scrolls by itself, and calls it
+ * user input, to bring a field above the keyboard. Only a finger that has moved counts.
+ */
+fun Modifier.dragHidesKeyboard(): Modifier = composed {
+    val focus = LocalFocusManager.current
+    val finger = remember { booleanArrayOf(false) }
+    nestedScroll(remember(focus) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (finger[0] && source == NestedScrollSource.UserInput && available.y != 0f) focus.clearFocus()
+                return Offset.Zero
+            }
+        }
+    }).pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            finger[0] = false
+            do {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.find { it.id == down.id }
+                val held = change?.pressed == true
+                finger[0] = held && (finger[0] || kotlin.math.abs(change!!.position.y - down.position.y) > viewConfiguration.touchSlop)
+            } while (held)
+        }
+    }
+}
+
 @Composable
 fun SearchField(value: String, change: (String) -> Unit, submit: (() -> Unit)? = null) {
     OutlinedTextField(value, change, Modifier.fillMaxWidth(), singleLine = true,
@@ -52,7 +89,7 @@ fun SearchField(value: String, change: (String) -> Unit, submit: (() -> Unit)? =
 fun NoMatch() = Text(stringResource(R.string.no_match), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 
 @Composable
-fun AppIcon(pkg: String) {
+fun AppIcon(pkg: String, gap: PaddingValues = PaddingValues(end = 12.dp)) {
     val context = LocalContext.current
     val size = with(LocalDensity.current) { 32.dp.roundToPx() }
     val icon by produceState<ImageBitmap?>(null, pkg, size) {
@@ -60,7 +97,7 @@ fun AppIcon(pkg: String) {
             runCatching { context.packageManager.getApplicationIcon(pkg).toBitmap(size, size).asImageBitmap() }.getOrNull()
         }
     }
-    Box(Modifier.padding(end = 12.dp).size(32.dp)) {
+    Box(Modifier.padding(gap).size(32.dp)) {
         icon?.let { Image(it, null, Modifier.fillMaxSize()) }
     }
 }

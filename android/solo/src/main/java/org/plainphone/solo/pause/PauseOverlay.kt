@@ -87,6 +87,14 @@ class PauseOverlay(private val context: Context) {
             textSize = 17f
         }
         layout.addView(count)
+        suggestion()?.let {
+            layout.addView(TextView(this).apply {
+                gravity = Gravity.CENTER
+                setTextColor(ink)
+                textSize = 17f
+                text = getString(R.string.instead, it)
+            })
+        }
         val reason = EditText(this).apply {
             setSingleLine()
             isSaveEnabled = false

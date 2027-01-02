@@ -189,4 +189,18 @@
     <string name="try_again">Försök igen</string>
     <string name="list_info">Plainphone läser listan över dina appar för att visa, söka i och öppna dem. Listan stannar i telefonen.</string>
     <string name="home_first">Använd Plainphone som min startskärm</string>
+    <string name="errands">Småärenden</string>
+    <string name="errands_info">För betalning, biljetter, parkering och liknande. Appar här får aldrig paus eller tidsgräns.</string>
+    <string name="remember">Kom ihåg</string>
+    <string name="show_remember">En rad att komma ihåg på framsidan</string>
+    <string name="one_line">En rad</string>
+    <string name="tick_off">Bocka av</string>
+    <string name="instead">I stället: %1$s</string>
+    <string name="instead_title">Gör något annat</string>
+    <string name="instead_info">Skriv upp till fem saker du hellre vill göra. Pausen visar en i taget.</string>
+    <string name="suggestion">Förslag %1$d</string>
+    <string name="hand">Höger eller vänster hand</string>
+    <string name="hand_both">Båda</string>
+    <string name="hand_left">Vänster</string>
+    <string name="hand_right">Höger</string>
 </resources>

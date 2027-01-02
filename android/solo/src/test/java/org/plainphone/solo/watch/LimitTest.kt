@@ -13,13 +13,20 @@ import android.media.AudioManager
 import android.os.Looper
 import android.os.Process
 import android.provider.Settings
+import android.view.View
+import android.view.ViewGroup
 import android.view.inspector.WindowInspector
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.core.view.children
 import androidx.test.core.app.ApplicationProvider
 import java.time.Duration
 import java.time.Instant
@@ -32,6 +39,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.plainphone.solo.pause.*
+import org.plainphone.solo.home.Look
+import org.plainphone.solo.home.LookStore
 import org.plainphone.solo.rules.*
 import org.plainphone.solo.ui.*
 import org.robolectric.Robolectric
@@ -88,7 +97,16 @@ class LimitTest {
         return done()
     }
 
+    private fun PauseActivity.suggestions(): List<String> {
+        fun find(view: View): ViewRootForTest? = view as? ViewRootForTest
+            ?: (view as? ViewGroup)?.children?.firstNotNullOfOrNull(::find)
+        fun texts(node: SemanticsNode): List<String> =
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + node.children.flatMap(::texts)
+        return texts(find(window.decorView)!!.semanticsOwner.unmergedRootSemanticsNode).filter { it.startsWith("Instead") }
+    }
+
     @Test fun usedLimitShowsThePauseOutsideTheScheduleAndExtraMinutesEndIt() = inFrontFor(20) {
+        LookStore(app).save(Look(instead = listOf("read", "walk")))
         assertTrue(tick(100) { PauseService.requested == "news" })
         assertEquals(15, PauseService.limit)
         val intent = shadowOf(app).nextStartedActivity
@@ -96,6 +114,10 @@ class LimitTest {
         val pause = Robolectric.buildActivity(PauseActivity::class.java, intent).setup()
         try {
             assertSame(pause.get(), PauseActivity.current)
+            val first = pause.get().suggestions().single()
+            assertTrue(first, first in listOf("Instead: read", "Instead: walk"))
+            pause.recreate()
+            assertEquals("A turn of the phone keeps it", first, pause.get().suggestions().single())
             store.open("news", 15)
             assertTrue("An ordinary opening ends at the limit", app.canPause("news"))
             store.open("news", EXTRA, extra = true)
@@ -106,12 +128,14 @@ class LimitTest {
     }
 
     @Test fun fallbackSaysTheSameAndGivesExtraMinutes() = inFrontFor(20) {
+        LookStore(app).save(Look(instead = listOf("read")))
         // No pause screen is ever built here, so Solo falls back to the overlay.
         fun windows() = WindowInspector.getGlobalWindowViews().filterIsInstance<ScrollView>()
         fun texts() = windows().single().getChildAt(0).let { it as LinearLayout }
             .let { layout -> (0 until layout.childCount).map(layout::getChildAt).filterIsInstance<TextView>() }
         assertTrue(tick(100) { windows().isNotEmpty() })
         assertEquals("You have used your 15 minutes in news today", texts().first().text.toString())
+        assertEquals(1, texts().count { it.text.toString() == "Instead: read" })
         assertTrue(tick(40) { texts().any { it.text.toString() == "5 more minutes" && it.isEnabled } })
         texts().single { it.text.toString() == "5 more minutes" }.performClick()
         assertTrue(store.isOpen("news", extra = true))
@@ -133,6 +157,18 @@ class LimitTest {
             audio.mode = mode
             assertFalse("mode $mode", app.canPause("news"))
         }
+    }
+
+    @Test fun anAppUnderSmallErrandsNeverPauses() {
+        val both = rules.copy(picked = setOf("news", "other"), mode = Mode.ALWAYS)
+        store.save(both)
+        inFrontFor(20) {
+            assertTrue(tick(100) { PauseService.requested == "news" })
+            assertTrue(app.canPause("news"))
+            LookStore(app).save(Look(errands = listOf("news")))
+            assertFalse(app.canPause("news"))
+        }
+        inFrontFor(20) { assertFalse(tick(60) { PauseService.requested != null }) }
     }
 
     @Test fun callKeepsTheLimitAway() {

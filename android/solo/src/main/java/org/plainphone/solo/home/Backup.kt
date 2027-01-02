@@ -25,14 +25,14 @@ import org.plainphone.solo.rules.Store
 import org.plainphone.solo.watch.syncSolo
 import org.plainphone.solo.ui.Link
 
-/** All choices in one readable file the user keeps. It holds no screen time, no history and no
- * widgets, which belong to this phone. */
+/** All choices in one readable file the user keeps. It holds no screen time, no history, no
+ * widgets and not the line to remember, which belong to this phone. */
 object Backup {
     private const val FORMAT = "plainphone"
     private const val LARGEST = 1_000_000
 
     fun write(rules: Rules, look: Look): String = JSONObject().put(FORMAT, 1)
-        .put("rules", Store.json(rules)).put("look", look.copy(widgets = emptyList()).json()).toString(2)
+        .put("rules", Store.json(rules)).put("look", look.copy(widgets = emptyList(), note = "").json()).toString(2)
 
     /** Null when the file is not a copy. What is switched on now stays as it is, since it needs the user's own yes. */
     fun read(text: String, now: Rules, look: Look = Look()): Pair<Rules, Look>? = runCatching {
@@ -41,7 +41,7 @@ object Backup {
         val rules = requireNotNull(Store.parse(o.getJSONObject("rules").toString()))
         require(rules.picked.size <= Look.MOST && rules.limits.size <= Look.MOST && rules.windows.size <= Look.MOST)
         rules.copy(enabled = now.enabled, home = now.home, setup = now.setup, tipDismissed = now.tipDismissed) to
-            Look.parse(o.getJSONObject("look").toString()).copy(widgets = look.widgets)
+            Look.parse(o.getJSONObject("look").toString(), look).copy(widgets = look.widgets, note = look.note)
     }.getOrNull()
 
     fun load(context: Context, uri: android.net.Uri): String? = runCatching {
@@ -79,9 +79,9 @@ fun BackupLinks() {
             val text = withContext(Dispatchers.IO) { Backup.load(context, uri) }
             val copy = text?.let { Backup.read(it, Store(context).read(), LookStore(context).read()) }
             if (copy != null) {
+                LookStore(context).save(copy.second)
                 Store(context).save(copy.first)
                 context.syncSolo(copy.first)
-                LookStore(context).save(copy.second)
             }
             result = if (copy != null) R.string.copy_restored else R.string.copy_unreadable
         }

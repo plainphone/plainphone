@@ -190,4 +190,18 @@
     <string name="try_again">Try again</string>
     <string name="list_info">Plainphone reads the list of your apps so it can show, search and open them. The list stays on your phone.</string>
     <string name="home_first">Use Plainphone as my home screen</string>
+    <string name="errands">Small errands</string>
+    <string name="errands_info">For payment, tickets, parking and the like. Apps here never get a pause or a time limit.</string>
+    <string name="remember">Remember</string>
+    <string name="show_remember">A line to remember on the front</string>
+    <string name="one_line">One line</string>
+    <string name="tick_off">Tick off</string>
+    <string name="instead">Instead: %1$s</string>
+    <string name="instead_title">Do something else</string>
+    <string name="instead_info">Write up to five things you would rather do. The pause shows one at a time.</string>
+    <string name="suggestion">Suggestion %1$d</string>
+    <string name="hand">Right or left hand</string>
+    <string name="hand_both">Both</string>
+    <string name="hand_left">Left</string>
+    <string name="hand_right">Right</string>
 </resources>

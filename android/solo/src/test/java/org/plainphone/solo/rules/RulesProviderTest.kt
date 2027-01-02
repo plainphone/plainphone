@@ -49,6 +49,12 @@ class RulesProviderTest {
         assertEquals(20 to 15, answer.getInt("seconds") to answer.getInt("minutes"))
     }
 
+    @Test fun theBrowserIsNotToldAboutSmallErrands() {
+        Store(app).save(Rules(true, setOf("news", "pay")))
+        org.plainphone.solo.home.LookStore(app).save(org.plainphone.solo.home.Look(errands = listOf("pay")))
+        assertArrayEquals(arrayOf("news"), requireNotNull(ask(BROWSER, ours)).getStringArray("picked"))
+    }
+
     @Test fun noPauseOutsideTheChosenTimesOrWhenOff() {
         for (rules in listOf(Rules(false, setOf("a")), Rules(true, setOf("a"), mode = Mode.TIMES))) {
             Store(app).save(rules)

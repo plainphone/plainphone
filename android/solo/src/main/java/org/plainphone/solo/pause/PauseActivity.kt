@@ -33,6 +33,7 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.plainphone.solo.R
+import org.plainphone.solo.home.LookStore
 import org.plainphone.solo.rules.*
 import org.plainphone.solo.ui.*
 import org.plainphone.solo.watch.*
@@ -80,7 +81,14 @@ internal fun Context.opens(pkg: String): Int {
     return count
 }
 
+private var turn = 0
+
+/** The next of the user's own suggestions, so two pauses in a row show different ones. */
+internal fun Context.suggestion(): String? =
+    LookStore(this).read().instead.takeIf { it.isNotEmpty() }?.let { it[turn++ % it.size] }
+
 class WaitState : ViewModel() {
+    var instead: String? = null
     var reason by mutableStateOf("")
     var started: Long? = null
 }
@@ -111,6 +119,8 @@ class PauseActivity : ComponentActivity() {
         val rules = store.read().forPause(limit)
         val motion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
         val title = PauseService.title
+        // A turn of the phone keeps the suggestion.
+        val instead = waitState.instead ?: suggestion().also { waitState.instead = it }
         val leave = { declinePause(pkg); finish() }
         setContent {
             BackHandler(onBack = leave)
@@ -118,7 +128,7 @@ class PauseActivity : ComponentActivity() {
                 value = withContext(Dispatchers.IO) { runCatching { opens(pkg) }.getOrDefault(0) }
             }
             SoloTheme {
-                Pause(title, rules, count, motion, leave, state = waitState, limit = limit) {
+                Pause(title, rules, count, motion, leave, state = waitState, limit = limit, instead = instead) {
                     if (canPause(pkg)) store.open(pkg, rules.minutes, extra = limit != null)
                     finish()
                 }
@@ -138,7 +148,8 @@ class PauseActivity : ComponentActivity() {
 
 @Composable
 fun Pause(name: String, rules: Rules, count: Int, motion: Boolean, leave: () -> Unit,
-          state: WaitState = remember { WaitState() }, limit: Int? = null, open: () -> Unit) {
+          state: WaitState = remember { WaitState() }, limit: Int? = null,
+          instead: String? = null, open: () -> Unit) {
     var progress by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(rules.seconds) {
         val start = state.started ?: withFrameMillis { it }.also { state.started = it }
@@ -171,6 +182,7 @@ fun Pause(name: String, rules: Rules, count: Int, motion: Boolean, leave: () -> 
         }
         if (count > 0) Text(LocalContext.current.openCount(count),
             Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (instead != null) Text(stringResource(R.string.instead, instead), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         if (rules.ask) {
             OutlinedTextField(state.reason, { state.reason = it }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text(stringResource(R.string.why)) })

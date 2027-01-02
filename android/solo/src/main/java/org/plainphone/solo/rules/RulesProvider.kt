@@ -30,7 +30,7 @@ class RulesProvider : ContentProvider() {
             putBoolean("on", rules.enabled)
             putBoolean("now", rules.enabled && rules.inSchedule(time))
             if (rules.enabled) rules.untilSchedule(time)?.let { putLong("next", it) }
-            putStringArray("picked", rules.picked.toTypedArray())
+            putStringArray("picked", rules.paused.toTypedArray())
             putInt("seconds", rules.seconds)
             putInt("minutes", rules.minutes)
             putBoolean("ask", rules.ask)

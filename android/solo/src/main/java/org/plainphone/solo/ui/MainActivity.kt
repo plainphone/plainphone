@@ -108,6 +108,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
         when {
             explanation != 0 -> explanation = 0
             step > 0 -> step--
+            page == R.string.errands -> page = R.string.home
             else -> page = 0
         }
     }
@@ -125,7 +126,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
             }
             if (step == 5) TextButton({ step++ }) { Text(stringResource(R.string.not_now)) }
         })
-        Page(steps) {
+        Page(steps, writing = page == R.string.message) {
             val permission = when {
                 explanation != 0 -> explanation
                 step == 3 -> R.string.usage
@@ -181,6 +182,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
                     R.string.schedule -> Schedule(rules, ::save)
                     R.string.pause -> {
                         PauseSettings(rules, ::save)
+                        InsteadSettings()
                         Link(stringResource(R.string.notifications)) {
                             context.tryStart(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
@@ -190,7 +192,11 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
                     R.string.time -> if (usage) {
                         currentReport(refresh)?.let { TimeScreen(it) }
                     } else Link(stringResource(R.string.tap_setup)) { explain(true) }
-                    R.string.home -> HomeSettings(list.orEmpty(), rules, ::save, home)
+                    R.string.home -> HomeSettings(list.orEmpty(), rules, ::save, home) { page = R.string.errands }
+                    R.string.errands -> ErrandsSettings(list.orEmpty()) {
+                        rules = store.read()
+                        if (rules.setup) context.syncSolo(rules)
+                    }
                     R.string.message -> Message()
                     R.string.about -> {
                         Text(BuildConfig.VERSION_NAME)
@@ -219,7 +225,7 @@ fun Dashboard(
 ) {
     val context = LocalContext.current
     val t = if (androidx.compose.foundation.isSystemInDarkTheme()) PlainTokens.Dark else PlainTokens.Light
-    val count = rules.picked.size
+    val count = rules.paused.size
     val label = stringResource(R.string.app_name)
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     Text(label, color = quiet, style = MaterialTheme.typography.labelLarge)
@@ -251,7 +257,7 @@ fun Dashboard(
         !usage || !display -> Primary(stringResource(if (!usage) R.string.need_usage else R.string.need_display)) {
             grant(!usage)
         }
-        count == 0 && rules.limits.isEmpty() -> Link(stringResource(R.string.empty)) { visit(R.string.paused) }
+        count == 0 && rules.limited.isEmpty() -> Link(stringResource(R.string.empty)) { visit(R.string.paused) }
         rules.enabled && !running -> {
             Text(stringResource(R.string.stopped))
             Primary(stringResource(R.string.retry)) { context.syncSolo() }
@@ -267,7 +273,7 @@ fun Dashboard(
         R.string.paused to pluralStringResource(R.plurals.app_count, count, count),
         R.string.schedule to schedule,
         R.string.pause to stringResource(R.string.pause_summary, rules.seconds, rules.minutes),
-        R.string.time_limits to pluralStringResource(R.plurals.app_count, rules.limits.size, rules.limits.size),
+        R.string.time_limits to pluralStringResource(R.plurals.app_count, rules.limited.size, rules.limited.size),
         R.string.home to stringResource(if (rules.enabled && rules.home) R.string.on else R.string.off),
         R.string.message to null, R.string.about to null,
     )

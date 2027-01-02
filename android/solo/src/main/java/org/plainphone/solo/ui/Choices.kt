@@ -88,7 +88,7 @@ fun Link(text: String, click: () -> Unit) {
 
 @Composable
 fun Picker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
-    val choices = list.filterNot { it.essential }
+    val choices = list.filterNot { it.essential || it.pkg in r.errands }
     var search by rememberSaveable { mutableStateOf("") }
     @Composable fun Choice(app: App, icon: String? = null) {
         Toggle(app.name, app.pkg in r.picked, icon) {
@@ -123,7 +123,7 @@ fun LimitChips(limit: Int?, pick: (Int?) -> Unit) {
 
 @Composable
 fun LimitPicker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
-    val choices = list.filterNot { it.essential }
+    val choices = list.filterNot { it.essential || it.pkg in r.errands }
     var search by rememberSaveable { mutableStateOf("") }
     var chosen by rememberSaveable { mutableStateOf("") }
     // Fixed while the page is open, so a new limit does not move the app away from the finger.

@@ -11,6 +11,7 @@ import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import org.plainphone.solo.R
+import org.plainphone.solo.home.LookStore
 import org.plainphone.solo.home.syncHome
 import org.plainphone.solo.rules.Rules
 import org.plainphone.solo.rules.Store
@@ -83,7 +84,7 @@ fun Context.stoppedNotice() {
 fun Context.syncSolo(rules: Rules = Store(this).read()) {
     syncHome(rules)
     val service = Intent(this, PauseService::class.java)
-    val wanted = rules.active
+    val wanted = rules.copy(errands = LookStore(this).read().free).active
     val manager = getSystemService(NotificationManager::class.java)!!
     if (wanted && access()) {
         if (runCatching { startForegroundService(service) }.getOrNull() == null) stoppedNotice()

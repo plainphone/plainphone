@@ -80,6 +80,13 @@ class ManifestTest {
             "screenLayout", "uiMode", "keyboard", "keyboardHidden", "density", "fontScale")))
     }
 
+    @Test fun theKeyboardNeverPushesAScreenUp() {
+        manifest.children().single { it.tagName == "application" }.children().filter { it.tagName == "activity" && "plainphone" in it.name() }
+            .also { assertEquals(4, it.size) }.forEach {
+            assertEquals(it.name(), "adjustResize", it.getAttribute("android:windowSoftInputMode"))
+        }
+    }
+
     @Test fun widgetResolvesBothColoursInHostTheme() {
         val summary = DocumentBuilderFactory.newInstance().newDocumentBuilder()
             .parse(File("src/main/res/layout/widget.xml")).getElementsByTagName("TextView").item(0) as Element

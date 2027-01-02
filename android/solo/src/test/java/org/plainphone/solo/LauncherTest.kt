@@ -8,7 +8,11 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.*
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import java.time.LocalDateTime
@@ -105,6 +109,90 @@ class LauncherTest {
             assertEquals(listOf("example.brinlo"), rules.favourites)
         }
         compose.onNodeWithText("All apps").assertIsDisplayed()
+    }
+
+    /** A phone with the keyboard up: what is left above it. */
+    private val many = ('A'..'Z').flatMap { c -> listOf("one", "two").map { App("example.${c.lowercase()}$it", "$c $it") } }
+
+    private fun showAboveKeyboard(height: Int, start: List<String>) = compose.setContent {
+        LookTheme(look) { Box(Modifier.height(height.dp)) { Launcher(many, rules, look, now, null, actions, start = start) } }
+    }
+
+    @Test fun aDragInAllAppsPutsTheKeyboardAwayAndKeepsTheSearch() {
+        showAboveKeyboard(430, listOf("apps"))
+        compose.onNode(hasSetTextAction()).performClick().performTextInput("one")
+        compose.onNode(hasSetTextAction()).assertIsFocused()
+        compose.onNodeWithText("A one").performTouchInput { swipeUp(startY = bottom, endY = bottom - 300) }
+        compose.onNode(hasSetTextAction()).assertIsNotFocused().assertTextContains("one")
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Z one"))
+        compose.onNodeWithText("Z one").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).assertIsDisplayed().assertTextContains("one")
+    }
+
+    @Test fun aDragInTheResultsOnTheFrontPutsTheKeyboardAway() {
+        showAboveKeyboard(430, emptyList())
+        compose.onNode(hasSetTextAction()).performClick().performTextInput("one")
+        compose.onNodeWithText("A one").performTouchInput { swipeUp(startY = bottom, endY = bottom - 300) }
+        compose.onNode(hasSetTextAction()).assertIsNotFocused().assertIsDisplayed().assertTextContains("one")
+        compose.onNodeWithText("Z one").performScrollTo().assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
+    }
+
+    @Test @Config(qualifiers = "en-w852dp-h393dp-land-xhdpi") fun searchFitsAboveTheKeyboardOnItsSide() {
+        for (scale in listOf(100, 140)) {
+            look = Look(scale = scale)
+            if (scale == 100) showAboveKeyboard(190, emptyList())
+            if (scale == 100) compose.onNode(hasSetTextAction()).performTextInput("one")
+            compose.onNodeWithText("A one").assertIsDisplayed()
+            compose.onNode(hasSetTextAction()).assertIsDisplayed()
+        }
+    }
+
+    @Test fun theSearchStaysWhenThePhoneTurns() {
+        val turn = StateRestorationTester(compose)
+        turn.setContent { LookTheme(look) { Launcher(many, rules, look, now, null, actions, start = listOf("apps")) } }
+        compose.onNode(hasSetTextAction()).performTextInput("two")
+        turn.emulateSavedInstanceStateRestore()
+        compose.onNode(hasSetTextAction()).assertTextContains("two")
+        compose.onNodeWithText("B two").assertIsDisplayed()
+    }
+
+    /** Taps a field on a full page, lets the keyboard take its room, and types. */
+    private fun typeWhileTheKeyboardOpens(field: String, start: List<String>) {
+        var height by mutableIntStateOf(852)
+        compose.setContent {
+            LookTheme(look) { Box(Modifier.height(height.dp)) { Launcher(many, rules, look, now, null, actions, start = start) } }
+        }
+        val node = compose.onNode(hasSetTextAction() and hasText(field))
+        node.performScrollTo().performClick().assertIsFocused()
+        for (h in listOf(760, 640, 520, 430)) {
+            compose.runOnIdle { height = h }
+            compose.waitForIdle()
+            node.assertIsFocused()
+        }
+        node.assertIsDisplayed().performTextInput("o")
+        compose.onNode(isFocused()).assertTextContains("o").assertIsDisplayed().performTextClearance()
+        compose.waitForIdle()
+        node.assertIsFocused().assertIsDisplayed()
+    }
+
+    @Test fun theSearchKeepsTheKeyboardOnAFullFront() {
+        rules = rules.copy(favourites = many.take(8).map { it.id })
+        typeWhileTheKeyboardOpens("Search apps", emptyList())
+    }
+
+    @Test fun aLowFieldKeepsTheKeyboard() = typeWhileTheKeyboardOpens("New folder", listOf("app:example.aone"))
+
+    @Test fun aNewProcessForgetsTheSearchInAllApps() {
+        val restore = StateRestorationTester(compose)
+        restore.setContent { LookTheme(look) { Launcher(many, rules, look, now, null, actions) } }
+        compose.onNodeWithText("All apps").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("two")
+        process = "another"
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("All apps").performClick()
+        compose.onNodeWithText("A one").assertIsDisplayed()
+        compose.onNodeWithText("two").assertDoesNotExist()
     }
 
     @Test fun hiddenAppsAreNotFound() {

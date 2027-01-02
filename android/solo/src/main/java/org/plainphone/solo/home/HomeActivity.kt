@@ -119,7 +119,12 @@ class HomeActivity : ComponentActivity() {
                             store.save(it)
                             syncSolo(it)
                         }
-                    }, { looks.save(it(looks.read())) },
+                    }, { change ->
+                        val before = looks.read()
+                        val after = change(before)
+                        looks.save(after)
+                        if (after.errands != before.errands) syncSolo()
+                    },
                         ::act, ::openShade) {
                         startActivity(Intent(this, MainActivity::class.java).putExtra("choose", true))
                     }
@@ -194,13 +199,15 @@ fun Look.dark() = when (shade) {
     Shade.DARK -> true
 }
 
+val LocalHand = staticCompositionLocalOf { Hand.BOTH }
+
 @Composable
 fun LookTheme(look: Look, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val scaled = remember(density, look.scale) {
         androidx.compose.ui.unit.Density(density.density, density.fontScale * look.scale / 100f)
     }
-    CompositionLocalProvider(LocalDensity provides scaled) {
+    CompositionLocalProvider(LocalDensity provides scaled, LocalHand provides look.hand) {
         SoloTheme(look.dark(), look.palette, content)
     }
 }
@@ -251,6 +258,7 @@ fun HomeScreen(
     openFolder: (Folder) -> Unit = {}, allApps: () -> Unit = {}, gesture: ((Gesture) -> Unit)? = null,
     left: (App) -> Int? = { null }, loaded: Boolean = true,
     query: MutableState<String> = remember(homePress) { mutableStateOf("") },
+    write: () -> Unit = {}, done: () -> Unit = {},
     widgets: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -264,7 +272,13 @@ fun HomeScreen(
     }
     val locale = LocalConfiguration.current.locales[0]
     val date = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
-    SpreadPage(top = {
+    val searching = search.isNotBlank()
+    val window = LocalWindowInfo.current.containerSize.height
+    // On a low window or with large text the results need the room more than the clock does. This is measured
+    // without the keyboard, so nothing moves when it goes away.
+    val low = with(LocalDensity.current) { window.toDp() / fontScale } < 700.dp
+    SpreadPage(fill = searching, top = {
+        if (searching && low) return@SpreadPage
         val instant = Date.from(now.atZone(ZoneId.systemDefault()).toInstant())
         Column {
             Text(evenDigits(DateFormat.getTimeFormat(context).format(instant)),
@@ -278,6 +292,7 @@ fun HomeScreen(
             summary?.let { Text(it, Modifier.clickable { act(Gesture.TIME) }, color = quiet) }
         }
     }, middle = {
+        if (search.isBlank() && look.remember) NoteRow(look.note, write, done)
         if (search.isBlank()) widgets()
         val chosen = if (!loaded) favourites else favourites.filter { id -> apps.any { it.id == id } || look.folders.any { it.key == id } }
         if (search.isBlank() && chosen.isEmpty()) {
@@ -285,9 +300,8 @@ fun HomeScreen(
                 context.start(Intent(context, MainActivity::class.java).putExtra("choose", true))
             }
         }
-        val height = LocalWindowInfo.current.containerSize.height
-        val limit = with(LocalDensity.current) { (height * 0.5f).toDp() }
-        Column(Modifier.fillMaxWidth().heightIn(max = limit).verticalScroll(remember(search) { ScrollState(0) })) {
+        val limit = with(LocalDensity.current) { (window * 0.5f).toDp() }
+        Column(Modifier.fillMaxWidth().then(if (searching) Modifier.weight(1f) else Modifier.heightIn(max = limit)).verticalScroll(remember(search) { ScrollState(0) })) {
             if (search.isNotBlank()) {
                 if (found.isEmpty() && apps.isNotEmpty()) NoMatch()
                 found.forEach { app -> key(app.id) { AppRow(app, { open(app) }, { edit(app) }, icon = true) } }
@@ -298,6 +312,10 @@ fun HomeScreen(
                     else apps.find { it.id == id }?.let { app -> AppRow(app, { open(app) }, { edit(app) }, left = left(app)) }
                         ?: Spacer(Modifier.height(48.dp))
                 } }
+                if (look.errands.any { id -> !loaded || apps.any { it.id == id } }) {
+                    val errands = look.errandsFolder()
+                    HomeRow(errands.name, { openFolder(errands) }, { openFolder(errands) }, quiet = true)
+                }
                 HomeRow(stringResource(R.string.all_apps), allApps, allApps, quiet = true)
             }
         }
@@ -306,7 +324,7 @@ fun HomeScreen(
             // Opening a guess from a misspelling needs a tap.
             if (search.isNotBlank()) found.singleOrNull()?.takeIf { fit(search, it.name) != Fit.TYPO }?.let { open(it) }
         }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        if (!searching || !low) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             for ((button, label) in listOf(Gesture.PHONE to R.string.phone, Gesture.MESSAGES to R.string.messages,
                 Gesture.CAMERA to R.string.camera)) {
                 TextButton({ act(button) }) {

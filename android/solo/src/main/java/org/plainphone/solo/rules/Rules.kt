@@ -40,6 +40,8 @@ data class Rules(
     val showTime: Boolean = true,
     val tipDismissed: Boolean = false,
     val limits: Map<String, Int> = emptyMap(),
+    /** Apps under small errands. They come from the look on every read and are not saved here. */
+    val errands: Set<String> = emptySet(),
 ) {
     init {
         require(seconds in listOf(5, 10, 20, 30) && minutes in listOf(5, 10, 15))
@@ -47,7 +49,11 @@ data class Rules(
     }
 
     /** Whether there is anything to watch for. */
-    val active get() = enabled && (picked.isNotEmpty() || limits.isNotEmpty())
+    val active get() = enabled && (paused.isNotEmpty() || limited.isNotEmpty())
+
+    /** The picked and limited apps without those under small errands. */
+    val paused get() = picked - errands
+    val limited get() = limits.keys - errands
 
     fun inSchedule(now: ZonedDateTime) = mode == Mode.ALWAYS || windows.any { it.contains(now) }
 
@@ -58,7 +64,7 @@ data class Rules(
     }.map { Duration.between(now, it).toMillis() }.filter { it > 0 }.minOrNull()
 
     fun isPaused(pkg: String, now: ZonedDateTime, never: NeverPause = NeverPause()) =
-        enabled && pkg in picked && pkg !in never && inSchedule(now)
+        enabled && pkg in paused && pkg !in never && inSchedule(now)
 }
 
 object Social {
