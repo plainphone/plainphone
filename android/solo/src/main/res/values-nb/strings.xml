@@ -192,7 +192,7 @@
     <string name="errands">Små ærend</string>
     <string name="errands_info">Til betaling, billetter, parkering og slikt. Apper her får aldri pause eller tidsgrense.</string>
     <string name="remember">Husk</string>
-    <string name="show_remember">En linje å huske på forsiden</string>
+    <string name="show_remember">Huskelinje på forsiden</string>
     <string name="one_line">Én linje</string>
     <string name="tick_off">Kryss av</string>
     <string name="instead">I stedet: %1$s</string>

@@ -192,12 +192,12 @@
     <string name="errands">Små ærinder</string>
     <string name="errands_info">Til betaling, billetter, parkering og den slags. Apps her får aldrig pause eller tidsgrænse.</string>
     <string name="remember">Husk</string>
-    <string name="show_remember">En linje at huske på forsiden</string>
+    <string name="show_remember">Huskelinje på forsiden</string>
     <string name="one_line">Én linje</string>
     <string name="tick_off">Kryds af</string>
     <string name="instead">I stedet: %1$s</string>
     <string name="instead_title">Gør noget andet</string>
-    <string name="instead_info">Skriv op til fem ting, du hellere vil. Pausen viser én ad gangen.</string>
+    <string name="instead_info">Skriv op til fem ting, du hellere vil gøre. Pausen viser én ad gangen.</string>
     <string name="suggestion">Forslag %1$d</string>
     <string name="hand">Højre eller venstre hånd</string>
     <string name="hand_both">Begge</string>

@@ -36,6 +36,9 @@ data class HomeWidget(val id: Int, val height: Int = heights[1]) {
 /** One line of at most [most] characters, without half an emoji at the end. */
 fun String.short(most: Int) = replace('\n', ' ').take(most).dropLastWhile { it.isHighSurrogate() }
 
+/** What a full line becomes when it is changed to [new]. Typing in the middle never pushes the end out. */
+fun String.typed(new: String, most: Int) = if (new.length <= most || new.startsWith(this)) new.short(most) else this
+
 /** How the home screen looks. What is paused, and what is on the front, stays in Rules. */
 data class Look(
     val shade: Shade = Shade.SYSTEM,
@@ -94,10 +97,9 @@ data class Look(
         const val SUGGESTION = 60
         private const val LONGEST = 100
 
-        /** One unreadable value falls back to its default and leaves the rest alone. */
-        fun parse(text: String?): Look {
+        /** One missing or unreadable value falls back to [d] and leaves the rest alone. */
+        fun parse(text: String?, d: Look = Look()): Look {
             val o = runCatching { JSONObject(text.orEmpty()) }.getOrNull() ?: return Look()
-            val d = Look()
             fun <T> field(default: T, read: () -> T) = runCatching(read).getOrDefault(default)
             fun JSONArray.strings() = List(minOf(length(), MOST)) { getString(it) }
             return Look(

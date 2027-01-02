@@ -94,7 +94,7 @@ fun InsteadSettings() {
     val shown = if (lines.size < Look.SUGGESTIONS) lines + "" else lines
     shown.forEachIndexed { i, line ->
         OutlinedTextField(line, { text ->
-            lines = shown.toMutableList().apply { set(i, text.short(Look.SUGGESTION)) }.dropLastWhile { it.isEmpty() }
+            lines = shown.toMutableList().apply { set(i, line.typed(text, Look.SUGGESTION)) }.dropLastWhile { it.isEmpty() }
             store.save(store.read().suggest(lines))
         }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.suggestion, i + 1)) },
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done))

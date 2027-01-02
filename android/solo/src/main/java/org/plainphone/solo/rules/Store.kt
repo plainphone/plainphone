@@ -22,7 +22,12 @@ class Store(private val context: Context) {
             if (key == "rules") change(read())
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
-        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        // The errands are kept with the look of the home screen.
+        val look = LookStore(context).observe { change(read()) }
+        return {
+            prefs.unregisterOnSharedPreferenceChangeListener(listener)
+            look()
+        }
     }
 
     fun read(): Rules = (prefs.getString("rules", null)?.let(::parse) ?: Rules())

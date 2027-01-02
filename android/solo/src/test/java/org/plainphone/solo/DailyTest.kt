@@ -322,4 +322,19 @@ class DailyTest {
         ("5-tilpas" to "look") to Look(remember = true, hand = Hand.RIGHT),
         ("5-pausen" to "instead") to Look(),
     )
+
+    @Test fun anOlderCopyLeavesWhatItDoesNotKnow() {
+        val here = Look(errands = listOf("example.bank"), instead = listOf("Read"), remember = true, note = "Milk", hand = Hand.LEFT)
+        val old = JSONObject(Backup.write(Rules(), Look(scale = 120))).apply {
+            getJSONObject("look").let { look -> listOf("errands", "instead", "remember", "note", "hand").forEach(look::remove) }
+        }.toString()
+        assertEquals(here.copy(scale = 120), Backup.read(old, Rules(), here)?.second)
+    }
+
+    @Test fun aFullLineKeepsItsEnd() {
+        val full = "a".repeat(9) + "z"
+        assertEquals(full, full.typed("b$full", 10))
+        assertEquals(full, full.typed(full + "b", 10))
+        assertEquals("b", full.typed("b", 10))
+    }
 }

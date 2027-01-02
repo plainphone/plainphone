@@ -41,7 +41,7 @@ object Backup {
         val rules = requireNotNull(Store.parse(o.getJSONObject("rules").toString()))
         require(rules.picked.size <= Look.MOST && rules.limits.size <= Look.MOST && rules.windows.size <= Look.MOST)
         rules.copy(enabled = now.enabled, home = now.home, setup = now.setup, tipDismissed = now.tipDismissed) to
-            Look.parse(o.getJSONObject("look").toString()).copy(widgets = look.widgets, note = look.note)
+            Look.parse(o.getJSONObject("look").toString(), look).copy(widgets = look.widgets, note = look.note)
     }.getOrNull()
 
     fun load(context: Context, uri: android.net.Uri): String? = runCatching {

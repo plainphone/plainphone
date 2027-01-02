@@ -197,7 +197,7 @@
     <string name="try_again">Réessayer</string>
     <string name="list_info">Plainphone lit la liste de vos applis pour les afficher, les rechercher et les ouvrir. La liste reste sur le téléphone.</string>
     <string name="home_first">Utiliser Plainphone comme écran d’accueil</string>
-    <string name="errands">Petites démarches</string>
+    <string name="errands">Petites choses pratiques</string>
     <string name="errands_info">Pour payer, prendre un billet, se garer, etc. Ces applis n’ont jamais de pause ni de limite de temps.</string>
     <string name="remember">Pense-bête</string>
     <string name="show_remember">Un pense-bête sur la première page</string>
