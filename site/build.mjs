@@ -775,6 +775,8 @@ writeFileSync(join(dist, "404.html"), notFound());
 cpSync(join(src, "fonts"), join(dist, "fonts"), { recursive: true });
 // Mail logos, linked from the parent app's mails (server/src/lib/mail-templates.ts).
 cpSync(join(src, "mail"), join(dist, "mail"), { recursive: true });
+// Short demo films, linked from the app stores.
+cpSync(join(src, "media"), join(dist, "media"), { recursive: true });
 cpSync(join(src, "img"), join(dist, "img"), { recursive: true, filter: (f) => !f.endsWith("manifest.json") });
 cpSync(join(src, "brand", "favicon.svg"), join(dist, "favicon.svg"));
 for (const f of [appSearchFile, ...icons.filter((f) => f !== "favicon.svg"), ...pages.map((t) => `og-${t.lang}.png`)]) {
@@ -823,6 +825,11 @@ writeFileSync(
 
 /.well-known/security.txt
   Content-Type: text/plain; charset=utf-8
+
+/media/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; media-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'
+  Cache-Control: public, max-age=86400
 
 /fonts/*
   Cache-Control: public, max-age=604800

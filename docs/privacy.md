@@ -33,6 +33,16 @@ version, and the application server can read the contents described below.
 The [encryption specification](encryption.md) describes the planned storage
 model and the metadata it will still expose.
 
+## Your own phone: Plainphone Solo and Plainphone on iPhone
+
+Plainphone Solo (Android, `org.plainphone.solo`) and the Myself role on iPhone have no account, no
+server and no internet code. Android's `INTERNET` permission is not in Solo's manifest. The chosen
+apps, times and settings, and on Android the daily minutes and unlocks (30 days), stay in the
+app's private storage and are gone when the app is removed. On iPhone the Screen Time numbers are
+drawn by Apple's report extension and never reach the app. The choices on iPhone can be part of
+the user's own device backup. A message to support is sent by the
+user's own mail app.
+
 ## Server and parent app (`app.plainphone.org`)
 
 The server stores accounts, households and the rules for each phone in PostgreSQL.
