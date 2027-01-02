@@ -196,10 +196,6 @@ See [parent build settings](../parent-app/README.md#plus).
 
 The child's Play edition reads `PLAINPHONE_REVENUECAT_ANDROID_KEY` from CI.
 The parent can buy or restore from Maintenance after entering a non-default PIN.
-While Google Play's sheet is up, Plainphone's icon returns to it instead of opening Home on top
-(`Stores.purchaseOpen`), so a parent can approve the payment in their bank's app. `MainActivity`
-stays `singleTask`: it closes as soon as it has opened the next screen, so it has nothing above it
-to clear, and `PhoneActivity` shares its task, so with `singleTop` the icon could open Phone.
 At first startup an existing pairing marks the installation as exempt. Neither a
 keyless debug build nor the GitHub/F-Droid flavor offers purchases. Play release
 tasks require the key. GitHub/F-Droid never link the SDK.

@@ -12,7 +12,6 @@ object Stores {
     fun showPlan(activity: android.app.Activity, column: android.widget.LinearLayout): kotlinx.coroutines.Job? = null
 
     const val available = false
-    const val purchaseOpen = false
 
     /** No store here, so the pairing screen never mentions a paid plan. */
     val pairingLimitText: Int? = null

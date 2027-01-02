@@ -54,22 +54,13 @@ internal class PlayCheckout(
         check(current.accountId == family)
         if (current.plan == "plus") return
         check(current.plan == "free")
-        Stores.purchaseOpen = true
-        try {
-            buy()
-        } finally {
-            Stores.purchaseOpen = false
-        }
+        buy()
     }
 }
 
 object Stores {
     // The old one-time early unlock has no store in the subscription edition.
     const val available = false
-
-    /** Google Play's purchase sheet is up, maybe behind the bank's app. */
-    @Volatile var purchaseOpen = false
-        internal set
 
     /** Shown under the pairing code when the plan refused this phone. It points to the parent app and sells nothing. */
     val pairingLimitText: Int? = R.string.plan_pairing_limit

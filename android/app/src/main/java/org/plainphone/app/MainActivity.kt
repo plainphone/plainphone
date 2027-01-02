@@ -17,7 +17,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import org.plainphone.app.billing.Stores
 import org.plainphone.app.contacts.ContactPolicySources
 import org.plainphone.app.contacts.LocalContactPolicySource
 import org.plainphone.app.sync.SyncStore
@@ -62,11 +61,6 @@ class MainActivity : Activity() {
         askedBattery = batterySettingsOpen
         // Light mode (installed as an ordinary app): setup first, then the "Today" screen.
         if (!isDeviceOwner()) {
-            // Back from the bank's app by the icon: show Google Play's sheet again, not a new Home on top of it.
-            if (Stores.purchaseOpen && !isTaskRoot && intent?.action == Intent.ACTION_MAIN) {
-                finish()
-                return
-            }
             val destination = if (LightSetup.isComplete(this) || LightRelease.needsPrivateDnsReset(this)) {
                 HomeActivity.intent(this)
             } else {
