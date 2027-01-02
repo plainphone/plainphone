@@ -134,6 +134,7 @@ phone                                      server                         parent
    | `protections` | What is active now, all booleans: `deviceOwner`, `deviceAdmin`, `accessibility`, `usageAccess`, `usageAccessGranted`, `vpn`, `alwaysOnVpn`, `phoneRole`, `smsRole`, `notifications`, `batteryUnrestricted`, `privateDnsOk`. Any other key is a `400` |
    | `timeUsed` | Minutes used today per limited package, `"*"` for the total; at most 200 entries, each 0 to 1440 |
    | `appDataShared` | Play edition: whether the child has said yes to sharing the list of apps and `timeUsed` ([play-edition.md](play/play-edition.md#apps-and-screen-time)). `false`: neither is sent, and `PUT /device/apps` is not called. Missing: the phone does not ask |
+   | `callsAndTextsFiltered` | `false` from a `play` phone: Plainphone is not the phone and SMS app there, so nobody filters calls and texts ([play-edition.md](play/play-edition.md)). Light mode then does not require `phoneRole` and `smsRole`, and the parents are told that anyone can call and text the child. Ignored from any other phone. Missing: the phone filters as before, and a missing role is a fault. The phone also sends `callsAndTexts: "unfiltered"` in the `deviceInfo` of `POST /device/pairings`, so the parent is told before adding it |
    | `clockMovedId` | A UUID, sent once when the phone's clock is more than 10 minutes from the server's time ([light-mode.md](light-mode.md#the-phones-clock)). The parent API shows `clockMoved: true` for seven days |
    | `liftedPolicies` | Lock steps the phone lifted on purpose for a parent-approved window, each `{ "name", "until" }` (name 1 to 200 characters, `until` ISO 8601 with a time zone; at most 10). Today only `restriction no_modify_accounts` during **Allow accounts briefly** ([policies](policies.md#account-changes-during-an-approved-sign-in)). Within its deadline a lifted step is not a failure: `lockIntact` stays true and the dashboard shows "allowed until HH:MM". More than 2 minutes past `until`, the server stores the name in `failedPolicies` and `lockIntact: false`, which raises the usual protection alert. If the phone has not reported for 10 minutes after `until`, the sweeper tells the parents once (protection alert, reason `lifted`) |
 
@@ -142,7 +143,8 @@ phone                                      server                         parent
    phone paired in light mode, or a report with `mode: "light"`, the server stores
    `lockIntact: false` when `protections` is missing, one of those six is off or missing, a
    policy failed or maintenance runs, whatever the phone sent. With `distribution: "play"` the
-   five without `deviceAdmin` are enough; the Play edition leaves `deviceAdmin` out of
+   five without `deviceAdmin` are enough, and with `callsAndTextsFiltered: false` as well the three
+   without `phoneRole` and `smsRole`; the Play edition leaves what it does not have out of
    `protections`. For compatibility,
    `usageAccess` is true when permission is granted or there are no time limits.
    `usageAccessGranted` is the actual Android permission. Older phones omit it.

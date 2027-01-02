@@ -301,6 +301,48 @@ describe("status with light-mode fields", () => {
     expect((await device.put("/api/device/status", report({ distribution: "fdroid" }))).status).toBe(400);
   });
 
+  it("a Play phone that filters neither calls nor texts needs no phone and SMS role, and the parents see it", async () => {
+    const { parent, phoneId, device } = await lightPhone();
+    const { deviceAdmin: _admin, phoneRole: _phone, smsRole: _sms, ...without } = allOn;
+    const unfiltered = { mode: "light", distribution: "play", callsAndTextsFiltered: false };
+    const shown = async () => (await parent.get(`/api/phones/${phoneId}`)).json;
+
+    await device.put("/api/device/status", report({ ...unfiltered, protections: without }));
+    expect(await shown()).toMatchObject({ callsAndTextsFiltered: false, status: { lockIntact: true } });
+    expect(h.parentPush.sent).toHaveLength(0);
+    for (const k of ["accessibility", "usageAccess", "vpn"] as const) {
+      await device.put("/api/device/status", report({ ...unfiltered, protections: { ...without, [k]: false } }));
+      expect(await intact(parent, phoneId), `${k} off`).toBe(false);
+    }
+    // Only a phone that says so, and only the Play edition: everywhere else a missing role is a fault.
+    for (const said of [
+      { distribution: "play" }, { distribution: "play", callsAndTextsFiltered: true },
+      { distribution: "github", callsAndTextsFiltered: false }, { callsAndTextsFiltered: false },
+    ]) {
+      await device.put("/api/device/status", report({ mode: "light", ...said, protections: { ...without, deviceAdmin: true } }));
+      const phone = await shown();
+      expect(phone.status.lockIntact, JSON.stringify(said)).toBe(false);
+      expect(phone, JSON.stringify(said)).not.toHaveProperty("callsAndTextsFiltered");
+    }
+  });
+
+  it("tells the parent that calls and texts are not filtered before the phone is added", async () => {
+    const parent = await signIn(h, "parent@example.org");
+    const start = async (deviceInfo?: Record<string, string>) =>
+      (await new Client(h).post("/api/device/pairings", { mode: "light", profile: "child", deviceInfo })).json.code as string;
+    const look = async (code: string) => (await parent.post("/api/phones/pairing-profile", { code })).json;
+
+    const code = await start({ model: "Test", callsAndTexts: "unfiltered" });
+    expect(await look(code)).toEqual({ profile: "child", mode: "light", platform: "android", callsAndTextsFiltered: false });
+    // Still true after it is added, before the phone has sent its first report.
+    const claimed = await parent.post("/api/phones/claim", { code, name: "Alma", profile: "child" });
+    expect(claimed.json.callsAndTextsFiltered).toBe(false);
+
+    for (const deviceInfo of [{ model: "Test" }, undefined]) {
+      expect(await look(await start(deviceInfo))).toEqual({ profile: "child", mode: "light", platform: "android" });
+    }
+  });
+
   it("on a light phone, no protections, a failed policy or maintenance is not intact", async () => {
     const { parent, phoneId, device } = await lightPhone();
     await device.put("/api/device/status", report());

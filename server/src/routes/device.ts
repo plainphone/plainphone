@@ -38,6 +38,7 @@ import { canPreviewMove, MoveError, redeemMove, redeemMoveInput } from "../servi
 import { installOverrunFromStatus, isInstallOverrun, parallelAppsRemovalFromStatus, respondWithRules, withAttestation } from "../services/phones.js";
 import { checkinLocationDue, FIND_WINDOW_MS, legacyUntaggedTargets, notifySafety, storeLatestLocation } from "../services/safety.js";
 import { approveRequestOnPhone, createRequest, phoneRequestList, RequestError, requestJson } from "../services/requests.js";
+import { reportsUnfiltered } from "../services/call-filter.js";
 import { publishLive } from "../services/live-events.js";
 import { statusVisiblyChanged } from "../services/live-status.js";
 
@@ -74,9 +75,14 @@ function starterPack(timezone: string): Set<string> {
 const LIGHT_FILTER_POLICIES = new Set(["DNS filter (VPN)", "private DNS not pointing elsewhere"]);
 /** Light mode cannot be intact without these (docs/sync-api.md). */
 const LIGHT_LOCK = ["deviceAdmin", "accessibility", "usageAccess", "vpn", "phoneRole", "smsRole"] as const;
-/** The Play edition has no device admin (docs/play/play-edition.md); a phone that does not say keeps all six. */
-function lightLock(distribution: Distribution | undefined): readonly (typeof LIGHT_LOCK)[number][] {
-  return distribution === "play" ? LIGHT_LOCK.filter((k) => k !== "deviceAdmin") : LIGHT_LOCK;
+/**
+ * The Play edition has no device admin, and when it says that it does not filter calls and texts, no
+ * phone and SMS roles (docs/play/play-edition.md). A phone that does not say keeps all six.
+ */
+function lightLock(status: { distribution?: Distribution; callsAndTextsFiltered?: boolean }): readonly (typeof LIGHT_LOCK)[number][] {
+  const unfiltered = reportsUnfiltered(status);
+  return LIGHT_LOCK.filter((k) => !(k === "deviceAdmin" && status.distribution === "play") &&
+    !((k === "phoneRole" || k === "smsRole") && unfiltered));
 }
 
 const protections = z.strictObject(Object.fromEntries(PROTECTIONS.map((k) => [k, z.boolean().optional()]))) as z.ZodType<
@@ -811,6 +817,7 @@ export function deviceRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
           .refine((r) => Object.keys(r).length <= 200, "at most 200 entries")
           .optional(),
         appDataShared: z.boolean().optional(),
+        callsAndTextsFiltered: z.boolean().optional(),
         // iPhones only (docs/ios/architecture.md, "Receipts and status").
         ios: iosStatusInput.optional(),
         appUpdates: z.object({
@@ -826,7 +833,7 @@ export function deviceRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
     );
     const appliedAt = input.rulesAppliedAt ? new Date(input.rulesAppliedAt) : null;
     // A light-mode phone (paired as light, or reporting light) is only intact when all six
-    // light protections are on (five on the Play edition, which has no device admin), no policy
+    // light protections are on (fewer on the Play edition, see lightLock), no policy
     // failed and no maintenance unlock runs, whatever it says about lockIntact. The server only
     // ever makes this stricter.
     const p = input.protections;
@@ -835,7 +842,7 @@ export function deviceRoutes(ctx: Ctx, updateWake: UpdateWake, extra?: (app: Hon
     const light = !iphone && (phone.mode === "light" || input.mode === "light");
     // A lifted step that is overdue counts as failed, so the usual protection-lost alert fires.
     const overdue = applyOverdueLifted(input, ctx.now());
-    const required = lightLock(input.distribution);
+    const required = lightLock(input);
     const lockIntact = iphone ? iosLockIntact(input) :
       overdue.lockIntact &&
       (!light ||

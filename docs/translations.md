@@ -53,6 +53,9 @@ New with the Play guard disclosure (25 December 2026), also without a native spe
 for meaning as well as tone. The same goes for what the parent sees, `appData.*` in
 `packages/i18n/src/app-data.ts`.
 
+New with the edition that does not filter calls and texts (January 2027), also without a native
+speaker: what the parent is told, `callFilter.*` in `packages/i18n/src/call-filter.ts`.
+
 Website copy lives in `site/content/`. See the [site README](../site/README.md)
 for build and check commands.
 

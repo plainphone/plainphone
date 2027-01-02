@@ -56,6 +56,26 @@ describe("family inbox switches", () => {
 });
 
 describe("child to parent", () => {
+  it("never says \"sent as SMS\" for a phone that cannot send one", async () => {
+    const { parent, phoneId, device } = await setup();
+    await parent.put(switches(phoneId), { familyInbox: true, quickMessagesEnabled: true });
+    const status = {
+      appVersion: "1", batteryPct: null, charging: null, deviceOwner: false, lockIntact: true, maintenance: false,
+      failedPolicies: [], rulesEtag: null, rulesAppliedAt: null, dnsHost: null, mode: "light", distribution: "play",
+    };
+    const delivered = async () => {
+      // No parent device to push to: nobody was reached yet.
+      const message = send({});
+      await device.post("/api/device/quick-messages/send", message);
+      const { messages } = (await parent.get(`/api/phones/${phoneId}/inbox`)).json;
+      return messages.find((m: { id: string }) => m.id === message.id).delivered;
+    };
+    await device.put("/api/device/status", status);
+    expect(await delivered()).toBe(0);
+    await device.put("/api/device/status", { ...status, callsAndTextsFiltered: false });
+    expect(await delivered()).toBeNull();
+  });
+
   it("puts a quick message from the inbox in the thread once, with how many devices got it", async () => {
     const { parent, phoneId, device, userId } = await setup();
     await parent.put(switches(phoneId), { familyInbox: true, quickMessagesEnabled: true });

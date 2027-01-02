@@ -31,6 +31,7 @@ import type { Ctx } from "./context.js";
 import { enrollmentMatches } from "./enrollment.js";
 import { isDnsReady, isRulesDnsReady } from "./dns.js";
 import { ATTESTATION_MAX_AGE_MS } from "./attestation.js";
+import { callFilterJson } from "./call-filter.js";
 import { householdAccountIds } from "./reset-protection.js";
 import { APP_CATEGORIES, categoryPackages } from "../lib/open-mode.js";
 import { loadTimeLimits } from "./limits.js";
@@ -578,6 +579,7 @@ function summaryJson(ctx: Ctx, phone: Phone, hasLocation: boolean, openRequests:
     /** What this platform and tier can do, per feature (docs/ios/architecture.md). */
     capabilities: capabilities(phoneTier(phone)),
     openMode: phone.openMode,
+    ...callFilterJson(phone),
     timezone: phone.timezone,
     language: phone.language,
     lockSystemLanguage: phone.mode === "strong" && phone.profile === "child" && phone.lockSystemLanguage,
