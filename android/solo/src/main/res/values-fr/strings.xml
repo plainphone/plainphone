@@ -179,6 +179,7 @@
     <string name="copy_unreadable">Ce fichier n’est pas une copie de Plainphone. Rien n’a changé.</string>
     <plurals name="minutes_left">
         <item quantity="one">%1$d min restante</item>
+        <item quantity="many">%1$d min restantes</item>
         <item quantity="other">%1$d min restantes</item>
     </plurals>
 </resources>

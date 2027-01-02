@@ -116,7 +116,7 @@ fun LimitChips(limit: Int?, pick: (Int?) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(null, 15, 30, 45, 60, 90, 120).forEach { n ->
             FilterChip(limit == n, { pick(n) },
-                { Text(if (n == null) stringResource(R.string.no_limit) else durationText(n.toLong())) })
+                { Text(if (n == null) stringResource(R.string.no_limit) else "$n ${stringResource(R.string.minutes)}") })
         }
     }
 }
