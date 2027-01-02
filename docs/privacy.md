@@ -46,13 +46,17 @@ suggestions read the last 14 days each time and store nothing. It checks whether
 so the pause can wait, not who is calling.
 
 For each app with a pause or limit it also stores the last opening after a pause and the last warning.
-The answer to "Why are you opening it?" is not stored. Old totals are only cleared while usage access is
+The answer to "Why are you opening this app?" is not stored. Old totals are only cleared while usage access is
 on.
 
-Everything chosen (paused apps, times, limits, favourites, folders, names, hidden apps, widgets and look)
-and the daily totals stay in the app's private storage and are gone when the app is removed. A copy saved
-to a file holds the choices, with apps by package name, but not screen time or widgets, and stays where
-the user put it. Widgets belong to their own apps and may use the internet. On iPhone the Screen Time numbers are drawn by
+Everything chosen (paused apps, times, limits, favourites, folders, names, hidden apps, small errands,
+suggestions for the pause, the line to remember, widgets and look) and the daily totals stay in the app's
+private storage and are gone when the app is removed. A copy saved to a file holds the choices, with apps by
+package name, small errands and the user's own suggestions. It does not hold screen time, widgets or the text
+of the line to remember, and it stays where the user put it. Switching the line off hides its text but does
+not delete it. Widgets belong to their own apps and may use the internet.
+
+On iPhone the Screen Time numbers are drawn by
 Apple's report extension and never reach the app, and the choices can be part of the user's own device
 backup. A message to support is sent by the user's own mail app.
 
