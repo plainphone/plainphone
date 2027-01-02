@@ -93,15 +93,20 @@ fun Launcher(
     widgets: FrontWidgets? = null, widgetsOn: Boolean = true,
 ) {
     val query = rememberSaveable(homePress) { mutableStateOf("") }
+    val listQuery = rememberSaveable(homePress) { mutableStateOf("") }
     var places by rememberSaveable(homePress) { mutableStateOf(if (homePress == 0) start else emptyList()) }
     var seenIn by rememberSaveable { mutableStateOf(process) }
     if (seenIn != process) {
         places = emptyList()
         query.value = ""
+        listQuery.value = ""
         seenIn = process
     }
     fun go(place: String) { places = places + place }
-    fun back() { places = places.dropLast(1) }
+    fun back() {
+        if (places.lastOrNull() == APPS) listQuery.value = ""
+        places = places.dropLast(1)
+    }
     BackHandler { if (query.value.isNotEmpty() && places.isEmpty()) query.value = "" else back() }
     val seen = remember(apps, look.hidden) { apps.filter { it.id !in look.hidden } }
     val place = places.lastOrNull()
@@ -111,7 +116,7 @@ fun Launcher(
     fun left(app: App) = if (app.profile == null) limitLeft(rules.copy(errands = look.free), used, app.pkg) else null
     val widget = place?.takeIf { it.startsWith(WIDGET) }?.removePrefix(WIDGET)?.let { id -> look.widgets.find { "${it.id}" == id } }
     when {
-        place == APPS -> AllApps(seen, actions.launch, { go(APP + it.id) }, actions.settings, ::back)
+        place == APPS -> AllApps(seen, listQuery, actions.launch, { go(APP + it.id) }, actions.settings, ::back)
         place == NOTE -> Page {
             PageTitle(stringResource(R.string.remember), ::back)
             NoteField(look.note, { text -> actions.look { it.write(text) } }, ::back)
@@ -264,9 +269,10 @@ private fun NoteField(note: String, write: (String) -> Unit, close: () -> Unit) 
 private fun App.letter() = name.trim().firstOrNull()?.uppercaseChar()?.takeIf { it.isLetter() } ?: '#'
 
 @Composable
-private fun AllApps(apps: List<App>, launch: (App) -> Unit, edit: (App) -> Unit, settings: () -> Unit, back: () -> Unit) {
-    var search by rememberSaveable { mutableStateOf("") }
-    var listed by rememberSaveable { mutableStateOf("") }
+private fun AllApps(apps: List<App>, query: MutableState<String>, launch: (App) -> Unit, edit: (App) -> Unit,
+                    settings: () -> Unit, back: () -> Unit) {
+    var search by query
+    var listed by rememberSaveable { mutableStateOf(search) }
     val focus = LocalFocusManager.current
     val locale = LocalConfiguration.current.locales[0]
     val sorted = remember(apps, locale) {

@@ -157,6 +157,44 @@ class LauncherTest {
         compose.onNodeWithText("B two").assertIsDisplayed()
     }
 
+    /** Taps a field on a full page, lets the keyboard take its room, and types. */
+    private fun typeWhileTheKeyboardOpens(field: String, start: List<String>) {
+        var height by mutableIntStateOf(852)
+        compose.setContent {
+            LookTheme(look) { Box(Modifier.height(height.dp)) { Launcher(many, rules, look, now, null, actions, start = start) } }
+        }
+        val node = compose.onNode(hasSetTextAction() and hasText(field))
+        node.performScrollTo().performClick().assertIsFocused()
+        for (h in listOf(760, 640, 520, 430)) {
+            compose.runOnIdle { height = h }
+            compose.waitForIdle()
+            node.assertIsFocused()
+        }
+        node.assertIsDisplayed().performTextInput("o")
+        compose.onNode(isFocused()).assertTextContains("o").assertIsDisplayed().performTextClearance()
+        compose.waitForIdle()
+        node.assertIsFocused().assertIsDisplayed()
+    }
+
+    @Test fun theSearchKeepsTheKeyboardOnAFullFront() {
+        rules = rules.copy(favourites = many.take(8).map { it.id })
+        typeWhileTheKeyboardOpens("Search apps", emptyList())
+    }
+
+    @Test fun aLowFieldKeepsTheKeyboard() = typeWhileTheKeyboardOpens("New folder", listOf("app:example.aone"))
+
+    @Test fun aNewProcessForgetsTheSearchInAllApps() {
+        val restore = StateRestorationTester(compose)
+        restore.setContent { LookTheme(look) { Launcher(many, rules, look, now, null, actions) } }
+        compose.onNodeWithText("All apps").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("two")
+        process = "another"
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("All apps").performClick()
+        compose.onNodeWithText("A one").assertIsDisplayed()
+        compose.onNodeWithText("two").assertDoesNotExist()
+    }
+
     @Test fun hiddenAppsAreNotFound() {
         look = Look(hidden = setOf("example.pipora"))
         show(start = listOf("apps"))
