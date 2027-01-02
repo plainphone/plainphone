@@ -153,7 +153,7 @@ export default {
       {
         group: "gettingStarted",
         q: "Fungerar det på iPhone?",
-        a: "Inte än. Telefonen som följer reglerna måste vara en Android. Stöd för iPhone är planerat. Föräldrar kan använda föräldrapanelen i alla webbläsare, även Safari på en iPhone. Föräldraappen för iPhone och Android finns inte i appbutikerna än.",
+        a: "Inte än. Telefonen som följer reglerna måste vara en Android. Stöd för iPhone är planerat. Föräldrar kan använda föräldrapanelen i alla webbläsare, även Safari på en iPhone. Föräldraappen finns i App Store och på Google Play.",
       },
       {
         group: "safety",
@@ -486,7 +486,7 @@ export default {
     title: "Konfigurera en telefon: Plainphone",
     h1: "Konfigurera en telefon",
     description: "Konfigurera Plainphone på en ny Android-telefon eller en som redan används, med en privat konfigurationskod från din instrumentpanel.",
-    lead: "Du behöver en Android 10 eller senare telefon och kontrollpanelen öppen på en andra enhet.",
+    lead: "Du behöver en Android 10 eller senare telefon och kontrollpanelen öppen på en andra enhet. Appen till barnets telefon finns inte på Google Play än. Du laddar ner den från vår webbplats under konfigurationen. Android frågar om du vill tillåta det.",
     question: "Är telefonen ny eller används redan?",
     strong: "Den är ny eller återställd",
     strongHelp: "Rekommenderad. Plainphone kan skydda fler inställningar på en ny telefon.",

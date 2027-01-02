@@ -153,7 +153,7 @@ export default {
       {
         group: "gettingStarted",
         q: "Funktioniert es auf dem iPhone?",
-        a: "Noch nicht. Das Handy, das den Regeln folgt, muss ein Android-Handy sein. Die Unterstützung für das iPhone ist geplant. Eltern können den Elternbereich in jedem Browser nutzen, auch in Safari auf dem iPhone. Die Eltern-App für iPhone und Android ist noch nicht in den App-Stores.",
+        a: "Noch nicht. Das Handy, das den Regeln folgt, muss ein Android-Handy sein. Die Unterstützung für das iPhone ist geplant. Eltern können den Elternbereich in jedem Browser nutzen, auch in Safari auf dem iPhone. Die Eltern-App gibt es im App Store und bei Google Play.",
       },
       {
         group: "safety",
@@ -486,7 +486,7 @@ export default {
     title: "Richten Sie ein Telefon ein: Plainphone",
     h1: "Richten Sie ein Telefon ein",
     description: "Richten Sie Plainphone auf einem neuen oder bereits verwendeten Android-Telefon mit einem privaten Einrichtungscode über Ihr Dashboard ein.",
-    lead: "Sie benötigen ein Telefon mit Android 10 oder neuer und das Dashboard muss auf einem zweiten Gerät geöffnet sein.",
+    lead: "Sie benötigen ein Telefon mit Android 10 oder neuer und das Dashboard muss auf einem zweiten Gerät geöffnet sein. Die App für das Handy des Kindes ist noch nicht bei Google Play. Sie laden sie bei der Einrichtung von unserer Website herunter. Android fragt, ob Sie das erlauben möchten.",
     question: "Ist das Telefon neu oder bereits in Gebrauch?",
     strong: "Es ist neu oder zurückgesetzt",
     strongHelp: "Empfohlen. Plainphone kann mehr Einstellungen auf einem neuen Telefon schützen.",

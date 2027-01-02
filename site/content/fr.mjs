@@ -154,7 +154,7 @@ export default {
       {
         group: "gettingStarted",
         q: "Ça marche sur iPhone ?",
-        a: "Pas encore. Le téléphone qui suit les règles doit être un Android. Le support iPhone est prévu. Les parents peuvent utiliser le tableau de bord parent dans n’importe quel navigateur, y compris Safari sur iPhone. L’appli parent pour iPhone et Android n’est pas encore dans les stores.",
+        a: "Pas encore. Le téléphone qui suit les règles doit être un Android. Le support iPhone est prévu. Les parents peuvent utiliser le tableau de bord parent dans n’importe quel navigateur, y compris Safari sur iPhone. L’appli parent est disponible sur l’App Store et Google Play.",
       },
       {
         group: "safety",
@@ -487,7 +487,7 @@ export default {
     title: "Configurer un téléphone : Plainphone",
     h1: "Configurer un téléphone",
     description: "Activez Plainphone sur un téléphone Android neuf ou déjà utilisé avec le code de configuration privé de votre tableau de bord.",
-    lead: "Il vous faut un téléphone Android 10 ou plus récent et le tableau de bord ouvert sur un second appareil.",
+    lead: "Il vous faut un téléphone Android 10 ou plus récent et le tableau de bord ouvert sur un second appareil. L’appli pour le téléphone de l’enfant n’est pas encore sur Google Play. Vous la téléchargez depuis notre site pendant l’installation. Android vous demande de l’autoriser.",
     question: "Le téléphone est-il neuf ou déjà utilisé ?",
     strong: "Il est neuf ou réinitialisé",
     strongHelp: "Recommandé. Plainphone peut protéger davantage de réglages sur un téléphone frais.",
