@@ -39,7 +39,7 @@ import org.robolectric.annotation.GraphicsMode
 class StoreScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test @Config(qualifiers = "en-w360dp-h640dp-notnight-xxhdpi") fun en() = capture("en")
+    @Test @Config(qualifiers = "en-rGB-w360dp-h640dp-notnight-xxhdpi") fun en() = capture("en")
     @Test @Config(qualifiers = "da-w360dp-h640dp-notnight-xxhdpi") fun da() = capture("da")
     @Test @Config(qualifiers = "sv-w360dp-h640dp-notnight-xxhdpi") fun sv() = capture("sv")
     @Test @Config(qualifiers = "nb-w360dp-h640dp-notnight-xxhdpi") fun nb() = capture("nb")
@@ -51,7 +51,7 @@ class StoreScreenshotTest {
         assertEquals(lang, context.resources.configuration.locales[0].language)
         val dir = File("build/store/$lang").apply { mkdirs() }
         val screens = mapOf(
-            "01-home" to R.string.search, "02-all-apps" to R.string.all_apps, "03-pause" to R.string.moment,
+            "01-home" to R.string.search, "02-all-apps" to R.string.adjust, "03-pause" to R.string.moment,
             "04-limits" to R.string.search, "05-screen-time" to R.string.today, "06-look" to R.string.search,
         )
         val apps = listOf("Brinlo", "Daynest", "Lumiope", "Mossly", "Pipora", "Sundot")
@@ -87,7 +87,7 @@ class StoreScreenshotTest {
                             TimeScreen(report)
                         }
                     }
-                    "06-look" -> Front(look.copy(shade = Shade.DARK, palette = Palette.SAGE, scale = 120), rules)
+                    "06-look" -> Front(look.copy(shade = Shade.DARK, palette = Palette.SAGE), rules)
                 }
             }
         }
@@ -107,6 +107,9 @@ class StoreScreenshotTest {
             }
             compose.waitForIdle()
             compose.onNodeWithText(context.getString(label)).assertIsDisplayed()
+            if (name == "04-limits") {
+                compose.onNodeWithText(context.resources.getQuantityString(R.plurals.minutes_left, 12, 12)).assertIsDisplayed()
+            }
             val bitmap = framed(compose.onRoot().captureToImage().asAndroidBitmap(), headings.getValue(lang)[screens.keys.indexOf(name)], name == "06-look")
             val file = File(dir, "$name.png")
             file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
@@ -117,6 +120,8 @@ class StoreScreenshotTest {
             BitmapFactory.decodeFile(file.path, bounds)
             assertEquals(file.path, 1080, bounds.outWidth)
             assertEquals(file.path, 1920, bounds.outHeight)
+            // Google Play wants no alpha channel: colour type 2 in the PNG header is plain RGB.
+            assertEquals(file.path, 2, file.readBytes()[25].toInt())
         }
     }
 
@@ -138,21 +143,22 @@ class StoreScreenshotTest {
         val path = Path().apply { addRoundRect(target, 36f, 36f, Path.Direction.CW) }
         canvas.clipPath(path)
         canvas.drawBitmap(screen, null, target, Paint(Paint.FILTER_BITMAP_FLAG))
+        out.setHasAlpha(false)
         return out
     }
 
     private val headings = mapOf(
         "en" to listOf("A calm home screen for your apps", "Find every app by letter", "Take a pause before you open",
-            "See how many minutes you have", "Your numbers stay on your phone", "Choose colour, light and text size"),
+            "See how many minutes are left", "Your numbers stay on your phone", "Light or dark, colour and text size"),
         "da" to listOf("En rolig forside med dine apps", "Find alle apps efter bogstav", "Tag en pause, før du åbner",
-            "Se, hvor mange minutter du har", "Dine tal bliver på telefonen", "Vælg farve, lys og skriftstørrelse"),
-        "sv" to listOf("En lugn startskärm med dina appar", "Hitta alla appar efter bokstav", "Ta en paus innan du öppnar",
-            "Se hur många minuter du har kvar", "Dina siffror stannar i telefonen", "Välj färg, ljus och textstorlek"),
-        "nb" to listOf("En rolig startskjerm med appene dine", "Finn alle apper etter bokstav", "Ta en pause før du åpner",
-            "Se hvor mange minutter du har", "Tallene dine blir på telefonen", "Velg farge, lys og tekststørrelse"),
+            "Se, hvor mange minutter der er igen", "Dine tal bliver på telefonen", "Lys eller mørk, farve og tekststørrelse"),
+        "sv" to listOf("En lugn startskärm med dina appar", "Alla appar i bokstavsordning", "Ta en paus innan du öppnar",
+            "Se hur många minuter du har kvar", "Dina siffror stannar i telefonen", "Ljust eller mörkt, färg och textstorlek"),
+        "nb" to listOf("En rolig startskjerm med appene dine", "Alle apper i alfabetisk rekkefølge", "Ta en pause før du åpner",
+            "Se hvor mange minutter du har igjen", "Tallene dine blir på telefonen", "Lyst eller mørkt, farge og tekststørrelse"),
         "de" to listOf("Ein ruhiger Startbildschirm", "Alle Apps nach Buchstaben", "Eine Pause vor dem Öffnen",
-            "Sieh, wie viele Minuten bleiben", "Deine Zahlen bleiben auf dem Handy", "Farbe, Licht und Textgröße wählen"),
-        "fr" to listOf("Un écran d’accueil calme", "Toutes vos applis par lettre", "Une pause avant d’ouvrir",
-            "Voyez les minutes qui restent", "Vos chiffres restent sur le téléphone", "Couleur, lumière et taille du texte"),
+            "Sieh, wie viele Minuten bleiben", "Deine Zahlen bleiben auf dem Handy", "Hell oder dunkel, Farbe, Textgröße"),
+        "fr" to listOf("Un écran d’accueil calme", "Toutes vos applis de A à Z", "Une pause avant d’ouvrir",
+            "Voyez les minutes qui restent", "Vos chiffres restent sur le téléphone", "Clair ou sombre, couleur, taille"),
     )
 }

@@ -23,7 +23,7 @@ Debug unit tests write screenshots to `solo/build/screenshots/`. Release builds 
 
 ## Store screenshots
 
-Run `./gradlew --no-daemon --max-workers=4 :solo:testDebugUnitTest --tests '*StoreScreenshotTest' --rerun-tasks` from `android/`. The test renders six light screens with fictional data at 1080 × 1920 for each of `en`, `da`, `sv`, `nb`, `de` and `fr`. Find the numbered PNGs in `solo/build/store/<locale>/`.
+Run `./gradlew --no-daemon --max-workers=4 :solo:testDebugUnitTest --tests '*StoreScreenshotTest' --rerun-tasks` from `android/`. The test renders five light screens and one dark with fictional data at 1080 × 1920 for each of `en`, `da`, `sv`, `nb`, `de` and `fr`. Find the numbered PNGs in `solo/build/store/<locale>/`.
 
 ## Getting started
 
