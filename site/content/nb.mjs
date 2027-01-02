@@ -486,7 +486,7 @@ export default {
     title: "Sett opp en telefon: Plainphone",
     h1: "Sett opp en telefon",
     description: "Konfigurer Plainphone på en ny Android-telefon eller en som allerede er i bruk, med en privat oppsettkode fra dashbordet.",
-    lead: "Du trenger en Android 10 eller nyere telefon og dashbordet åpent på en annen enhet. Appen til barnets telefon er ikke på Google Play ennå. Du laster den ned fra nettstedet vårt under oppsettet. Android spør om du vil tillate det.",
+    lead: "Du trenger en Android 10 eller nyere telefon og dashbordet åpent på en annen enhet. Appen til barnets telefon er ikke på Google Play ennå. Telefonen laster den ned fra oss under oppsettet.",
     question: "Er telefonen ny eller allerede i bruk?",
     strong: "Den er ny eller tilbakestilt",
     strongHelp: "Anbefalt. Plainphone kan beskytte flere innstillinger på en fersk telefon.",

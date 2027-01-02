@@ -487,7 +487,7 @@ export default {
     title: "Configurer un téléphone : Plainphone",
     h1: "Configurer un téléphone",
     description: "Activez Plainphone sur un téléphone Android neuf ou déjà utilisé avec le code de configuration privé de votre tableau de bord.",
-    lead: "Il vous faut un téléphone Android 10 ou plus récent et le tableau de bord ouvert sur un second appareil. L’appli pour le téléphone de l’enfant n’est pas encore sur Google Play. Vous la téléchargez depuis notre site pendant l’installation. Android vous demande de l’autoriser.",
+    lead: "Il vous faut un téléphone Android 10 ou plus récent et le tableau de bord ouvert sur un second appareil. L’appli pour le téléphone de l’enfant n’est pas encore sur Google Play. Le téléphone la télécharge depuis notre serveur pendant l’installation.",
     question: "Le téléphone est-il neuf ou déjà utilisé ?",
     strong: "Il est neuf ou réinitialisé",
     strongHelp: "Recommandé. Plainphone peut protéger davantage de réglages sur un téléphone frais.",

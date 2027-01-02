@@ -486,7 +486,7 @@ export default {
     title: "Richten Sie ein Telefon ein: Plainphone",
     h1: "Richten Sie ein Telefon ein",
     description: "Richten Sie Plainphone auf einem neuen oder bereits verwendeten Android-Telefon mit einem privaten Einrichtungscode über Ihr Dashboard ein.",
-    lead: "Sie benötigen ein Telefon mit Android 10 oder neuer und das Dashboard muss auf einem zweiten Gerät geöffnet sein. Die App für das Handy des Kindes ist noch nicht bei Google Play. Sie laden sie bei der Einrichtung von unserer Website herunter. Android fragt, ob Sie das erlauben möchten.",
+    lead: "Sie benötigen ein Telefon mit Android 10 oder neuer und das Dashboard muss auf einem zweiten Gerät geöffnet sein. Die App für das Handy des Kindes ist noch nicht bei Google Play. Das Handy lädt sie bei der Einrichtung von uns herunter.",
     question: "Ist das Telefon neu oder bereits in Gebrauch?",
     strong: "Es ist neu oder zurückgesetzt",
     strongHelp: "Empfohlen. Plainphone kann mehr Einstellungen auf einem neuen Telefon schützen.",
