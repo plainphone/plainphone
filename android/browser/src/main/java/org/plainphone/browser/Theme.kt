@@ -77,5 +77,6 @@ fun Primary(text: String, enabled: Boolean = true, click: () -> Unit) {
 
 @Composable
 fun Secondary(text: String, click: () -> Unit) {
-    OutlinedButton(click, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(text) }
+    OutlinedButton(click, Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant)) { Text(text) }
 }

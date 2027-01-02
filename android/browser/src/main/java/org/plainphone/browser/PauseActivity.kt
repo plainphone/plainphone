@@ -123,7 +123,8 @@ fun Pause(site: String, solo: Solo, motion: Boolean, leave: () -> Unit, switch: 
             textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineLarge)
         Box(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 14.dp)
             .clearAndSetSemantics { contentDescription = if (seconds > 0) waiting else ready }, Alignment.Center) {
-            if (motion) CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(124.dp))
+            if (motion) CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(124.dp),
+                trackColor = MaterialTheme.colorScheme.outlineVariant)
             Text(if (seconds == 0) "✓" else seconds.toString(), style = MaterialTheme.typography.headlineLarge)
         }
         if (solo.ask) OutlinedTextField(state.reason, { state.reason = it }, Modifier.fillMaxWidth(), singleLine = true,
