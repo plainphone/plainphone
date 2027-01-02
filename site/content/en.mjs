@@ -350,12 +350,14 @@ export default {
       },
       {
         id: "solo",
-        title: "Your own phone: Plainphone Solo and Plainphone on iPhone",
+        title: "Your own phone: Plainphone Launcher and Plainphone on iPhone",
         body: [
-          "Plainphone Solo for Android, and Plainphone on iPhone when you use it for yourself, work without an account. They have no internet code, so they send nothing to us or to anyone else.",
-          "Your choices stay on your phone: the apps you pause, the times, and your settings. So do the minutes of use and the number of unlocks or pickups. On Android, Solo uses usage access to see which apps are opened and when. It does this to show the pause and to count screen time and unlocks, and it keeps the daily totals for 30 days. On iPhone, Apple’s Screen Time shows the numbers, and Plainphone cannot read them out. Your choices on iPhone can be part of your own backup of the phone.",
+          "Plainphone Launcher for Android (formerly Plainphone Solo), and Plainphone on iPhone when you use it for yourself, work without an account. They have no internet code, so they send nothing to us or to anyone else.",
+          "Plainphone Launcher reads the list of your apps to show, search and open them. This includes work apps and second copies of apps. If you allow usage access, it sees which apps are opened and when. It uses this for pauses, time limits, screen time, unlocks and the order of search results. It keeps the totals for each day for up to 30 days. If you turn the access off, the stored totals stay until you allow it again or delete the app. For each app with a pause or time limit, it also remembers the last opening after a pause and the last warning. If you write why you are opening an app, the answer is not stored. It also sees whether a call is in progress, so the pause can wait, but not who you are talking to.",
+          "Your choices and numbers stay on your phone. In Plainphone Launcher the choices are paused apps, times, time limits, favourites, folders, names, hidden apps, Small errands, your own suggestions for the pause, the line to remember, widgets and look. On iPhone they are what you pause, the times and your settings. There, Apple’s Screen Time shows the minutes and pickups, and Plainphone cannot read them out. Your choices on iPhone can be part of your own backup of the phone.",
+          "In Plainphone Launcher you can save a copy of your choices to a file. It also includes hidden apps, folders, names you gave, time limits, Small errands and your own suggestions. Apps are listed by their technical names. Screen time, widgets and the text of the line to remember are not included. That text stays on the phone, also when the line is switched off, until you tick it off, delete it or delete the app. The file stays where you put it. Widgets from other apps follow those apps’ own rules and may use the internet themselves.",
           "If you write to us from the app, your own mail app sends the message. You see everything in it first: your text, the app version, the system version and the phone model. We keep it only as long as we need it to answer and fix the problem.",
-          "Delete the app, and everything it stored on the phone is deleted too.",
+          "Delete the app, and everything it stored on the phone is deleted too. A copy you saved to a file is yours to delete.",
         ],
       },
       {

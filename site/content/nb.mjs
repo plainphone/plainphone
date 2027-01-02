@@ -349,12 +349,14 @@ export default {
       },
       {
         id: "solo",
-        title: "Din egen telefon: Plainphone Solo og Plainphone på iPhone",
+        title: "Din egen telefon: Plainphone Launcher og Plainphone på iPhone",
         body: [
-          "Plainphone Solo for Android, og Plainphone på iPhone når du bruker den for deg selv, virker uten konto. De har ingen kode som bruker internett, så de sender ingenting til oss eller andre.",
-          "Valgene dine blir på telefonen: appene du setter på pause, tidene og innstillingene dine. Det samme gjelder minuttene og antallet opplåsinger eller ganger telefonen er tatt opp. På Android bruker Solo tilgangen til bruksdata til å se hvilke apper som åpnes og når. Det gjør den for å vise pausen og telle skjermtid og opplåsinger, og den lagrer tallene for hver dag i 30 dager. På iPhone viser Apples Skjermtid tallene, og Plainphone kan ikke hente dem ut. Valgene dine på iPhone kan være med i din egen sikkerhetskopi av telefonen.",
+          "Plainphone Launcher for Android (tidligere Plainphone Solo), og Plainphone på iPhone når du bruker den for deg selv, virker uten konto. De har ingen kode som bruker internett, så de sender ingenting til oss eller andre.",
+          "Plainphone Launcher leser listen over appene dine for å vise, søke i og åpne dem. Det gjelder også jobbapper og doble apper. Gir du tilgang til bruksdata, ser den hvilke apper som åpnes og når. Det brukes til pauser, tidsgrenser, skjermtid, opplåsinger og rekkefølgen i søket. Den lagrer de samlede tallene for hver dag i opptil 30 dager. Slår du av tilgangen, blir de lagrede tallene liggende til du gir tilgang igjen eller sletter appen. For hver app med pause eller tidsgrense husker den også den siste åpningen etter en pause og det siste varselet. Skriver du hvorfor du åpner en app, blir ikke svaret lagret. Den ser også om en samtale pågår, så pausen kan vente, men ikke hvem du snakker med.",
+          "Valgene og tallene dine blir på telefonen. I Plainphone Launcher er valgene apper med pause, tider, tidsgrenser, favoritter, mapper, navn, skjulte apper, Små ærend, dine egne forslag til pausen, huskelinjen, widgeter og utseende. På iPhone er det det du setter på pause, tidene og innstillingene dine. Der viser Apples Skjermtid minuttene og hvor mange ganger telefonen er tatt opp, og Plainphone kan ikke hente tallene ut. Valgene dine på iPhone kan være med i din egen sikkerhetskopi av telefonen.",
+          "I Plainphone Launcher kan du lagre en kopi av valgene dine i en fil. Den inneholder også skjulte apper, mapper, navn du selv har gitt, tidsgrenser, Små ærend og dine egne forslag. Appene står med sine tekniske navn. Skjermtid, widgeter og teksten i huskelinjen er ikke med. Den teksten blir på telefonen, også når linjen er slått av, til du krysser den av, sletter den eller sletter appen. Filen ligger der du legger den. Widgeter fra andre apper følger de appenes egne regler og kan selv bruke internett.",
           "Skriver du til oss fra appen, er det din egen e-postapp som sender meldingen. Du ser først alt som står i den: teksten din, appversjonen, systemversjonen og telefonmodellen. Vi lagrer den bare så lenge vi trenger den for å svare og rette feilen.",
-          "Sletter du appen, blir også alt den har lagret på telefonen, slettet.",
+          "Sletter du appen, blir også alt den har lagret på telefonen, slettet. En kopi du selv har lagret i en fil, må du slette selv.",
         ],
       },
       {

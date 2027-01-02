@@ -33,15 +33,32 @@ version, and the application server can read the contents described below.
 The [encryption specification](encryption.md) describes the planned storage
 model and the metadata it will still expose.
 
-## Your own phone: Plainphone Solo and Plainphone on iPhone
+## Your own phone: Plainphone Launcher and Plainphone on iPhone
 
-Plainphone Solo (Android, `org.plainphone.solo`) and the Myself role on iPhone have no account, no
-server and no internet code. Android's `INTERNET` permission is not in Solo's manifest. The chosen
-apps, times and settings, and on Android the daily minutes and unlocks (30 days), stay in the
-app's private storage and are gone when the app is removed. On iPhone the Screen Time numbers are
-drawn by Apple's report extension and never reach the app. The choices on iPhone can be part of
-the user's own device backup. A message to support is sent by the
-user's own mail app.
+Plainphone Launcher (Android, `org.plainphone.solo`, formerly Plainphone Solo) and the Myself role on
+iPhone have no account, no server and no internet code. Android's `INTERNET` permission is not in the
+launcher's manifest.
+
+The launcher reads the list of installed apps, including work apps and second copies, to show, search
+and open them. With usage access it sees which app is open and when, for pauses, daily limits, screen
+time, unlocks and the order of search suggestions. Daily totals are kept for up to 30 days; the
+suggestions read the last 14 days each time and store nothing. It checks whether a call is in progress
+so the pause can wait, not who is calling.
+
+For each app with a pause or limit it also stores the last opening after a pause and the last warning.
+The answer to "Why are you opening this app?" is not stored. Old totals are only cleared while usage access is
+on.
+
+Everything chosen (paused apps, times, limits, favourites, folders, names, hidden apps, small errands,
+suggestions for the pause, the line to remember, widgets and look) and the daily totals stay in the app's
+private storage and are gone when the app is removed. A copy saved to a file holds the choices, with apps by
+package name, small errands and the user's own suggestions. It does not hold screen time, widgets or the text
+of the line to remember, and it stays where the user put it. Ticking it off deletes the text. Switching the
+line off only hides it. Widgets belong to their own apps and may use the internet.
+
+On iPhone the Screen Time numbers are drawn by
+Apple's report extension and never reach the app, and the choices can be part of the user's own device
+backup. A message to support is sent by the user's own mail app.
 
 ## Server and parent app (`app.plainphone.org`)
 
