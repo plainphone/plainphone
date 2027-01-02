@@ -174,4 +174,17 @@
         <item quantity="one">%1$d min igjen</item>
         <item quantity="other">%1$d min igjen</item>
     </plurals>
+    <string name="widgets">Widgeter</string>
+    <string name="widget">Widget</string>
+    <string name="add_widget">Legg til widget</string>
+    <string name="no_widgets">Det er ingen widgeter på telefonen.</string>
+    <string name="widget_not_added">Widgeten kunne ikke legges til.</string>
+    <string name="widgets_full">Det er plass til to. Fjern en først.</string>
+    <string name="widget_failed">%1$s kan ikke vises</string>
+    <string name="widget_height">Høyde</string>
+    <string name="height_low">Lav</string>
+    <string name="height_medium">Middels</string>
+    <string name="height_high">Høy</string>
+    <string name="widgets_off">Startskjermen hadde problemer med å åpne, så widgeter er slått av.</string>
+    <string name="try_again">Prøv igjen</string>
 </resources>

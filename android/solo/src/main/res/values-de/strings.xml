@@ -174,4 +174,17 @@
         <item quantity="one">noch %1$d Min.</item>
         <item quantity="other">noch %1$d Min.</item>
     </plurals>
+    <string name="widgets">Widgets</string>
+    <string name="widget">Widget</string>
+    <string name="add_widget">Widget hinzufügen</string>
+    <string name="no_widgets">Auf diesem Telefon gibt es keine Widgets.</string>
+    <string name="widget_not_added">Das Widget konnte nicht hinzugefügt werden.</string>
+    <string name="widgets_full">Es ist Platz für zwei. Entferne zuerst eins.</string>
+    <string name="widget_failed">%1$s kann nicht angezeigt werden</string>
+    <string name="widget_height">Höhe</string>
+    <string name="height_low">Niedrig</string>
+    <string name="height_medium">Mittel</string>
+    <string name="height_high">Hoch</string>
+    <string name="widgets_off">Der Startbildschirm ließ sich nicht richtig öffnen, deshalb sind Widgets ausgeschaltet.</string>
+    <string name="try_again">Erneut versuchen</string>
 </resources>

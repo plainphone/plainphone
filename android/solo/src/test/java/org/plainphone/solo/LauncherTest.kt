@@ -156,6 +156,9 @@ class LauncherTest {
         val kept = Look(palette = Palette.SAND, names = mapOf("a" to "Å"), folders = listOf(Folder("f", "Familie", listOf("a"))))
         val text = Backup.write(saved, kept)
         assertEquals(saved.copy(enabled = false, home = false, setup = false) to kept, Backup.read(text, Rules()))
+        val here = Look(widgets = listOf(HomeWidget(7, 120)))
+        assertEquals(kept, Backup.read(Backup.write(saved, kept.copy(widgets = here.widgets)), Rules())?.second)
+        assertEquals(here.widgets, Backup.read(text, Rules(), here)?.second?.widgets)
         for (bad in listOf("", "{}", "[]", text.replace("\"plainphone\": 1", "\"plainphone\": 9"),
             text.replace("\"seconds\": 10", "\"seconds\": 11"))) assertNull(bad, Backup.read(bad, Rules()))
     }

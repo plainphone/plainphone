@@ -53,6 +53,8 @@ Android retains usage events for a limited time. Missing history appears as **No
 
 Solo has no internet permission. **Send a message** previews the version and device information, then hands a draft to the mail app or share sheet. Sending is your choice. The privacy policy and source links in **About and privacy** open in your browser.
 
+The optional home screen can show up to two widgets from other apps, and none at first. Android asks before each app’s first widget, so Solo needs no permission for it. Widgets update only while the home screen shows. A widget that fails becomes one line with **Remove**. After two starts in a row that end early, the home screen opens without widgets until you change or retry them. Many widgets follow the phone’s own light or dark setting, whatever the home screen uses.
+
 ## Checks on a phone
 
 1. Install a debug APK built using the [build instructions](#build). Skip each permission. Check that the dashboard and screen-time page explain usage access before opening Settings, then grant access. Check both choices for notifications. Open battery settings and Solo’s app settings from the battery tip. Some phones also need auto launch or background activity enabled.
@@ -61,3 +63,4 @@ Solo has no internet permission. **Send a message** previews the version and dev
 4. Compare a timed session and unlocks against the charts and a resized widget. Check missing access, light and dark themes, TalkBack, reduced motion, large text and all supported languages.
 5. Enable the home screen, decline the system prompt, check the home settings link, then enable it again and accept. Search, press Enter, install and remove an app, choose eight favourites, long-press a favourite and try each fixed shortcut. Turn off from the notification, then from the main screen. Confirm the original launcher is available and the watcher stays off after reboot and an in-place update.
 6. Revoke each required access separately. Check the status message and notification with notifications enabled. Check a draft with and without a mail handler and cancel without sending.
+7. Add a widget with and without its own setup. Refuse the system question, cancel the setup, and rotate the phone during it. Scroll a list in a widget, swipe up and down from it and hold it. Update and uninstall the widget’s app. Switch between light and dark.

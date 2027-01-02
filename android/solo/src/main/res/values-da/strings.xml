@@ -174,4 +174,17 @@
         <item quantity="one">%1$d min. tilbage</item>
         <item quantity="other">%1$d min. tilbage</item>
     </plurals>
+    <string name="widgets">Widgets</string>
+    <string name="widget">Widget</string>
+    <string name="add_widget">Tilføj widget</string>
+    <string name="no_widgets">Der er ingen widgets på telefonen.</string>
+    <string name="widget_not_added">Widgetten kunne ikke tilføjes.</string>
+    <string name="widgets_full">Der er plads til to. Fjern en først.</string>
+    <string name="widget_failed">%1$s kan ikke vises</string>
+    <string name="widget_height">Højde</string>
+    <string name="height_low">Lav</string>
+    <string name="height_medium">Mellem</string>
+    <string name="height_high">Høj</string>
+    <string name="widgets_off">Startskærmen havde svært ved at åbne, så widgets er slået fra.</string>
+    <string name="try_again">Prøv igen</string>
 </resources>

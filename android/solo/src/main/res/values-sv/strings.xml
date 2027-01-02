@@ -174,4 +174,17 @@
         <item quantity="one">%1$d min kvar</item>
         <item quantity="other">%1$d min kvar</item>
     </plurals>
+    <string name="widgets">Widgetar</string>
+    <string name="widget">Widget</string>
+    <string name="add_widget">Lägg till widget</string>
+    <string name="no_widgets">Det finns inga widgetar på telefonen.</string>
+    <string name="widget_not_added">Widgeten kunde inte läggas till.</string>
+    <string name="widgets_full">Det finns plats för två. Ta bort en först.</string>
+    <string name="widget_failed">%1$s kan inte visas</string>
+    <string name="widget_height">Höjd</string>
+    <string name="height_low">Låg</string>
+    <string name="height_medium">Mellan</string>
+    <string name="height_high">Hög</string>
+    <string name="widgets_off">Startskärmen hade svårt att öppnas, så widgetar är avstängda.</string>
+    <string name="try_again">Försök igen</string>
 </resources>

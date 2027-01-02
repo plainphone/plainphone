@@ -182,4 +182,17 @@
         <item quantity="many">%1$d min restantes</item>
         <item quantity="other">%1$d min restantes</item>
     </plurals>
+    <string name="widgets">Widgets</string>
+    <string name="widget">Widget</string>
+    <string name="add_widget">Ajouter un widget</string>
+    <string name="no_widgets">Il n’y a aucun widget sur ce téléphone.</string>
+    <string name="widget_not_added">Le widget n’a pas pu être ajouté.</string>
+    <string name="widgets_full">Il y a de la place pour deux. Retirez-en un d’abord.</string>
+    <string name="widget_failed">Impossible d’afficher %1$s</string>
+    <string name="widget_height">Hauteur</string>
+    <string name="height_low">Basse</string>
+    <string name="height_medium">Moyenne</string>
+    <string name="height_high">Haute</string>
+    <string name="widgets_off">L’écran d’accueil s’est mal ouvert, les widgets sont donc désactivés.</string>
+    <string name="try_again">Réessayer</string>
 </resources>

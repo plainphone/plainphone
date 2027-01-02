@@ -2,6 +2,7 @@
 // Copyright 2027 The Plainphone authors
 package org.plainphone.solo.home
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.*
@@ -26,6 +27,12 @@ fun LookSettings(apps: List<App>) {
         onDispose(stop)
     }
     LookChoices(look, apps) { store.save(it(store.read())) }
+    val widgets = remember { Widgets(context) }
+    var on by remember(look.widgets) { mutableStateOf(!HomeGuard.widgetsOff(context)) }
+    WidgetSettings(look, widgets, on, { store.save(it(store.read())) }, {
+        HomeGuard.allowWidgets(context)
+        on = true
+    }) { context.tryStart(Intent(context, WidgetActivity::class.java)) }
     Link(stringResource(R.string.old_home)) {
         val rules = Store(context)
         val off = rules.read().copy(home = false)
@@ -35,7 +42,7 @@ fun LookSettings(apps: List<App>) {
 }
 
 @Composable
-private fun <T> Chips(title: Int, options: List<Pair<T, Int>>, selected: T, pick: (T) -> Unit) {
+fun <T> Chips(title: Int, options: List<Pair<T, Int>>, selected: T, pick: (T) -> Unit) {
     Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         options.forEach { (value, label) -> FilterChip(value == selected, { pick(value) }, { Text(stringResource(label)) }) }
@@ -67,4 +74,20 @@ fun LookChoices(look: Look, apps: List<App>, change: ((Look) -> Look) -> Unit) {
             Link(stringResource(R.string.show_again, name)) { change { it.hide(id, false) } }
         }
     }
+}
+
+@Composable
+fun WidgetSettings(look: Look, widgets: FrontWidgets, on: Boolean, change: ((Look) -> Look) -> Unit, retry: () -> Unit,
+                   add: () -> Unit) {
+    Text(stringResource(R.string.widgets), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+    if (!on && look.widgets.isNotEmpty()) {
+        Text(stringResource(R.string.widgets_off))
+        Link(stringResource(R.string.try_again), retry)
+    }
+    look.widgets.forEach { key(it.id) {
+        Text(widgets.title(it), Modifier.semantics { heading() }, style = MaterialTheme.typography.labelLarge)
+        WidgetChoices(it, look, change, widgets::remove)
+    } }
+    if (look.widgets.size < HomeWidget.MAX) Link(stringResource(R.string.add_widget), add)
+    else Text(stringResource(R.string.widgets_full), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

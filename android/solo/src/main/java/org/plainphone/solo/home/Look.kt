@@ -19,6 +19,14 @@ data class Folder(val id: String, val name: String, val apps: List<String> = emp
     companion object { const val PREFIX = "folder:" }
 }
 
+/** A widget on the front, with its height in dp. */
+data class HomeWidget(val id: Int, val height: Int = heights[1]) {
+    companion object {
+        const val MAX = 2
+        val heights = listOf(96, 180, 280)
+    }
+}
+
 /** How the home screen looks. What is paused, and what is on the front, stays in Rules. */
 data class Look(
     val shade: Shade = Shade.SYSTEM,
@@ -30,6 +38,7 @@ data class Look(
     val left: Gesture = Gesture.CAMERA,
     val right: Gesture = Gesture.PHONE,
     val search: Boolean = true,
+    val widgets: List<HomeWidget> = emptyList(),
 ) {
     fun rename(id: String, name: String) =
         copy(names = if (name.isBlank()) names - id else names + (id to name.trim()))
@@ -45,6 +54,7 @@ data class Look(
         .put("folders", JSONArray(folders.map {
             JSONObject().put("id", it.id).put("name", it.name).put("apps", JSONArray(it.apps))
         })).put("left", left.name).put("right", right.name).put("search", search)
+        .put("widgets", JSONArray(widgets.map { JSONObject().put("id", it.id).put("height", it.height) }))
 
     companion object {
         val scales = listOf(100, 120, 140)
@@ -70,6 +80,14 @@ data class Look(
                 left = field(d.left) { Gesture.valueOf(o.getString("left")) },
                 right = field(d.right) { Gesture.valueOf(o.getString("right")) },
                 search = field(d.search) { o.getBoolean("search") },
+                widgets = field(d.widgets) {
+                    val list = o.getJSONArray("widgets")
+                    List(list.length()) { list.optJSONObject(it) }.mapNotNull { w ->
+                        val id = w?.optInt("id") ?: 0
+                        val height = w?.optInt("height")?.takeIf { it in HomeWidget.heights } ?: HomeWidget.heights[1]
+                        if (id > 0) HomeWidget(id, height) else null
+                    }.distinctBy { it.id }.take(HomeWidget.MAX)
+                },
             )
         }
     }

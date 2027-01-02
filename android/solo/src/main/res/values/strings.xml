@@ -175,4 +175,17 @@
         <item quantity="one">%1$d min left</item>
         <item quantity="other">%1$d min left</item>
     </plurals>
+    <string name="widgets">Widgets</string>
+    <string name="widget">Widget</string>
+    <string name="add_widget">Add a widget</string>
+    <string name="no_widgets">There are no widgets on this phone.</string>
+    <string name="widget_not_added">The widget could not be added.</string>
+    <string name="widgets_full">There is room for two. Take one away first.</string>
+    <string name="widget_failed">%1$s can’t be shown</string>
+    <string name="widget_height">Height</string>
+    <string name="height_low">Low</string>
+    <string name="height_medium">Medium</string>
+    <string name="height_high">High</string>
+    <string name="widgets_off">The home screen had trouble opening, so widgets are turned off.</string>
+    <string name="try_again">Try again</string>
 </resources>

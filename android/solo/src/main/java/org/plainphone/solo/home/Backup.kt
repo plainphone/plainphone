@@ -25,21 +25,22 @@ import org.plainphone.solo.rules.Store
 import org.plainphone.solo.watch.syncSolo
 import org.plainphone.solo.ui.Link
 
-/** All choices in one readable file the user keeps. It holds no screen time and no history. */
+/** All choices in one readable file the user keeps. It holds no screen time, no history and no
+ * widgets, which belong to this phone. */
 object Backup {
     private const val FORMAT = "plainphone"
     private const val LARGEST = 1_000_000
 
     fun write(rules: Rules, look: Look): String = JSONObject().put(FORMAT, 1)
-        .put("rules", Store.json(rules)).put("look", look.json()).toString(2)
+        .put("rules", Store.json(rules)).put("look", look.copy(widgets = emptyList()).json()).toString(2)
 
     /** Null when the file is not a copy. What is switched on now stays as it is, since it needs the user's own yes. */
-    fun read(text: String, now: Rules): Pair<Rules, Look>? = runCatching {
+    fun read(text: String, now: Rules, look: Look = Look()): Pair<Rules, Look>? = runCatching {
         val o = JSONObject(text)
         require(o.getInt(FORMAT) == 1)
         val rules = requireNotNull(Store.parse(o.getJSONObject("rules").toString()))
         rules.copy(enabled = now.enabled, home = now.home, setup = now.setup, tipDismissed = now.tipDismissed) to
-            Look.parse(o.getJSONObject("look").toString())
+            Look.parse(o.getJSONObject("look").toString()).copy(widgets = look.widgets)
     }.getOrNull()
 
     fun load(context: Context, uri: android.net.Uri): String? = runCatching {
@@ -75,7 +76,7 @@ fun BackupLinks() {
     val open = rememberLauncherForActivityResult(OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val text = withContext(Dispatchers.IO) { Backup.load(context, uri) }
-            val copy = text?.let { Backup.read(it, Store(context).read()) }
+            val copy = text?.let { Backup.read(it, Store(context).read(), LookStore(context).read()) }
             if (copy != null) {
                 Store(context).save(copy.first)
                 context.syncSolo(copy.first)

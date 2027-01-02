@@ -75,6 +75,7 @@
         <activity android:name=".home.HomeActivity" android:exported="false"
             android:launchMode="singleTask" android:excludeFromRecents="true"
             android:taskAffinity="org.plainphone.solo.home" />
+        <activity android:name=".home.WidgetActivity" android:exported="false" />
         <activity-alias android:name=".home.CalmHome" android:targetActivity=".home.HomeActivity"
             android:enabled="false" android:exported="true">
             <intent-filter>
