@@ -41,9 +41,9 @@ services:
           memory: 1g
 
   app:
-    build:
-      context: ..
-      dockerfile: Dockerfile
+    # The image that is already on the server. Nothing is built or fetched: without it, the deploy stops.
+    image: plainphone-server:keep-f4c7df74
+    pull_policy: never
     restart: unless-stopped
     depends_on:
       db:
