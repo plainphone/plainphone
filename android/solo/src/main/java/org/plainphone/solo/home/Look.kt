@@ -16,7 +16,10 @@ enum class Gesture { NONE, PHONE, MESSAGES, CAMERA, TIME }
 data class Folder(val id: String, val name: String, val apps: List<String> = emptyList()) {
     val key get() = PREFIX + id
 
-    companion object { const val PREFIX = "folder:" }
+    companion object {
+        const val PREFIX = "folder:"
+        const val ERRANDS = "errands"
+    }
 }
 
 /** A widget on the front, with its height in dp. */
@@ -39,11 +42,21 @@ data class Look(
     val right: Gesture = Gesture.PHONE,
     val search: Boolean = true,
     val widgets: List<HomeWidget> = emptyList(),
+    val errands: List<String> = emptyList(),
 ) {
+    /** The apps that never pause. A copy in another profile does not free the one in this profile. */
+    val free get() = errands.filter { '@' !in it }.mapTo(HashSet()) { it.substringBefore('/') }
+
     fun rename(id: String, name: String) =
         copy(names = if (name.isBlank()) names - id else names + (id to name.trim()))
 
     fun hide(id: String, hide: Boolean) = copy(hidden = if (hide) hidden + id else hidden - id)
+
+    fun hold(folder: String, app: String, on: Boolean): Look {
+        fun List<String>.with() = if (on) (this + app).distinct() else this - app
+        return if (folder == Folder.ERRANDS) copy(errands = errands.with())
+        else copy(folders = folders.map { if (it.id == folder) it.copy(apps = it.apps.with()) else it })
+    }
 
     fun put(folder: Folder) = copy(folders = if (folders.any { it.id == folder.id }) {
         folders.map { if (it.id == folder.id) folder else it }
@@ -55,6 +68,7 @@ data class Look(
             JSONObject().put("id", it.id).put("name", it.name).put("apps", JSONArray(it.apps))
         })).put("left", left.name).put("right", right.name).put("search", search)
         .put("widgets", JSONArray(widgets.map { JSONObject().put("id", it.id).put("height", it.height) }))
+        .put("errands", JSONArray(errands))
 
     companion object {
         val scales = listOf(100, 120, 140)
@@ -90,6 +104,7 @@ data class Look(
                         if (id > 0) HomeWidget(id, height) else null
                     }.distinctBy { it.id }.take(HomeWidget.MAX)
                 },
+                errands = field(d.errands) { o.getJSONArray("errands").strings().distinct() },
             )
         }
     }

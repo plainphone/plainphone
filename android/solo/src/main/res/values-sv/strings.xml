@@ -189,4 +189,6 @@
     <string name="try_again">Försök igen</string>
     <string name="list_info">Plainphone läser listan över dina appar för att visa, söka i och öppna dem. Listan stannar i telefonen.</string>
     <string name="home_first">Använd Plainphone som min startskärm</string>
+    <string name="errands">Småärenden</string>
+    <string name="errands_info">För betalning, biljetter, parkering och liknande. Appar här får aldrig paus eller tidsgräns.</string>
 </resources>

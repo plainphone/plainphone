@@ -202,7 +202,7 @@ class PauseService : Service() {
                 val rules = store.read()
                 val time = ZonedDateTime.now()
                 val enabled = rules.active
-                val soon = (rules.picked.isNotEmpty() && rules.inSchedule(time)) ||
+                val soon = (rules.paused.isNotEmpty() && rules.inSchedule(time)) ||
                     meter.anyUsed(rules, time.toLocalDate())
                 val granted = access()
                 if (PauseActivity.current != null) overlay.hide()

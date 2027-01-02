@@ -189,4 +189,6 @@
     <string name="try_again">Prøv igen</string>
     <string name="list_info">Plainphone læser listen over dine apps for at vise, søge i og åbne dem. Listen bliver på telefonen.</string>
     <string name="home_first">Brug Plainphone som min startskærm</string>
+    <string name="errands">Små ærinder</string>
+    <string name="errands_info">Til betaling, billetter, parkering og den slags. Apps her får aldrig pause eller tidsgrænse.</string>
 </resources>

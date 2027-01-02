@@ -119,7 +119,12 @@ class HomeActivity : ComponentActivity() {
                             store.save(it)
                             syncSolo(it)
                         }
-                    }, { looks.save(it(looks.read())) },
+                    }, { change ->
+                        val before = looks.read()
+                        val after = change(before)
+                        looks.save(after)
+                        if (after.errands != before.errands) syncSolo()
+                    },
                         ::act, ::openShade) {
                         startActivity(Intent(this, MainActivity::class.java).putExtra("choose", true))
                     }
@@ -298,6 +303,10 @@ fun HomeScreen(
                     else apps.find { it.id == id }?.let { app -> AppRow(app, { open(app) }, { edit(app) }, left = left(app)) }
                         ?: Spacer(Modifier.height(48.dp))
                 } }
+                if (look.errands.any { id -> !loaded || apps.any { it.id == id } }) {
+                    val errands = look.errandsFolder()
+                    HomeRow(errands.name, { openFolder(errands) }, { openFolder(errands) }, quiet = true)
+                }
                 HomeRow(stringResource(R.string.all_apps), allApps, allApps, quiet = true)
             }
         }

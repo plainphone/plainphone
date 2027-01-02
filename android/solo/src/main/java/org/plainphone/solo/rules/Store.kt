@@ -10,6 +10,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
+import org.plainphone.solo.home.LookStore
 
 private fun JSONArray.strings() = List(length()) { get(it) as String }
 
@@ -24,7 +25,8 @@ class Store(private val context: Context) {
         return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    fun read(): Rules = prefs.getString("rules", null)?.let(::parse) ?: Rules()
+    fun read(): Rules = (prefs.getString("rules", null)?.let(::parse) ?: Rules())
+        .copy(errands = LookStore(context).read().free)
 
     fun save(r: Rules) = prefs.edit { putString("rules", json(r).toString()) }
 

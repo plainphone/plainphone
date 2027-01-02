@@ -79,9 +79,9 @@ fun BackupLinks() {
             val text = withContext(Dispatchers.IO) { Backup.load(context, uri) }
             val copy = text?.let { Backup.read(it, Store(context).read(), LookStore(context).read()) }
             if (copy != null) {
+                LookStore(context).save(copy.second)
                 Store(context).save(copy.first)
                 context.syncSolo(copy.first)
-                LookStore(context).save(copy.second)
             }
             result = if (copy != null) R.string.copy_restored else R.string.copy_unreadable
         }

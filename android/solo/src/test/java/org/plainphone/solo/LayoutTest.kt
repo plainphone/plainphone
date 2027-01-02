@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -26,6 +27,31 @@ import org.plainphone.solo.ui.*
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+/** No text on the screen is cut off. */
+fun ComposeContentTestRule.checkText(screen: String) {
+    waitForIdle()
+    val nodes = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
+        useUnmergedTree = true).fetchSemanticsNodes()
+    assertTrue(nodes.isNotEmpty())
+    runOnIdle {
+        for (node in nodes) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            layouts.forEach {
+                // Text layout uses fractional glyph advances and integer pixel bounds.
+                val size = it.size
+                for (line in 0 until it.lineCount) {
+                    val width = it.getLineRight(line) - it.getLineLeft(line)
+                    val bottom = it.getLineBottom(line)
+                    val detail = "$screen: ${it.layoutInput.text} ($width x $bottom in $size)"
+                    assertFalse(detail, it.isLineEllipsized(line) || width > size.width + 1 ||
+                        bottom > size.height + 1 || it.multiParagraph.didExceedMaxLines)
+                }
+            }
+        }
+    }
+}
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -70,29 +96,7 @@ class LayoutTest {
                 }
             }
         }
-        fun checkText() {
-            compose.waitForIdle()
-            val nodes = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
-                useUnmergedTree = true).fetchSemanticsNodes()
-            assertTrue(nodes.isNotEmpty())
-            compose.runOnIdle {
-                for (node in nodes) {
-                    val layouts = mutableListOf<TextLayoutResult>()
-                    node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-                    layouts.forEach {
-                        // Text layout uses fractional glyph advances and integer pixel bounds.
-                        val size = it.size
-                        for (line in 0 until it.lineCount) {
-                            val width = it.getLineRight(line) - it.getLineLeft(line)
-                            val bottom = it.getLineBottom(line)
-                            val detail = "screen $screen at $scale: ${it.layoutInput.text} ($width x $bottom in $size)"
-                            assertFalse(detail, it.isLineEllipsized(line) || width > size.width + 1 ||
-                                bottom > size.height + 1 || it.multiParagraph.didExceedMaxLines)
-                        }
-                    }
-                }
-            }
-        }
+        fun checkText() = compose.checkText("screen $screen at $scale")
         fun tap(id: Int) {
             compose.onNode(hasText(ctx.getString(id)) and hasClickAction()).reach().performClick()
         }

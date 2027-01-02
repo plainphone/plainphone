@@ -87,8 +87,8 @@ fun Launcher(
     val place = places.lastOrNull()
     val app = place?.takeIf { it.startsWith(APP) }?.removePrefix(APP)?.let { id -> apps.find { it.id == id } }
     val folder = place?.takeIf { it.startsWith(Folder.PREFIX) || it.startsWith(EDIT) }
-        ?.substringAfter(':')?.let { id -> look.folders.find { it.id == id } }
-    fun left(app: App) = if (app.profile == null) limitLeft(rules, used, app.pkg) else null
+        ?.substringAfter(':')?.let { id -> (look.folders + look.errandsFolder()).find { it.id == id } }
+    fun left(app: App) = if (app.profile == null) limitLeft(rules.copy(errands = look.free), used, app.pkg) else null
     val widget = place?.takeIf { it.startsWith(WIDGET) }?.removePrefix(WIDGET)?.let { id -> look.widgets.find { "${it.id}" == id } }
     when {
         place == APPS -> AllApps(seen, actions.launch, { go(APP + it.id) }, actions.settings, ::back)
@@ -102,6 +102,7 @@ fun Launcher(
         }
         folder != null -> Page {
             PageTitle(folder.name, ::back)
+            if (folder.id == Folder.ERRANDS) ErrandsInfo()
             val inside = folder.apps.mapNotNull { id -> seen.find { it.id == id } }
             if (inside.isEmpty()) Text(stringResource(R.string.folder_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             inside.forEach { key(it.id) { AppRow(it, { actions.launch(it) }, { go(APP + it.id) }, left = left(it)) } }
@@ -312,10 +313,12 @@ private fun AppChoices(app: App, apps: List<App>, rules: Rules, look: Look, acti
     if (calls && !app.essential) {
         Text(stringResource(R.string.call_warning), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    if (app.profile == null && !app.essential) Toggle(stringResource(R.string.pause_first), app.pkg in rules.picked) { on ->
+    val free = app.profile == null && app.pkg in look.free
+    if (free) ErrandsInfo()
+    if (app.profile == null && !app.essential && !free) Toggle(stringResource(R.string.pause_first), app.pkg in rules.picked) { on ->
         actions.rules { it.copy(picked = if (on) it.picked + app.pkg else it.picked - app.pkg) }
     }
-    if (app.profile == null && !app.essential) {
+    if (app.profile == null && !app.essential && !free) {
         Text(stringResource(R.string.time_limits), Modifier.padding(top = 10.dp).semantics { heading() },
             style = MaterialTheme.typography.labelLarge)
         LimitChips(rules.limits[app.pkg]) { n ->
@@ -324,10 +327,8 @@ private fun AppChoices(app: App, apps: List<App>, rules: Rules, look: Look, acti
     }
     Text(stringResource(R.string.folders), Modifier.padding(top = 10.dp).semantics { heading() },
         style = MaterialTheme.typography.labelLarge)
-    look.folders.forEach { folder ->
-        Toggle(folder.name, app.id in folder.apps) { on ->
-            actions.look { it.put(folder.copy(apps = if (on) folder.apps + app.id else folder.apps - app.id)) }
-        }
+    (look.folders + look.errandsFolder()).forEach { folder ->
+        Toggle(folder.name, app.id in folder.apps) { on -> actions.look { it.hold(folder.id, app.id, on) } }
     }
     var new by remember(app.id) { mutableStateOf("") }
     OutlinedTextField(new, { new = it }, Modifier.fillMaxWidth(), singleLine = true,
@@ -343,6 +344,12 @@ private fun AppChoices(app: App, apps: List<App>, rules: Rules, look: Look, acti
 
 @Composable
 private fun FolderChoices(folder: Folder, apps: List<App>, rules: Rules, look: Look, actions: HomeActions, gone: () -> Unit) {
+    val change = { app: String, on: Boolean -> actions.look { it.hold(folder.id, app, on) } }
+    if (folder.id == Folder.ERRANDS) {
+        ErrandsInfo()
+        AppToggles(apps, folder.apps, change)
+        return
+    }
     var name by remember(folder.id) { mutableStateOf(folder.name) }
     OutlinedTextField(name, { text ->
         name = text
@@ -356,21 +363,40 @@ private fun FolderChoices(folder: Folder, apps: List<App>, rules: Rules, look: L
         actions.look { l -> l.copy(folders = l.folders.filterNot { it.id == folder.id }) }
         gone()
     }
+    AppToggles(apps, folder.apps, change)
+}
+
+/** All apps, with those already inside first. They stay in place while the page is open. */
+@Composable
+private fun AppToggles(apps: List<App>, inside: List<String>, change: (String, Boolean) -> Unit) {
     var search by remember { mutableStateOf("") }
     SearchField(search, { search = it })
-    val shown = remember(apps, search, folder.id) {
+    val shown = remember(apps, search) {
         if (search.isNotBlank()) apps.search(search)
-        else apps.sortedBy { it.id !in folder.apps }
+        else apps.sortedBy { it.id !in inside }
     }
-    shown.forEach { app -> key(app.id) {
-        Toggle(app.name, app.id in folder.apps) { on ->
-            actions.look { l ->
-                l.folders.find { it.id == folder.id }?.let {
-                    l.put(it.copy(apps = if (on) it.apps + app.id else it.apps - app.id))
-                } ?: l
-            }
-        }
-    } }
+    shown.forEach { app -> key(app.id) { Toggle(app.name, app.id in inside) { on -> change(app.id, on) } } }
+}
+
+@Composable
+fun Look.errandsFolder() = Folder(Folder.ERRANDS, stringResource(R.string.errands), errands)
+
+@Composable
+private fun ErrandsInfo() =
+    Text(stringResource(R.string.errands_info), color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+/** The same group from the settings. Its apps are free from pauses without the calm home screen too. */
+@Composable
+fun ErrandsSettings(apps: List<App>, changed: () -> Unit) {
+    val context = LocalContext.current
+    val store = remember { LookStore(context) }
+    var look by remember { mutableStateOf(store.read()) }
+    ErrandsInfo()
+    AppToggles(apps, look.errands) { app, on ->
+        look = store.read().hold(Folder.ERRANDS, app, on)
+        store.save(look)
+        changed()
+    }
 }
 
 @Composable

@@ -55,6 +55,8 @@ Plainphone has no internet permission. **Send a message** previews the version a
 
 The optional home screen can show up to two widgets from other apps, and none at first. Android asks before each app’s first widget, so Plainphone needs no permission for it. Widgets update only while the home screen shows. A widget that fails becomes one line with **Remove**. After two starts in a row that end early, the home screen opens without widgets until you change or retry them. Many widgets follow the phone’s own light or dark setting, whatever the home screen uses.
 
+**Small errands** is one group for apps such as payment, tickets and parking. It is one line on the optional home screen and takes none of the eight places. Apps in the group never get a pause or a time limit, even if they were picked for one before. The group is empty at first.
+
 ## Checks on a phone
 
 1. Install a debug APK built using the [build instructions](#build). Skip each permission. Check that the dashboard and screen-time page explain usage access before opening Settings, then grant access. Check both choices for notifications. Open battery settings and Plainphone’s app settings from the battery tip. Some phones also need auto launch or background activity enabled.

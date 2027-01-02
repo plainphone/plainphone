@@ -32,6 +32,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.plainphone.solo.pause.*
+import org.plainphone.solo.home.Look
+import org.plainphone.solo.home.LookStore
 import org.plainphone.solo.rules.*
 import org.plainphone.solo.ui.*
 import org.robolectric.Robolectric
@@ -133,6 +135,18 @@ class LimitTest {
             audio.mode = mode
             assertFalse("mode $mode", app.canPause("news"))
         }
+    }
+
+    @Test fun anAppUnderSmallErrandsNeverPauses() {
+        val both = rules.copy(picked = setOf("news", "other"), mode = Mode.ALWAYS)
+        store.save(both)
+        inFrontFor(20) {
+            assertTrue(tick(100) { PauseService.requested == "news" })
+            assertTrue(app.canPause("news"))
+            LookStore(app).save(Look(errands = listOf("news")))
+            assertFalse(app.canPause("news"))
+        }
+        inFrontFor(20) { assertFalse(tick(60) { PauseService.requested != null }) }
     }
 
     @Test fun callKeepsTheLimitAway() {

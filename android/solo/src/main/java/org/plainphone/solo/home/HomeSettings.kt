@@ -51,7 +51,8 @@ fun homeRequest(): HomeRequest {
 }
 
 @Composable
-fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: HomeRequest = homeRequest()) {
+fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: HomeRequest = homeRequest(),
+                 errands: () -> Unit = {}) {
     val context = LocalContext.current
     if (!r.enabled) Text(stringResource(R.string.home_enables))
     Toggle(stringResource(R.string.home), r.enabled && r.home) {
@@ -65,6 +66,7 @@ fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: Home
     }
     if (HomeGuard.gaveUp(context)) Text(stringResource(R.string.home_gave_up))
     if (r.enabled && r.home) LookSettings(apps)
+    Link(stringResource(R.string.errands), errands)
     Toggle(stringResource(R.string.show_time), r.showTime) { save(r.copy(showTime = it)) }
     BackupLinks()
     Text(stringResource(R.string.choose_eight))

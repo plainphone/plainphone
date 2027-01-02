@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2027 The Plainphone authors
+package org.plainphone.solo
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import java.time.LocalDateTime
+import java.time.ZonedDateTime
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.plainphone.solo.home.*
+import org.plainphone.solo.rules.*
+import org.plainphone.solo.ui.*
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "en-w393dp-h852dp-xhdpi")
+class DailyTest {
+    @get:Rule val compose = createComposeRule()
+    private val app get() = ApplicationProvider.getApplicationContext<Application>()
+    private val now = LocalDateTime.of(2026, 11, 17, 9, 41)
+    private val names = listOf("Brinlo", "Daynest", "Fjordkort", "Hygge Radio", "Lumiope", "Mossly", "Nordlys", "Pipora",
+        "Regnvejr", "Sundot", "Tidsrejse", "Vandring")
+    private val apps = names.map { App("example.${it.lowercase().replace(" ", "")}", it) }
+    private var rules by mutableStateOf(Rules(true, home = true, favourites = listOf("example.brinlo", "example.mossly")))
+    private var look by mutableStateOf(Look())
+    private var opened = ""
+    private val actions = HomeActions({ opened = it.id }, {}, { rules = it(rules) }, { look = it(look) })
+
+    private fun show(start: List<String> = emptyList(), used: Map<String, Long> = emptyMap()) =
+        compose.setContent { LookTheme(look) { Launcher(apps, rules, look, now, null, actions, 0, start, used) } }
+
+    private fun shoot(name: String) {
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        File(File("build/daily").apply { mkdirs() }, "$name.png").outputStream()
+            .use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    }
+
+    @Test fun aLookFromBeforeReadsTheSame() {
+        val old = """{"shade":"DARK","palette":"SAND","scale":120,"names":{"a":"A"},"hidden":["b"],
+            "folders":[{"id":"f","name":"F","apps":["a"]}],"left":"TIME","right":"NONE","search":false,
+            "widgets":[{"id":4,"height":96}]}"""
+        assertEquals(Look(Shade.DARK, Palette.SAND, 120, mapOf("a" to "A"), setOf("b"),
+            listOf(Folder("f", "F", listOf("a"))), Gesture.TIME, Gesture.NONE, false, listOf(HomeWidget(4, 96))), Look.parse(old))
+    }
+
+    @Test fun errandsNeverPauseOrRunOut() {
+        val time = ZonedDateTime.now()
+        val picked = Rules(true, setOf("pay", "news"), limits = mapOf("pay" to 15))
+        val used = mapOf("pay" to 60 * 60_000L)
+        assertTrue(picked.isPaused("pay", time))
+        assertEquals(0, limitLeft(picked, used, "pay"))
+        Store(app).save(picked)
+        LookStore(app).save(Look().hold(Folder.ERRANDS, "pay", true))
+        val read = Store(app).read()
+        assertFalse(read.isPaused("pay", time))
+        assertNull(limitLeft(read, used, "pay"))
+        assertTrue(read.isPaused("news", time))
+        // The choices stay, so they count again when the app leaves the group.
+        Store(app).save(read)
+        LookStore(app).save(Look())
+        assertEquals(picked, Store(app).read())
+        assertFalse(picked.copy(errands = setOf("pay", "news")).active)
+    }
+
+    @Test fun aWorkCopyUnderErrandsDoesNotFreeTheOwnApp() {
+        assertEquals(setOf("pay"), Look(errands = listOf("chat@12", "pay/Second")).free)
+    }
+
+    @Test fun errandsAreKeptAndReadWithCare() {
+        val whole = Look(search = false, errands = listOf("pay", "park"))
+        assertEquals(whole, Look.parse(whole.json().toString()))
+        assertEquals(whole.copy(errands = emptyList()), Look.parse(whole.json().put("errands", 7).toString()))
+        assertEquals(whole, Backup.read(Backup.write(Rules(), whole), Rules())?.second)
+    }
+
+    @Test fun errandsFillAndOpenLikeAFolder() {
+        rules = rules.copy(favourites = apps.take(8).map { it.id }, picked = setOf("example.pipora"),
+            limits = mapOf("example.pipora" to 15))
+        show(listOf("app:example.pipora"))
+        compose.onNodeWithText("Pause before it opens").assertExists()
+        compose.onNodeWithText("Small errands").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(listOf("example.pipora"), look.errands)
+            assertEquals(8, rules.favourites.size)
+        }
+        compose.onNodeWithText("Pause before it opens").assertDoesNotExist()
+        compose.onNodeWithText("Time limits").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        compose.onNodeWithText("Small errands").performScrollTo().performClick()
+        compose.onNodeWithText("never get a pause", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Pipora").performClick()
+        assertEquals("example.pipora", opened)
+        compose.onNodeWithText("Change folder").performClick()
+        compose.onNodeWithText("Folder name").assertDoesNotExist()
+        compose.onNodeWithText("Sundot").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf("example.pipora", "example.sundot"), look.errands) }
+    }
+
+    @Test fun nothingNewShowsAtFirst() {
+        show()
+        for (text in listOf("Small errands")) compose.onNodeWithText(text).assertDoesNotExist()
+    }
+
+    @Test fun errandsFromTheSettingsSaveAndLeaveThePickers() {
+        LookStore(app).save(Look(errands = listOf("chat@12")))
+        var told = 0
+        compose.setContent { SoloTheme { Page {
+            ErrandsSettings(listOf(App("pay", "Pay"), App("park", "Park"))) { told++ }
+            Picker(listOf(App("news", "News"), App("bank", "Bank")), Rules(errands = setOf("bank"))) {}
+        } } }
+        compose.onNodeWithText("Park").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf("chat@12", "park"), LookStore(app).read().errands)
+            assertEquals(1, told)
+        }
+        compose.onNodeWithText("News").assertExists()
+        compose.onNodeWithText("Bank").assertDoesNotExist()
+    }
+
+    @Test @Config(qualifiers = "de-w360dp-h640dp-xhdpi") fun nothingIsCutWithLargeTextInGerman() = large()
+    @Test @Config(qualifiers = "da-w360dp-h640dp-xhdpi") fun nothingIsCutWithLargeTextInDanish() = large()
+    @Test @Config(qualifiers = "fr-w360dp-h640dp-xhdpi") fun nothingIsCutWithLargeTextInFrench() = large()
+
+    private fun large() {
+        look = full
+        var place by mutableStateOf("")
+        compose.setContent { androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(2f, 2f)) {
+            key(place) { LookTheme(look) { Place(place) } }
+        } }
+        for (next in places) {
+            compose.runOnIdle { place = next }
+            compose.checkText(next)
+            if (next == "front") shoot("stor-${app.resources.configuration.locales[0].language}")
+        }
+    }
+
+    private val full get() = Look(errands = listOf(apps[7].id, apps[9].id))
+    private val places = listOf("front", "folder:errands", "edit:errands")
+
+    @Composable
+    private fun Place(place: String) = when (place) {
+        else -> Launcher(apps, rules, look, now, null, actions, 0, if (place == "front") emptyList() else listOf(place))
+    }
+
+    @Test @Config(qualifiers = "da-w412dp-h915dp-notnight-xxhdpi") fun pictures() {
+        android.provider.Settings.System.putString(app.contentResolver, android.provider.Settings.System.TIME_12_24, "24")
+        rules = rules.copy(favourites = listOf(2, 3, 5, 8).map { apps[it].id })
+        var shot by mutableStateOf("" to "front")
+        compose.setContent { key(shot) { LookTheme(look) { Place(shot.second) } } }
+        for ((next, its) in shots) {
+            compose.runOnIdle {
+                look = its
+                shot = next
+            }
+            compose.waitForIdle()
+            shoot(next.first)
+        }
+    }
+
+    private val shots get() = listOf(
+        ("1-smaa-aerinder-forside" to "front") to Look(errands = full.errands),
+        ("1-smaa-aerinder-aaben" to "folder:errands") to Look(errands = full.errands),
+    )
+}
