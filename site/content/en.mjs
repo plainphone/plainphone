@@ -201,7 +201,7 @@ export default {
     description:
       "What Plainphone stores about you and the phones you manage, for how long, who else is involved, and how to ask us to correct or delete it.",
     h1: "Privacy policy",
-    updated: "Last updated 31 December 2026",
+    updated: "Last updated 2 January 2027",
     lead:
       "Plainphone keeps as little as it can, for as short a time as it can. This page says what that means in practice. It is written to be read, not to hide things.",
     status:
@@ -346,6 +346,16 @@ export default {
           "The parent app at app.plainphone.org sets one cookie, pp_session. It keeps you signed in, is only sent to our own server, cannot be read by scripts on the page (HttpOnly), is only sent on same-site requests (SameSite=Strict) and lasts 60 days at most. You need it to sign in, so there is no cookie banner.",
           "The app also remembers, in your browser, your language choice and, if you turn on notifications, the id of this device’s notification address (local storage) and, only while you sign in, where to go afterwards and an invitation or pairing code (session storage, cleared when the tab closes). A service worker keeps a copy of the app’s own files so it opens without a network. It never stores your data.",
           "If you turn on notifications, your browser gives us an address at its push service (Google for Chrome, Apple for Safari, Mozilla for Firefox, Microsoft for Edge) and two keys. We store them, with a short label such as “Chrome · Android”, until you turn notifications off, sign out on that device, remove the device under Settings, the push service says the address is no longer valid, or you delete your account. Each notification is encrypted for your device before it leaves our server, so the push service can deliver it but not read it. It does see that a notification was sent, when, and to which address.",
+        ],
+      },
+      {
+        id: "solo",
+        title: "Your own phone: Plainphone Solo and Plainphone on iPhone",
+        body: [
+          "Plainphone Solo for Android, and Plainphone on iPhone when you use it for yourself, work without an account. They have no internet code, so they send nothing to us or to anyone else.",
+          "Your choices stay on your phone: the apps you pause, the times, and your settings. So do the minutes of use and the number of unlocks or pickups. On Android, Solo sees which app is open so it can show the pause, and keeps the daily totals for 30 days. On iPhone, Apple’s Screen Time shows the numbers, and Plainphone cannot read them out.",
+          "If you write to us from the app, your own mail app sends the message. You see everything in it first: your text, the app version, the system version and the phone model. We keep it only as long as we need it to answer and fix the problem.",
+          "Delete the app, and everything it stored on the phone is deleted too.",
         ],
       },
       {

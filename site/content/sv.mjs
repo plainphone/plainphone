@@ -201,7 +201,7 @@ export default {
     description:
       "Vad Plainphone lagrar om dig och de telefoner du hanterar, hur länge, vilka mer som är inblandade och hur man ber oss korrigera eller radera det.",
     h1: "Integritetspolicy",
-    updated: "Senast uppdaterad 31 december 2026",
+    updated: "Senast uppdaterad 2 januari 2027",
     lead:
       "Plainphone håller så lite den kan, under så kort tid som den kan. Den här sidan säger vad det betyder i praktiken. Den är skriven för att läsas, inte för att dölja saker.",
     status:
@@ -345,6 +345,16 @@ export default {
           "Föräldraappen på app.plainphone.org ställer in en cookie, pp_session. Den håller dig inloggad, skickas bara till vår egen server, kan inte läsas av skript på sidan (HttpOnly), skickas endast på samma plats-förfrågningar (SameSite=Strict) och varar högst 60 dagar. Du behöver den för att logga in, så det finns ingen cookie-banner.",
           "Appen kommer också ihåg, i din webbläsare, ditt språkval och, om du aktiverar aviseringar, id för den här enhetens aviseringsadress (lokal lagring) och, bara medan du loggar in, vart du ska gå efteråt och en inbjudan eller kopplingskod (sessionslagring, rensas när fliken stängs). En servicearbetare behåller en kopia av appens egna filer så att den öppnas utan nätverk. Den lagrar aldrig dina data.",
           "Om du aktiverar aviseringar ger din webbläsare oss en adress till dess push-tjänst (Google för Chrome, Apple för Safari, Mozilla för Firefox, Microsoft för Edge) och två nycklar. Vi lagrar dem, med en kort etikett som \"Chrome · Android\", tills du stänger av aviseringar, loggar ut på den enheten, tar bort enheten under Inställningar, push-tjänsten säger att adressen inte längre är giltig eller du raderar ditt konto. Varje avisering krypteras för din enhet innan den lämnar vår server, så push-tjänsten kan leverera den men inte läsa den. Den ser att ett meddelande har skickats, när och till vilken adress.",
+        ],
+      },
+      {
+        id: "solo",
+        title: "Din egen telefon: Plainphone Solo och Plainphone på iPhone",
+        body: [
+          "Plainphone Solo för Android, och Plainphone på iPhone när du använder den för dig själv, fungerar utan konto. De har ingen kod som använder internet, så de skickar ingenting till oss eller andra.",
+          "Dina val stannar på telefonen: apparna du pausar, tiderna och dina inställningar. Det gäller också minuterna och antalet upplåsningar eller gånger telefonen har plockats upp. På Android ser Solo vilken app som är öppen, så att den kan visa pausen, och sparar siffrorna för varje dag i 30 dagar. På iPhone visar Apples Skärmtid siffrorna, och Plainphone kan inte hämta ut dem.",
+          "Om du skriver till oss från appen är det din egen mejlapp som skickar meddelandet. Du ser först allt som står i det: din text, appens version, systemets version och telefonens modell. Vi sparar det bara så länge vi behöver det för att svara och rätta felet.",
+          "Om du raderar appen raderas också allt den har sparat på telefonen.",
         ],
       },
       {

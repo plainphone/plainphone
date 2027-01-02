@@ -201,7 +201,7 @@ export default {
     description:
       "Ce que Plainphone stocke sur vous et les téléphones que vous gérez, combien de temps, qui d’autre est impliqué, et comment nous demander de corriger ou supprimer.",
     h1: "Politique de confidentialité",
-    updated: "Dernière mise à jour le 31 décembre 2026",
+    updated: "Dernière mise à jour le 2 janvier 2027",
     lead:
       "Plainphone garde aussi peu que possible, aussi peu longtemps que possible. Cette page dit ce que cela signifie en pratique. Elle est écrite pour être lue, pas pour cacher des choses.",
     status:
@@ -346,6 +346,16 @@ export default {
           "L’appli parent sur app.plainphone.org pose un cookie, pp_session. Il vous maintient connecté, n’est envoyé qu’à notre propre serveur, ne peut pas être lu par les scripts de la page (HttpOnly), n’est envoyé que sur des requêtes same-site (SameSite=Strict) et dure 60 jours au plus. Vous en avez besoin pour vous connecter, donc il n’y a pas de bannière de cookies.",
           "L’appli mémorise aussi, dans votre navigateur, votre choix de langue et, si vous activez les notifications, l’id de l’adresse de notification de cet appareil (stockage local) et, seulement pendant la connexion, où aller ensuite et un code d’invitation ou d’association (stockage de session, effacé à la fermeture de l’onglet). Un service worker garde une copie des propres fichiers de l’appli pour qu’elle s’ouvre sans réseau. Il ne stocke jamais vos données.",
           "Si vous activez les notifications, votre navigateur nous donne une adresse chez son service push (Google pour Chrome, Apple pour Safari, Mozilla pour Firefox, Microsoft pour Edge) et deux clés. Nous les stockons, avec une courte étiquette comme « Chrome · Android », jusqu’à ce que vous désactiviez les notifications, vous déconnectiez sur cet appareil, retiriez l’appareil sous Réglages, que le service push dise que l’adresse n’est plus valide, ou que vous supprimiez votre compte. Chaque notification est chiffrée pour votre appareil avant de quitter notre serveur, donc le service push peut la livrer mais pas la lire. Il voit qu’une notification a été envoyée, quand, et à quelle adresse.",
+        ],
+      },
+      {
+        id: "solo",
+        title: "Votre propre téléphone : Plainphone Solo et Plainphone sur iPhone",
+        body: [
+          "Plainphone Solo pour Android, et Plainphone sur iPhone lorsque vous l’utilisez pour vous-même, fonctionnent sans compte. Ils ne contiennent aucun code utilisant Internet et n’envoient donc rien, ni à nous ni à d’autres.",
+          "Vos choix restent sur votre téléphone : les applications mises en pause, les horaires et vos réglages. Il en va de même pour les minutes d’utilisation et le nombre de déverrouillages ou d’activations. Sur Android, Solo voit quelle application est ouverte pour afficher la pause, et conserve les totaux quotidiens pendant 30 jours. Sur iPhone, c’est Temps d’écran d’Apple qui affiche les chiffres, et Plainphone ne peut pas les extraire.",
+          "Si vous nous écrivez depuis l’application, c’est votre propre application de messagerie qui envoie le message. Vous voyez d’abord tout son contenu : votre texte, la version de l’application, celle du système et le modèle du téléphone. Nous ne le conservons que le temps nécessaire pour répondre et corriger le problème.",
+          "Si vous supprimez l’application, tout ce qu’elle a enregistré sur le téléphone est également supprimé.",
         ],
       },
       {

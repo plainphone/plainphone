@@ -201,7 +201,7 @@ export default {
     description:
       "Erfahren Sie, welche Daten Plainphone wie lange speichert, wer Zugriff hat und wie Sie Ihre Daten berichtigen oder löschen lassen können.",
     h1: "Datenschutzerklärung",
-    updated: "Zuletzt aktualisiert am 31. Dezember 2026",
+    updated: "Zuletzt aktualisiert am 2. Januar 2027",
     lead:
       "Plainphone behält so wenig wie möglich und so kurz wie möglich. Auf dieser Seite erfahren Sie, was das in der Praxis bedeutet. Es ist geschrieben, um gelesen zu werden, und nicht, um Dinge zu verbergen.",
     status:
@@ -345,6 +345,16 @@ export default {
           "Die übergeordnete App unter app.plainphone.org setzt ein Cookie, pp_session. Es sorgt dafür, dass Sie angemeldet bleiben, wird nur an unseren eigenen Server gesendet, kann nicht von Skripten auf der Seite gelesen werden (HttpOnly), wird nur bei Anfragen auf derselben Website gesendet (SameSite=Strict) und dauert maximal 60 Tage. Sie benötigen es, um sich anzumelden, daher gibt es kein Cookie-Banner.",
           "Die App merkt sich außerdem in Ihrem Browser Ihre Sprachauswahl und, wenn Sie Benachrichtigungen aktivieren, die ID der Benachrichtigungsadresse dieses Geräts (lokaler Speicher) und, nur während Sie sich anmelden, den Ort, an den Sie anschließend gehen müssen, sowie einen Einladungs- oder Kopplungscode (Sitzungsspeicher, gelöscht, wenn der Tab geschlossen wird). Ein Servicemitarbeiter behält eine Kopie der eigenen Dateien der App, sodass sie ohne Netzwerk geöffnet werden kann. Es speichert niemals Ihre Daten.",
           "Wenn Sie Benachrichtigungen aktivieren, übermittelt uns Ihr Browser eine Adresse an seinen Push-Dienst (Google für Chrome, Apple für Safari, Mozilla für Firefox, Microsoft für Edge) und zwei Schlüssel. Wir speichern sie mit einer kurzen Bezeichnung wie „Chrome · Android“, bis Sie Benachrichtigungen deaktivieren, sich auf diesem Gerät abmelden, das Gerät unter „Einstellungen“ entfernen, der Push-Dienst mitteilt, dass die Adresse nicht mehr gültig ist, oder Sie Ihr Konto löschen. Jede Benachrichtigung wird für Ihr Gerät verschlüsselt, bevor sie unseren Server verlässt, sodass der Push-Dienst sie zwar zustellen, aber nicht lesen kann. Es sieht, wann und an welche Adresse eine Benachrichtigung gesendet wurde.",
+        ],
+      },
+      {
+        id: "solo",
+        title: "Dein eigenes Handy: Plainphone Solo und Plainphone auf dem iPhone",
+        body: [
+          "Plainphone Solo für Android und Plainphone auf dem iPhone, wenn du es für dich selbst nutzt, funktionieren ohne Konto. Sie enthalten keinen Internet-Code und senden daher nichts an uns oder andere.",
+          "Deine Auswahl bleibt auf dem Handy: die Apps, die du pausierst, die Zeiten und deine Einstellungen. Das gilt auch für die Nutzungsminuten und die Zahl der Entsperrungen oder Aktivierungen. Unter Android sieht Solo, welche App geöffnet ist, um die Pause zu zeigen, und speichert die Tageswerte 30 Tage lang. Auf dem iPhone zeigt Apples Bildschirmzeit die Zahlen, und Plainphone kann sie nicht auslesen.",
+          "Wenn du uns aus der App schreibst, sendet deine eigene Mail-App die Nachricht. Du siehst vorher alles, was darin steht: deinen Text, die App-Version, die Systemversion und das Handymodell. Wir bewahren sie nur so lange auf, wie wir sie zum Antworten und Beheben des Fehlers brauchen.",
+          "Löschst du die App, wird auch alles gelöscht, was sie auf dem Handy gespeichert hat.",
         ],
       },
       {
