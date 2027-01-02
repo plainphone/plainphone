@@ -7,7 +7,8 @@
 // Expo has no setting for it (SDK 58), hence this plugin.
 //
 // `documentLaunchMode="never"` keeps what `singleTask` did for senders that ask for a separate task (mail apps).
-// Not handled: Android can still open a second MainActivity on top of the sheet, or in the app a link was tapped in.
+// Not handled: Android can still open a second MainActivity, on top of the sheet or in the app a link was tapped in
+// (docs/parent-app.md).
 const { AndroidConfig, withAndroidManifest } = require("expo/config-plugins");
 
 // Expo's own scheme step looks for the `singleTask` activity. It runs before this one.
