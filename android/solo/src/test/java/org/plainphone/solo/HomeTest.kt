@@ -152,22 +152,25 @@ class HomeTest {
         compose.onNodeWithText("Turning this on also turns on pauses.").assertExists()
     }
 
-    @Test fun noDefaultCameraStillProtectsCameraHandlers() {
+    @Test fun onlySystemCamerasAreProtectedAndNeverSocialApps() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val pm = shadowOf(app.packageManager)
         val intent = Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
-        for (pkg in listOf("photo.a", "photo.b")) {
+        for (pkg in listOf("photo.a", "photo.b", "photo.store", "com.snapchat.android")) {
             val component = android.content.ComponentName(pkg, "Camera")
             pm.addActivityIfNotPresent(component)
             pm.addIntentFilterForActivity(component, android.content.IntentFilter(intent.action).apply {
                 addCategory(Intent.CATEGORY_DEFAULT)
             })
+            if (pkg != "photo.store") pm.getInternalMutablePackageInfo(pkg).applicationInfo!!.run {
+                flags = flags or android.content.pm.ApplicationInfo.FLAG_SYSTEM
+            }
         }
         val resolved = app.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
         assertTrue(resolved.map { it.activityInfo.packageName }.containsAll(listOf("photo.a", "photo.b")))
         val never = app.neverPause()
         assertTrue("photo.a" in never && "photo.b" in never)
-        assertFalse("notes" in never)
+        assertFalse("photo.store" in never || "com.snapchat.android" in never || "notes" in never)
     }
 
     @Test fun homePressClearsSearch() {

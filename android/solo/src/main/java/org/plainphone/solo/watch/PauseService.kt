@@ -55,6 +55,7 @@ class PauseService : Service() {
     private var generation = 0
     private var nextWidget = 0L
     private var lastRead = 0L
+    private var locked = false
     private val tick = Runnable { poll() }
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -110,13 +111,17 @@ class PauseService : Service() {
         main.removeCallbacks(tick)
         if (!on) {
             dismiss()
+            locked = true
             watch.reset(System.currentTimeMillis())
         } else main.post(tick)
     }
 
     private fun waitForUnlock() {
         dismiss()
-        watch.reset(System.currentTimeMillis())
+        // Reset once per lock. The front app resumes before the keyguard is gone,
+        // so a later reset would drop the event that should bring the pause.
+        if (!locked) watch.reset(System.currentTimeMillis())
+        locked = true
         if (getSystemService(PowerManager::class.java)!!.isInteractive) {
             main.postDelayed(tick, 1000)
         }
@@ -164,6 +169,7 @@ class PauseService : Service() {
             main.post {
                 if (id != generation) return@post
                 if (!awake()) return@post waitForUnlock()
+                locked = false
                 if (events != null) lastRead = now
                 if (SystemClock.elapsedRealtime() >= nextWidget && events != null) {
                     nextWidget = SystemClock.elapsedRealtime() + 300_000

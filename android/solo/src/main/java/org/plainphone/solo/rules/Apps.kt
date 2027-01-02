@@ -5,6 +5,7 @@ package org.plainphone.solo.rules
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.content.pm.ServiceInfo
 import android.os.SystemClock
 import android.Manifest
@@ -59,13 +60,16 @@ private fun Context.resolveHandlers(): NeverPause = runCatching {
     )?.activityInfo?.packageName
     val cameras = packageManager.queryIntentActivities(
         Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA), PackageManager.MATCH_DEFAULT_ONLY,
-    ).map { it.activityInfo.packageName }
-    NeverPause(homes() + cameras + listOfNotNull(
+    ).filter { it.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0 }
+        .map { it.activityInfo.packageName }
+    val camera = handler(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+    // Some social apps also answer the camera shortcut. They can still be paused.
+    NeverPause(homes() + (cameras + listOfNotNull(camera) - Social.offered) + listOfNotNull(
         packageName, handler("android.intent.action.MANAGE_PERMISSIONS"),
         getSystemService(TelecomManager::class.java)?.defaultDialerPackage,
         Telephony.Sms.getDefaultSmsPackage(this),
         keyboard?.let { ComponentName.unflattenFromString(it)?.packageName },
-        handler(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA), handler(Intent.ACTION_DIAL),
+        handler(Intent.ACTION_DIAL),
         handler(Settings.ACTION_SETTINGS),
     ))
 }.getOrElse { NeverPause(null) }
