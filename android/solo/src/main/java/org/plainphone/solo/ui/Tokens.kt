@@ -78,3 +78,23 @@ data class PlainTokens(
         )
     }
 }
+
+/** The home screen's softer choices. Graphite is the brand's own; every text pair stays at least 4.5:1. */
+enum class Palette(private val light: PlainTokens, private val dark: PlainTokens) {
+    GRAPHITE(PlainTokens.Light, PlainTokens.Dark),
+    SAGE(
+        soft(PlainTokens.Light, 0xFFF4F6F3, 0xFFE2E9E4, 0xFF18211D, 0xFF52605A, 0xFF2F6B52, 0xFFFFFFFF, 0xFFD3DDD6),
+        soft(PlainTokens.Dark, 0xFF0F1412, 0xFF1A231F, 0xFFE3E9E5, 0xFFA2B1A9, 0xFF9BD1B5, 0xFF0B2A1E, 0xFF2A3630),
+    ),
+    SAND(
+        soft(PlainTokens.Light, 0xFFF6F2EC, 0xFFEAE3D8, 0xFF231F1A, 0xFF675D52, 0xFF5E4F3C, 0xFFFFFFFF, 0xFFDDD3C4),
+        soft(PlainTokens.Dark, 0xFF14120F, 0xFF23201B, 0xFFEEE8DF, 0xFFB4AA9B, 0xFFDCCBB0, 0xFF2A2117, 0xFF38332B),
+    );
+
+    fun tokens(dark: Boolean) = if (dark) this.dark else light
+}
+
+private fun soft(base: PlainTokens, paper: Long, sheet: Long, ink: Long, pencil: Long, action: Long, onAction: Long,
+                 divider: Long) = base.copy(paper = Color(paper), sheet = Color(sheet), ink = Color(ink),
+    pencil = Color(pencil), action = Color(action), onAction = Color(onAction), divider = Color(divider),
+    tint = Color(sheet))

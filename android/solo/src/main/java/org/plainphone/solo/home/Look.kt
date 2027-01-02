@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2027 The Plainphone authors
+package org.plainphone.solo.home
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import org.json.JSONArray
+import org.json.JSONObject
+import org.plainphone.solo.ui.Palette
+
+enum class Shade { SYSTEM, LIGHT, DARK }
+
+enum class Gesture { NONE, PHONE, MESSAGES, CAMERA, TIME }
+
+data class Folder(val id: String, val name: String, val apps: List<String> = emptyList()) {
+    val key get() = PREFIX + id
+
+    companion object { const val PREFIX = "folder:" }
+}
+
+/** How the home screen looks. What is paused, and what is on the front, stays in Rules. */
+data class Look(
+    val shade: Shade = Shade.SYSTEM,
+    val palette: Palette = Palette.GRAPHITE,
+    val scale: Int = 100,
+    val names: Map<String, String> = emptyMap(),
+    val hidden: Set<String> = emptySet(),
+    val folders: List<Folder> = emptyList(),
+    val left: Gesture = Gesture.CAMERA,
+    val right: Gesture = Gesture.PHONE,
+    val search: Boolean = true,
+) {
+    fun rename(id: String, name: String) =
+        copy(names = if (name.isBlank()) names - id else names + (id to name.trim()))
+
+    fun hide(id: String, hide: Boolean) = copy(hidden = if (hide) hidden + id else hidden - id)
+
+    fun put(folder: Folder) = copy(folders = if (folders.any { it.id == folder.id }) {
+        folders.map { if (it.id == folder.id) folder else it }
+    } else folders + folder)
+
+    fun json(): JSONObject = JSONObject().put("shade", shade.name).put("palette", palette.name).put("scale", scale)
+        .put("names", JSONObject(names)).put("hidden", JSONArray(hidden))
+        .put("folders", JSONArray(folders.map {
+            JSONObject().put("id", it.id).put("name", it.name).put("apps", JSONArray(it.apps))
+        })).put("left", left.name).put("right", right.name).put("search", search)
+
+    companion object {
+        val scales = listOf(100, 120, 140)
+
+        /** One unreadable value falls back to its default and leaves the rest alone. */
+        fun parse(text: String?): Look {
+            val o = runCatching { JSONObject(text.orEmpty()) }.getOrNull() ?: return Look()
+            val d = Look()
+            fun <T> field(default: T, read: () -> T) = runCatching(read).getOrDefault(default)
+            fun JSONArray.strings() = List(length()) { getString(it) }
+            return Look(
+                shade = field(d.shade) { Shade.valueOf(o.getString("shade")) },
+                palette = field(d.palette) { Palette.valueOf(o.getString("palette")) },
+                scale = field(d.scale) { o.getInt("scale").also { require(it in scales) } },
+                names = field(d.names) { o.getJSONObject("names").let { n -> n.keys().asSequence().associateWith(n::getString) } },
+                hidden = field(d.hidden) { o.getJSONArray("hidden").strings().toSet() },
+                folders = field(d.folders) {
+                    val list = o.getJSONArray("folders")
+                    List(list.length()) { list.getJSONObject(it) }.map {
+                        Folder(it.getString("id"), it.getString("name"), it.getJSONArray("apps").strings())
+                    }.distinctBy { it.id }
+                },
+                left = field(d.left) { Gesture.valueOf(o.getString("left")) },
+                right = field(d.right) { Gesture.valueOf(o.getString("right")) },
+                search = field(d.search) { o.getBoolean("search") },
+            )
+        }
+    }
+}
+
+class LookStore(context: Context) {
+    private val prefs = context.getSharedPreferences("home", Context.MODE_PRIVATE)
+
+    fun read() = Look.parse(prefs.getString("look", null))
+
+    fun save(look: Look) = prefs.edit { putString("look", look.json().toString()) }
+
+    fun observe(change: (Look) -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == "look") change(read()) }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+}

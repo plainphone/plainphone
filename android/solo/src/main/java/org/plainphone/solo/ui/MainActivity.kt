@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { SoloTheme { SettingsScreen(refresh, intent.getBooleanExtra("choose", false)) } }
+        setContent { SoloTheme { SettingsScreen(refresh, intent.getBooleanExtra("choose", false), intent.getBooleanExtra("time", false)) } }
     }
 
     override fun onResume() {
@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun SettingsScreen(refresh: Int, choose: Boolean = false) {
+fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false) {
     val context = LocalContext.current
     val store = remember { Store(context) }
     var rules by remember { mutableStateOf(store.read()) }
@@ -72,7 +72,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false) {
         val stop = store.observe { rules = it }
         onDispose(stop)
     }
-    var page by rememberSaveable { mutableIntStateOf(if (choose) R.string.home else 0) }
+    var page by rememberSaveable { mutableIntStateOf(if (choose) R.string.home else if (time) R.string.time else 0) }
     var step by rememberSaveable { mutableIntStateOf(if (rules.setup) -1 else 0) }
     val list = installedApps(forPicker = true, refresh = refresh)
     var usage by remember { mutableStateOf(false) }

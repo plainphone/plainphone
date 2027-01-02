@@ -29,7 +29,11 @@ import org.plainphone.solo.rules.*
 import org.plainphone.solo.time.recentUse
 
 data class App(val pkg: String, val name: String, val essential: Boolean = false, val calls: Boolean = false,
-    val used: Long = 0)
+    val used: Long = 0, val profile: Long? = null, val activity: String? = null, val main: Boolean = true,
+    val original: String? = null) {
+    /** The package name for an ordinary app, so choices made before there were profiles still fit. */
+    val id get() = pkg + (if (main) "" else "/$activity") + (profile?.let { "@$it" } ?: "")
+}
 
 @Composable
 fun installedApps(forPicker: Boolean = false, refresh: Int = 0): List<App>? {

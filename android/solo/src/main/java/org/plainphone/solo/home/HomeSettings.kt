@@ -63,10 +63,13 @@ fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: Home
             context.tryStart(Intent(Settings.ACTION_HOME_SETTINGS))
         } else Link(stringResource(R.string.set_default), request.launch)
     }
+    if (HomeGuard.gaveUp(context)) Text(stringResource(R.string.home_gave_up))
+    if (r.enabled && r.home) LookSettings(apps)
     Toggle(stringResource(R.string.show_time), r.showTime) { save(r.copy(showTime = it)) }
     Text(stringResource(R.string.choose_eight))
     val installed = apps.map { it.pkg }.toSet()
-    val chosen = r.favourites.filter { it in installed }
+    // Folders, second copies and work apps are chosen on the home screen itself.
+    val chosen = r.favourites.filter { it in installed || it.any { c -> c in ":@/" } }
     var search by rememberSaveable { mutableStateOf("") }
     SearchField(search, { search = it })
     val searching = search.isNotBlank()

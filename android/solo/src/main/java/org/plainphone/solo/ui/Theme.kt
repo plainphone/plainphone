@@ -29,8 +29,9 @@ private val sans = FontFamily(
 )
 
 @Composable
-fun SoloTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val t = if (dark) PlainTokens.Dark else PlainTokens.Light
+fun SoloTheme(dark: Boolean = isSystemInDarkTheme(), palette: Palette = Palette.GRAPHITE,
+              content: @Composable () -> Unit) {
+    val t = palette.tokens(dark)
     val scheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
         background = t.paper, onBackground = t.ink, surface = t.paper, onSurface = t.ink,
         onSurfaceVariant = t.pencil, primary = t.action, onPrimary = t.onAction,
