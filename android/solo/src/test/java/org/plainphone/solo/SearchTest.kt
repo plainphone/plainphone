@@ -11,7 +11,6 @@ import android.content.IntentFilter
 import android.os.Process
 import androidx.compose.runtime.*
 import androidx.test.core.app.ApplicationProvider
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import java.time.LocalDateTime
@@ -124,10 +123,7 @@ class SearchTest {
         }
         var refresh by mutableIntStateOf(0)
         var list: List<App>? = null
-        compose.setContent {
-            // The access granted below belongs to the application context.
-            CompositionLocalProvider(LocalContext provides app) { list = installedApps(refresh = refresh) }
-        }
+        compose.setContent { list = installedApps(refresh = refresh) }
         fun used(pkg: String) = list?.find { it.pkg == pkg }?.used
         compose.waitUntil(10000) { used("news.b") == 0L }
         shadowOf(app.getSystemService(AppOpsManager::class.java)!!).setMode(
@@ -137,6 +133,7 @@ class SearchTest {
             ShadowUsageStatsManager.UsageStatsBuilder.newBuilder().setPackageName("news.b")
                 .setFirstTimeStamp(now - 60_000).setLastTimeStamp(now).setTotalTimeInForeground(5000).build())
         compose.runOnIdle { refresh++ }
+        compose.waitForIdle()
         compose.waitUntil(10000) { used("news.b") == 5000L }
         assertEquals(0L, used("news.a"))
     }
