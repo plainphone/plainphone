@@ -40,12 +40,13 @@
     <string name="duration">Hvor længe appen må være åben (minutter)</string>
     <string name="ask">Spørg mig hvorfor</string>
     <string name="usage">Adgang til brugsdata</string>
-    <string name="usage_info">Plainphone bruger brugsdata til at se, hvilken app der er åben, så den kan vise din pause, holde dine tidsgrænser og tælle skærmtid og oplåsninger. Det sker også, når Plainphone er lukket. Oplysningerne bliver på telefonen. Plainphone har ikke adgang til internettet. De apps, du bruger mest, vises også øverst, når du søger.</string>
+    <string name="usage_info">Plainphone bruger brugsdata til at se, hvilken app der er åben, så den kan vise din pause, holde dine tidsgrænser og tælle skærmtid og oplåsninger. Det sker også, når Plainphone er lukket. Oplysningerne bliver på telefonen, og de samlede tal for hver dag gemmes i op til 30 dage. Plainphone har ikke adgang til internettet. De apps, du bruger mest, vises også øverst, når du søger.</string>
     <string name="overlay">Vis oven på andre apps</string>
-    <string name="overlay_info">Plainphone bruger tilladelsen til at vise pausen, når du åbner en app, du har valgt.</string>
+    <string name="overlay_info">Plainphone bruger tilladelsen til at vise pausen, når du åbner en app, du har valgt, og til at sige til, når dagens tid i den er brugt.</string>
     <string name="notifications">Notifikationer</string>
     <string name="notification_info">Vis en lydløs notifikation, hvor du kan slå Plainphone fra. Det er valgfrit.</string>
     <string name="next">Fortsæt</string>
+    <string name="agree">Accepter og fortsæt</string>
     <string name="done">Færdig</string>
     <string name="ready">Du kan altid ændre dine valg.</string>
     <string name="back">Tilbage</string>

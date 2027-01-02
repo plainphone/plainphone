@@ -48,8 +48,11 @@ data class Rules(
         require(favourites.size <= 8 && limits.values.all { it in LIMITS })
     }
 
+    /** An app to pause or limit. Without one there is no use for usage access or display over other apps. */
+    val watching get() = paused.isNotEmpty() || limited.isNotEmpty()
+
     /** Whether there is anything to watch for. */
-    val active get() = enabled && (paused.isNotEmpty() || limited.isNotEmpty())
+    val active get() = enabled && watching
 
     /** The picked and limited apps without those under small errands. */
     val paused get() = picked - errands

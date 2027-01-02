@@ -40,12 +40,13 @@
     <string name="duration">Öffnungsdauer in Minuten</string>
     <string name="ask">Frag mich nach dem Grund</string>
     <string name="usage">Nutzungszugriff</string>
-    <string name="usage_info">Plainphone nutzt die Nutzungsdaten, um die geöffnete App zu erkennen, deine Pause anzuzeigen, deine Zeitlimits einzuhalten und Bildschirmzeit und Entsperrungen zu zählen. Das gilt auch bei geschlossenem Plainphone. Die Daten bleiben auf dem Telefon. Plainphone hat keinen Internetzugriff. Beim Suchen stehen die Apps, die du am meisten nutzt, oben.</string>
+    <string name="usage_info">Plainphone nutzt die Nutzungsdaten, um die geöffnete App zu erkennen, deine Pause anzuzeigen, deine Zeitlimits einzuhalten und Bildschirmzeit und Entsperrungen zu zählen. Das gilt auch bei geschlossenem Plainphone. Die Daten bleiben auf dem Telefon, Tageswerte werden bis zu 30 Tage gespeichert. Plainphone hat keinen Internetzugriff. Beim Suchen stehen die Apps, die du am meisten nutzt, oben.</string>
     <string name="overlay">Über anderen Apps einblenden</string>
-    <string name="overlay_info">Plainphone braucht diese Berechtigung, um die Pause beim Öffnen einer ausgewählten App anzuzeigen.</string>
+    <string name="overlay_info">Plainphone braucht diese Berechtigung, um die Pause beim Öffnen einer ausgewählten App anzuzeigen und dir zu sagen, wenn ihre Zeit für heute aufgebraucht ist.</string>
     <string name="notifications">Benachrichtigungen</string>
     <string name="notification_info">Eine lautlose Benachrichtigung zum Ausschalten von Plainphone anzeigen. Das ist freiwillig.</string>
     <string name="next">Weiter</string>
+    <string name="agree">Zustimmen und weiter</string>
     <string name="done">Fertig</string>
     <string name="ready">Du kannst deine Auswahl jederzeit ändern.</string>
     <string name="back">Zurück</string>

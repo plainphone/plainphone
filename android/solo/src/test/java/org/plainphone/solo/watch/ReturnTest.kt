@@ -16,8 +16,6 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.TimeZone
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -58,21 +56,15 @@ class ReturnTest {
         .addEvent(ShadowUsageStatsManager.EventBuilder.buildEvent().setPackage(pkg).setClass("Main")
             .setTimeStamp(System.currentTimeMillis() - ago).setEventType(Event.ACTIVITY_RESUMED).build())
 
-    private lateinit var worker: ExecutorService
+    private lateinit var service: PauseService
 
-    private fun watch(): ServiceController<PauseService> = Robolectric.buildService(PauseService::class.java).create().also {
-        worker = PauseService::class.java.getDeclaredField("worker").apply { isAccessible = true }.get(it.get()) as ExecutorService
-    }
+    private fun watch(): ServiceController<PauseService> = Robolectric.buildService(PauseService::class.java).create()
+        .also { service = it.get() }
 
-    /** Half a second at a time. Waits for the service's own thread, so a slow machine sees the same as a fast one. */
+    /** Half a second at a time. */
     private fun tick(times: Int = 8, done: () -> Boolean = { false }): Boolean {
         repeat(times) {
-            // A pause takes two turns: one to see the app and one to confirm it.
-            repeat(2) {
-                main.idle()
-                worker.submit { }.get(30, TimeUnit.SECONDS)
-            }
-            main.idle()
+            service.settle(main)
             if (done()) return true
             main.idleFor(Duration.ofMillis(500))
         }

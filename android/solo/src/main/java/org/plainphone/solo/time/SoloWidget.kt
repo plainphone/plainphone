@@ -48,8 +48,9 @@ class SoloWidget : AppWidgetProvider() {
             }
             val views = RemoteViews(context.packageName, R.layout.widget)
             views.setTextViewText(R.id.summary, text)
-            views.setOnClickPendingIntent(R.id.widget, PendingIntent.getActivity(context, 0,
-                Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+            views.setOnClickPendingIntent(R.id.widget, PendingIntent.getActivity(context, 1,
+                Intent(context, MainActivity::class.java).putExtra("time", !context.usageAccess()),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             manager.updateAppWidget(ids, views)
         }
     }

@@ -40,12 +40,13 @@
     <string name="duration">Open for this many minutes</string>
     <string name="ask">Ask me why</string>
     <string name="usage">Usage access</string>
-    <string name="usage_info">Plainphone uses usage access to see which app is open so it can show your pause, keep your time limits and count screen time and unlocks, even when Plainphone is closed. The data stays on this phone. Plainphone has no internet access. It also lists the apps you use most first when you search.</string>
+    <string name="usage_info">Plainphone uses usage access to see which app is open so it can show your pause, keep your time limits and count screen time and unlocks, even when Plainphone is closed. The data stays on this phone, and daily totals are kept for up to 30 days. Plainphone has no internet access. It also lists the apps you use most first when you search.</string>
     <string name="overlay">Display over other apps</string>
-    <string name="overlay_info">Plainphone needs this to show the pause when you open an app you chose.</string>
+    <string name="overlay_info">Plainphone needs this to show the pause when you open an app you chose, and to tell you when its time for today is used.</string>
     <string name="notifications">Notifications</string>
     <string name="notification_info">Show a quiet notification with a switch to turn Plainphone off. This is optional.</string>
     <string name="next">Continue</string>
+    <string name="agree">Agree and continue</string>
     <string name="done">Done</string>
     <string name="ready">You can change your choices at any time.</string>
     <string name="back">Back</string>
