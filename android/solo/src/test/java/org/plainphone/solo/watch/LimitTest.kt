@@ -76,11 +76,14 @@ class LimitTest {
 
     @After fun restoreZone() = TimeZone.setDefault(zone)
 
+    private lateinit var service: PauseService
+
     private fun inFrontFor(minutes: Long, work: () -> Unit) {
         shadowOf(app.getSystemService(UsageStatsManager::class.java)!!).addEvent(
             ShadowUsageStatsManager.EventBuilder.buildEvent().setPackage("news").setClass("Reader")
                 .setTimeStamp(System.currentTimeMillis() - minutes * 60_000).setEventType(Event.ACTIVITY_RESUMED).build())
         val service = Robolectric.buildService(PauseService::class.java).create()
+        this.service = service.get()
         try {
             service.startCommand(0, 1)
             work()
@@ -89,9 +92,8 @@ class LimitTest {
 
     private fun tick(times: Int, done: () -> Boolean = { false }): Boolean {
         repeat(times) {
-            main.idle()
+            service.settle(main)
             if (done()) return true
-            Thread.sleep(10)
             main.idleFor(Duration.ofMillis(500))
         }
         return done()
