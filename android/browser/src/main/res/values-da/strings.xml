@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Plainphone Browser</string>
+    <string name="service_summary">Viser en pause på de hjemmesider, du vælger</string>
+    <string name="service_info">Læser adressen i Vivaldi, Chrome, Firefox og Samsung Internet for at vise en pause på de hjemmesider, du vælger. Adressen bliver ikke gemt eller sendt. Appen har ikke adgang til internettet.</string>
+    <string name="consent_title">Må appen læse adressen i din browser?</string>
+    <string name="consent_what">Plainphone Browser bruger Androids tilgængelighedstjeneste til at se, hvilken hjemmeside der er åben i Vivaldi, Chrome, Firefox og Samsung Internet. Den læser kun adresselinjen og bruger kun hjemmesidens navn, for eksempel instagram.com.</string>
+    <string name="consent_why">Det bruges kun til én ting: at vise din pause, når du åbner en hjemmeside, du har valgt.</string>
+    <string name="consent_not">Adressen sammenlignes på telefonen og glemmes igen. Den bliver ikke gemt, sendt eller delt. Sider, adgangskoder og andre apps bliver ikke læst. Appen har ikke adgang til internettet.</string>
+    <string name="consent_yes">Ja, det må den</string>
+    <string name="consent_no">Nej tak</string>
+    <string name="no_consent">Du har sagt nej, så intet bliver læst.</string>
+    <string name="ask_again">Læs det igen</string>
+    <string name="read_consent">Det læser appen</string>
+    <string name="on">Til</string>
+    <string name="off">Fra</string>
+    <string name="on_info">Hjemmesider får samme pause og tider som i Plainphone Solo.</string>
+    <string name="off_info">Ingen hjemmesider har pause.</string>
+    <string name="solo_off">Plainphone Solo er slået fra, så der er ingen pause lige nu.</string>
+    <string name="no_solo">Kræver Plainphone Solo 0.1.5 eller nyere på telefonen.</string>
+    <string name="turn_on">Slå til</string>
+    <string name="turn_off">Slå fra</string>
+    <string name="bank">Nogle bankapps og id-apps vil ikke åbne, mens sådan en tjeneste er slået til. Sker det, så slå den fra her, og prøv igen. Android kræver, at du selv slår den til igen i Indstillinger.</string>
+    <string name="guide">Find »Plainphone Browser« i Indstillinger under installerede eller downloadede apps. Slå den til, og bekræft. Android advarer om, at tjenesten kan læse din skærm. Denne får kun besked fra de fire browsere.</string>
+    <string name="open_settings">Åbn Tilgængelighed</string>
+    <string name="back">Tilbage</string>
+    <string name="sites">Hjemmesider</string>
+    <string name="from_solo">Valgt i Solo</string>
+    <string name="search">Søg, eller skriv en adresse</string>
+    <string name="add_site">Tilføj %1$s</string>
+    <string name="already">Står allerede på listen.</string>
+    <string name="type_address">Skriv en hel adresse, for eksempel eksempel.dk.</string>
+    <string name="limits">Det kan den ikke</string>
+    <string name="limits_info">Den virker kun i de fire browsere. Den ser ikke hjemmesider, der åbnes inde i andre apps, for eksempel links i Facebook. Skjuler browseren adresselinjen, kan pausen komme senere.</string>
+    <string name="moment">Tag en kort pause</string>
+    <string name="why">Hvorfor åbner du den?</string>
+    <string name="open_in">Åbn om %1$d sek.</string>
+    <plurals name="open_for">
+        <item quantity="one">Åbn i %1$d minut</item>
+        <item quantity="other">Åbn i %1$d minutter</item>
+    </plurals>
+    <string name="not_now">Ikke nu</string>
+    <string name="switch_page">Gå til en anden side (20 sekunder)</string>
+    <string name="unavailable">Det kan ikke lade sig gøre på denne telefon.</string>
+</resources>
