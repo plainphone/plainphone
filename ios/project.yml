@@ -3,11 +3,7 @@
 # xcodegen spec for the iPhone native code (docs/ios/architecture.md). Generate with
 # `xcodegen generate` in this directory; the .xcodeproj is not committed.
 #
-# The Plainphone app itself is the Expo app in parent-app/, which links the same Swift sources
-# through the local Expo module parent-app/modules/plainphone-screentime. This project builds
-# that Swift code on its own: the PlainphoneCore framework and its unit tests, the extension
-# targets, and a small dev host app that embeds them. No signing settings and no team ID here:
-# CI builds unsigned for the simulator; on a Mac, pick the team in Xcode.
+# Plainphone ships the native Myself role. PlainphoneDev exercises the separate Child module.
 name: PlainphoneDev
 
 options:
@@ -153,6 +149,165 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(PP_BUNDLE_ID)
 
+  PlainphoneMyselfCore:
+    type: framework
+    platform: iOS
+    sources: [Myself/Core]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.plainphone.app.myself-core
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        GENERATE_INFOPLIST_FILE: YES
+
+  PlainphoneMyselfTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Myself/Tests]
+    dependencies:
+      - target: PlainphoneMyselfCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.plainphone.app.myself-tests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+
+  Plainphone:
+    type: application
+    platform: iOS
+    sources: [Myself/App, Myself/Shared, Myself/Control]
+    dependencies:
+      - target: PlainphoneMyselfCore
+      - target: MyselfMonitor
+      - target: MyselfConfiguration
+      - target: MyselfAction
+      - target: MyselfReport
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.plainphone.app
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+    info:
+      path: Generated/Plainphone-Info.plist
+      properties:
+        CFBundleDisplayName: Plainphone
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    entitlements:
+      path: Generated/Plainphone.entitlements
+      properties: *extensionEntitlements
+
+  MyselfMonitor:
+    type: app-extension
+    platform: iOS
+    sources: [Myself/Monitor, Myself/Control]
+    dependencies:
+      - target: PlainphoneMyselfCore
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.plainphone.app.activity-monitor
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+    entitlements:
+      path: Generated/MyselfMonitor.entitlements
+      properties: *extensionEntitlements
+    info:
+      path: Generated/MyselfMonitor-Info.plist
+      properties:
+        CFBundleDisplayName: Plainphone Monitor
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MonitorExtension
+
+  MyselfConfiguration:
+    type: app-extension
+    platform: iOS
+    sources: [Myself/Configuration, Myself/Shared, Myself/Control]
+    dependencies:
+      - target: PlainphoneMyselfCore
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.plainphone.app.shield-configuration
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+    entitlements:
+      path: Generated/MyselfConfiguration.entitlements
+      properties: *extensionEntitlements
+    info:
+      path: Generated/MyselfConfiguration-Info.plist
+      properties:
+        CFBundleDisplayName: Plainphone Configuration
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ConfigurationExtension
+
+  MyselfAction:
+    type: app-extension
+    platform: iOS
+    sources: [Myself/Action, Myself/Control]
+    dependencies:
+      - target: PlainphoneMyselfCore
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.plainphone.app.shield-action
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+    entitlements:
+      path: Generated/MyselfAction.entitlements
+      properties: *extensionEntitlements
+    info:
+      path: Generated/MyselfAction-Info.plist
+      properties:
+        CFBundleDisplayName: Plainphone Action
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionExtension
+
+  MyselfReport:
+    type: extensionkit-extension
+    platform: iOS
+    sources: [Myself/Report, Myself/Shared]
+    dependencies:
+      - target: PlainphoneMyselfCore
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.plainphone.app.activity-report
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+    entitlements:
+      path: Generated/MyselfReport.entitlements
+      properties: *extensionEntitlements
+    info:
+      path: Generated/MyselfReport-Info.plist
+      properties:
+        CFBundleDisplayName: Plainphone Report
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        EXAppExtensionAttributes:
+          EXExtensionPointIdentifier: com.apple.deviceactivityui.report-extension
+
 schemes:
   PlainphoneDev:
     build:
@@ -162,4 +317,14 @@ schemes:
     test:
       targets:
         - PlainphoneCoreTests
+      gatherCoverageData: false
+
+  Plainphone:
+    build:
+      targets:
+        Plainphone: all
+        PlainphoneMyselfTests: [test]
+    test:
+      targets:
+        - PlainphoneMyselfTests
       gatherCoverageData: false
