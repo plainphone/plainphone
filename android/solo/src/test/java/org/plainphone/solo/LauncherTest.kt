@@ -148,6 +148,29 @@ class LauncherTest {
         }
     }
 
+    /** 121 dp is what a phone on its side leaves between its clock and the keyboard. */
+    @Test @Config(qualifiers = "en-w852dp-h393dp-land-xhdpi") fun allAppsFitsAboveTheKeyboardOnItsSide() {
+        var large by mutableStateOf(false)
+        compose.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
+                androidx.compose.ui.unit.Density(d.density, if (large) 1.5f else 1f)) {
+                LookTheme(look) { Box(Modifier.height(121.dp)) { Launcher(many, rules, look, now, null, actions, start = listOf("apps")) } }
+            }
+        }
+        compose.onNode(hasSetTextAction()).performClick().performTextInput("one")
+        for (on in listOf(false, true)) {
+            compose.runOnIdle { large = on }
+            compose.waitForIdle()
+            val row = compose.onNode(hasText("A one") and hasClickAction()).assertIsDisplayed()
+            assertTrue(row.getBoundsInRoot().run { bottom - top } >= 40.dp)
+            val field = compose.onNode(hasSetTextAction()).assertIsDisplayed().assertIsFocused()
+            assertTrue(field.getBoundsInRoot().run { bottom - top } >= 48.dp)
+            compose.onNodeWithContentDescription("Back").assertIsDisplayed()
+            compose.onNodeWithText("Adjust").assertIsDisplayed()
+        }
+    }
+
     @Test fun theSearchStaysWhenThePhoneTurns() {
         val turn = StateRestorationTester(compose)
         turn.setContent { LookTheme(look) { Launcher(many, rules, look, now, null, actions, start = listOf("apps")) } }
