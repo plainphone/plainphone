@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2027 The Plainphone authors
+package org.plainphone.solo.ui
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.*
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.plainphone.solo.R
+
+val mono = FontFamily(Font(R.font.ibm_plex_mono_medium, FontWeight.Medium))
+private val sans = FontFamily(
+    Font(R.font.schibsted_grotesk_regular), Font(R.font.schibsted_grotesk_bold, FontWeight.Bold),
+)
+
+@Composable
+fun SoloTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val t = if (dark) PlainTokens.Dark else PlainTokens.Light
+    val scheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        background = t.paper, onBackground = t.ink, surface = t.paper, onSurface = t.ink,
+        onSurfaceVariant = t.pencil, primary = t.action, onPrimary = t.onAction,
+        secondary = t.action, onSecondary = t.onAction, secondaryContainer = t.tint,
+        onSecondaryContainer = t.ink, surfaceVariant = t.sheet, surfaceContainer = t.sheet,
+        outline = t.outline, outlineVariant = t.divider, error = t.danger,
+    )
+    MaterialTheme(
+        colorScheme = scheme,
+        typography = Typography(
+            headlineLarge = TextStyle(fontFamily = sans, fontSize = 32.sp, fontWeight = FontWeight.Bold),
+            titleLarge = TextStyle(fontFamily = sans, fontSize = 22.sp, fontWeight = FontWeight.Bold),
+            bodyLarge = TextStyle(fontFamily = sans, fontSize = 17.sp, lineHeight = 24.sp),
+            labelLarge = TextStyle(fontFamily = sans, fontSize = 16.sp, fontWeight = FontWeight.Bold),
+        ),
+    ) {
+        Surface(Modifier.fillMaxSize()) {
+            Box(Modifier.safeDrawingPadding().imePadding()) { content() }
+        }
+    }
+}
+
+@Composable
+fun Page(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp), content = content,
+    )
+}
+
+@Composable
+fun Title(value: String) = Text(value, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
+
+@Composable
+fun PageTitle(value: String, back: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val label = stringResource(R.string.back)
+        IconButton(back, Modifier.semantics { contentDescription = label }) {
+            val ink = MaterialTheme.colorScheme.onSurface
+            Canvas(Modifier.size(24.dp)) {
+                val tip = Offset(size.width * .15f, center.y)
+                for (end in listOf(Offset(size.width * .85f, center.y), Offset(center.x, size.height * .15f),
+                    Offset(center.x, size.height * .85f))) drawLine(ink, tip, end, 2.dp.toPx(), StrokeCap.Round)
+            }
+        }
+        Text(value, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+@Composable
+fun SpreadPage(top: @Composable ColumnScope.() -> Unit, middle: @Composable ColumnScope.() -> Unit,
+               bottom: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.SpaceBetween) {
+        for (section in listOf(top, middle, bottom)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp), content = section)
+        }
+    }
+}
+
+@Composable
+fun Primary(value: String, enabled: Boolean = true, click: () -> Unit) {
+    Button(onClick = click, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        Text(value)
+    }
+}

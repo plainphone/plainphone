@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2027 The Plainphone authors
+package org.plainphone.solo.rules
+
+import java.time.DayOfWeek
+import java.time.ZonedDateTime
+
+enum class Mode { ALWAYS, TIMES }
+
+data class Window(val start: Int, val end: Int, val days: Set<DayOfWeek>) {
+    init { require(start in 0..1439 && end in 0..1439) }
+
+    fun contains(now: ZonedDateTime): Boolean {
+        val minute = now.hour * 60 + now.minute
+        val day = now.dayOfWeek
+        return if (end > start) day in days && minute in start until end
+        else (day in days && minute >= start) || (day.minus(1) in days && minute < end)
+    }
+}
+
+data class Opening(val boot: Int, val start: Long, val minutes: Int) {
+    init { require(start >= 0 && minutes in listOf(5, 10, 15)) }
+    fun active(currentBoot: Int, elapsed: Long) =
+        boot >= 0 && currentBoot == boot && elapsed >= start && elapsed - start < minutes * 60_000L
+}
+
+data class Rules(
+    val enabled: Boolean = false,
+    val picked: Set<String> = emptySet(),
+    val mode: Mode = Mode.ALWAYS,
+    val windows: List<Window> = emptyList(),
+    val seconds: Int = 10,
+    val minutes: Int = 5,
+    val ask: Boolean = false,
+    val setup: Boolean = false,
+    val home: Boolean = false,
+    val favourites: List<String> = emptyList(),
+    val showTime: Boolean = true,
+    val tipDismissed: Boolean = false,
+) {
+    init {
+        require(seconds in listOf(5, 10, 20, 30) && minutes in listOf(5, 10, 15))
+        require(favourites.size <= 8)
+    }
+
+    fun inSchedule(now: ZonedDateTime) = mode == Mode.ALWAYS || windows.any { it.contains(now) }
+    fun isPaused(pkg: String, now: ZonedDateTime, never: NeverPause = NeverPause()) =
+        enabled && pkg in picked && pkg !in never && inSchedule(now)
+}
+
+object Social {
+    val defaults = setOf(
+        "com.facebook.katana", "com.facebook.lite", "com.instagram.android", "com.instagram.barcelona",
+        "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.snapchat.android",
+        "com.twitter.android", "com.reddit.frontpage", "com.linkedin.android", "com.pinterest",
+        "com.tumblr", "com.bereal.ft", "xyz.blueskyweb.app",
+    )
+    val offered = defaults + "com.google.android.youtube"
+}
+
+class NeverPause(private val system: Set<String>? = emptySet()) {
+    operator fun contains(pkg: String) = system == null || pkg in system || pkg in fixed ||
+        pkg.endsWith(".permissioncontroller") || pkg.endsWith(".packageinstaller") ||
+        pkg.endsWith(".emergencydialer") || pkg.endsWith(".telephony") || pkg.endsWith(".telecom")
+
+    private companion object {
+        val fixed = setOf(
+            "org.plainphone.solo", "android", "com.android.settings", "com.android.systemui",
+            "com.android.phone", "com.android.providers.telephony", "com.android.server.telecom",
+            "com.android.telephony", "com.android.incallui", "com.android.emergency",
+            "com.android.emergencydialer", "com.google.android.apps.safetyhub",
+            "com.android.cellbroadcastreceiver", "com.google.android.cellbroadcastreceiver",
+            "com.android.permissioncontroller", "com.google.android.permissioncontroller",
+            "com.android.packageinstaller", "com.google.android.packageinstaller",
+            "com.samsung.android.packageinstaller", "com.samsung.android.incallui",
+            "com.sec.android.app.emergencylauncher", "com.samsung.android.emergency",
+        )
+    }
+}

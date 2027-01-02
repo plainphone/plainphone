@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget" android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView
+        android:id="@+id/summary" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:gravity="center"
+        android:background="@color/paper" android:textColor="@color/ink"
+        android:textSize="16sp" android:padding="8dp" android:text="@string/tap_setup" />
+</FrameLayout>

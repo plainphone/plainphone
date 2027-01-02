@@ -17,4 +17,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "plainphone"
-include(":app", ":e2e-fixture")
+include(":app", ":e2e-fixture", ":solo")
