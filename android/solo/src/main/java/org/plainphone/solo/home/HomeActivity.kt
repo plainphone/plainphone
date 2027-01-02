@@ -33,6 +33,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
@@ -184,6 +187,13 @@ private fun Context.quietly(intent: Intent) {
     }
 }
 
+/** Digits of one width, so the clock does not shift every minute. The separator keeps its own. */
+private fun evenDigits(time: String) = buildAnnotatedString {
+    time.forEach { c ->
+        if (c.isDigit()) withStyle(SpanStyle(fontFeatureSettings = "tnum")) { append(c) } else append(c)
+    }
+}
+
 @Composable
 fun HomeScreen(
     apps: List<App>, favourites: List<String>, now: LocalDateTime, summary: String?,
@@ -204,9 +214,10 @@ fun HomeScreen(
     SpreadPage(top = {
         val instant = Date.from(now.atZone(ZoneId.systemDefault()).toInstant())
         Column {
-            Text(DateFormat.getTimeFormat(context).format(instant),
+            Text(evenDigits(DateFormat.getTimeFormat(context).format(instant)),
                 Modifier.clickable { context.quietly(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
-                style = MaterialTheme.typography.headlineLarge, fontFamily = mono, fontSize = 52.sp, lineHeight = 60.sp)
+                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 60.sp, lineHeight = 66.sp,
+                    letterSpacing = (-1).sp))
             Text(now.format(date), Modifier.clickable {
                 context.quietly(Intent(ACTION_VIEW, ContentUris.withAppendedId(
                     CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(), instant.time)))

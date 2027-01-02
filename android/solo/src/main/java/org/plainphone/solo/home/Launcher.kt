@@ -175,7 +175,7 @@ private fun AllApps(apps: List<App>, launch: (App) -> Unit, edit: (App) -> Unit,
                     val letter = app.letter()
                     if (search.isBlank() && (index == 0 || shown[index - 1].letter() != letter)) {
                         Text(letter.toString(), Modifier.padding(top = 14.dp).semantics { heading() },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = mono)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     AppRow(app, { launch(app) }, { edit(app) }, icon = search.isNotBlank())
                 }
@@ -205,7 +205,7 @@ private fun Letters(apps: List<App>, jump: suspend (Int) -> Unit) {
         .pointerInput(letters) { detectVerticalDragGestures { change, _ -> at(change.position.y, size.height) } },
         verticalArrangement = Arrangement.SpaceEvenly, horizontalAlignment = Alignment.CenterHorizontally) {
         letters.forEach {
-            Text(it.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = mono,
+            Text(it.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium)
         }
     }
