@@ -6,6 +6,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.app.NotificationManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -53,7 +54,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { SoloTheme { SettingsScreen(refresh, intent.getBooleanExtra("choose", false), intent.getBooleanExtra("time", false)) } }
+        setContent { SoloTheme { SettingsScreen(refresh, intent.getBooleanExtra("choose", false), intent.getBooleanExtra("time", false),
+            intent.getBooleanExtra("access", false)) } }
     }
 
     override fun onResume() {
@@ -64,7 +66,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false) {
+fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false, access: Boolean = false) {
     val context = LocalContext.current
     val store = remember { Store(context) }
     var rules by remember { mutableStateOf(store.read()) }
@@ -78,14 +80,25 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
     var usage by remember { mutableStateOf(false) }
     var display by remember { mutableStateOf(false) }
     val home = homeRequest()
-    var explanation by rememberSaveable { mutableIntStateOf(0) }
+    var explanation by rememberSaveable { mutableIntStateOf(when {
+        !access || !rules.setup -> 0
+        !context.usageAccess() -> R.string.usage
+        !Settings.canDrawOverlays(context) -> R.string.overlay
+        else -> 0
+    }) }
     var attempted by rememberSaveable { mutableIntStateOf(0) }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LaunchedEffect(refresh) {
         rules = store.read()
         usage = context.usageAccess()
         display = Settings.canDrawOverlays(context)
-        if (explanation == R.string.usage && usage || explanation == R.string.overlay && display) explanation = 0
+        // Setup may have ended before these were needed, so one leads to the next.
+        explanation = when {
+            explanation == R.string.usage && usage -> if (rules.watching && !display) R.string.overlay else 0
+            explanation == R.string.overlay && display -> if (usage && Build.VERSION.SDK_INT >= 33 &&
+                !context.getSystemService(NotificationManager::class.java)!!.areNotificationsEnabled()) R.string.notifications else 0
+            else -> explanation
+        }
     }
     fun save(new: Rules) {
         if (rules.enabled && new.enabled && !store.read().enabled) {
@@ -134,7 +147,15 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
                 step == 4 -> R.string.overlay
                 else -> 0
             }
-            if (permission != 0) {
+            if (permission == R.string.notifications) {
+                PageTitle(stringResource(permission), ::back)
+                Text(stringResource(R.string.notification_info))
+                Primary(stringResource(R.string.next)) {
+                    explanation = 0
+                    if (Build.VERSION.SDK_INT >= 33) request.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                TextButton({ explanation = 0 }) { Text(stringResource(R.string.not_now)) }
+            } else if (permission != 0) {
                 val needUsage = permission == R.string.usage
                 val granted = if (needUsage) usage else display
                 PageTitle(stringResource(permission), ::back)
@@ -193,7 +214,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
                     R.string.time -> if (usage) {
                         currentReport(refresh)?.let { TimeScreen(it) }
                     } else Link(stringResource(R.string.tap_setup)) { explain(true) }
-                    R.string.home -> HomeSettings(list.orEmpty(), rules, ::save, home) { page = R.string.errands }
+                    R.string.home -> HomeSettings(list.orEmpty(), rules, ::save, home, usage, { explain(true) }) { page = R.string.errands }
                     R.string.errands -> ErrandsSettings(list.orEmpty()) {
                         rules = store.read()
                         if (rules.setup) context.syncSolo(rules)

@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.*
 import androidx.test.core.app.ApplicationProvider
+import org.robolectric.Shadows.shadowOf
 import java.io.File
 import java.time.LocalDateTime
 import org.junit.Assert.*
@@ -86,6 +87,22 @@ class LauncherTest {
             assertEquals(setOf("example.brinlo"), look.hidden)
             assertEquals(listOf("example.mossly"), rules.favourites)
         }
+    }
+
+    @Test fun theFirstPauseChosenHereAsksForAccess() {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val ops = shadowOf(app.getSystemService(android.app.AppOpsManager::class.java)!!)
+        fun usage(mode: Int) = ops.setMode(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), app.packageName, mode)
+        usage(android.app.AppOpsManager.MODE_IGNORED)
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(false)
+        show(start = listOf("app:example.brinlo"))
+        compose.onNodeWithText("Allow usage access to continue").assertDoesNotExist()
+        compose.onNodeWithText("Pause before it opens").performScrollTo().performClick()
+        compose.onNodeWithText("Allow usage access to continue").performScrollTo().performClick()
+        assertTrue(shadowOf(app).nextStartedActivity.getBooleanExtra("access", false))
+        // Off again, and there is nothing to ask for.
+        compose.onNodeWithText("Pause before it opens").performScrollTo().performClick()
+        compose.onNodeWithText("Allow usage access to continue").assertDoesNotExist()
     }
 
     @Test fun aNewFolderLandsOnTheFrontAndOpens() {

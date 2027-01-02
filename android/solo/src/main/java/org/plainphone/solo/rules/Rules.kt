@@ -48,9 +48,10 @@ data class Rules(
         require(favourites.size <= 8 && limits.values.all { it in LIMITS })
     }
 
-    /** Whether there is anything to watch for. */
-    /** Something to watch for. Without it the app has no use for usage access or display over other apps. */
+    /** An app to pause or limit. Without one there is no use for usage access or display over other apps. */
     val watching get() = paused.isNotEmpty() || limited.isNotEmpty()
+
+    /** Whether there is anything to watch for. */
     val active get() = enabled && watching
 
     /** The picked and limited apps without those under small errands. */

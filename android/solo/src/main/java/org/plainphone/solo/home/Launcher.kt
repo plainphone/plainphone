@@ -2,6 +2,8 @@
 // Copyright 2027 The Plainphone authors
 package org.plainphone.solo.home
 
+import android.provider.Settings
+import android.content.Intent
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.activity.compose.BackHandler
@@ -46,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -66,6 +69,7 @@ import org.plainphone.solo.R
 import org.plainphone.solo.rules.Rules
 import org.plainphone.solo.rules.limitLeft
 import org.plainphone.solo.rules.usedForCalls
+import org.plainphone.solo.watch.usageAccess
 import org.plainphone.solo.ui.*
 
 const val FRONT_MAX = 8
@@ -404,6 +408,22 @@ fun MoveButtons(at: Int, last: Int, move: (Int) -> Unit) {
     }
 }
 
+/** A pause or a limit chosen here does nothing until the phone allows it, so the question comes right under it. */
+@Composable
+private fun NeedsAccess() {
+    val context = LocalContext.current
+    var usage by remember { mutableStateOf(true) }
+    var display by remember { mutableStateOf(true) }
+    LifecycleResumeEffect(Unit) {
+        usage = context.usageAccess()
+        display = Settings.canDrawOverlays(context)
+        onPauseOrDispose { }
+    }
+    if (!usage || !display) Link(stringResource(if (!usage) R.string.need_usage else R.string.need_display)) {
+        context.tryStart(Intent(context, MainActivity::class.java).putExtra("access", true))
+    }
+}
+
 @Composable
 private fun AppChoices(app: App, apps: List<App>, rules: Rules, look: Look, actions: HomeActions) {
     var name by remember(app.id) { mutableStateOf(look.names[app.id].orEmpty()) }
@@ -435,6 +455,7 @@ private fun AppChoices(app: App, apps: List<App>, rules: Rules, look: Look, acti
         LimitChips(rules.limits[app.pkg]) { n ->
             actions.rules { it.copy(limits = if (n == null) it.limits - app.pkg else it.limits + (app.pkg to n)) }
         }
+        if (app.pkg in rules.picked || app.pkg in rules.limits) NeedsAccess()
     }
     Text(stringResource(R.string.folders), Modifier.padding(top = 10.dp).semantics { heading() },
         style = MaterialTheme.typography.labelLarge)

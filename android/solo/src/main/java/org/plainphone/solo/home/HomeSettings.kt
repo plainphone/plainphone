@@ -52,7 +52,7 @@ fun homeRequest(): HomeRequest {
 
 @Composable
 fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: HomeRequest = homeRequest(),
-                 errands: () -> Unit = {}) {
+                 usage: Boolean = true, explain: () -> Unit = {}, errands: () -> Unit = {}) {
     val context = LocalContext.current
     if (!r.enabled) Text(stringResource(R.string.home_enables))
     Toggle(stringResource(R.string.home), r.enabled && r.home) {
@@ -68,6 +68,7 @@ fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: Home
     if (r.enabled && r.home) LookSettings(apps)
     Link(stringResource(R.string.errands), errands)
     Toggle(stringResource(R.string.show_time), r.showTime) { save(r.copy(showTime = it)) }
+    if (r.showTime && !usage) Link(stringResource(R.string.tap_setup), explain)
     BackupLinks()
     Text(stringResource(R.string.choose_eight))
     val installed = apps.map { it.pkg }.toSet()

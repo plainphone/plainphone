@@ -157,6 +157,25 @@ class UiTest {
         compose.onNodeWithText("Allow usage access to continue").assertExists()
     }
 
+    @Test fun oneAccessLeadsToTheNext() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        Store(app).save(Rules(enabled = true, picked = setOf("news"), setup = true))
+        var refresh by mutableIntStateOf(0)
+        compose.setContent { SoloTheme { SettingsScreen(refresh, access = true) } }
+        compose.onNodeWithText("Agree and continue").assertExists()
+        compose.onNodeWithText("Usage access").assertExists()
+        shadowOf(app.getSystemService(AppOpsManager::class.java)!!).setMode(
+            AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName, AppOpsManager.MODE_ALLOWED)
+        compose.runOnIdle { refresh++ }
+        compose.onNodeWithText("Display over other apps").assertExists()
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true)
+        shadowOf(app.getSystemService(android.app.NotificationManager::class.java)!!).setNotificationsEnabled(false)
+        compose.runOnIdle { refresh++ }
+        compose.onNodeWithText("This is optional.", substring = true).assertExists()
+        compose.onNodeWithText("Not now").reach().performClick()
+        compose.onNodeWithText("On").assertExists()
+    }
+
     @Test fun setupWaitsForPermissionResult() {
         Store(ApplicationProvider.getApplicationContext<Context>()).save(Rules(picked = setOf("news")))
         compose.setContent { SoloTheme { SettingsScreen(0) } }
