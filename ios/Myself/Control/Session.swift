@@ -26,8 +26,11 @@ struct ScreenTime: ScreenTimeApplying {
 }
 
 enum Session {
+  private static let group = "group.org.plainphone.app"
+  private static let savedKey = "myself.saved"
+
   static var directory: URL? {
-    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.org.plainphone.app")
+    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
   }
 
   static func read(_ folder: URL) throws -> PauseState {
@@ -36,7 +39,8 @@ enum Session {
     do {
       state = PauseState.restore(try Data(contentsOf: url))
     } catch CocoaError.fileReadNoSuchFile {
-      return PauseState()
+      // A missing file after setup is a recovery case, unlike a fresh installation.
+      return UserDefaults(suiteName: group)?.bool(forKey: savedKey) == true ? PauseState.restore(Data()) : PauseState()
     }
     guard (try? Pick.selection(state.activeTokens)) != nil else {
       return PauseState.restore(Data())
@@ -58,6 +62,7 @@ enum Session {
       try state.refresh(at: Date(), calendar: .current, authorized: authorized, using: api)
       try JSONEncoder().encode(state).write(to: folder.appendingPathComponent("myself.json"),
                                            options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+      UserDefaults(suiteName: group)?.set(true, forKey: savedKey)
       return state
     } catch {
       try? api.apply(.empty)

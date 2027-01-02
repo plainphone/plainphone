@@ -1,7 +1,10 @@
 # iPhone native code
 
-The Swift side of Plainphone on iPhone (phase 1, see [docs/ios/architecture.md](../docs/ios/architecture.md)).
-The Plainphone app itself is the Expo app in [`parent-app/`](../parent-app). A Child build
+The first iPhone release ships **Myself** as the native SwiftUI app `Plainphone`
+(`org.plainphone.app`, iPhone, iOS 26+). It runs locally with individual Screen Time
+permission. See [behaviour and real-device tests](../docs/ios/myself.md).
+
+Parent and Child come later. The separate Child build
 (`PLAINPHONE_IOS_CHILD=1`) links the Swift code through the local Expo module
 [`parent-app/modules/plainphone-screentime`](../parent-app/modules/plainphone-screentime); Parent-only
 builds leave it out.
@@ -14,6 +17,10 @@ Nothing here is signed, and there is no team ID or secret in the repo.
 
 | Target | Sources | What it is |
 |---|---|---|
+| `Plainphone` | `Myself/App`, `Myself/Control`, `Myself/Shared` | Setup, choices, times, pauses, usage, feedback and privacy |
+| `PlainphoneMyselfCore`, `PlainphoneMyselfTests` | `Myself/Core`, `Myself/Tests` | Foundation logic, the Screen Time protocol and a fake |
+| `MyselfMonitor`, `MyselfConfiguration`, `MyselfAction` | `Myself/{Monitor,Configuration,Action}` | Named shields, two presses and deadline checks |
+| `MyselfReport` | `Myself/Report`, `Myself/Shared` | ExtensionKit report with no access code for shared state |
 | `PlainphoneCore` (framework) | `parent-app/modules/plainphone-screentime/ios/Core` | Rules document, compiler, stores, App Group plan, receipt, the `ScreenTimeApplying` seam with `FamilyControlsApplier` and `FakeScreenTime` |
 | `PlainphoneCoreTests` | `Tests/PlainphoneCoreTests` | Unit tests; `Tests/Fixtures/ios-rules.json` is a real server document |
 | `ActivityMonitor`, `ShieldConfiguration`, `ShieldAction` (app extensions) | `parent-app/modules/plainphone-screentime/targets/*` | The Device Activity Monitor and the two shield extensions |
@@ -36,7 +43,16 @@ iPhone, pick your team under Signing & Capabilities; the dev host uses bundle ID
 `org.plainphone.app.dev` (`PP_BUNDLE_ID` in `project.yml`), so it never collides with the App
 Store app. Use a test family, never a real child's Apple Account.
 
-## Check the logic without a Mac
+The script checks the six-language string catalog and runs both schemes in sequence.
+To run just the Foundation tests from the repository root, use
+`cd ios/Myself && swift test --scratch-path ../build/core -j 2`.
+Run `python3 ios/scripts/check-myself-strings.py` from the repository root to check translations.
+
+In a Debug simulator build, pass `-Preview setup`, `-Preview main`, `-Preview times`,
+`-Preview pause` or `-Preview about` as launch arguments to see the screens without Screen Time.
+The preview keeps choices in memory and shows an empty activity report.
+
+## Check the Child logic without a Mac
 
 ```sh
 ios/scripts/linux-check.sh    # needs Docker; official swift:6.2 image
@@ -52,7 +68,7 @@ The `ios` job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs 
 when `ios/` or the Swift module changes (otherwise it reports "up to date" on Linux). It picks the
 newest Xcode 26, installs the pinned xcodegen release with a checksum, and runs `ios/scripts/ci.sh`.
 
-## Seams that wait for a real iPhone
+## Child seams that wait for a real iPhone
 
 Every part that depends on a spike in [docs/ios/spikes.md](../docs/ios/spikes.md) is behind the
 `ScreenTimeApplying` protocol or marked `TODO(spike …)`:

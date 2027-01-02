@@ -1,18 +1,33 @@
 # Plainphone on iPhone: architecture
 
-Status: phase 0 (groundwork) done, the server, dashboard and parent app are prepared for
+## First release
+
+[Myself](myself.md) ships first as a native SwiftUI iPhone app in
+[`ios/Myself`](../../ios/Myself), under `org.plainphone.app`. The `Plainphone` scheme embeds
+four extensions and links `PlainphoneMyselfCore`. Its Foundation-only state machine can later
+be linked into a combined app. Individual authorization, selected tokens, local times and
+temporary openings belong to this role. There is no pairing, server, React Native runtime,
+push service or location extension in the first release. Its only handoff is a user-initiated
+mail or share action. Usage data stays inside the Device Activity Report extension.
+
+## Roadmap for Parent and Child
+
+Parent and Child come later in the store app. The rest of this document describes that roadmap
+and the separate development host. The server and Child policies below do not apply to Myself.
+
+Child status: phase 0 (groundwork) done, the server, dashboard and parent app are prepared for
 phase 1 (see [Phase 1 preparation](#phase-1-preparation-server-and-dashboard)), and the phase 1
 skeleton is in the repo (see [What exists now](#what-exists-now-phase-1-skeleton)): the Swift module,
 the extension targets and the Child role, behind a build switch. It has not run on a real iPhone
-yet, and no iOS build ships it until the spikes have. This page is the plan the later phases
+yet, and no iOS build ships Child until the spikes have. This page is the plan the later phases
 follow, based on the research in issue #163 and the maintainer decisions of 2026-11-20 and 21.
 Related: [apple-applications.md](apple-applications.md) (entitlement requests) and
 [spikes.md](spikes.md) (questions to answer on a real iPhone).
 
 ## Decisions (2026-11-20)
 
-- **One app with roles.** The existing parent app (Expo, [`parent-app/`](../../parent-app)) becomes
-  the iPhone app for all three roles: Parent, Child and Myself. One listing, one review, one set of
+- **One app with roles.** The long-term plan combines Parent, Child and Myself in one iPhone app.
+  The existing parent app (Expo, [`parent-app/`](../../parent-app)) hosts the Child prototype. One listing, one review, one set of
   entitlements, one APNs topic.
 - **Family Controls is the product** (tier `family_controls`). An optional guide and profile
   generator for supervision with Apple Configurator comes in phase 7 (tier `supervised`). No own
@@ -63,11 +78,11 @@ The maintainer confirmed this ID on 2026-11-20. The App Store Connect record alr
 Controls and In-App Purchase. Register the Firebase iOS app as `org.plainphone.app` as well.
 See [push setup](../push-setup.md) for the APNs topic and Firebase configuration.
 
-## Targets
+## Planned combined targets
 
 | Target | Language | Purpose | Entitlements |
 |---|---|---|---|
-| App | React Native plus the Swift module | Parent UI (today). Child and Myself: rules page, requests, SOS, Help, PIN approval, pairing, sync, status | Family Controls, App Group, Location Push, Push, Time Sensitive (Critical Alerts when granted). EU: App and Website Usage |
+| App | React Native plus the Swift module | Parent UI (today). Child: rules page, requests, SOS, Help, PIN approval, pairing, sync, status | Family Controls, App Group, Location Push, Push, Time Sensitive (Critical Alerts when granted). EU: App and Website Usage |
 | Device Activity Monitor | Swift | Applies or lifts stores at schedule and threshold events, writes events to the App Group | Family Controls, App Group |
 | Shield Configuration | Swift | The Plainphone-styled shield with the rule's reason and "Ask for more time" | Family Controls, App Group |
 | Shield Action | Swift | Records the request in the App Group and posts a local notification | Family Controls, App Group |
@@ -175,7 +190,7 @@ off: a parent must always reach the dashboard. Child is on only in an iPhone bui
 `childRoleOffered` checks `Platform.Version` against `CHILD_MIN_IOS_MAJOR` at run time, so the same
 build still works for a parent on an older iPhone (from iOS 16.4, the podspec's minimum). Every
 other build or iPhone offers Parent only and behaves exactly as before; the role question and the
-child setup send it to the dashboard, also when opened from a link. Myself stays off. In a build with Child, the first launch asks
+child setup send it to the dashboard, also when opened from a link. Myself stays off in Expo. In a build with Child, the first launch asks
 "Whose phone is this?" (`needsRoleChoice`, [`role.tsx`](../../parent-app/src/app/role.tsx)), like the
 Android app, unless a parent is already signed in, who then keeps the dashboard without a question
 ([`role-context.tsx`](../../parent-app/src/lib/role-context.tsx)). A saved role the build no longer
@@ -321,7 +336,7 @@ phase 1 test builds (decision 2026-11-21), not something the code hides by accid
   turned on before the monitoring exists, the applier reports the windows and the limit as failed,
   so the dashboard never claims more than the phone does.
 
-## Phases
+## Child phases
 
 Each phase ships on its own. Every feature keeps a per-phone switch in the dashboard and the parent
 app, like on Android.

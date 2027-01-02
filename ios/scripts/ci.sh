@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+python3 scripts/check-myself-strings.py
 xcodegen generate --spec project.yml
 
 destination=$(xcrun simctl list devices available --json | python3 scripts/pick-simulator.py)

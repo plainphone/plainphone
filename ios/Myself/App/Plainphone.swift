@@ -23,6 +23,7 @@ struct Plainphone: App {
           case .times: Times(settings: model.settings)
           case .pause: PauseOptions()
           case .usage: Usage()
+          case .feedback: Feedback()
           case .about: About()
           }
         }
@@ -41,7 +42,7 @@ struct Plainphone: App {
   }
 }
 
-enum Route: String, Hashable { case choices, times, pause, usage, about }
+enum Route: String, Hashable { case choices, times, pause, usage, feedback, about }
 
 struct Home: View {
   @Environment(Model.self) private var model
@@ -75,6 +76,8 @@ struct Home: View {
       }
       Card {
         NavigationLink(value: Route.usage) { Row(title: words("screenTime")) }
+        Divider()
+        NavigationLink(value: Route.feedback) { Row(title: words("send")) }
         Divider()
         NavigationLink(value: Route.about) { Row(title: words("about")) }
       }

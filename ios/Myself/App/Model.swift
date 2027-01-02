@@ -12,7 +12,9 @@ final class Model {
   var requesting = false
   var preview: String? {
     #if DEBUG && targetEnvironment(simulator)
-    return UserDefaults.standard.string(forKey: "Preview")
+    let args = ProcessInfo.processInfo.arguments
+    guard let index = args.firstIndex(of: "-Preview") else { return nil }
+    return args.dropFirst(index + 1).first
     #else
     return nil
     #endif
