@@ -160,4 +160,17 @@
     <string name="show_again">Réafficher %1$s</string>
     <string name="old_home">Revenir à l’écran d’accueil du téléphone</string>
     <string name="home_gave_up">L’écran d’accueil calme n’a pas pu s’afficher, celui du téléphone a donc pris le relais. Vous pouvez le réactiver.</string>
+    <string name="widgets">Widgets</string>
+    <string name="widget">Widget</string>
+    <string name="add_widget">Ajouter un widget</string>
+    <string name="no_widgets">Il n’y a aucun widget sur ce téléphone.</string>
+    <string name="widget_not_added">Le widget n’a pas pu être ajouté.</string>
+    <string name="widgets_full">Il y a de la place pour deux. Retirez-en un d’abord.</string>
+    <string name="widget_failed">Impossible d’afficher %1$s</string>
+    <string name="widget_height">Hauteur</string>
+    <string name="height_low">Basse</string>
+    <string name="height_medium">Moyenne</string>
+    <string name="height_high">Haute</string>
+    <string name="widgets_off">L’écran d’accueil s’est mal ouvert, les widgets sont donc désactivés.</string>
+    <string name="try_again">Réessayer</string>
 </resources>

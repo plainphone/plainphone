@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -50,9 +51,14 @@ import org.plainphone.solo.rules.*
 import org.plainphone.solo.time.currentReport
 import org.plainphone.solo.ui.*
 
+/** How long the widgets must stay up before the start counts as a good one. */
+private const val SETTLED = 10_000L
+
 class HomeActivity : ComponentActivity() {
     private var refresh by mutableIntStateOf(0)
     private var homePress by mutableIntStateOf(0)
+    private var widgetsOn by mutableStateOf(true)
+    private val widgets by lazy { Widgets(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +66,7 @@ class HomeActivity : ComponentActivity() {
             finish()
             return
         }
+        if (LookStore(this).read().widgets.isNotEmpty()) widgetsOn = HomeGuard.widgets(this)
         enableEdgeToEdge()
         setContent {
             val store = remember { Store(this) }
@@ -99,12 +106,15 @@ class HomeActivity : ComponentActivity() {
                         startActivity(Intent(this, MainActivity::class.java).putExtra("choose", true))
                     }
                 }
-                Launcher(apps, rules, look, now, summary, actions, homePress)
+                Listening(widgetsOn && look.widgets.isNotEmpty())
+                Launcher(apps, rules, look, now, summary, actions, homePress, widgets = widgets, widgetsOn = widgetsOn)
             }
             LaunchedEffect(Unit) {
                 withFrameNanos { }
                 withFrameNanos { }
                 HomeGuard.drawn(this@HomeActivity)
+                delay(SETTLED)
+                HomeGuard.settled(this@HomeActivity)
             }
         }
     }
@@ -119,6 +129,26 @@ class HomeActivity : ComponentActivity() {
         val rules = Store(this).read()
         if (!rules.enabled || !rules.home) finish()
         refresh++
+        widgetsOn = !HomeGuard.widgetsOff(this)
+        widgets.tidy()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        HomeGuard.settled(this)
+    }
+
+    /** Widgets only send their updates while the home screen shows. */
+    @Composable
+    private fun Listening(on: Boolean) = DisposableEffect(on) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) widgets.listen() else if (event == Lifecycle.Event.ON_STOP) widgets.rest()
+        }
+        if (on) lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            if (on) widgets.rest()
+        }
     }
 
     @Composable
@@ -189,6 +219,7 @@ fun HomeScreen(
     apps: List<App>, favourites: List<String>, now: LocalDateTime, summary: String?,
     launch: (App) -> Unit, edit: (App) -> Unit, homePress: Int = 0, look: Look = Look(),
     openFolder: (Folder) -> Unit = {}, allApps: () -> Unit = {}, gesture: ((Gesture) -> Unit)? = null,
+    widgets: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     var search by remember(homePress) { mutableStateOf("") }
@@ -214,6 +245,7 @@ fun HomeScreen(
             summary?.let { Text(it, Modifier.clickable { act(Gesture.TIME) }, color = quiet) }
         }
     }, middle = {
+        if (search.isBlank()) widgets()
         val chosen = favourites.filter { id -> apps.any { it.id == id } || look.folders.any { it.key == id } }
         if (search.isBlank() && chosen.isEmpty()) {
             Link(stringResource(R.string.empty)) {

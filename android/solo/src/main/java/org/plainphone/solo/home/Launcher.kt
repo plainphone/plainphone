@@ -45,6 +45,7 @@ const val FRONT_MAX = 8
 private const val APPS = "apps"
 private const val APP = "app:"
 private const val EDIT = "edit:"
+private const val WIDGET = "widget:"
 
 class HomeActions(
     val launch: (App) -> Unit = {},
@@ -61,6 +62,7 @@ class HomeActions(
 fun Launcher(
     apps: List<App>, rules: Rules, look: Look, now: LocalDateTime, summary: String?,
     actions: HomeActions, homePress: Int = 0, start: List<String> = emptyList(),
+    widgets: FrontWidgets? = null, widgetsOn: Boolean = true,
 ) {
     var places by remember(homePress) { mutableStateOf(if (homePress == 0) start else emptyList()) }
     fun go(place: String) { places = places + place }
@@ -71,6 +73,7 @@ fun Launcher(
     val app = place?.takeIf { it.startsWith(APP) }?.removePrefix(APP)?.let { id -> apps.find { it.id == id } }
     val folder = place?.takeIf { it.startsWith(Folder.PREFIX) || it.startsWith(EDIT) }
         ?.substringAfter(':')?.let { id -> look.folders.find { it.id == id } }
+    val widget = place?.takeIf { it.startsWith(WIDGET) }?.removePrefix(WIDGET)?.let { id -> look.widgets.find { "${it.id}" == id } }
     when {
         place == APPS -> AllApps(seen, actions.launch, { go(APP + it.id) }, actions.settings, ::back)
         app != null -> Page {
@@ -88,12 +91,20 @@ fun Launcher(
             inside.forEach { key(it.id) { AppRow(it, { actions.launch(it) }, { go(APP + it.id) }) } }
             Link(stringResource(R.string.change_folder)) { go(EDIT + folder.id) }
         }
+        widget != null && widgets != null -> Page {
+            PageTitle(widgets.title(widget), ::back)
+            WidgetChoices(widget, look, actions.look, widgets::remove)
+        }
         else -> Box(Modifier.fillMaxSize().swipes(
             up = { go(APPS) }, down = actions.shade,
             left = { actions.gesture(look.left) }, right = { actions.gesture(look.right) },
         ).pointerInput(Unit) { detectTapGestures(onLongPress = { actions.settings() }) }) {
             HomeScreen(seen, rules.favourites, now, summary, actions.launch, { go(APP + it.id) }, homePress, look,
-                { go(it.key) }, { go(APPS) }, actions.gesture)
+                { go(it.key) }, { go(APPS) }, actions.gesture) {
+                if (widgets != null) look.widgets.forEach { key(it.id) {
+                    FrontWidget(it, widgets, widgetsOn, look.dark()) { go(WIDGET + it.id) }
+                } }
+            }
         }
     }
 }
@@ -211,7 +222,7 @@ private fun Letters(apps: List<App>, jump: suspend (Int) -> Unit) {
     }
 }
 
-private fun <T> List<T>.move(item: T, by: Int): List<T> {
+fun <T> List<T>.move(item: T, by: Int): List<T> {
     val from = indexOf(item)
     val to = from + by
     if (from < 0 || to !in indices) return this
@@ -229,13 +240,16 @@ private fun OnFront(id: String, rules: Rules, actions: HomeActions) {
     if (!on && rules.favourites.size >= FRONT_MAX) {
         Text(stringResource(R.string.front_full), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    if (on && rules.favourites.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val at = rules.favourites.indexOf(id)
-        for (by in listOf(-1, 1)) {
-            OutlinedButton({ actions.rules { it.copy(favourites = it.favourites.move(id, by)) } },
-                enabled = at + by in rules.favourites.indices) {
-                Text(stringResource(if (by < 0) R.string.move_up else R.string.move_down))
-            }
+    if (on && rules.favourites.size > 1) MoveButtons(rules.favourites.indexOf(id), rules.favourites.lastIndex) { by ->
+        actions.rules { it.copy(favourites = it.favourites.move(id, by)) }
+    }
+}
+
+@Composable
+fun MoveButtons(at: Int, last: Int, move: (Int) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (by in listOf(-1, 1)) OutlinedButton({ move(by) }, enabled = at + by in 0..last) {
+            Text(stringResource(if (by < 0) R.string.move_up else R.string.move_down))
         }
     }
 }

@@ -154,4 +154,17 @@
     <string name="show_again">%1$s wieder anzeigen</string>
     <string name="old_home">Zurück zum Startbildschirm des Telefons</string>
     <string name="home_gave_up">Der ruhige Startbildschirm konnte nicht angezeigt werden, deshalb hat der des Telefons übernommen. Du kannst ihn wieder einschalten.</string>
+    <string name="widgets">Widgets</string>
+    <string name="widget">Widget</string>
+    <string name="add_widget">Widget hinzufügen</string>
+    <string name="no_widgets">Auf diesem Telefon gibt es keine Widgets.</string>
+    <string name="widget_not_added">Das Widget konnte nicht hinzugefügt werden.</string>
+    <string name="widgets_full">Es ist Platz für zwei. Entferne zuerst eins.</string>
+    <string name="widget_failed">%1$s kann nicht angezeigt werden</string>
+    <string name="widget_height">Höhe</string>
+    <string name="height_low">Niedrig</string>
+    <string name="height_medium">Mittel</string>
+    <string name="height_high">Hoch</string>
+    <string name="widgets_off">Der Startbildschirm ließ sich nicht richtig öffnen, deshalb sind Widgets ausgeschaltet.</string>
+    <string name="try_again">Erneut versuchen</string>
 </resources>
