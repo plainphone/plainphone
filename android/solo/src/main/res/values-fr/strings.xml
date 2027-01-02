@@ -101,6 +101,12 @@
     <string name="denied">Accès non accordé</string>
     <string name="open_in">Ouvrir dans %1$d s</string>
     <string name="off_summary">Désactivé. Aucune appli en pause.</string>
+    <string name="on_waiting">Activé. Pas de pause pour le moment.</string>
+    <plurals name="unlock_count">
+        <item quantity="one">%1$d déverrouillage</item>
+        <item quantity="many">%1$d déverrouillages</item>
+        <item quantity="other">%1$d déverrouillages</item>
+    </plurals>
     <plurals name="on_summary">
         <item quantity="one">Activé. %1$d appli en pause.</item>
         <item quantity="many">Activé. %1$d applis en pause.</item>

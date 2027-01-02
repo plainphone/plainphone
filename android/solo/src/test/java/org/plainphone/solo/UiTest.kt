@@ -140,6 +140,20 @@ class UiTest {
         compose.onNodeWithText("Display over other apps").assertExists()
     }
 
+    @Test fun oneUnlockIsSingular() {
+        val day = org.plainphone.solo.time.Day(3, 1)
+        compose.setContent {
+            SoloTheme { Page { Dashboard(Rules(true, setOf("a")), true, true, false, {}, {}, {}, day) } }
+        }
+        compose.onNodeWithText("1 unlock").assertExists()
+    }
+
+    @Test fun outsideTheScheduleSaysNoPauseInsteadOfZeroApps() {
+        val rules = Rules(true, setOf("a", "b"), mode = Mode.TIMES, windows = emptyList())
+        compose.setContent { SoloTheme { Page { Dashboard(rules, true, true, false, {}, {}, {}) } } }
+        compose.onNodeWithText("On. No pause right now.").assertExists()
+    }
+
     @Test fun dashboardHasCurrentSettingsAndNamedSwitch() {
         compose.setContent {
             SoloTheme { Page { Dashboard(Rules(true, setOf("a", "b")), true, true, false, {}, {}, {}) } }
