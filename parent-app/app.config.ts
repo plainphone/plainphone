@@ -144,6 +144,8 @@ const baseConfig = (
   plugins: [
     // react-native-purchases 12: RevenueCat's iOS pods from their release commits (CocoaPods trunk takes no new versions).
     "./plugins/with-revenuecat-pods",
+    // Android: a trip to the bank's app must not close Google Play's purchase sheet.
+    "./plugins/with-purchase-return",
     "expo-router",
     "expo-localization",
     "expo-secure-store",
