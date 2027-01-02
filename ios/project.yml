@@ -173,7 +173,7 @@ targets:
   Plainphone:
     type: application
     platform: iOS
-    sources: [Myself/App, Myself/Shared]
+    sources: [Myself/App, Myself/Shared, Myself/Control]
     dependencies:
       - target: PlainphoneMyselfCore
       - target: MyselfMonitor
@@ -201,7 +201,7 @@ targets:
   MyselfMonitor:
     type: app-extension
     platform: iOS
-    sources: [Myself/Monitor, Myself/Shared]
+    sources: [Myself/Monitor, Myself/Shared, Myself/Control]
     dependencies:
       - target: PlainphoneMyselfCore
         embed: false
@@ -227,7 +227,7 @@ targets:
   MyselfConfiguration:
     type: app-extension
     platform: iOS
-    sources: [Myself/Configuration, Myself/Shared]
+    sources: [Myself/Configuration, Myself/Shared, Myself/Control]
     dependencies:
       - target: PlainphoneMyselfCore
         embed: false
@@ -253,7 +253,7 @@ targets:
   MyselfAction:
     type: app-extension
     platform: iOS
-    sources: [Myself/Action, Myself/Shared]
+    sources: [Myself/Action, Myself/Shared, Myself/Control]
     dependencies:
       - target: PlainphoneMyselfCore
         embed: false
