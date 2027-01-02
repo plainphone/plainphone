@@ -1128,3 +1128,33 @@ it.each([["", "It does not change your rules"], ["apps", "The list below can be 
     expect(screen.queryByText("The phone has not reported today's use yet.")).toBeNull();
   },
 );
+
+describe("a phone that filters neither calls nor texts", () => {
+  const UNFILTERED = { ...PHONE, mode: "light" as const, callsAndTextsFiltered: false, status: { lockIntact: true, failedPolicies: [], distribution: "play" as const } };
+  const line = /In this edition, anyone can call and text the child\./;
+
+  it("says so on the phone's page, with how the phone itself may block numbers", async () => {
+    phoneApi(UNFILTERED);
+    await renderRouter(routes, { initialUrl: at(PHONE) });
+    expect(await screen.findByText(line)).toBeTruthy();
+    expect(screen.getByText("Block unknown numbers on the phone itself")).toBeTruthy();
+    expect(screen.queryByText("Who can call and text")).toBeNull();
+  });
+
+  it("promises no filter under Contacts", async () => {
+    phoneApi(UNFILTERED, { [`GET /phones/${PHONE.id}/contacts`]: { body: { contacts: [{ id: "c", name: "Alex", number: "+4512345678" }], suggestDeviceContacts: true, lightContactRestriction: true } } });
+    await renderRouter(routes, { initialUrl: at(PHONE, "contacts") });
+    expect(await screen.findByText(line)).toBeTruthy();
+    expect(await screen.findByText("Use for SOS calls")).toBeTruthy();
+    expect(screen.queryByTestId("light-contact-restriction")).toBeNull();
+    expect(screen.queryByTestId("suggest-device-contacts")).toBeNull();
+    expect(screen.queryByTestId("group-c")).toBeNull();
+  });
+
+  it.each([[false, true], [undefined, false]])("is told before the phone is added (%s)", async (callsAndTextsFiltered, shown) => {
+    phoneApi(PHONE, { "POST /phones/pairing-profile": { body: { profile: "child", mode: "light", platform: "android", callsAndTextsFiltered } } });
+    await renderRouter(routes, { initialUrl: "/pair?code=ABCD-EFGH" });
+    expect(await screen.findByText("This profile was selected on the phone. Review it before adding the phone.")).toBeTruthy();
+    expect(screen.queryByText(line) !== null).toBe(shown);
+  });
+});
