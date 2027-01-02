@@ -72,17 +72,22 @@ fun Page(bottom: (@Composable ColumnScope.() -> Unit)? = null, writing: Boolean 
 fun Title(value: String) = Text(value, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
 
 @Composable
+fun BackButton(back: () -> Unit) {
+    val label = stringResource(R.string.back)
+    IconButton(back, Modifier.semantics { contentDescription = label }) {
+        val ink = MaterialTheme.colorScheme.onSurface
+        Canvas(Modifier.size(24.dp)) {
+            val tip = Offset(size.width * .15f, center.y)
+            for (end in listOf(Offset(size.width * .85f, center.y), Offset(center.x, size.height * .15f),
+                Offset(center.x, size.height * .85f))) drawLine(ink, tip, end, 2.dp.toPx(), StrokeCap.Round)
+        }
+    }
+}
+
+@Composable
 fun PageTitle(value: String, back: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val label = stringResource(R.string.back)
-        IconButton(back, Modifier.semantics { contentDescription = label }) {
-            val ink = MaterialTheme.colorScheme.onSurface
-            Canvas(Modifier.size(24.dp)) {
-                val tip = Offset(size.width * .15f, center.y)
-                for (end in listOf(Offset(size.width * .85f, center.y), Offset(center.x, size.height * .15f),
-                    Offset(center.x, size.height * .85f))) drawLine(ink, tip, end, 2.dp.toPx(), StrokeCap.Round)
-            }
-        }
+        BackButton(back)
         Text(value, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
     }
 }

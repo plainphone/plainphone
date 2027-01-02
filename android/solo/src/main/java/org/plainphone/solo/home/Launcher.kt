@@ -33,9 +33,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -288,10 +290,20 @@ private fun AllApps(apps: List<App>, query: MutableState<String>, launch: (App) 
     }
     val hand = LocalHand.current
     val left = hand == Hand.LEFT
-    Column(Modifier.fillMaxSize().dragHidesKeyboard().padding(start = if (left) 10.dp else 22.dp, end = if (left) 22.dp else 10.dp,
-        top = 8.dp, bottom = 16.dp)) {
+    // On its side the keyboard leaves room for two lines, so the search shares the first one with the buttons.
+    // This is measured without the keyboard, so nothing moves when it comes or goes.
+    val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+    val title = stringResource(R.string.all_apps)
+    val field = @Composable {
+        SearchField(search, { search = it }) {
+            if (search.isNotBlank()) shown.singleOrNull()?.takeIf { fit(search, it.name) != Fit.TYPO }?.let(launch)
+        }
+    }
+    Column(Modifier.fillMaxSize().semantics { paneTitle = title }.dragHidesKeyboard().padding(start = if (left) 10.dp else 22.dp,
+        end = if (left) 22.dp else 10.dp, top = if (low) 0.dp else 8.dp, bottom = if (low) 0.dp else 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { PageTitle(stringResource(R.string.all_apps), back) }
+            if (low) BackButton(back)
+            Box(Modifier.weight(1f)) { if (low) field() else PageTitle(title, back) }
             TextButton(settings) { Text(stringResource(R.string.adjust)) }
         }
         Row(Modifier.weight(1f), flip(left)) {
@@ -312,11 +324,7 @@ private fun AllApps(apps: List<App>, query: MutableState<String>, launch: (App) 
                 list.scrollToItem(index)
             }
         }
-        Box(Modifier.padding(start = if (left) 12.dp else 0.dp, end = if (left) 0.dp else 12.dp, top = 8.dp)) {
-            SearchField(search, { search = it }) {
-                if (search.isNotBlank()) shown.singleOrNull()?.takeIf { fit(search, it.name) != Fit.TYPO }?.let(launch)
-            }
-        }
+        if (!low) Box(Modifier.padding(start = if (left) 12.dp else 0.dp, end = if (left) 0.dp else 12.dp, top = 8.dp)) { field() }
     }
 }
 
