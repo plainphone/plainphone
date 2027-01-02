@@ -3,6 +3,7 @@
 package org.plainphone.solo.home
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -11,12 +12,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -29,8 +34,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -54,6 +64,7 @@ private const val APP = "app:"
 private const val EDIT = "edit:"
 internal var process = UUID.randomUUID().toString()
 private const val WIDGET = "widget:"
+private const val NOTE = "note"
 
 class HomeActions(
     val launch: (App) -> Unit = {},
@@ -92,6 +103,10 @@ fun Launcher(
     val widget = place?.takeIf { it.startsWith(WIDGET) }?.removePrefix(WIDGET)?.let { id -> look.widgets.find { "${it.id}" == id } }
     when {
         place == APPS -> AllApps(seen, actions.launch, { go(APP + it.id) }, actions.settings, ::back)
+        place == NOTE -> Page {
+            PageTitle(stringResource(R.string.remember), ::back)
+            NoteField(look.note, { text -> actions.look { it.write(text) } }, ::back)
+        }
         app != null -> Page {
             PageTitle(app.name, ::back)
             AppChoices(app, apps, rules, look, actions)
@@ -117,7 +132,8 @@ fun Launcher(
             left = { actions.gesture(look.left) }, right = { actions.gesture(look.right) },
         ).pointerInput(Unit) { detectTapGestures(onLongPress = { actions.settings() }) }) {
             HomeScreen(seen, rules.favourites, now, summary, actions.launch, { go(APP + it.id) }, homePress, look,
-                { go(it.key) }, { go(APPS) }, actions.gesture, ::left, loaded, query) {
+                { go(it.key) }, { go(APPS) }, actions.gesture, ::left, loaded, query,
+                { go(NOTE) }, { actions.look { it.write("") } }) {
                 if (widgets != null) look.widgets.forEach { key(it.id) {
                     FrontWidget(it, widgets, widgetsOn, look.dark()) { go(WIDGET + it.id) }
                 } }
@@ -181,6 +197,34 @@ fun HomeRow(name: String, open: () -> Unit, edit: () -> Unit, note: String? = nu
             color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else androidx.compose.ui.graphics.Color.Unspecified)
         note?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
+}
+
+/** The line to remember. Ticking it off removes it. */
+@Composable
+fun NoteRow(note: String, write: () -> Unit, done: () -> Unit) {
+    if (note.isBlank()) return HomeRow(stringResource(R.string.remember), write, write, quiet = true)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        val label = stringResource(R.string.tick_off)
+        Checkbox(false, { done() }, Modifier.semantics { contentDescription = label })
+        Box(Modifier.weight(1f).heightIn(min = 48.dp).clickable(role = Role.Button, onClick = write),
+            contentAlignment = Alignment.CenterStart) {
+            Text(note, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+private fun NoteField(note: String, write: (String) -> Unit, close: () -> Unit) {
+    var text by remember { mutableStateOf(TextFieldValue(note, TextRange(note.length))) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    OutlinedTextField(text, {
+        text = it.copy(it.text.short(Look.NOTE))
+        write(text.text)
+    }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
+        label = { Text(stringResource(R.string.one_line)) },
+        keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { close() }))
 }
 
 private fun App.letter() = name.trim().firstOrNull()?.uppercaseChar()?.takeIf { it.isLetter() } ?: '#'

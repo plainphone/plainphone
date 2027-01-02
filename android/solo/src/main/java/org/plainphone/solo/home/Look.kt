@@ -30,6 +30,9 @@ data class HomeWidget(val id: Int, val height: Int = heights[1]) {
     }
 }
 
+/** One line of at most [most] characters, without half an emoji at the end. */
+fun String.short(most: Int) = replace('\n', ' ').take(most).dropLastWhile { it.isHighSurrogate() }
+
 /** How the home screen looks. What is paused, and what is on the front, stays in Rules. */
 data class Look(
     val shade: Shade = Shade.SYSTEM,
@@ -43,6 +46,8 @@ data class Look(
     val search: Boolean = true,
     val widgets: List<HomeWidget> = emptyList(),
     val errands: List<String> = emptyList(),
+    val remember: Boolean = false,
+    val note: String = "",
 ) {
     /** The apps that never pause. A copy in another profile does not free the one in this profile. */
     val free get() = errands.filter { '@' !in it }.mapTo(HashSet()) { it.substringBefore('/') }
@@ -58,6 +63,8 @@ data class Look(
         else copy(folders = folders.map { if (it.id == folder) it.copy(apps = it.apps.with()) else it })
     }
 
+    fun write(text: String) = copy(note = text.short(NOTE))
+
     fun put(folder: Folder) = copy(folders = if (folders.any { it.id == folder.id }) {
         folders.map { if (it.id == folder.id) folder else it }
     } else folders + folder)
@@ -68,11 +75,12 @@ data class Look(
             JSONObject().put("id", it.id).put("name", it.name).put("apps", JSONArray(it.apps))
         })).put("left", left.name).put("right", right.name).put("search", search)
         .put("widgets", JSONArray(widgets.map { JSONObject().put("id", it.id).put("height", it.height) }))
-        .put("errands", JSONArray(errands))
+        .put("errands", JSONArray(errands)).put("remember", remember).put("note", note)
 
     companion object {
         val scales = listOf(100, 120, 140)
         const val MOST = 500
+        const val NOTE = 120
         private const val LONGEST = 100
 
         /** One unreadable value falls back to its default and leaves the rest alone. */
@@ -105,6 +113,8 @@ data class Look(
                     }.distinctBy { it.id }.take(HomeWidget.MAX)
                 },
                 errands = field(d.errands) { o.getJSONArray("errands").strings().distinct() },
+                remember = field(d.remember) { o.getBoolean("remember") },
+                note = field(d.note) { o.getString("note").short(NOTE) },
             )
         }
     }

@@ -256,6 +256,7 @@ fun HomeScreen(
     openFolder: (Folder) -> Unit = {}, allApps: () -> Unit = {}, gesture: ((Gesture) -> Unit)? = null,
     left: (App) -> Int? = { null }, loaded: Boolean = true,
     query: MutableState<String> = remember(homePress) { mutableStateOf("") },
+    write: () -> Unit = {}, done: () -> Unit = {},
     widgets: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -283,6 +284,7 @@ fun HomeScreen(
             summary?.let { Text(it, Modifier.clickable { act(Gesture.TIME) }, color = quiet) }
         }
     }, middle = {
+        if (search.isBlank() && look.remember) NoteRow(look.note, write, done)
         if (search.isBlank()) widgets()
         val chosen = if (!loaded) favourites else favourites.filter { id -> apps.any { it.id == id } || look.folders.any { it.key == id } }
         if (search.isBlank() && chosen.isEmpty()) {

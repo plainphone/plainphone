@@ -191,4 +191,8 @@
     <string name="home_first">Plainphone als meinen Startbildschirm verwenden</string>
     <string name="errands">Kleine Erledigungen</string>
     <string name="errands_info">Für Bezahlen, Tickets, Parken und Ähnliches. Apps hier bekommen nie eine Pause oder ein Zeitlimit.</string>
+    <string name="remember">Nicht vergessen</string>
+    <string name="show_remember">Eine Zeile zum Merken auf der ersten Seite</string>
+    <string name="one_line">Eine Zeile</string>
+    <string name="tick_off">Abhaken</string>
 </resources>

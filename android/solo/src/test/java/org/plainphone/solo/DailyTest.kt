@@ -111,7 +111,42 @@ class DailyTest {
 
     @Test fun nothingNewShowsAtFirst() {
         show()
-        for (text in listOf("Small errands")) compose.onNodeWithText(text).assertDoesNotExist()
+        for (text in listOf("Small errands", "Remember")) compose.onNodeWithText(text).assertDoesNotExist()
+    }
+
+    @Test fun theNoteIsWrittenKeptShortAndTickedOff() {
+        look = Look(remember = true)
+        show()
+        compose.onNodeWithText("Remember").performClick()
+        compose.onNode(hasSetTextAction()).assertIsFocused().performTextInput("Call the plumber")
+        compose.onNode(hasSetTextAction()).performImeAction()
+        compose.onNodeWithText("Call the plumber").performClick()
+        // The cursor waits at the end.
+        compose.onNode(hasSetTextAction()).performTextInput("\nat noon" + "x".repeat(200))
+        compose.runOnIdle {
+            assertEquals(120, look.note.length)
+            assertTrue(look.note, look.note.startsWith("Call the plumber at noon"))
+        }
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithContentDescription("Tick off").performClick()
+        compose.runOnIdle { assertEquals(Look(remember = true), look) }
+        compose.onNodeWithText("Remember").assertIsDisplayed()
+    }
+
+    @Test fun theNoteNeverLeavesThePhone() {
+        val here = Look(remember = true, note = "Secret plan")
+        val text = Backup.write(Rules(), here)
+        assertFalse(text, "Secret" in text)
+        assertEquals(here.copy(note = "Mine"), Backup.read(text, Rules(), Look(note = "Mine"))?.second)
+        val planted = JSONObject(text).apply { getJSONObject("look").put("note", "Theirs") }.toString()
+        assertEquals("Mine", Backup.read(planted, Rules(), Look(note = "Mine"))?.second?.note)
+    }
+
+    @Test fun theNoteIsReadWithCare() {
+        val whole = Look(remember = true, note = "Milk")
+        assertEquals(whole, Look.parse(whole.json().toString()))
+        assertEquals(whole.copy(remember = false), Look.parse(whole.json().put("remember", "x").toString()))
+        assertEquals("x".repeat(119), Look.parse(whole.json().put("note", "x".repeat(119) + "\uD83D\uDE00").toString()).note)
     }
 
     @Test fun errandsFromTheSettingsSaveAndLeaveThePickers() {
@@ -148,11 +183,13 @@ class DailyTest {
         }
     }
 
-    private val full get() = Look(errands = listOf(apps[7].id, apps[9].id))
-    private val places = listOf("front", "folder:errands", "edit:errands")
+    private val full get() = Look(errands = listOf(apps[7].id, apps[9].id), remember = true,
+        note = "Køb mælk, hent pakken og ring til tandlægen om en ny tid til kontrol i næste uge, helst om formiddagen")
+    private val places = listOf("front", "folder:errands", "edit:errands", "look")
 
     @Composable
     private fun Place(place: String) = when (place) {
+        "look" -> Page { LookChoices(look, apps) {} }
         else -> Launcher(apps, rules, look, now, null, actions, 0, if (place == "front") emptyList() else listOf(place))
     }
 
@@ -174,5 +211,8 @@ class DailyTest {
     private val shots get() = listOf(
         ("1-smaa-aerinder-forside" to "front") to Look(errands = full.errands),
         ("1-smaa-aerinder-aaben" to "folder:errands") to Look(errands = full.errands),
+        ("2-husk" to "front") to Look(remember = true, note = "Ring til tandlægen før kl. 12"),
+        ("2-husk-tom" to "front") to Look(remember = true),
+        ("2-husk-skriv" to "note") to Look(remember = true, note = "Ring til tandlægen før kl. 12"),
     )
 }

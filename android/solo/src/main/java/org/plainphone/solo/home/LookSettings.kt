@@ -67,6 +67,7 @@ fun LookChoices(look: Look, apps: List<App>, change: ((Look) -> Look) -> Unit) {
     Chips(R.string.swipe_left, gestures, look.left) { v -> change { it.copy(left = v) } }
     Chips(R.string.swipe_right, gestures, look.right) { v -> change { it.copy(right = v) } }
     Toggle(stringResource(R.string.show_search), look.search) { on -> change { it.copy(search = on) } }
+    Toggle(stringResource(R.string.show_remember), look.remember) { on -> change { it.copy(remember = on) } }
     if (look.hidden.isNotEmpty()) {
         Text(stringResource(R.string.hidden_apps), Modifier.semantics { heading() }, style = MaterialTheme.typography.labelLarge)
         look.hidden.forEach { id ->

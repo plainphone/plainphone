@@ -57,6 +57,8 @@ The optional home screen can show up to two widgets from other apps, and none at
 
 **Small errands** is one group for apps such as payment, tickets and parking. It is one line on the optional home screen and takes none of the eight places. Apps in the group never get a pause or a time limit, even if they were picked for one before. The group is empty at first.
 
+**Remember** is one line of up to 120 characters on the optional home screen. It is off at first. Tap it to write and tick it off to remove it. The text stays on the phone and is never part of a saved copy.
+
 ## Checks on a phone
 
 1. Install a debug APK built using the [build instructions](#build). Skip each permission. Check that the dashboard and screen-time page explain usage access before opening Settings, then grant access. Check both choices for notifications. Open battery settings and Plainphone’s app settings from the battery tip. Some phones also need auto launch or background activity enabled.
