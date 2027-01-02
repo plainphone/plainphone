@@ -164,4 +164,15 @@
         <item quantity="one">%1$d minute left in %2$s today</item>
         <item quantity="other">%1$d minutes left in %2$s today</item>
     </plurals>
+    <string name="time_used">Used for today</string>
+    <string name="save_copy">Save a copy of your choices</string>
+    <string name="open_copy">Use a saved copy</string>
+    <string name="copy_saved">The copy is saved.</string>
+    <string name="copy_failed">The copy could not be saved.</string>
+    <string name="copy_restored">Your choices are back.</string>
+    <string name="copy_unreadable">This file is not a copy from Plainphone. Nothing was changed.</string>
+    <plurals name="minutes_left">
+        <item quantity="one">%1$d min left</item>
+        <item quantity="other">%1$d min left</item>
+    </plurals>
 </resources>

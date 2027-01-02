@@ -112,6 +112,16 @@ fun Picker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
 }
 
 @Composable
+fun LimitChips(limit: Int?, pick: (Int?) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(null, 15, 30, 45, 60, 90, 120).forEach { n ->
+            FilterChip(limit == n, { pick(n) },
+                { Text(if (n == null) stringResource(R.string.no_limit) else durationText(n.toLong())) })
+        }
+    }
+}
+
+@Composable
 fun LimitPicker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
     val choices = list.filterNot { it.essential }
     var search by rememberSaveable { mutableStateOf("") }
@@ -128,13 +138,7 @@ fun LimitPicker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
             if (limit != null) Text(durationText(limit.toLong()), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (chosen != app.pkg) return
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(null, 15, 30, 45, 60, 90, 120).forEach { n ->
-                FilterChip(limit == n, {
-                    save(r.copy(limits = if (n == null) r.limits - app.pkg else r.limits + (app.pkg to n)))
-                }, { Text(if (n == null) stringResource(R.string.no_limit) else durationText(n.toLong())) })
-            }
-        }
+        LimitChips(limit) { n -> save(r.copy(limits = if (n == null) r.limits - app.pkg else r.limits + (app.pkg to n))) }
         if (app.calls) Text(stringResource(R.string.call_warning), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Text(stringResource(R.string.limit_info), color = MaterialTheme.colorScheme.onSurfaceVariant)

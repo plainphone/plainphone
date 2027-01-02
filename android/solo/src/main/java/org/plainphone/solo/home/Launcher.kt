@@ -39,6 +39,7 @@ import org.plainphone.shared.Fit
 import org.plainphone.shared.fit
 import org.plainphone.solo.R
 import org.plainphone.solo.rules.Rules
+import org.plainphone.solo.rules.limitLeft
 import org.plainphone.solo.ui.*
 
 const val FRONT_MAX = 8
@@ -61,6 +62,7 @@ class HomeActions(
 fun Launcher(
     apps: List<App>, rules: Rules, look: Look, now: LocalDateTime, summary: String?,
     actions: HomeActions, homePress: Int = 0, start: List<String> = emptyList(),
+    used: Map<String, Long> = emptyMap(),
 ) {
     var places by remember(homePress) { mutableStateOf(if (homePress == 0) start else emptyList()) }
     fun go(place: String) { places = places + place }
@@ -71,6 +73,7 @@ fun Launcher(
     val app = place?.takeIf { it.startsWith(APP) }?.removePrefix(APP)?.let { id -> apps.find { it.id == id } }
     val folder = place?.takeIf { it.startsWith(Folder.PREFIX) || it.startsWith(EDIT) }
         ?.substringAfter(':')?.let { id -> look.folders.find { it.id == id } }
+    fun left(app: App) = if (app.profile == null) limitLeft(rules, used, app.pkg) else null
     when {
         place == APPS -> AllApps(seen, actions.launch, { go(APP + it.id) }, actions.settings, ::back)
         app != null -> Page {
@@ -85,7 +88,7 @@ fun Launcher(
             PageTitle(folder.name, ::back)
             val inside = folder.apps.mapNotNull { id -> seen.find { it.id == id } }
             if (inside.isEmpty()) Text(stringResource(R.string.folder_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            inside.forEach { key(it.id) { AppRow(it, { actions.launch(it) }, { go(APP + it.id) }) } }
+            inside.forEach { key(it.id) { AppRow(it, { actions.launch(it) }, { go(APP + it.id) }, left = left(it)) } }
             Link(stringResource(R.string.change_folder)) { go(EDIT + folder.id) }
         }
         else -> Box(Modifier.fillMaxSize().swipes(
@@ -93,7 +96,7 @@ fun Launcher(
             left = { actions.gesture(look.left) }, right = { actions.gesture(look.right) },
         ).pointerInput(Unit) { detectTapGestures(onLongPress = { actions.settings() }) }) {
             HomeScreen(seen, rules.favourites, now, summary, actions.launch, { go(APP + it.id) }, homePress, look,
-                { go(it.key) }, { go(APPS) }, actions.gesture)
+                { go(it.key) }, { go(APPS) }, actions.gesture, ::left)
         }
     }
 }
@@ -134,8 +137,10 @@ private fun Modifier.swipes(up: () -> Unit, down: () -> Unit, left: () -> Unit, 
 }
 
 @Composable
-fun AppRow(app: App, open: () -> Unit, edit: () -> Unit, icon: Boolean = false, note: String? = null) =
-    HomeRow(app.name, open, edit, note) { if (icon) AppIcon(app.pkg) }
+fun AppRow(app: App, open: () -> Unit, edit: () -> Unit, icon: Boolean = false, left: Int? = null) =
+    HomeRow(app.name, open, edit, left?.let {
+        if (it == 0) stringResource(R.string.time_used) else pluralStringResource(R.plurals.minutes_left, it, it)
+    }, quiet = left == 0) { if (icon) AppIcon(app.pkg) }
 
 @Composable
 fun HomeRow(name: String, open: () -> Unit, edit: () -> Unit, note: String? = null, quiet: Boolean = false,
@@ -255,6 +260,13 @@ private fun AppChoices(app: App, rules: Rules, look: Look, actions: HomeActions)
     }
     if (app.profile == null && !app.essential) Toggle(stringResource(R.string.pause_first), app.pkg in rules.picked) { on ->
         actions.rules { it.copy(picked = if (on) it.picked + app.pkg else it.picked - app.pkg) }
+    }
+    if (app.profile == null && !app.essential) {
+        Text(stringResource(R.string.time_limits), Modifier.padding(top = 10.dp).semantics { heading() },
+            style = MaterialTheme.typography.labelLarge)
+        LimitChips(rules.limits[app.pkg]) { n ->
+            actions.rules { it.copy(limits = if (n == null) it.limits - app.pkg else it.limits + (app.pkg to n)) }
+        }
     }
     Text(stringResource(R.string.folders), Modifier.padding(top = 10.dp).semantics { heading() },
         style = MaterialTheme.typography.labelLarge)

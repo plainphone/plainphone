@@ -51,6 +51,7 @@ import org.plainphone.shared.fit
 import org.plainphone.solo.R
 import org.plainphone.solo.rules.*
 import org.plainphone.solo.time.currentReport
+import org.plainphone.solo.watch.syncSolo
 import org.plainphone.solo.ui.*
 
 class HomeActivity : ComponentActivity() {
@@ -92,17 +93,22 @@ class HomeActivity : ComponentActivity() {
                         }
                     }
                 }
-                val report = if (rules.showTime) currentReport(refresh + now.minute) else null
-                val summary = report?.days?.get(now.toLocalDate())?.let {
+                val report = if (rules.showTime || rules.limits.isNotEmpty()) currentReport(refresh + now.minute) else null
+                val summary = report?.takeIf { rules.showTime }?.days?.get(now.toLocalDate())?.let {
                     pluralStringResource(R.plurals.summary_today, it.unlocks, it.minutes, it.unlocks)
                 }
                 val actions = remember {
-                    HomeActions(::launch, ::showInfo, { store.save(it(store.read())) }, { looks.save(it(looks.read())) },
+                    HomeActions(::launch, ::showInfo, { change ->
+                        change(store.read()).let {
+                            store.save(it)
+                            syncSolo(it)
+                        }
+                    }, { looks.save(it(looks.read())) },
                         ::act, ::openShade) {
                         startActivity(Intent(this, MainActivity::class.java).putExtra("choose", true))
                     }
                 }
-                Launcher(apps, rules, look, now, summary, actions, homePress)
+                Launcher(apps, rules, look, now, summary, actions, homePress, used = report?.apps.orEmpty())
             }
             LaunchedEffect(Unit) {
                 withFrameNanos { }
@@ -199,6 +205,7 @@ fun HomeScreen(
     apps: List<App>, favourites: List<String>, now: LocalDateTime, summary: String?,
     launch: (App) -> Unit, edit: (App) -> Unit, homePress: Int = 0, look: Look = Look(),
     openFolder: (Folder) -> Unit = {}, allApps: () -> Unit = {}, gesture: ((Gesture) -> Unit)? = null,
+    left: (App) -> Int? = { null },
 ) {
     val context = LocalContext.current
     var search by remember(homePress) { mutableStateOf("") }
@@ -241,7 +248,7 @@ fun HomeScreen(
                 chosen.forEach { id -> key(id) {
                     val folder = look.folders.find { it.key == id }
                     if (folder != null) HomeRow(folder.name, { openFolder(folder) }, { openFolder(folder) }, folderNote(folder, apps))
-                    else apps.find { it.id == id }?.let { app -> AppRow(app, { open(app) }, { edit(app) }) }
+                    else apps.find { it.id == id }?.let { app -> AppRow(app, { open(app) }, { edit(app) }, left = left(app)) }
                 } }
                 HomeRow(stringResource(R.string.all_apps), allApps, allApps, quiet = true)
             }

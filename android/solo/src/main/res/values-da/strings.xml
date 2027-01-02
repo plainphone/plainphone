@@ -163,4 +163,15 @@
         <item quantity="one">Du har %1$d minut tilbage i %2$s i dag</item>
         <item quantity="other">Du har %1$d minutter tilbage i %2$s i dag</item>
     </plurals>
+    <string name="time_used">Brugt i dag</string>
+    <string name="save_copy">Gem en kopi af dine valg</string>
+    <string name="open_copy">Brug en gemt kopi</string>
+    <string name="copy_saved">Kopien er gemt.</string>
+    <string name="copy_failed">Kopien kunne ikke gemmes.</string>
+    <string name="copy_restored">Dine valg er tilbage.</string>
+    <string name="copy_unreadable">Filen er ikke en kopi fra Plainphone. Intet er ændret.</string>
+    <plurals name="minutes_left">
+        <item quantity="one">%1$d min. tilbage</item>
+        <item quantity="other">%1$d min. tilbage</item>
+    </plurals>
 </resources>

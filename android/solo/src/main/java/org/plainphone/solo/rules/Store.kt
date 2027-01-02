@@ -24,48 +24,51 @@ class Store(private val context: Context) {
         return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    fun read(): Rules = runCatching {
-        val o = JSONObject(prefs.getString("rules", null) ?: return Rules())
-        fun array(key: String) = if (o.has(key)) o.getJSONArray(key) else JSONArray()
-        val defaults = Rules()
-        val windows = array("windows")
-        Rules(
-            enabled = (o.opt("enabled") ?: defaults.enabled) as Boolean,
-            picked = array("picked").strings().toSet(),
-            mode = Mode.valueOf((o.opt("mode") ?: defaults.mode.name) as String),
-            windows = List(windows.length()) { i ->
-                val w = windows.getJSONObject(i)
-                Window(w.get("start") as Int, w.get("end") as Int,
-                    w.getJSONArray("days").strings().map(DayOfWeek::valueOf).toSet())
-            },
-            seconds = (o.opt("seconds") ?: defaults.seconds) as Int,
-            minutes = (o.opt("minutes") ?: defaults.minutes) as Int,
-            ask = (o.opt("ask") ?: defaults.ask) as Boolean,
-            setup = (o.opt("setup") ?: defaults.setup) as Boolean,
-            home = (o.opt("home") ?: defaults.home) as Boolean,
-            favourites = array("favourites").strings(),
-            showTime = (o.opt("showTime") ?: defaults.showTime) as Boolean,
-            tipDismissed = (o.opt("tipDismissed") ?: defaults.tipDismissed) as Boolean,
-            limits = limits(o.optJSONObject("limits")),
-        )
-    }.getOrDefault(Rules())
+    fun read(): Rules = prefs.getString("rules", null)?.let(::parse) ?: Rules()
 
-    // A limit that cannot be read is dropped. It must not take the other rules with it.
-    private fun limits(o: JSONObject?) = buildMap {
-        o?.keys()?.forEach { pkg -> (o.opt(pkg) as? Int)?.takeIf { it in LIMITS }?.let { put(pkg, it) } }
-    }
+    fun save(r: Rules) = prefs.edit { putString("rules", json(r).toString()) }
 
-    fun save(r: Rules) {
-        val json = JSONObject().put("enabled", r.enabled).put("picked", JSONArray(r.picked))
-            .put("mode", r.mode.name).put("seconds", r.seconds).put("minutes", r.minutes)
-            .put("ask", r.ask).put("setup", r.setup).put("home", r.home)
-            .put("favourites", JSONArray(r.favourites)).put("showTime", r.showTime)
-            .put("tipDismissed", r.tipDismissed)
-            .put("limits", JSONObject(r.limits)).put("windows", JSONArray(r.windows.map { w ->
-                JSONObject().put("start", w.start).put("end", w.end)
-                    .put("days", JSONArray(w.days.map { it.name }))
-            }))
-        prefs.edit { putString("rules", json.toString()) }
+    companion object {
+        fun parse(text: String): Rules? = runCatching {
+            val o = JSONObject(text)
+            fun array(key: String) = if (o.has(key)) o.getJSONArray(key) else JSONArray()
+            val defaults = Rules()
+            val windows = array("windows")
+            Rules(
+                enabled = (o.opt("enabled") ?: defaults.enabled) as Boolean,
+                picked = array("picked").strings().toSet(),
+                mode = Mode.valueOf((o.opt("mode") ?: defaults.mode.name) as String),
+                windows = List(windows.length()) { i ->
+                    val w = windows.getJSONObject(i)
+                    Window(w.get("start") as Int, w.get("end") as Int,
+                        w.getJSONArray("days").strings().map(DayOfWeek::valueOf).toSet())
+                },
+                seconds = (o.opt("seconds") ?: defaults.seconds) as Int,
+                minutes = (o.opt("minutes") ?: defaults.minutes) as Int,
+                ask = (o.opt("ask") ?: defaults.ask) as Boolean,
+                setup = (o.opt("setup") ?: defaults.setup) as Boolean,
+                home = (o.opt("home") ?: defaults.home) as Boolean,
+                favourites = array("favourites").strings(),
+                showTime = (o.opt("showTime") ?: defaults.showTime) as Boolean,
+                tipDismissed = (o.opt("tipDismissed") ?: defaults.tipDismissed) as Boolean,
+                limits = limits(o.optJSONObject("limits")),
+            )
+        }.getOrNull()
+
+        // A limit that cannot be read is dropped. It must not take the other rules with it.
+        private fun limits(o: JSONObject?) = buildMap<String, Int> {
+            o?.keys()?.forEach { pkg -> (o.opt(pkg) as? Int)?.takeIf { it in LIMITS }?.let { put(pkg, it) } }
+        }
+
+        fun json(r: Rules): JSONObject = JSONObject().put("enabled", r.enabled).put("picked", JSONArray(r.picked))
+                .put("mode", r.mode.name).put("seconds", r.seconds).put("minutes", r.minutes)
+                .put("ask", r.ask).put("setup", r.setup).put("home", r.home)
+                .put("favourites", JSONArray(r.favourites)).put("showTime", r.showTime)
+                .put("tipDismissed", r.tipDismissed)
+                .put("limits", JSONObject(r.limits)).put("windows", JSONArray(r.windows.map { w ->
+                    JSONObject().put("start", w.start).put("end", w.end)
+                        .put("days", JSONArray(w.days.map { it.name }))
+                }))
     }
 
     private fun boot() = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)

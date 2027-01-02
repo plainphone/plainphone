@@ -163,4 +163,15 @@
         <item quantity="one">Du har %1$d minut kvar i %2$s i dag</item>
         <item quantity="other">Du har %1$d minuter kvar i %2$s i dag</item>
     </plurals>
+    <string name="time_used">Slut för i dag</string>
+    <string name="save_copy">Spara en kopia av dina val</string>
+    <string name="open_copy">Använd en sparad kopia</string>
+    <string name="copy_saved">Kopian är sparad.</string>
+    <string name="copy_failed">Kopian kunde inte sparas.</string>
+    <string name="copy_restored">Dina val är tillbaka.</string>
+    <string name="copy_unreadable">Filen är inte en kopia från Plainphone. Inget har ändrats.</string>
+    <plurals name="minutes_left">
+        <item quantity="one">%1$d min kvar</item>
+        <item quantity="other">%1$d min kvar</item>
+    </plurals>
 </resources>

@@ -136,6 +136,30 @@ class LauncherTest {
         assertEquals(Look(), Look.parse(null))
     }
 
+    @Test fun theFrontShowsMinutesLeft() {
+        rules = rules.copy(limits = mapOf("example.brinlo" to 30, "example.mossly" to 15))
+        val used = mapOf("example.brinlo" to 18 * 60_000L, "example.mossly" to 15 * 60_000L)
+        compose.setContent { LookTheme(look) { Launcher(apps, rules, look, now, null, actions, used = used) } }
+        compose.onNodeWithText("12 min left").assertIsDisplayed()
+        compose.onNodeWithText("Used for today").assertIsDisplayed()
+    }
+
+    @Test fun aLimitCanBeSetFromTheApp() {
+        show(start = listOf("app:example.brinlo"))
+        compose.onNodeWithText("30 min").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(mapOf("example.brinlo" to 30), rules.limits) }
+    }
+
+    @Test fun aCopyBringsBackChoicesButSwitchesNothingOn() {
+        val saved = Rules(true, setOf("a"), home = true, setup = true, favourites = listOf("folder:f", "a"),
+            limits = mapOf("a" to 30))
+        val kept = Look(palette = Palette.SAND, names = mapOf("a" to "Å"), folders = listOf(Folder("f", "Familie", listOf("a"))))
+        val text = Backup.write(saved, kept)
+        assertEquals(saved.copy(enabled = false, home = false, setup = false) to kept, Backup.read(text, Rules()))
+        for (bad in listOf("", "{}", "[]", text.replace("\"plainphone\": 1", "\"plainphone\": 9"),
+            text.replace("\"seconds\": 10", "\"seconds\": 11"))) assertNull(bad, Backup.read(bad, Rules()))
+    }
+
     @Test fun threeStartsWithoutAPictureHandTheHomeScreenBack() {
         val store = Store(app)
         val on = Rules(true, setOf("news"), setup = true, home = true)

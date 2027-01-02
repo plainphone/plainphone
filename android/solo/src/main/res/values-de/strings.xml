@@ -163,4 +163,15 @@
         <item quantity="one">Heute noch %1$d Minute in %2$s</item>
         <item quantity="other">Heute noch %1$d Minuten in %2$s</item>
     </plurals>
+    <string name="time_used">Für heute genutzt</string>
+    <string name="save_copy">Kopie deiner Auswahl speichern</string>
+    <string name="open_copy">Gespeicherte Kopie verwenden</string>
+    <string name="copy_saved">Die Kopie ist gespeichert.</string>
+    <string name="copy_failed">Die Kopie konnte nicht gespeichert werden.</string>
+    <string name="copy_restored">Deine Auswahl ist wieder da.</string>
+    <string name="copy_unreadable">Diese Datei ist keine Kopie von Plainphone. Nichts wurde geändert.</string>
+    <plurals name="minutes_left">
+        <item quantity="one">noch %1$d Min.</item>
+        <item quantity="other">noch %1$d Min.</item>
+    </plurals>
 </resources>

@@ -170,4 +170,15 @@
         <item quantity="many">Encore %1$d minutes dans %2$s aujourd’hui</item>
         <item quantity="other">Encore %1$d minutes dans %2$s aujourd’hui</item>
     </plurals>
+    <string name="time_used">Terminé pour aujourd’hui</string>
+    <string name="save_copy">Enregistrer une copie de vos choix</string>
+    <string name="open_copy">Utiliser une copie enregistrée</string>
+    <string name="copy_saved">La copie est enregistrée.</string>
+    <string name="copy_failed">La copie n’a pas pu être enregistrée.</string>
+    <string name="copy_restored">Vos choix sont de retour.</string>
+    <string name="copy_unreadable">Ce fichier n’est pas une copie de Plainphone. Rien n’a changé.</string>
+    <plurals name="minutes_left">
+        <item quantity="one">%1$d min restante</item>
+        <item quantity="other">%1$d min restantes</item>
+    </plurals>
 </resources>

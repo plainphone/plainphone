@@ -66,6 +66,7 @@ fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: Home
     if (HomeGuard.gaveUp(context)) Text(stringResource(R.string.home_gave_up))
     if (r.enabled && r.home) LookSettings(apps)
     Toggle(stringResource(R.string.show_time), r.showTime) { save(r.copy(showTime = it)) }
+    BackupLinks()
     Text(stringResource(R.string.choose_eight))
     val installed = apps.map { it.pkg }.toSet()
     // Folders, second copies and work apps are chosen on the home screen itself.
