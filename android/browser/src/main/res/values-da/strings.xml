@@ -15,10 +15,10 @@
     <string name="read_consent">Det læser appen</string>
     <string name="on">Til</string>
     <string name="off">Fra</string>
-    <string name="on_info">Hjemmesider får samme pause og tider som i Plainphone Solo.</string>
+    <string name="on_info">Hjemmesider får samme pause og tider som i Plainphone Launcher.</string>
     <string name="off_info">Ingen hjemmesider har pause.</string>
-    <string name="solo_off">Plainphone Solo er slået fra, så der er ingen pause lige nu.</string>
-    <string name="no_solo">Kræver Plainphone Solo 0.1.5 eller nyere på telefonen.</string>
+    <string name="solo_off">Plainphone Launcher er slået fra, så der er ingen pause lige nu.</string>
+    <string name="no_solo">Kræver Plainphone Launcher 0.1.5 eller nyere på telefonen.</string>
     <string name="turn_on">Slå til</string>
     <string name="turn_off">Slå fra</string>
     <string name="bank">Nogle bankapps og id-apps vil ikke åbne, mens sådan en tjeneste er slået til. Sker det, så slå den fra her, og prøv igen. Android kræver, at du selv slår den til igen i Indstillinger.</string>
@@ -26,7 +26,7 @@
     <string name="open_settings">Åbn Tilgængelighed</string>
     <string name="back">Tilbage</string>
     <string name="sites">Hjemmesider</string>
-    <string name="from_solo">Valgt i Solo</string>
+    <string name="from_solo">Valgt i Plainphone Launcher</string>
     <string name="search">Søg, eller skriv en adresse</string>
     <string name="add_site">Tilføj %1$s</string>
     <string name="already">Står allerede på listen.</string>

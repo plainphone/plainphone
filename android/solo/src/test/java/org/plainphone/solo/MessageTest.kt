@@ -21,7 +21,7 @@ class MessageTest {
             assertEquals(Intent.ACTION_SENDTO, intent.action)
             assertTrue(intent.dataString!!.startsWith("mailto:support@plainphone.org?"))
             val query = Uri.parse("https://example.org/?" + intent.dataString!!.substringAfter('?'))
-            assertEquals(if (idea) "Solo: idea" else "Solo: bug", query.getQueryParameter("subject"))
+            assertEquals(if (idea) "Plainphone: idea" else "Plainphone: bug", query.getQueryParameter("subject"))
             assertEquals(text, query.getQueryParameter("body"))
         }
     }

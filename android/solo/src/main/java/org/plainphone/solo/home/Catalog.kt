@@ -9,6 +9,7 @@ import android.content.pm.LauncherApps
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
+import android.widget.Toast
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -39,7 +40,8 @@ fun Context.catalog(): List<App> {
         activities.groupBy { it.componentName.packageName }.flatMap { (pkg, list) ->
             // Some packages hold two apps, such as Phone and Contacts. The main one keeps the plain package name.
             val main = if (list.size == 1 || profile != null) list.first().name
-                else packageManager.getLaunchIntentForPackage(pkg)?.component?.className ?: list.first().name
+                else packageManager.getLaunchIntentForPackage(pkg)?.component?.className
+                    ?.takeIf { name -> list.any { it.name == name } } ?: list.first().name
             list.map { it.toApp(pkg, main, profile, pkg in never) }
         }
     }.distinctBy { it.id }.sortedBy { it.name.lowercase() }
@@ -54,7 +56,9 @@ fun Context.launch(app: App) {
     val opened = user != null && activity != null && runCatching {
         launcherApps().startMainActivity(ComponentName(app.pkg, activity), user, null, null)
     }.isSuccess
-    if (!opened && app.profile == null) packageManager.getLaunchIntentForPackage(app.pkg)?.let { tryStart(it) }
+    if (opened) return
+    val plain = if (app.profile == null) packageManager.getLaunchIntentForPackage(app.pkg) else null
+    if (plain != null) tryStart(plain) else Toast.makeText(this, R.string.unavailable, Toast.LENGTH_SHORT).show()
 }
 
 fun Context.showInfo(app: App) {
@@ -62,8 +66,9 @@ fun Context.showInfo(app: App) {
     runCatching { launcherApps().startAppDetailsActivity(ComponentName(app.pkg, app.activity.orEmpty()), user, null, null) }
 }
 
+/** Null until the apps are read the first time. */
 @Composable
-fun homeApps(refresh: Int, names: Map<String, String>): List<App> {
+fun homeApps(refresh: Int, names: Map<String, String>): List<App>? {
     val context = LocalContext.current
     var revision by remember { mutableIntStateOf(0) }
     DisposableEffect(context) {
@@ -77,17 +82,18 @@ fun homeApps(refresh: Int, names: Map<String, String>): List<App> {
         context.launcherApps().registerCallback(callback)
         onDispose { context.launcherApps().unregisterCallback(callback) }
     }
-    val list by produceState(last.orEmpty(), revision) {
-        value = withContext(Dispatchers.IO) { context.catalog() }.also { last = it }
+    val list by produceState(last, revision) {
+        // A home screen must outlive one bad answer from Android, so the last list stays.
+        value = withContext(Dispatchers.IO) { runCatching { context.catalog() }.getOrNull() }?.also { last = it } ?: value
     }
     val used by produceState(emptyMap<String, Long>(), refresh, revision) {
         value = withContext(Dispatchers.IO) { context.recentUse() }
     }
     val second = stringResource(R.string.second_copy)
     return remember(list, used, names, second) {
-        list.map { app ->
+        list?.map { app ->
             val name = names[app.id] ?: if (app.profile == null) app.name else "${app.name} ($second)"
             app.copy(name = name, original = app.name, used = if (app.profile == null) used[app.pkg] ?: 0 else 0)
-        }.sortedBy { it.name.lowercase() }
+        }?.sortedBy { it.name.lowercase() }
     }
 }

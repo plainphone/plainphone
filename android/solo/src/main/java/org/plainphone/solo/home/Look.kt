@@ -58,23 +58,25 @@ data class Look(
 
     companion object {
         val scales = listOf(100, 120, 140)
+        const val MOST = 500
+        private const val LONGEST = 100
 
         /** One unreadable value falls back to its default and leaves the rest alone. */
         fun parse(text: String?): Look {
             val o = runCatching { JSONObject(text.orEmpty()) }.getOrNull() ?: return Look()
             val d = Look()
             fun <T> field(default: T, read: () -> T) = runCatching(read).getOrDefault(default)
-            fun JSONArray.strings() = List(length()) { getString(it) }
+            fun JSONArray.strings() = List(minOf(length(), MOST)) { getString(it) }
             return Look(
                 shade = field(d.shade) { Shade.valueOf(o.getString("shade")) },
                 palette = field(d.palette) { Palette.valueOf(o.getString("palette")) },
                 scale = field(d.scale) { o.getInt("scale").also { require(it in scales) } },
-                names = field(d.names) { o.getJSONObject("names").let { n -> n.keys().asSequence().associateWith(n::getString) } },
+                names = field(d.names) { o.getJSONObject("names").let { n -> n.keys().asSequence().take(MOST).associateWith { n.getString(it).take(LONGEST) } } },
                 hidden = field(d.hidden) { o.getJSONArray("hidden").strings().toSet() },
                 folders = field(d.folders) {
                     val list = o.getJSONArray("folders")
-                    List(list.length()) { list.getJSONObject(it) }.map {
-                        Folder(it.getString("id"), it.getString("name"), it.getJSONArray("apps").strings())
+                    List(minOf(list.length(), MOST)) { list.getJSONObject(it) }.map {
+                        Folder(it.getString("id"), it.getString("name").take(LONGEST), it.getJSONArray("apps").strings())
                     }.distinctBy { it.id }
                 },
                 left = field(d.left) { Gesture.valueOf(o.getString("left")) },

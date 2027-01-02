@@ -94,7 +94,7 @@ class LayoutTest {
             }
         }
         fun tap(id: Int) {
-            compose.onNode(hasText(ctx.getString(id)) and hasClickAction()).performScrollTo().assertIsDisplayed().performClick()
+            compose.onNode(hasText(ctx.getString(id)) and hasClickAction()).reach().performClick()
         }
         for (size in listOf(1f, 2f)) {
             compose.runOnIdle {

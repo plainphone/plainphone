@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <string name="app_name">Plainphone Solo</string>
-    <string name="intro">Ta en liten pause før du åpner appene du velger. Du kan alltid slå av Solo. Solo kan ikke låse apper.</string>
-    <string name="active">Plainphone Solo er på</string>
+    <string name="app_name">Plainphone Launcher</string>
+    <string name="intro">En rolig startskjerm med appene dine som ord. Hvis du vil, gir den deg også en pause før du åpner appene du velger. Du kan alltid gå tilbake til telefonens egen startskjerm.</string>
+    <string name="active">Plainphone Launcher er på</string>
     <string name="switch_off">Slå av</string>
     <string name="missing">Pausene er stoppet. Sjekk tilgangen til bruksdata og visning over andre apper.</string>
     <string name="moment">Ta en liten pause</string>
@@ -26,9 +26,9 @@
     <string name="time">Skjermtid</string>
     <string name="home">Rolig startskjerm</string>
     <string name="message">Send en melding</string>
-    <string name="about">Om Solo og personvern</string>
-    <string name="limits">Dette kan ikke Solo gjøre</string>
-    <string name="details">Solo gir deg en pause. Appen kan ikke låse andre apper. Du kan sette hele nettleseren på pause, men ikke enkelte nettsteder. Du kan alltid stoppe Solo i Innstillinger eller avinstallere appen.</string>
+    <string name="about">Om Plainphone og personvern</string>
+    <string name="limits">Dette kan ikke Plainphone gjøre</string>
+    <string name="details">Plainphone gir deg en pause. Appen kan ikke låse andre apper. Du kan sette hele nettleseren på pause, men ikke enkelte nettsteder. Du kan alltid stoppe Plainphone i Innstillinger eller avinstallere appen.</string>
     <string name="licence">Åpen kildekode under Apache-2.0. Schibsted Grotesk og IBM Plex Mono bruker SIL Open Font License 1.1.</string>
     <string name="social">Sosiale medier</string>
     <string name="other">Andre apper</string>
@@ -40,16 +40,16 @@
     <string name="duration">Åpne i så mange minutter</string>
     <string name="ask">Spør meg hvorfor</string>
     <string name="usage">Tilgang til bruksdata</string>
-    <string name="usage_info">Solo bruker bruksdata til å se hvilken app som er åpen, vise pausen din og telle skjermtid og opplåsinger, også når Solo er lukket. Opplysningene blir på telefonen. Solo har ikke tilgang til Internett. Appene du bruker mest, vises også øverst når du søker.</string>
+    <string name="usage_info">Plainphone bruker bruksdata til å se hvilken app som er åpen, vise pausen din, holde tidsgrensene dine og telle skjermtid og opplåsinger, også når Plainphone er lukket. Opplysningene blir på telefonen. Plainphone har ikke tilgang til Internett. Appene du bruker mest, vises også øverst når du søker.</string>
     <string name="overlay">Vis over andre apper</string>
-    <string name="overlay_info">Solo trenger tillatelsen for å vise pausen når du åpner en app du har valgt.</string>
+    <string name="overlay_info">Plainphone trenger tillatelsen for å vise pausen når du åpner en app du har valgt.</string>
     <string name="notifications">Varsler</string>
-    <string name="notification_info">Vis et lydløst varsel der du kan slå av Solo. Det er valgfritt.</string>
+    <string name="notification_info">Vis et lydløst varsel der du kan slå av Plainphone. Det er valgfritt.</string>
     <string name="next">Fortsett</string>
     <string name="done">Ferdig</string>
     <string name="ready">Du kan endre valgene dine når som helst.</string>
     <string name="back">Tilbake</string>
-    <string name="battery">Hvis pausene uteblir, kan du sjekke batterioptimaliseringen for Solo.</string>
+    <string name="battery">Hvis pausene uteblir, kan du sjekke batterioptimaliseringen for Plainphone.</string>
     <string name="battery_settings">Batteriinnstillinger</string>
     <string name="dismiss">Skjul</string>
     <string name="empty">Velg apper</string>
@@ -82,16 +82,16 @@
     <string name="mail">Åpne e-postappen</string>
     <string name="share">Del</string>
     <string name="included">Tas med i meldingen</string>
-    <string name="device">Solo %1$s, Android %2$s, %3$s</string>
+    <string name="device">Plainphone %1$s, Android %2$s, %3$s</string>
     <string name="need_usage">Gi tilgang til bruksdata for å fortsette</string>
     <string name="need_display">Tillat visning over andre apper for å få pauser</string>
-    <string name="background_tip">På telefoner fra OnePlus, Oppo, Xiaomi og Samsung må du kanskje også slå på «Automatisk start» eller «Tillat bakgrunnsaktivitet» for Solo.</string>
+    <string name="background_tip">På telefoner fra OnePlus, Oppo, Xiaomi og Samsung må du kanskje også slå på «Automatisk start» eller «Tillat bakgrunnsaktivitet» for Plainphone.</string>
     <string name="app_settings">Appinnstillinger</string>
     <string name="privacy_policy">Personvernerklæring</string>
     <string name="source_code">Kildekode</string>
-    <string name="stopped">Pausene har stoppet. Åpne Solo for å starte dem igjen.</string>
+    <string name="stopped">Pausene har stoppet. Åpne Plainphone for å starte dem igjen.</string>
     <string name="retry">Start pausene igjen</string>
-    <string name="call_warning">Brukes også til samtaler. Solo prøver å unngå å avbryte samtaler.</string>
+    <string name="call_warning">Brukes også til samtaler. Plainphone prøver å unngå å avbryte samtaler.</string>
     <string name="home_settings">Innstillinger for startskjermen</string>
     <string name="home_enables">Når du slår på startskjermen, slår du også på pauser.</string>
     <string name="no_windows">Ingen pauser før du legger til et tidsrom.</string>
@@ -155,7 +155,7 @@
     <string name="old_home">Gå tilbake til telefonens egen startskjerm</string>
     <string name="home_gave_up">Den rolige startskjermen kunne ikke vises, så telefonens egen startskjerm tok over. Du kan slå den på igjen.</string>
     <string name="time_limits">Tidsgrenser</string>
-    <string name="limit_info">Solo sier fra når tiden er brukt opp. Du kan alltid ta 5 minutter til.</string>
+    <string name="limit_info">Plainphone sier fra når tiden er brukt opp. Du kan alltid ta 5 minutter til.</string>
     <string name="no_limit">Ingen</string>
     <string name="limit_used">Du har brukt dine %1$d minutter i %2$s i dag</string>
     <string name="five_more">5 minutter til</string>
@@ -187,4 +187,6 @@
     <string name="height_high">Høy</string>
     <string name="widgets_off">Startskjermen hadde problemer med å åpne, så widgeter er slått av.</string>
     <string name="try_again">Prøv igjen</string>
+    <string name="list_info">Plainphone leser listen over appene dine for å vise, søke i og åpne dem. Listen blir på telefonen.</string>
+    <string name="home_first">Bruk Plainphone som startskjermen min</string>
 </resources>

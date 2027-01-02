@@ -93,7 +93,7 @@ class PauseServiceTest {
             service.startCommand(0, 1)
             val manager = app.getSystemService(android.app.NotificationManager::class.java)!!
             val notice = shadowOf(manager).getNotification(2)
-            assertEquals("Pauses stopped. Open Solo to start them again.",
+            assertEquals("Pauses stopped. Open Plainphone to start them again.",
                 notice?.extras?.getString(android.app.Notification.EXTRA_TITLE))
         } finally { service.destroy() }
     }

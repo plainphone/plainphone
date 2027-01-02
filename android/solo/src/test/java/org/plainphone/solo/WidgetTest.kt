@@ -243,7 +243,6 @@ class WidgetTest {
         assertFalse(HomeGuard.widgets(app))
         assertEquals(rules, store.read())
         // A good start without widgets does not bring them back to crash again.
-        HomeGuard.drawn(app)
         HomeGuard.settled(app)
         assertTrue(HomeGuard.starting(app))
         assertFalse(HomeGuard.widgets(app))

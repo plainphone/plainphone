@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Plainphone Solo</string>
-    <string name="intro">Take a moment before opening the apps you choose. You can always switch Solo off. Solo cannot lock apps.</string>
-    <string name="active">Plainphone Solo is on</string>
+    <string name="app_name">Plainphone Launcher</string>
+    <string name="intro">A calm home screen with your apps as words. If you like, it also gives you a moment before the apps you choose. You can always go back to your phone’s own home screen.</string>
+    <string name="active">Plainphone Launcher is on</string>
     <string name="switch_off">Switch off</string>
     <string name="missing">Pauses stopped. Check usage and display access.</string>
     <string name="moment">Take a moment</string>
@@ -27,8 +27,8 @@
     <string name="home">Calm home screen</string>
     <string name="message">Send a message</string>
     <string name="about">About and privacy</string>
-    <string name="limits">What Solo cannot do</string>
-    <string name="details">Solo adds a pause. It cannot lock apps. Websites are outside its reach, but you can choose to pause your browser. You can always stop Solo in Settings or uninstall it.</string>
+    <string name="limits">What Plainphone cannot do</string>
+    <string name="details">Plainphone adds a pause. It cannot lock apps. Websites are outside its reach, but you can choose to pause your browser. You can always stop Plainphone in Settings or uninstall it.</string>
     <string name="licence">Open source under Apache-2.0. Schibsted Grotesk and IBM Plex Mono use the SIL Open Font License 1.1.</string>
     <string name="social">Social media</string>
     <string name="other">Other apps</string>
@@ -40,16 +40,16 @@
     <string name="duration">Open for this many minutes</string>
     <string name="ask">Ask me why</string>
     <string name="usage">Usage access</string>
-    <string name="usage_info">Solo uses usage access to see which app is open so it can show your pause and count screen time and unlocks, even when Solo is closed. The data stays on this phone. Solo has no internet access. It also lists the apps you use most first when you search.</string>
+    <string name="usage_info">Plainphone uses usage access to see which app is open so it can show your pause, keep your time limits and count screen time and unlocks, even when Plainphone is closed. The data stays on this phone. Plainphone has no internet access. It also lists the apps you use most first when you search.</string>
     <string name="overlay">Display over other apps</string>
-    <string name="overlay_info">Solo needs this to show the pause when you open an app you chose.</string>
+    <string name="overlay_info">Plainphone needs this to show the pause when you open an app you chose.</string>
     <string name="notifications">Notifications</string>
-    <string name="notification_info">Show a quiet notification with a switch to turn Solo off. This is optional.</string>
+    <string name="notification_info">Show a quiet notification with a switch to turn Plainphone off. This is optional.</string>
     <string name="next">Continue</string>
     <string name="done">Done</string>
     <string name="ready">You can change your choices at any time.</string>
     <string name="back">Back</string>
-    <string name="battery">If pauses stop appearing, check battery optimisation for Solo.</string>
+    <string name="battery">If pauses stop appearing, check battery optimisation for Plainphone.</string>
     <string name="battery_settings">Battery settings</string>
     <string name="dismiss">Dismiss</string>
     <string name="empty">Choose apps</string>
@@ -82,16 +82,16 @@
     <string name="mail">Open mail app</string>
     <string name="share">Share</string>
     <string name="included">Included in the message</string>
-    <string name="device">Solo %1$s, Android %2$s, %3$s</string>
+    <string name="device">Plainphone %1$s, Android %2$s, %3$s</string>
     <string name="need_usage">Allow usage access to continue</string>
     <string name="need_display">Allow display over other apps to pause</string>
-    <string name="background_tip">On OnePlus, Oppo, Xiaomi and Samsung phones, you may also need to turn on “Auto launch” or “Allow background activity” for Solo.</string>
+    <string name="background_tip">On OnePlus, Oppo, Xiaomi and Samsung phones, you may also need to turn on “Auto launch” or “Allow background activity” for Plainphone.</string>
     <string name="app_settings">App settings</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="source_code">Source code</string>
-    <string name="stopped">Pauses stopped. Open Solo to start them again.</string>
+    <string name="stopped">Pauses stopped. Open Plainphone to start them again.</string>
     <string name="retry">Restart pauses</string>
-    <string name="call_warning">Also used for calls. Solo tries not to interrupt a call.</string>
+    <string name="call_warning">Also used for calls. Plainphone tries not to interrupt a call.</string>
     <string name="home_settings">Home settings</string>
     <string name="home_enables">Turning this on also turns on pauses.</string>
     <string name="no_windows">No pauses until you add a time.</string>
@@ -156,7 +156,7 @@
     <string name="home_gave_up">The calm home screen could not be shown, so your phone’s own home screen took over. You can turn it on again.</string>
     <!-- A limit is never less than 5 minutes, so limit_used needs no singular. -->
     <string name="time_limits">Time limits</string>
-    <string name="limit_info">Solo tells you when the time is used. You can always take 5 more minutes.</string>
+    <string name="limit_info">Plainphone tells you when the time is used. You can always take 5 more minutes.</string>
     <string name="no_limit">None</string>
     <string name="limit_used" tools:ignore="PluralsCandidate">You have used your %1$d minutes in %2$s today</string>
     <string name="five_more">5 more minutes</string>
@@ -188,4 +188,6 @@
     <string name="height_high">High</string>
     <string name="widgets_off">The home screen had trouble opening, so widgets are turned off.</string>
     <string name="try_again">Try again</string>
+    <string name="list_info">Plainphone reads the list of your apps so it can show, search and open them. The list stays on your phone.</string>
+    <string name="home_first">Use Plainphone as my home screen</string>
 </resources>

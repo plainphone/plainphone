@@ -176,8 +176,54 @@ class LauncherTest {
         assertTrue(HomeGuard.gaveUp(app))
         repeat(HomeGuard.MAX + 2) {
             assertTrue(HomeGuard.starting(app))
-            HomeGuard.drawn(app)
+            HomeGuard.settled(app)
         }
+    }
+
+    @Test fun startsFarApartNeverAddUp() {
+        Store(app).save(Rules(true, home = true, setup = true))
+        for (i in 1..10) assertTrue(HomeGuard.starting(app, now = i * 600_000L))
+    }
+
+    @Test fun draggingPastTheEndOfAListKeepsTheSearch() {
+        val many = (1..40).map { App("example.app$it", "App number $it") }
+        show(many)
+        compose.onNode(hasSetTextAction()).performTextInput("app")
+        compose.onNodeWithText("App number 1").performTouchInput { swipeDown(endY = bottom + 600f) }
+        repeat(12) { compose.onAllNodesWithText("App number", substring = true)[3].performTouchInput { swipeUp(endY = top - 900f) } }
+        compose.onNode(hasSetTextAction()).assertTextContains("app")
+        compose.runOnIdle { assertTrue(gestures.isEmpty()) }
+    }
+
+    @Test fun favouritesThatAreGoneTakeNoRoom() {
+        rules = rules.copy(favourites = apps.take(6).map { it.id } + listOf("gone.a", "gone.b@7"))
+        show(start = listOf("app:${apps[9].id}"))
+        compose.onNodeWithText("On the front").performClick()
+        compose.runOnIdle {
+            assertEquals(8, rules.favourites.size)
+            assertTrue(apps[9].id in rules.favourites && "gone.a" !in rules.favourites)
+        }
+    }
+
+    @Test fun nothingIsClaimedBeforeTheAppsAreRead() {
+        compose.setContent { LookTheme(look) { Launcher(emptyList(), rules, look, now, null, actions, loaded = false) } }
+        compose.onNodeWithText("Choose apps").assertDoesNotExist()
+        compose.onNodeWithText("All apps").assertIsDisplayed()
+    }
+
+    @Test fun aHugeCopyIsCutDown() {
+        val big = Look(hidden = (1..5000).map { "a$it" }.toSet(), folders = listOf(Folder("f", "x".repeat(9000))))
+        val read = Look.parse(big.json().toString())
+        assertEquals(Look.MOST, read.hidden.size)
+        assertEquals(100, read.folders.single().name.length)
+    }
+
+    @Test fun setupGoesOnWithoutScrollingPastEveryApp() {
+        compose.setContent { SoloTheme { Page({ Primary("Continue") { opened = "next" } }) {
+            Picker((1..200).map { App("example.app$it", "App $it") }, Rules()) {}
+        } } }
+        compose.onNodeWithText("Continue").assertIsDisplayed().performClick()
+        assertEquals("next", opened)
     }
 
     @Test fun everyPaletteIsReadable() {

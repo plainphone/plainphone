@@ -139,7 +139,7 @@ class ScreenTest {
 
     @Test fun missingSoloIsExplained() {
         home(solo = null)
-        compose.onNodeWithText("Needs Plainphone Solo 0.1.5 or later on this phone.").assertExists()
+        compose.onNodeWithText("Needs Plainphone Launcher 0.1.5 or later on this phone.").assertExists()
         assertNull(Solo.read(context))
     }
 

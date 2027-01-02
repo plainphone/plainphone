@@ -55,12 +55,13 @@ import org.plainphone.solo.time.currentReport
 import org.plainphone.solo.watch.syncSolo
 import org.plainphone.solo.ui.*
 
-/** How long the widgets must stay up before the start counts as a good one. */
+/** How long the home screen must stay up before the start counts as a good one. */
 private const val SETTLED = 10_000L
 
 class HomeActivity : ComponentActivity() {
     private var refresh by mutableIntStateOf(0)
     private var homePress by mutableIntStateOf(0)
+    private var started = false
     private var widgetsOn by mutableStateOf(true)
     private val widgets by lazy { Widgets(this) }
 
@@ -70,6 +71,7 @@ class HomeActivity : ComponentActivity() {
             finish()
             return
         }
+        started = true
         if (LookStore(this).read().widgets.isNotEmpty()) widgetsOn = HomeGuard.widgets(this)
         enableEdgeToEdge()
         setContent {
@@ -90,6 +92,13 @@ class HomeActivity : ComponentActivity() {
             }
             HomeTheme(look) {
                 val apps = homeApps(refresh, look.names)
+                // The first pictures come before the apps are read, so they prove nothing.
+                LaunchedEffect(apps != null) {
+                    if (apps == null) return@LaunchedEffect
+                    delay(SETTLED)
+                    HomeGuard.settled(this@HomeActivity)
+                    HomeGuard.clear(this@HomeActivity)
+                }
                 var now by remember { mutableStateOf(LocalDateTime.now()) }
                 LaunchedEffect(Unit) {
                     // Only while the home screen shows, so it costs nothing behind other apps.
@@ -116,15 +125,9 @@ class HomeActivity : ComponentActivity() {
                     }
                 }
                 Listening(widgetsOn && look.widgets.isNotEmpty())
-                Launcher(apps, rules, look, now, summary, actions, homePress, used = report?.apps.orEmpty(),
+                Launcher(apps.orEmpty(), rules, look, now, summary, actions, homePress, loaded = apps != null,
+                    used = report?.apps.orEmpty(),
                     widgets = widgets, widgetsOn = widgetsOn)
-            }
-            LaunchedEffect(Unit) {
-                withFrameNanos { }
-                withFrameNanos { }
-                HomeGuard.drawn(this@HomeActivity)
-                delay(SETTLED)
-                HomeGuard.settled(this@HomeActivity)
             }
         }
     }
@@ -137,7 +140,11 @@ class HomeActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val rules = Store(this).read()
-        if (!rules.enabled || !rules.home) finish()
+        if (!rules.enabled || !rules.home) {
+            // Otherwise Android would start this home screen again at once.
+            syncHome(rules)
+            finish()
+        }
         refresh++
         widgetsOn = !HomeGuard.widgetsOff(this)
         widgets.tidy()
@@ -145,7 +152,13 @@ class HomeActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        HomeGuard.settled(this)
+        if (started) HomeGuard.settled(this)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // A turn of the phone before the first picture is no failure.
+        if (started && isChangingConfigurations) HomeGuard.settled(this)
     }
 
     /** Widgets only send their updates while the home screen shows. */
@@ -236,11 +249,12 @@ fun HomeScreen(
     apps: List<App>, favourites: List<String>, now: LocalDateTime, summary: String?,
     launch: (App) -> Unit, edit: (App) -> Unit, homePress: Int = 0, look: Look = Look(),
     openFolder: (Folder) -> Unit = {}, allApps: () -> Unit = {}, gesture: ((Gesture) -> Unit)? = null,
-    left: (App) -> Int? = { null },
+    left: (App) -> Int? = { null }, loaded: Boolean = true,
+    query: MutableState<String> = remember(homePress) { mutableStateOf("") },
     widgets: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
-    var search by remember(homePress) { mutableStateOf("") }
+    var search by query
     val found = remember(apps, search) { apps.search(search) }
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     val act = gesture ?: context::act
@@ -265,7 +279,7 @@ fun HomeScreen(
         }
     }, middle = {
         if (search.isBlank()) widgets()
-        val chosen = favourites.filter { id -> apps.any { it.id == id } || look.folders.any { it.key == id } }
+        val chosen = if (!loaded) favourites else favourites.filter { id -> apps.any { it.id == id } || look.folders.any { it.key == id } }
         if (search.isBlank() && chosen.isEmpty()) {
             Link(stringResource(R.string.empty)) {
                 context.start(Intent(context, MainActivity::class.java).putExtra("choose", true))
@@ -280,8 +294,9 @@ fun HomeScreen(
             } else {
                 chosen.forEach { id -> key(id) {
                     val folder = look.folders.find { it.key == id }
-                    if (folder != null) HomeRow(folder.name, { openFolder(folder) }, { openFolder(folder) }, folderNote(folder, apps))
+                    if (folder != null) HomeRow(folder.name, { openFolder(folder) }, { openFolder(folder) }, if (loaded) folderNote(folder, apps) else null)
                     else apps.find { it.id == id }?.let { app -> AppRow(app, { open(app) }, { edit(app) }, left = left(app)) }
+                        ?: Spacer(Modifier.height(48.dp))
                 } }
                 HomeRow(stringResource(R.string.all_apps), allApps, allApps, quiet = true)
             }

@@ -32,7 +32,7 @@ class ManifestTest {
         assertEquals("specialUse", service.getAttribute("android:foregroundServiceType"))
         val subtype = service.children().single { it.tagName == "property" }
         assertEquals("android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE", subtype.name())
-        assertEquals("Shows a pause screen when the user opens an app they chose to pause",
+        assertEquals("Shows a pause screen when the user opens an app they chose to pause or reaches a daily time limit they set",
             subtype.getAttribute("android:value"))
         val alias = app.children().single { it.tagName == "activity-alias" }
         assertEquals("false", alias.getAttribute("android:enabled"))

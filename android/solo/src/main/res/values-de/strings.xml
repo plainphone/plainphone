@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <string name="app_name">Plainphone Solo</string>
-    <string name="intro">Gönn dir einen Moment, bevor du die ausgewählten Apps öffnest. Du kannst Solo jederzeit ausschalten. Solo kann keine Apps sperren.</string>
-    <string name="active">Plainphone Solo ist an</string>
+    <string name="app_name">Plainphone Launcher</string>
+    <string name="intro">Ein ruhiger Startbildschirm mit deinen Apps als Wörtern. Wenn du möchtest, gibt er dir auch einen Moment vor den Apps, die du auswählst. Du kannst jederzeit zum Startbildschirm des Telefons zurück.</string>
+    <string name="active">Plainphone Launcher ist an</string>
     <string name="switch_off">Ausschalten</string>
     <string name="missing">Pausen gestoppt. Prüfe den Nutzungszugriff und die Anzeige über anderen Apps.</string>
     <string name="moment">Nimm dir einen Moment</string>
@@ -26,9 +26,9 @@
     <string name="time">Bildschirmzeit</string>
     <string name="home">Ruhiger Startbildschirm</string>
     <string name="message">Nachricht senden</string>
-    <string name="about">Über Solo und Datenschutz</string>
-    <string name="limits">Was Solo nicht kann</string>
-    <string name="details">Solo legt eine Pause ein. Es kann keine Apps sperren. Du kannst den ganzen Browser pausieren, aber keine einzelnen Websites. Du kannst Solo jederzeit in den Einstellungen beenden oder deinstallieren.</string>
+    <string name="about">Über Plainphone und Datenschutz</string>
+    <string name="limits">Was Plainphone nicht kann</string>
+    <string name="details">Plainphone legt eine Pause ein. Es kann keine Apps sperren. Du kannst den ganzen Browser pausieren, aber keine einzelnen Websites. Du kannst Plainphone jederzeit in den Einstellungen beenden oder deinstallieren.</string>
     <string name="licence">Quelloffen unter Apache-2.0. Für Schibsted Grotesk und IBM Plex Mono gilt die SIL Open Font License 1.1.</string>
     <string name="social">Soziale Medien</string>
     <string name="other">Andere Apps</string>
@@ -40,16 +40,16 @@
     <string name="duration">Öffnungsdauer in Minuten</string>
     <string name="ask">Frag mich nach dem Grund</string>
     <string name="usage">Nutzungszugriff</string>
-    <string name="usage_info">Solo nutzt die Nutzungsdaten, um die geöffnete App zu erkennen, deine Pause anzuzeigen und Bildschirmzeit und Entsperrungen zu zählen. Das gilt auch bei geschlossenem Solo. Die Daten bleiben auf dem Telefon. Solo hat keinen Internetzugriff. Beim Suchen stehen die Apps, die du am meisten nutzt, oben.</string>
+    <string name="usage_info">Plainphone nutzt die Nutzungsdaten, um die geöffnete App zu erkennen, deine Pause anzuzeigen, deine Zeitlimits einzuhalten und Bildschirmzeit und Entsperrungen zu zählen. Das gilt auch bei geschlossenem Plainphone. Die Daten bleiben auf dem Telefon. Plainphone hat keinen Internetzugriff. Beim Suchen stehen die Apps, die du am meisten nutzt, oben.</string>
     <string name="overlay">Über anderen Apps einblenden</string>
-    <string name="overlay_info">Solo braucht diese Berechtigung, um die Pause beim Öffnen einer ausgewählten App anzuzeigen.</string>
+    <string name="overlay_info">Plainphone braucht diese Berechtigung, um die Pause beim Öffnen einer ausgewählten App anzuzeigen.</string>
     <string name="notifications">Benachrichtigungen</string>
-    <string name="notification_info">Eine lautlose Benachrichtigung zum Ausschalten von Solo anzeigen. Das ist freiwillig.</string>
+    <string name="notification_info">Eine lautlose Benachrichtigung zum Ausschalten von Plainphone anzeigen. Das ist freiwillig.</string>
     <string name="next">Weiter</string>
     <string name="done">Fertig</string>
     <string name="ready">Du kannst deine Auswahl jederzeit ändern.</string>
     <string name="back">Zurück</string>
-    <string name="battery">Wenn keine Pausen mehr erscheinen, prüfe die Akkuoptimierung für Solo.</string>
+    <string name="battery">Wenn keine Pausen mehr erscheinen, prüfe die Akkuoptimierung für Plainphone.</string>
     <string name="battery_settings">Akkueinstellungen</string>
     <string name="dismiss">Ausblenden</string>
     <string name="empty">Apps auswählen</string>
@@ -82,16 +82,16 @@
     <string name="mail">E-Mail-App öffnen</string>
     <string name="share">Teilen</string>
     <string name="included">In der Nachricht enthalten</string>
-    <string name="device">Solo %1$s, Android %2$s, %3$s</string>
+    <string name="device">Plainphone %1$s, Android %2$s, %3$s</string>
     <string name="need_usage">Nutzungszugriff erlauben, um fortzufahren</string>
     <string name="need_display">Für Pausen die Anzeige über anderen Apps erlauben</string>
-    <string name="background_tip">Auf Geräten von OnePlus, Oppo, Xiaomi und Samsung musst du für Solo eventuell auch „Autostart“ oder „Hintergrundaktivität zulassen“ aktivieren.</string>
+    <string name="background_tip">Auf Geräten von OnePlus, Oppo, Xiaomi und Samsung musst du für Plainphone eventuell auch „Autostart“ oder „Hintergrundaktivität zulassen“ aktivieren.</string>
     <string name="app_settings">App-Einstellungen</string>
     <string name="privacy_policy">Datenschutzerklärung</string>
     <string name="source_code">Quellcode</string>
-    <string name="stopped">Pausen wurden gestoppt. Öffne Solo, um sie wieder zu starten.</string>
+    <string name="stopped">Pausen wurden gestoppt. Öffne Plainphone, um sie wieder zu starten.</string>
     <string name="retry">Pausen neu starten</string>
-    <string name="call_warning">Auch für Anrufe genutzt. Solo versucht, Anrufe nicht zu unterbrechen.</string>
+    <string name="call_warning">Auch für Anrufe genutzt. Plainphone versucht, Anrufe nicht zu unterbrechen.</string>
     <string name="home_settings">Startbildschirm-Einstellungen</string>
     <string name="home_enables">Damit aktivierst du auch die Pausen.</string>
     <string name="no_windows">Ohne Zeitraum gibt es keine Pausen.</string>
@@ -155,7 +155,7 @@
     <string name="old_home">Zurück zum Startbildschirm des Telefons</string>
     <string name="home_gave_up">Der ruhige Startbildschirm konnte nicht angezeigt werden, deshalb hat der des Telefons übernommen. Du kannst ihn wieder einschalten.</string>
     <string name="time_limits">Zeitlimits</string>
-    <string name="limit_info">Solo sagt dir Bescheid, wenn die Zeit um ist. Du kannst dir immer 5 Minuten mehr nehmen.</string>
+    <string name="limit_info">Plainphone sagt dir Bescheid, wenn die Zeit um ist. Du kannst dir immer 5 Minuten mehr nehmen.</string>
     <string name="no_limit">Keins</string>
     <string name="limit_used">Du hast deine %1$d Minuten in %2$s heute genutzt</string>
     <string name="five_more">5 Minuten mehr</string>
@@ -187,4 +187,6 @@
     <string name="height_high">Hoch</string>
     <string name="widgets_off">Der Startbildschirm ließ sich nicht richtig öffnen, deshalb sind Widgets ausgeschaltet.</string>
     <string name="try_again">Erneut versuchen</string>
+    <string name="list_info">Plainphone liest die Liste deiner Apps, um sie anzuzeigen, zu durchsuchen und zu öffnen. Die Liste bleibt auf dem Telefon.</string>
+    <string name="home_first">Plainphone als meinen Startbildschirm verwenden</string>
 </resources>

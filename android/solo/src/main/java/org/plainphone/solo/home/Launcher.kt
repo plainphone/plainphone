@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -22,6 +23,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -29,17 +31,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import java.time.LocalDateTime
 import java.util.UUID
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.plainphone.shared.Fit
 import org.plainphone.shared.fit
 import org.plainphone.solo.R
 import org.plainphone.solo.rules.Rules
 import org.plainphone.solo.rules.limitLeft
+import org.plainphone.solo.rules.usedForCalls
 import org.plainphone.solo.ui.*
 
 const val FRONT_MAX = 8
@@ -63,10 +69,11 @@ class HomeActions(
 fun Launcher(
     apps: List<App>, rules: Rules, look: Look, now: LocalDateTime, summary: String?,
     actions: HomeActions, homePress: Int = 0, start: List<String> = emptyList(),
-    used: Map<String, Long> = emptyMap(),
+    used: Map<String, Long> = emptyMap(), loaded: Boolean = true,
     widgets: FrontWidgets? = null, widgetsOn: Boolean = true,
 ) {
-    var places by remember(homePress) { mutableStateOf(if (homePress == 0) start else emptyList()) }
+    val query = remember(homePress) { mutableStateOf("") }
+    var places by rememberSaveable(homePress) { mutableStateOf(if (homePress == 0) start else emptyList()) }
     fun go(place: String) { places = places + place }
     fun back() { places = places.dropLast(1) }
     BackHandler { back() }
@@ -81,11 +88,11 @@ fun Launcher(
         place == APPS -> AllApps(seen, actions.launch, { go(APP + it.id) }, actions.settings, ::back)
         app != null -> Page {
             PageTitle(app.name, ::back)
-            AppChoices(app, rules, look, actions)
+            AppChoices(app, apps, rules, look, actions)
         }
         folder != null && place.startsWith(EDIT) -> Page {
             PageTitle(folder.name, ::back)
-            FolderChoices(folder, apps, rules, actions) { places = places.filterNot { it.endsWith(folder.id) } }
+            FolderChoices(folder, apps, rules, look, actions) { places = places.filterNot { it.endsWith(folder.id) } }
         }
         folder != null -> Page {
             PageTitle(folder.name, ::back)
@@ -99,11 +106,11 @@ fun Launcher(
             WidgetChoices(widget, look, actions.look, widgets::remove)
         }
         else -> Box(Modifier.fillMaxSize().swipes(
-            up = { go(APPS) }, down = actions.shade,
+            up = { if (query.value.isBlank()) go(APPS) }, down = { if (query.value.isBlank()) actions.shade() },
             left = { actions.gesture(look.left) }, right = { actions.gesture(look.right) },
         ).pointerInput(Unit) { detectTapGestures(onLongPress = { actions.settings() }) }) {
             HomeScreen(seen, rules.favourites, now, summary, actions.launch, { go(APP + it.id) }, homePress, look,
-                { go(it.key) }, { go(APPS) }, actions.gesture, ::left) {
+                { go(it.key) }, { go(APPS) }, actions.gesture, ::left, loaded, query) {
                 if (widgets != null) look.widgets.forEach { key(it.id) {
                     FrontWidget(it, widgets, widgetsOn, look.dark()) { go(WIDGET + it.id) }
                 } }
@@ -122,15 +129,18 @@ private fun Modifier.swipes(up: () -> Unit, down: () -> Unit, left: () -> Unit, 
     val leftover = remember(far) {
         object : NestedScrollConnection {
             var sum = 0f
+            var scrolled = false
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
-                if (consumed.y != 0f) sum = 0f
+                // A drag that moved a list belongs to the list, also past its end.
+                if (consumed.y != 0f) scrolled = true
                 sum += available.y
                 return Offset.Zero
             }
             override suspend fun onPreFling(available: Velocity): Velocity {
-                val total = sum
+                val total = if (scrolled) 0f else sum
                 sum = 0f
+                scrolled = false
                 if (total < -far) currentUp() else if (total > far) currentDown()
                 return Velocity.Zero
             }
@@ -160,7 +170,7 @@ fun HomeRow(name: String, open: () -> Unit, edit: () -> Unit, note: String? = nu
         role = Role.Button, onLongClickLabel = stringResource(R.string.options), onClick = open, onLongClick = edit,
     ), verticalAlignment = Alignment.CenterVertically) {
         before()
-        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
+        Text(name, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge,
             color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else androidx.compose.ui.graphics.Color.Unspecified)
         note?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
@@ -234,19 +244,36 @@ fun <T> List<T>.move(item: T, by: Int): List<T> {
     return toMutableList().apply { add(to, removeAt(from)) }
 }
 
+/** Favourites that can be shown now. One that is gone keeps its place until someone else needs it. */
+private fun Rules.shown(apps: List<App>, look: Look): List<String> {
+    val known = apps.mapTo(HashSet()) { it.id } + look.folders.map { it.key }
+    return favourites.filter { it in known }
+}
+
+private fun Rules.add(id: String, shown: List<String>): Rules {
+    if (id in favourites || shown.size >= FRONT_MAX) return this
+    val gone = favourites - shown.toSet()
+    return copy(favourites = favourites - gone.take(maxOf(0, favourites.size + 1 - FRONT_MAX)).toSet() + id)
+}
+
+private fun Rules.move(id: String, by: Int, shown: List<String>): Rules {
+    val next = shown.getOrNull(shown.indexOf(id) + by) ?: return this
+    val to = favourites.indexOf(next)
+    return copy(favourites = (favourites - id).toMutableList().apply { add(to, id) })
+}
+
 @Composable
-private fun OnFront(id: String, rules: Rules, actions: HomeActions) {
+private fun OnFront(id: String, apps: List<App>, rules: Rules, look: Look, actions: HomeActions) {
+    val shown = rules.shown(apps, look)
     val on = id in rules.favourites
-    Toggle(stringResource(R.string.on_front), on, enabled = on || rules.favourites.size < FRONT_MAX) {
-        actions.rules { r ->
-            r.copy(favourites = if (!it) r.favourites - id else (r.favourites + id).distinct().take(FRONT_MAX))
-        }
+    Toggle(stringResource(R.string.on_front), on, enabled = on || shown.size < FRONT_MAX) {
+        actions.rules { r -> if (it) r.add(id, r.shown(apps, look)) else r.copy(favourites = r.favourites - id) }
     }
-    if (!on && rules.favourites.size >= FRONT_MAX) {
+    if (!on && shown.size >= FRONT_MAX) {
         Text(stringResource(R.string.front_full), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    if (on && rules.favourites.size > 1) MoveButtons(rules.favourites.indexOf(id), rules.favourites.lastIndex) { by ->
-        actions.rules { it.copy(favourites = it.favourites.move(id, by)) }
+    if (on && shown.size > 1) MoveButtons(shown.indexOf(id), shown.lastIndex) { by ->
+        actions.rules { it.move(id, by, it.shown(apps, look)) }
     }
 }
 
@@ -260,17 +287,24 @@ fun MoveButtons(at: Int, last: Int, move: (Int) -> Unit) {
 }
 
 @Composable
-private fun AppChoices(app: App, rules: Rules, look: Look, actions: HomeActions) {
+private fun AppChoices(app: App, apps: List<App>, rules: Rules, look: Look, actions: HomeActions) {
     var name by remember(app.id) { mutableStateOf(look.names[app.id].orEmpty()) }
     OutlinedTextField(name, { text ->
         name = text
         actions.look { it.rename(app.id, text) }
     }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.rename)) },
         placeholder = { Text(app.original ?: app.name) })
-    OnFront(app.id, rules, actions)
+    OnFront(app.id, apps, rules, look, actions)
     Toggle(stringResource(R.string.hide), app.id in look.hidden) { on ->
         actions.look { it.hide(app.id, on) }
         if (on) actions.rules { it.copy(favourites = it.favourites - app.id) }
+    }
+    val context = LocalContext.current
+    val calls by produceState(app.calls, app.id) {
+        value = withContext(Dispatchers.IO) { app.profile == null && context.usedForCalls(app.pkg) }
+    }
+    if (calls && !app.essential) {
+        Text(stringResource(R.string.call_warning), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (app.profile == null && !app.essential) Toggle(stringResource(R.string.pause_first), app.pkg in rules.picked) { on ->
         actions.rules { it.copy(picked = if (on) it.picked + app.pkg else it.picked - app.pkg) }
@@ -296,13 +330,13 @@ private fun AppChoices(app: App, rules: Rules, look: Look, actions: HomeActions)
         val folder = Folder(UUID.randomUUID().toString(), new.trim(), listOf(app.id))
         new = ""
         actions.look { it.put(folder) }
-        actions.rules { if (it.favourites.size < FRONT_MAX) it.copy(favourites = it.favourites + folder.key) else it }
+        actions.rules { it.add(folder.key, it.shown(apps, look)) }
     }) { Text(stringResource(R.string.create_folder)) }
     Link(stringResource(R.string.app_info)) { actions.info(app) }
 }
 
 @Composable
-private fun FolderChoices(folder: Folder, apps: List<App>, rules: Rules, actions: HomeActions, gone: () -> Unit) {
+private fun FolderChoices(folder: Folder, apps: List<App>, rules: Rules, look: Look, actions: HomeActions, gone: () -> Unit) {
     var name by remember(folder.id) { mutableStateOf(folder.name) }
     OutlinedTextField(name, { text ->
         name = text
@@ -310,7 +344,7 @@ private fun FolderChoices(folder: Folder, apps: List<App>, rules: Rules, actions
             l.folders.find { it.id == folder.id }?.let { l.put(it.copy(name = text.trim())) } ?: l
         }
     }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.folder_name)) })
-    OnFront(folder.key, rules, actions)
+    OnFront(folder.key, apps, rules, look, actions)
     Link(stringResource(R.string.delete_folder)) {
         actions.rules { it.copy(favourites = it.favourites - folder.key) }
         actions.look { l -> l.copy(folders = l.folders.filterNot { it.id == folder.id }) }

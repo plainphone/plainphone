@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Plainphone Solo
+# Plainphone Launcher
 
 Solo adds a short pause before selected apps on an adult’s own Android phone. It includes local screen time, a widget and an optional text launcher. It needs no account or internet connection. Turn it off with one switch, or uninstall it normally.
 

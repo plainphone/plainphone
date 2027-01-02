@@ -24,6 +24,14 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+/** Scrolls only when the node sits in a list, as the setup keeps its main button in place. */
+internal fun SemanticsNodeInteraction.reach() = apply {
+    val inList = generateSequence(fetchSemanticsNode().parent) { it.parent }
+        .any { androidx.compose.ui.semantics.SemanticsActions.ScrollBy in it.config }
+    if (inList) performScrollTo()
+    assertIsDisplayed()
+}
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "en-w393dp-h852dp-xhdpi")
@@ -43,8 +51,8 @@ class UiTest {
         compose.waitUntil(10000) {
             compose.onAllNodes(hasText("Continue") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
-        repeat(3) { compose.onNodeWithText("Continue").performScrollTo().performClick() }
-        repeat(3) { compose.onNodeWithText("Not now").performScrollTo().performClick() }
+        repeat(3) { compose.onNodeWithText("Continue").reach().performClick() }
+        repeat(3) { compose.onNodeWithText("Not now").reach().performClick() }
         compose.onNode(hasText("Done") and hasClickAction()).performClick()
         compose.onNodeWithText("On").performClick()
         compose.onNode(hasText("Off") and isToggleable()).assertIsDisplayed()
@@ -120,7 +128,7 @@ class UiTest {
         fun tap(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
         tap("Allow usage access to continue")
         assertNull(shadowOf(app).nextStartedActivity)
-        compose.onNodeWithText("even when Solo is closed", substring = true).assertExists()
+        compose.onNodeWithText("even when Plainphone is closed", substring = true).assertExists()
         tap("Not now")
         tap("Screen time")
         tap("Tap to set up")
@@ -134,9 +142,9 @@ class UiTest {
         compose.waitUntil(10000) {
             compose.onAllNodes(hasText("Continue") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
-        repeat(4) { compose.onNodeWithText("Continue").performScrollTo().performClick() }
+        repeat(4) { compose.onNodeWithText("Continue").reach().performClick() }
         compose.onNodeWithText("Usage access").assertExists()
-        compose.onNodeWithText("Not now").performScrollTo().performClick()
+        compose.onNodeWithText("Not now").reach().performClick()
         compose.onNodeWithText("Display over other apps").assertExists()
     }
 
@@ -159,7 +167,7 @@ class UiTest {
             SoloTheme { Page { Dashboard(Rules(true, setOf("a", "b")), true, true, false, {}, {}, {}) } }
         }
         compose.onNodeWithText("On. 2 apps are paused.").assertExists()
-        compose.onNode(hasContentDescription("Plainphone Solo") and isToggleable()).assertIsOn()
+        compose.onNode(hasContentDescription("Plainphone Launcher") and isToggleable()).assertIsOn()
         for (text in listOf("2 apps", "Always", "Wait 10 s, open 5 min.", "Off")) {
             compose.onNodeWithText(text).assertExists()
         }
@@ -172,7 +180,7 @@ class UiTest {
                 Schedule(Rules(mode = Mode.TIMES), {})
             } }
         }
-        compose.onNodeWithText("Also used for calls. Solo tries not to interrupt a call.").assertExists()
+        compose.onNodeWithText("Also used for calls. Plainphone tries not to interrupt a call.").assertExists()
         compose.onNodeWithText("No pauses until you add a time.").assertExists()
     }
 
@@ -204,15 +212,15 @@ class UiTest {
         compose.onNodeWithText("Unlocks").assertExists()
     }
 
-    @Test fun introExplainsLimitAndSubpageHasBackArrow() {
+    @Test fun introExplainsTheAppListAndSubpageHasBackArrow() {
         compose.setContent { SoloTheme { SettingsScreen(0) } }
-        compose.onNodeWithText("cannot lock apps", substring = true).assertExists()
+        compose.onNodeWithText("reads the list of your apps", substring = true).assertExists()
         compose.waitUntil(10000) {
             compose.onAllNodes(hasText("Continue") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Continue").performClick()
         compose.onNodeWithContentDescription("Back").performClick()
-        compose.onNodeWithText("cannot lock apps", substring = true).assertExists()
+        compose.onNodeWithText("reads the list of your apps", substring = true).assertExists()
     }
 
     @Test fun recreationKeepsWaitAndReason() {

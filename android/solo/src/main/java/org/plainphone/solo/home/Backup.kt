@@ -39,6 +39,7 @@ object Backup {
         val o = JSONObject(text)
         require(o.getInt(FORMAT) == 1)
         val rules = requireNotNull(Store.parse(o.getJSONObject("rules").toString()))
+        require(rules.picked.size <= Look.MOST && rules.limits.size <= Look.MOST && rules.windows.size <= Look.MOST)
         rules.copy(enabled = now.enabled, home = now.home, setup = now.setup, tipDismissed = now.tipDismissed) to
             Look.parse(o.getJSONObject("look").toString()).copy(widgets = look.widgets)
     }.getOrNull()

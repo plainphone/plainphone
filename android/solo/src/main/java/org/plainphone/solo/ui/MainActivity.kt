@@ -122,7 +122,18 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
 
     BackHandler(page != 0 || step > 0 || explanation != 0) { back() }
     key(page, step, explanation) {
-        Page {
+        val steps: (@Composable ColumnScope.() -> Unit)? = if (step < 0 || step in 3..4 || explanation != 0) null else ({
+            Primary(stringResource(if (step == 6) R.string.done else R.string.next), list != null) {
+                val previous = step
+                if (step == 6) {
+                    save(rules.copy(setup = true, enabled = true))
+                    step = -1
+                } else step++
+                if (previous == 5 && Build.VERSION.SDK_INT >= 33) request.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            if (step == 5) TextButton({ step++ }) { Text(stringResource(R.string.not_now)) }
+        })
+        Page(steps) {
             val permission = when {
                 explanation != 0 -> explanation
                 step == 3 -> R.string.usage
@@ -155,21 +166,16 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false, time: Boolean = false)
                     R.string.overlay, R.string.notifications, R.string.done)
                 if (step == 0) Title(stringResource(titles[step])) else PageTitle(stringResource(titles[step]), ::back)
                 when (step) {
-                    0 -> Text(stringResource(R.string.intro))
+                    0 -> {
+                        Text(stringResource(R.string.intro))
+                        Text(stringResource(R.string.list_info), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Toggle(stringResource(R.string.home_first), rules.home) { save(rules.copy(home = it)) }
+                    }
                     1 -> Picker(list.orEmpty(), rules, ::save)
                     2 -> Schedule(rules, ::save)
                     5 -> Text(stringResource(R.string.notification_info))
                     6 -> Text(stringResource(R.string.ready))
                 }
-                Primary(stringResource(if (step == 6) R.string.done else R.string.next), list != null) {
-                    val previous = step
-                    if (step == 6) {
-                        save(rules.copy(setup = true, enabled = true))
-                        step = -1
-                    } else step++
-                    if (previous == 5 && Build.VERSION.SDK_INT >= 33) request.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-                if (step == 5) TextButton({ step++ }) { Text(stringResource(R.string.not_now)) }
             } else if (page == 0) {
                 val optimised = !context.getSystemService(PowerManager::class.java)!!
                     .isIgnoringBatteryOptimizations(context.packageName)
