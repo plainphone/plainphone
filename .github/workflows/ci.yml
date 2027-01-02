@@ -209,7 +209,7 @@ jobs:
         if: needs.changes.outputs.android == 'true'
         env:
           ROBOLECTRIC_SDK_CACHE_HIT: ${{ steps.robolectric.outputs.cache-hit }}
-        run: ./gradlew --no-daemon :solo:testDebugUnitTest :solo:lintRelease :solo:bundleRelease
+        run: ./gradlew --no-daemon :solo:testDebugUnitTest :solo:lintRelease :solo:bundleRelease :browser:testDebugUnitTest :browser:lintRelease :browser:bundleRelease
 
       - uses: actions/upload-artifact@v7
         if: always() && needs.changes.result == 'success' && needs.changes.outputs.android == 'true'

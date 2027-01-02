@@ -35,6 +35,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import kotlinx.coroutines.delay
+import org.plainphone.shared.Fit
+import org.plainphone.shared.fit
 import org.plainphone.solo.R
 import org.plainphone.solo.rules.*
 import org.plainphone.solo.time.currentReport

@@ -17,8 +17,8 @@ android {
         applicationId = "org.plainphone.solo"
         minSdk = 29
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 6
+        versionName = "0.1.5"
     }
     buildTypes {
         release {
@@ -45,6 +45,8 @@ android {
         buildConfig = true
         compose = true
     }
+    // Plain Kotlin that both small apps use.
+    sourceSets["main"].kotlin.directories.add("../shared/src")
     testOptions.unitTests.isIncludeAndroidResources = true
 }
 

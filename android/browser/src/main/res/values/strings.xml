@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Plainphone Browser</string>
+    <string name="service_summary">Shows a pause on the websites you choose</string>
+    <string name="service_info">Reads the address in Vivaldi, Chrome, Firefox and Samsung Internet to show a pause on the websites you choose. The address is not stored or sent. The app has no internet access.</string>
+    <string name="consent_title">May this app read the address in your browser?</string>
+    <string name="consent_what">Plainphone Browser uses Android’s accessibility service to see which website is open in Vivaldi, Chrome, Firefox and Samsung Internet. Android tells the app when something changes in these browsers, and may pass parts of the page along. The app only looks at the address bar and only uses the name of the website, such as instagram.com.</string>
+    <string name="consent_why">It is used for one thing: to show your pause when you open a website you chose.</string>
+    <string name="consent_not">The address is compared on this phone and then forgotten. It is not stored, sent or shared. The app does not use pages or passwords, and it does not read other apps. The app has no internet access.</string>
+    <string name="consent_yes">Yes, allow it</string>
+    <string name="consent_no">No thanks</string>
+    <string name="no_consent">You said no, so nothing is read.</string>
+    <string name="ask_again">Read it again</string>
+    <string name="read_consent">What the app reads</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="on_info">Websites get the same pause and times as in Plainphone Solo.</string>
+    <string name="off_info">No websites have a pause.</string>
+    <string name="solo_off">Plainphone Solo is off, so there is no pause right now.</string>
+    <string name="no_solo">Needs Plainphone Solo 0.1.5 or later on this phone.</string>
+    <string name="turn_on">Turn on</string>
+    <string name="turn_off">Turn off</string>
+    <string name="bank">Some bank apps and ID apps refuse to open while a service like this is on. If that happens, turn it off here and try again. Android requires you to turn it on again in Settings.</string>
+    <string name="guide">In Settings, find “Plainphone Browser” under installed or downloaded apps. Turn it on and confirm. Android warns that the service can read your screen. This one only gets events from the four browsers.</string>
+    <string name="open_settings">Open accessibility settings</string>
+    <string name="back">Back</string>
+    <string name="sites">Websites</string>
+    <string name="from_solo">Chosen in Solo</string>
+    <string name="search">Search or type an address</string>
+    <string name="add_site">Add %1$s</string>
+    <string name="already">Already on the list.</string>
+    <string name="type_address">Type a whole address, such as example.com.</string>
+    <string name="never">This website never gets a pause.</string>
+    <string name="limits">What it cannot do</string>
+    <string name="limits_info">It only works in the four browsers. A link you open in another app only gets a pause if it opens in one of them. Apps such as Facebook can show websites themselves, and those are not seen. If a browser hides its address bar, the pause may come later.</string>
+    <string name="moment">Take a short pause</string>
+    <string name="why">Why are you opening this?</string>
+    <string name="open_in">Open in %1$d s</string>
+    <plurals name="open_for">
+        <item quantity="one">Open for %1$d minute</item>
+        <item quantity="other">Open for %1$d minutes</item>
+    </plurals>
+    <string name="not_now">Not now</string>
+    <string name="switch_page">Go to another page (20 seconds)</string>
+    <string name="unavailable">This phone cannot open that.</string>
+</resources>

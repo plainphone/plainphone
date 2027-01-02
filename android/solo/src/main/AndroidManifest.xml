@@ -52,6 +52,9 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Shows a pause screen when the user opens an app they chose to pause" />
         </service>
+        <!-- Read only. The provider itself refuses every caller but Plainphone Browser with the same signature. -->
+        <provider android:name=".rules.RulesProvider" android:authorities="org.plainphone.solo.rules"
+            android:exported="true" tools:ignore="ExportedContentProvider" />
         <receiver android:name=".watch.OffReceiver" android:exported="false" />
         <receiver android:name=".watch.RestartReceiver" android:exported="false">
             <intent-filter>
