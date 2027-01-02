@@ -189,6 +189,8 @@ targets:
       path: Generated/Plainphone-Info.plist
       properties:
         CFBundleDisplayName: Plainphone
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -215,6 +217,8 @@ targets:
       path: Generated/MyselfMonitor-Info.plist
       properties:
         CFBundleDisplayName: Plainphone Monitor
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
           NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
@@ -239,6 +243,8 @@ targets:
       path: Generated/MyselfConfiguration-Info.plist
       properties:
         CFBundleDisplayName: Plainphone Configuration
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
@@ -263,6 +269,8 @@ targets:
       path: Generated/MyselfAction-Info.plist
       properties:
         CFBundleDisplayName: Plainphone Action
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
@@ -287,6 +295,8 @@ targets:
       path: Generated/MyselfReport-Info.plist
       properties:
         CFBundleDisplayName: Plainphone Report
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         EXAppExtensionAttributes:
           EXExtensionPointIdentifier: com.apple.deviceactivityui.report-extension
