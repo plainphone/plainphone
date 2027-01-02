@@ -16,8 +16,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,14 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import android.text.format.DateFormat
 import java.time.ZoneId
 import java.util.Date
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -62,7 +59,7 @@ class HomeActivity : ComponentActivity() {
                     onDispose(stop)
                 }
                 val rules = remember(refresh) { store.read() }
-                val list = installedApps().orEmpty()
+                val list = installedApps(refresh = refresh).orEmpty()
                 var now by remember { mutableStateOf(LocalDateTime.now()) }
                 LaunchedEffect(Unit) {
                     while (true) {
@@ -105,7 +102,8 @@ fun HomeScreen(
     val context = LocalContext.current
     var search by remember(homePress) { mutableStateOf("") }
     val chosen = favourites.mapNotNull { pkg -> apps.find { it.pkg == pkg } }
-    val matches = if (search.isBlank()) chosen else apps.filter { it.name.contains(search.trim(), true) }
+    val found = remember(apps, search) { apps.search(search) }
+    val matches = if (search.isBlank()) chosen else found
     fun open(app: App) {
         search = ""
         launch(app)
@@ -127,14 +125,16 @@ fun HomeScreen(
         }
         val height = LocalWindowInfo.current.containerSize.height
         val limit = with(LocalDensity.current) { (height * 0.45f).toDp() }
-        Column(Modifier.fillMaxWidth().heightIn(max = limit).verticalScroll(rememberScrollState())) {
-            matches.forEach { app ->
+        Column(Modifier.fillMaxWidth().heightIn(max = limit).verticalScroll(remember(search) { ScrollState(0) })) {
+            if (search.isNotBlank() && matches.isEmpty() && apps.isNotEmpty()) NoMatch()
+            matches.forEach { app -> key(app.pkg) {
                 var menu by remember(app.pkg) { mutableStateOf(false) }
                 Box {
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).combinedClickable(
                         role = Role.Button, onLongClickLabel = stringResource(R.string.options),
                         onClick = { open(app) }, onLongClick = { menu = true },
                     ), verticalAlignment = Alignment.CenterVertically) {
+                        if (search.isNotBlank()) AppIcon(app.pkg)
                         Text(app.name, style = MaterialTheme.typography.titleLarge)
                     }
                     DropdownMenu(menu, { menu = false }) {
@@ -149,15 +149,13 @@ fun HomeScreen(
                         })
                     }
                 }
-            }
+            } }
         }
     }, bottom = {
-        OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text(stringResource(R.string.search)) },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = {
-                if (search.isNotBlank()) matches.singleOrNull()?.let { open(it) }
-            }))
+        SearchField(search, { search = it }) {
+            // Opening a guess from a misspelling needs a tap.
+            if (search.isNotBlank()) matches.singleOrNull()?.takeIf { fit(search, it.name) != Fit.TYPO }?.let { open(it) }
+        }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton({ start(Intent(ACTION_DIAL)) }) { Text(stringResource(R.string.phone)) }
             TextButton({

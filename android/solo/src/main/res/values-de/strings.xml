@@ -40,7 +40,7 @@
     <string name="duration">Öffnungsdauer in Minuten</string>
     <string name="ask">Frag mich nach dem Grund</string>
     <string name="usage">Nutzungszugriff</string>
-    <string name="usage_info">Solo nutzt die Nutzungsdaten, um die geöffnete App zu erkennen, deine Pause anzuzeigen und Bildschirmzeit und Entsperrungen zu zählen. Das gilt auch bei geschlossenem Solo. Die Daten bleiben auf dem Telefon. Solo hat keinen Internetzugriff.</string>
+    <string name="usage_info">Solo nutzt die Nutzungsdaten, um die geöffnete App zu erkennen, deine Pause anzuzeigen und Bildschirmzeit und Entsperrungen zu zählen. Das gilt auch bei geschlossenem Solo. Die Daten bleiben auf dem Telefon. Solo hat keinen Internetzugriff. Beim Suchen stehen die Apps, die du am meisten nutzt, oben.</string>
     <string name="overlay">Über anderen Apps einblenden</string>
     <string name="overlay_info">Solo braucht diese Berechtigung, um die Pause beim Öffnen einer ausgewählten App anzuzeigen.</string>
     <string name="notifications">Benachrichtigungen</string>
@@ -71,6 +71,7 @@
     <string name="show_time">Bildschirmzeit anzeigen</string>
     <string name="choose_eight">Bis zu acht Apps auswählen</string>
     <string name="search">Apps suchen</string>
+    <string name="no_match">Keine passenden Apps.</string>
     <string name="app_info">App-Info</string>
     <string name="phone">Telefon</string>
     <string name="messages">Nachrichten</string>

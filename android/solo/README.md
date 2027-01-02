@@ -16,7 +16,7 @@ Debug unit tests write screenshots to `solo/build/screenshots/`. Release builds 
 
 ## Access
 
-- Usage access provides foreground events and screen-time totals.
+- Usage access provides foreground events and screen-time totals. Time in front per app over the last two weeks also orders search suggestions. Solo does not store it.
 - Display over other apps allows the pause to appear and provides a fallback when Android blocks a background activity launch.
 - Foreground service and special use keep the watcher running while enabled with chosen apps. Optional notifications show a quiet switch-off action.
 - Boot completed restores the chosen state. The home role is requested only when enabling the optional launcher.

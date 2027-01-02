@@ -74,7 +74,7 @@ fun SettingsScreen(refresh: Int, choose: Boolean = false) {
     }
     var page by rememberSaveable { mutableIntStateOf(if (choose) R.string.home else 0) }
     var step by rememberSaveable { mutableIntStateOf(if (rules.setup) -1 else 0) }
-    val list = installedApps(forPicker = true)
+    val list = installedApps(forPicker = true, refresh = refresh)
     var usage by remember { mutableStateOf(false) }
     var display by remember { mutableStateOf(false) }
     val home = homeRequest()

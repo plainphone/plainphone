@@ -67,11 +67,19 @@ fun HomeSettings(apps: List<App>, r: Rules, save: (Rules) -> Unit, request: Home
     Text(stringResource(R.string.choose_eight))
     val installed = apps.map { it.pkg }.toSet()
     val chosen = r.favourites.filter { it in installed }
-    apps.forEach { app ->
+    var search by rememberSaveable { mutableStateOf("") }
+    SearchField(search, { search = it })
+    val searching = search.isNotBlank()
+    val shown = remember(apps, search) { if (searching) apps.search(search) else apps }
+    if (searching && shown.isEmpty() && apps.isNotEmpty()) NoMatch()
+    shown.forEach { app ->
         val checked = app.pkg in r.favourites
-        if (checked || chosen.size < 8) {
-            Toggle(app.name, checked) {
-                save(r.copy(favourites = if (it) chosen + app.pkg else chosen - app.pkg))
+        val open = checked || chosen.size < 8
+        if (open || searching) {
+            key(app.pkg) {
+                Toggle(app.name, checked, app.pkg.takeIf { searching }, open) {
+                    save(r.copy(favourites = if (it) chosen + app.pkg else chosen - app.pkg))
+                }
             }
         }
     }

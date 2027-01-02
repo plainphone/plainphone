@@ -13,6 +13,14 @@ import org.json.JSONObject
 import org.plainphone.solo.rules.homes
 import org.plainphone.solo.watch.usageAccess
 
+/** Time in front per app over the last two weeks. Only used to order search results. */
+fun Context.recentUse(): Map<String, Long> = runCatching {
+    if (!usageAccess()) return emptyMap()
+    val now = System.currentTimeMillis()
+    getSystemService(UsageStatsManager::class.java)!!.queryAndAggregateUsageStats(now - 14 * 86_400_000L, now)
+        .mapValues { it.value.totalTimeInForeground }
+}.getOrDefault(emptyMap())
+
 object Usage {
     private var cached: Report? = null
     private var expires = 0L
