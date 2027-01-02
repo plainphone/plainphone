@@ -16,8 +16,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -105,7 +102,8 @@ fun HomeScreen(
     val context = LocalContext.current
     var search by remember(homePress) { mutableStateOf("") }
     val chosen = favourites.mapNotNull { pkg -> apps.find { it.pkg == pkg } }
-    val matches = if (search.isBlank()) chosen else apps.filter { it.name.contains(search.trim(), true) }
+    val found = remember(apps, search) { apps.search(search) }
+    val matches = if (search.isBlank()) chosen else found
     fun open(app: App) {
         search = ""
         launch(app)
@@ -128,13 +126,15 @@ fun HomeScreen(
         val height = LocalWindowInfo.current.containerSize.height
         val limit = with(LocalDensity.current) { (height * 0.45f).toDp() }
         Column(Modifier.fillMaxWidth().heightIn(max = limit).verticalScroll(rememberScrollState())) {
-            matches.forEach { app ->
+            if (search.isNotBlank() && matches.isEmpty()) Text(stringResource(R.string.no_match))
+            matches.forEach { app -> key(app.pkg) {
                 var menu by remember(app.pkg) { mutableStateOf(false) }
                 Box {
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).combinedClickable(
                         role = Role.Button, onLongClickLabel = stringResource(R.string.options),
                         onClick = { open(app) }, onLongClick = { menu = true },
                     ), verticalAlignment = Alignment.CenterVertically) {
+                        if (search.isNotBlank()) AppIcon(app.pkg)
                         Text(app.name, style = MaterialTheme.typography.titleLarge)
                     }
                     DropdownMenu(menu, { menu = false }) {
@@ -149,15 +149,12 @@ fun HomeScreen(
                         })
                     }
                 }
-            }
+            } }
         }
     }, bottom = {
-        OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text(stringResource(R.string.search)) },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = {
-                if (search.isNotBlank()) matches.singleOrNull()?.let { open(it) }
-            }))
+        SearchField(search, { search = it }) {
+            if (search.isNotBlank()) matches.singleOrNull()?.let { open(it) }
+        }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton({ start(Intent(ACTION_DIAL)) }) { Text(stringResource(R.string.phone)) }
             TextButton({

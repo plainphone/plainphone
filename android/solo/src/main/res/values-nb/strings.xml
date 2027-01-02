@@ -40,7 +40,7 @@
     <string name="duration">Åpne i så mange minutter</string>
     <string name="ask">Spør meg hvorfor</string>
     <string name="usage">Tilgang til bruksdata</string>
-    <string name="usage_info">Solo bruker bruksdata til å se hvilken app som er åpen, vise pausen din og telle skjermtid og opplåsinger, også når Solo er lukket. Opplysningene blir på telefonen. Solo har ikke tilgang til Internett.</string>
+    <string name="usage_info">Solo bruker bruksdata til å se hvilken app som er åpen, vise pausen din og telle skjermtid og opplåsinger, også når Solo er lukket. Opplysningene blir på telefonen. Solo har ikke tilgang til Internett. Appene du bruker mest, vises også øverst når du søker.</string>
     <string name="overlay">Vis over andre apper</string>
     <string name="overlay_info">Solo trenger tillatelsen for å vise pausen når du åpner en app du har valgt.</string>
     <string name="notifications">Varsler</string>
@@ -71,6 +71,7 @@
     <string name="show_time">Vis skjermtid</string>
     <string name="choose_eight">Velg opptil åtte apper</string>
     <string name="search">Søk etter apper</string>
+    <string name="no_match">Ingen apper passer.</string>
     <string name="app_info">Appinformasjon</string>
     <string name="phone">Telefon</string>
     <string name="messages">Meldinger</string>

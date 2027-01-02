@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -25,8 +26,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.plainphone.solo.R
 import org.plainphone.solo.rules.*
+import org.plainphone.solo.time.recentUse
 
-data class App(val pkg: String, val name: String, val essential: Boolean = false, val calls: Boolean = false)
+data class App(val pkg: String, val name: String, val essential: Boolean = false, val calls: Boolean = false,
+    val used: Long = 0)
 
 @Composable
 fun installedApps(forPicker: Boolean = false): List<App>? {
@@ -46,18 +49,21 @@ fun installedApps(forPicker: Boolean = false): List<App>? {
 
 private fun Context.apps(forPicker: Boolean): List<App> {
     val never = if (forPicker) neverPause() else NeverPause()
+    val used = recentUse()
     return packageManager.queryIntentActivities(
         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0,
     ).distinctBy { it.activityInfo.packageName }.map {
         val pkg = it.activityInfo.packageName
-        App(pkg, it.loadLabel(packageManager).toString(), pkg in never, forPicker && usedForCalls(pkg))
+        App(pkg, it.loadLabel(packageManager).toString(), pkg in never, forPicker && usedForCalls(pkg),
+            used[pkg] ?: 0)
     }.sortedBy { it.name.lowercase() }
 }
 
 @Composable
-fun Toggle(text: String, selected: Boolean, change: (Boolean) -> Unit) {
+fun Toggle(text: String, selected: Boolean, icon: String? = null, change: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(selected, role = Role.Checkbox,
         onValueChange = change), verticalAlignment = Alignment.CenterVertically) {
+        icon?.let { AppIcon(it) }
         Text(text, Modifier.weight(1f))
         Checkbox(checked = selected, onCheckedChange = null)
     }
@@ -74,16 +80,25 @@ fun Link(text: String, click: () -> Unit) {
 @Composable
 fun Picker(list: List<App>, r: Rules, save: (Rules) -> Unit) {
     val choices = list.filterNot { it.essential }
+    var search by rememberSaveable { mutableStateOf("") }
+    @Composable fun Choice(app: App, icon: String? = null) {
+        Toggle(app.name, app.pkg in r.picked, icon) {
+            save(r.copy(picked = if (it) r.picked + app.pkg else r.picked - app.pkg))
+        }
+        if (app.calls) Text(stringResource(R.string.call_warning), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    SearchField(search, { search = it })
+    if (search.isNotBlank()) {
+        val found = remember(choices, search) { choices.search(search) }
+        if (found.isEmpty()) Text(stringResource(R.string.no_match))
+        found.forEach { key(it.pkg) { Choice(it, it.pkg) } }
+        return
+    }
     for (social in listOf(true, false)) {
         val group = choices.filter { (it.pkg in Social.offered) == social }
         if (group.isEmpty()) continue
         Text(stringResource(if (social) R.string.social else R.string.other), style = MaterialTheme.typography.titleLarge)
-        group.forEach { app ->
-            Toggle(app.name, app.pkg in r.picked) {
-                save(r.copy(picked = if (it) r.picked + app.pkg else r.picked - app.pkg))
-            }
-            if (app.calls) Text(stringResource(R.string.call_warning), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        group.forEach { Choice(it) }
     }
 }
 

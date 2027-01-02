@@ -40,7 +40,7 @@
     <string name="duration">Open for this many minutes</string>
     <string name="ask">Ask me why</string>
     <string name="usage">Usage access</string>
-    <string name="usage_info">Solo uses usage access to see which app is open so it can show your pause and count screen time and unlocks, even when Solo is closed. The data stays on this phone. Solo has no internet access.</string>
+    <string name="usage_info">Solo uses usage access to see which app is open so it can show your pause and count screen time and unlocks, even when Solo is closed. The data stays on this phone. Solo has no internet access. It also lists the apps you use most first when you search.</string>
     <string name="overlay">Display over other apps</string>
     <string name="overlay_info">Solo needs this to show the pause when you open an app you chose.</string>
     <string name="notifications">Notifications</string>
@@ -71,6 +71,7 @@
     <string name="show_time">Show screen time</string>
     <string name="choose_eight">Choose up to eight apps</string>
     <string name="search">Search apps</string>
+    <string name="no_match">No apps match.</string>
     <string name="app_info">App info</string>
     <string name="phone">Phone</string>
     <string name="messages">Messages</string>
