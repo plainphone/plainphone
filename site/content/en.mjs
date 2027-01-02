@@ -154,7 +154,7 @@ export default {
       {
         group: "gettingStarted",
         q: "Does it work on iPhone?",
-        a: "Not yet. The phone that follows the rules has to be an Android. iPhone support is planned. Parents can use the parent dashboard in any browser, including Safari on an iPhone. The parent app for iPhone and Android is not in the app stores yet.",
+        a: "Not yet. The phone that follows the rules has to be an Android. iPhone support is planned. Parents can use the parent dashboard in any browser, including Safari on an iPhone. The parent app is in the App Store and on Google Play.",
       },
       {
         group: "safety",
@@ -487,7 +487,7 @@ export default {
     title: "Set up a phone: Plainphone",
     h1: "Set up a phone",
     description: "Activate Plainphone on a new Android phone or one already in use with the private setup code from your dashboard.",
-    lead: "You need an Android 10 or newer phone and the dashboard open on a second device.",
+    lead: "You need an Android 10 or newer phone and the dashboard open on a second device. The app for the child’s phone is not on Google Play yet. The phone downloads it from us during setup.",
     question: "Is the phone new or already in use?",
     strong: "It is new or reset",
     strongHelp: "Recommended. Plainphone can protect more settings on a fresh phone.",
