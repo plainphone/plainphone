@@ -23,9 +23,9 @@ final class ActionExtension: ShieldActionDelegate {
     guard let pick else { return .close }
     do {
       var result = ShieldActionResponse.close
-      _ = try Session.change { state in
+      _ = try Session.change { state, now in
         if action == .secondaryButtonPressed {
-          switch state.press(pick, at: Date()) {
+          switch state.press(pick, at: now) {
           case .waiting: result = .defer
           case .opened: result = .none
           case .close: result = .close

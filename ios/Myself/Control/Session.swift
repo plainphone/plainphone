@@ -26,6 +26,8 @@ struct ScreenTime: ScreenTimeApplying {
 }
 
 enum Session {
+  enum Failure: Error { case rejected(Settings) }
+
   private static let group = "group.org.plainphone.app"
   private static let savedKey = "myself.saved"
 
@@ -49,7 +51,8 @@ enum Session {
   }
 
   /// Serialize app and extension edits. Always read fresh deadlines under the same lock.
-  static func change(authorized: Bool = true, _ edit: (inout PauseState) throws -> Void = { _ in }) throws -> PauseState {
+  static func change(authorized: Bool = true,
+                     _ edit: (inout PauseState, Date) -> Void = { _, _ in }) throws -> PauseState {
     let api = ScreenTime()
     do {
       guard let folder = directory else { throw PauseState.Failure.corrupt }
@@ -58,12 +61,17 @@ enum Session {
       defer { close(fd) }
       guard flock(fd, LOCK_EX) == 0 else { throw PauseState.Failure.corrupt }
       var state = try read(folder)
-      try edit(&state)
-      try state.refresh(at: Date(), calendar: .current, authorized: authorized, using: api)
+      let now = Date()
+      let accepted = try state.applyChange(at: now, calendar: .current, authorized: authorized, using: api) {
+        edit(&$0, now)
+      }
       try JSONEncoder().encode(state).write(to: folder.appendingPathComponent("myself.json"),
                                            options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
       UserDefaults(suiteName: group)?.set(true, forKey: savedKey)
+      guard accepted else { throw Failure.rejected(state.settings) }
       return state
+    } catch let error as Failure {
+      throw error
     } catch {
       try? api.apply(.empty)
       throw error

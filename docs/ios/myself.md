@@ -48,8 +48,8 @@ iOS can delay or miss callbacks, so reopening Plainphone may be necessary.
 
 The app and shield extensions share opaque selections, settings and timestamps through
 `group.org.plainphone.app`. Updates use a file lock and atomic replacement. Unreadable
-state clears protection and shows a recovery message. A scheduling failure clears the
-store. Return to the app to retry. A restart can delay access until the first unlock.
+state clears protection and shows a recovery message. If iOS rejects a schedule change, Plainphone restores the
+previous plan. If recovery also fails it clears the store. Return to the app to retry. A restart can delay access until the first unlock.
 
 ## Activity and privacy
 

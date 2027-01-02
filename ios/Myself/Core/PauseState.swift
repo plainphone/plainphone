@@ -93,6 +93,22 @@ public struct PauseState: Codable {
     return .opened
   }
 
+  /// Roll back an edit if iOS rejects a replacement schedule. The old plan is also
+  /// recomputed against the clock so an expired opening cannot be restored.
+  public mutating func applyChange(at now: Date, calendar: Calendar, authorized: Bool,
+                                   using api: ScreenTimeApplying, edit: (inout Self) -> Void) throws -> Bool {
+    var candidate = self
+    edit(&candidate)
+    do {
+      try candidate.refresh(at: now, calendar: calendar, authorized: authorized, using: api)
+      self = candidate
+      return true
+    } catch {
+      try refresh(at: now, calendar: calendar, authorized: authorized, using: api)
+      return false
+    }
+  }
+
   /// Callbacks are prompts to read the clock, never instructions to flip the shield.
   public mutating func refresh(at now: Date, calendar: Calendar, authorized: Bool,
                                using api: ScreenTimeApplying) throws {

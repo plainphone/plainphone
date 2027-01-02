@@ -9,8 +9,13 @@ private final class FakeScreenTime: ScreenTimeApplying {
   var windows = [Interval]()
   var alarm: Date?
   var stopped = false
+  var rejectNext = false
 
   func apply(_ plan: Plan) throws {
+    if rejectNext {
+      rejectNext = false
+      throw CocoaError(.featureUnsupported)
+    }
     shields = plan.shields
     exceptions = plan.exceptions
     windows = plan.windows
@@ -157,6 +162,31 @@ final class PauseTests: XCTestCase {
     XCTAssertEqual(state.press(site, at: monday.addingTimeInterval(-30)), .waiting)
     state.cancel(site)
     XCTAssertEqual(state.press(site, at: monday), .waiting)
+  }
+
+  func testRejectedOpeningKeepsPreviousShieldsAndDeadline() throws {
+    _ = state.press(app, at: monday)
+    _ = state.press(app, at: monday.addingTimeInterval(10))
+    _ = state.press(site, at: monday.addingTimeInterval(11))
+    try check(11)
+    api.rejectNext = true
+    let now = monday.addingTimeInterval(30)
+    let accepted = try state.applyChange(at: now, calendar: calendar, authorized: true, using: api) {
+      XCTAssertEqual($0.press(site, at: now), .opened)
+    }
+    XCTAssertFalse(accepted)
+    XCTAssertEqual(api.shields, [site, category])
+    XCTAssertTrue(state.waiting(for: site))
+    XCTAssertEqual(api.alarm, monday.addingTimeInterval(310))
+  }
+
+  func testFullCoverageRequiresNoRepeatingSchedules() throws {
+    let windows = [Window(start: 0, end: 720), Window(start: 720, end: 0)]
+    XCTAssertEqual(try Window.compile(windows), [])
+    state.settings.always = false
+    state.settings.windows = windows
+    try check()
+    XCTAssertEqual(api.shields, state.settings.picks)
   }
 
   func testOffClearsPendingAndMonitoringAndRestoresChoices() throws {

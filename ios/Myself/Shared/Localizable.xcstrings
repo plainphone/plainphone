@@ -1764,6 +1764,47 @@
         }
       }
     },
+    "rejected": {
+      "extractionState": "manual",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS kunne ikke gemme ændringen. Dine tidligere valg gælder stadig."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS konnte die Änderung nicht speichern. Deine bisherige Auswahl gilt weiterhin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS couldn’t save this change. Your previous choices still apply."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS n’a pas pu enregistrer ce changement. Vos choix précédents restent actifs."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS kunne ikke lagre endringen. De tidligere valgene dine gjelder fortsatt."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS kunde inte spara ändringen. Dina tidigare val gäller fortfarande."
+          }
+        }
+      }
+    },
     "remove": {
       "extractionState": "manual",
       "localizations": {

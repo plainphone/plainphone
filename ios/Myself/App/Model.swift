@@ -59,11 +59,14 @@ final class Model {
     }
     #endif
     do {
-      let state = try Session.change(authorized: allowed) { state in
+      let state = try Session.change(authorized: allowed) { state, _ in
         if let next { state.update(next) }
       }
       settings = state.settings
       notice = state.unreadable ? words("readError") : nil
+    } catch Session.Failure.rejected(let previous) {
+      settings = previous
+      notice = words("rejected")
     } catch {
       settings.enabled = false
       notice = words("applyError")

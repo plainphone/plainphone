@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import PlainphoneMyselfCore
 import SwiftUI
+import struct PlainphoneMyselfCore.Window
 
 struct Times: View {
   @Environment(Model.self) private var model
